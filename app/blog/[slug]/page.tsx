@@ -1,0 +1,214 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteNav } from "@/components/site-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
+
+export function generateStaticParams() {
+  return BLOG_POSTS.map((post) => ({
+    slug: post.slug,
+  }));
+}
+
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+
+  if (!post) {
+    notFound();
+  }
+
+  // Find other posts for recommendations
+  const otherPosts = BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 3);
+
+  return (
+    <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
+      <SiteNav />
+
+      {/* Breadcrumb & Article Header */}
+      <article className="mx-auto w-full max-w-4xl px-4 pt-10 pb-16 flex-1 space-y-8">
+        {/* Navigation Breadcrumb */}
+        <nav className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <Link href="/" className="hover:text-indigo-600 dark:hover:text-cyan-400">Home</Link>
+          <span>/</span>
+          <Link href="/blog" className="hover:text-indigo-600 dark:hover:text-cyan-400">Blog</Link>
+          <span>/</span>
+          <span className="text-slate-700 dark:text-slate-300 truncate max-w-[200px] md:max-w-md">{post.title}</span>
+        </nav>
+
+        {/* Category & Metadata */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              {post.category}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">📅 {post.date}</span>
+            <span className="text-xs text-slate-400">•</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">⏱️ {post.readTime}</span>
+          </div>
+
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-black font-heading tracking-tight text-slate-900 dark:text-white leading-tight">
+            {post.title}
+          </h1>
+
+          <p className="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+            {post.excerpt}
+          </p>
+
+          {/* Author Badge */}
+          <div className="flex items-center gap-3 pt-2 pb-6 border-b border-slate-200 dark:border-slate-800">
+            <div className="h-11 w-11 rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 flex items-center justify-center text-2xl shadow-sm">
+              {post.author.avatar}
+            </div>
+            <div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{post.author.name}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{post.author.role}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Hero Visual Card */}
+        <div className={`w-full rounded-3xl bg-gradient-to-tr ${post.gradient} p-8 md:p-12 text-white text-center shadow-xl flex flex-col items-center justify-center relative overflow-hidden`}>
+          <div className="absolute inset-0 bg-black/15 pointer-events-none" />
+          <span className="text-7xl mb-3 relative z-10">{post.coverEmoji}</span>
+          <span className="relative z-10 text-xs font-black uppercase tracking-widest text-cyan-200 bg-white/10 px-3.5 py-1 rounded-full border border-white/20">
+            Brainorax Career Insight Guide
+          </span>
+        </div>
+
+        {/* Key Takeaways Box */}
+        <section className="glass rounded-3xl p-6 md:p-8 border-2 border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-3.5 shadow-md">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">💡</span>
+            <h3 className="text-base font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-200 font-heading">
+              Key Takeaways & Quick Summary
+            </h3>
+          </div>
+          <ul className="space-y-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
+            {post.keyTakeaways.map((takeaway, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="text-emerald-500 font-bold shrink-0">✓</span>
+                <span>{takeaway}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Article Body Content */}
+        <div className="space-y-8 pt-4">
+          {post.sections.map((section, idx) => (
+            <section key={idx} className="space-y-4">
+              <h2 className="text-xl md:text-2xl font-black font-heading text-slate-900 dark:text-white">
+                {section.heading}
+              </h2>
+
+              <div className="space-y-3 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                {section.body.map((p, pIdx) => (
+                  <p key={pIdx}>{p}</p>
+                ))}
+              </div>
+
+              {section.highlight && (
+                <div className="p-4 md:p-5 rounded-2xl bg-amber-500/10 border-l-4 border-amber-500 text-slate-800 dark:text-amber-200 text-sm md:text-base font-semibold my-4">
+                  💬 &ldquo;{section.highlight}&rdquo;
+                </div>
+              )}
+
+              {section.subpoints && (
+                <ul className="space-y-2.5 pt-2">
+                  {section.subpoints.map((sub, sIdx) => (
+                    <li key={sIdx} className="glass p-3.5 rounded-2xl text-xs md:text-sm text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/60 flex items-start gap-2.5">
+                      <span className="text-indigo-600 dark:text-cyan-400 font-bold shrink-0">•</span>
+                      <span>{sub}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+
+        {/* Tags */}
+        <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-slate-400">Related Tags:</span>
+          {post.tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+
+        {/* In-Article Call to Action Card */}
+        <div className="rounded-3xl bg-gradient-to-r from-indigo-700 via-purple-700 to-cyan-600 p-8 text-white text-center shadow-xl space-y-4">
+          <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 inline-block">
+            Scientific Stream Selection
+          </span>
+          <h3 className="text-xl md:text-2xl font-black font-heading">
+            Don&apos;t Guess Your Future Stream — Test It Scientifically
+          </h3>
+          <p className="text-xs md:text-sm text-indigo-100 max-w-lg mx-auto">
+            Take our comprehensive 100-Question RIASEC & Gardner Assessment. Get instant career match probability, subject roadmap, and graduation job profiles for just ₹39.
+          </p>
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/signup"
+              className="rounded-full bg-white px-6 py-3 text-xs md:text-sm font-black text-indigo-700 shadow-xl hover:bg-cyan-50 transition-all cursor-pointer"
+            >
+              <span>🚀</span> Start Free 10 Questions
+            </Link>
+            <Link
+              href="/#pricing"
+              className="rounded-full bg-indigo-900/40 border border-white/20 px-6 py-3 text-xs md:text-sm font-bold text-white hover:bg-indigo-900/60 transition-all"
+            >
+              View Festive Offers (₹39 / ₹69)
+            </Link>
+          </div>
+        </div>
+
+        {/* Read Next Recommendations */}
+        <div className="pt-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg md:text-xl font-black font-heading text-slate-900 dark:text-white">
+              Recommended Reading
+            </h3>
+            <Link href="/blog" className="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline">
+              View All Guides →
+            </Link>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {otherPosts.map((rec) => (
+              <Link
+                key={rec.slug}
+                href={`/blog/${rec.slug}`}
+                className="glass rounded-2xl p-4 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 hover:shadow-md transition-all group flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-bold text-indigo-600 dark:text-cyan-400 uppercase">{rec.category}</span>
+                    <span>{rec.readTime}</span>
+                  </div>
+                  <h4 className="text-xs md:text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors line-clamp-2">
+                    {rec.title}
+                  </h4>
+                </div>
+                <div className="mt-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-indigo-600 dark:text-cyan-400">
+                  Read Guide →
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <SiteFooter />
+    </div>
+  );
+}

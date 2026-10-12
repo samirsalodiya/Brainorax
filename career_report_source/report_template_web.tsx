@@ -1,0 +1,310 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { ShareBar } from "@/components/share-bar";
+import { BandLegend, HBarChart, ScoreTable, VBarChart } from "@/components/charts";
+import { ThemeToggle } from "@/components/theme";
+import { useLanguage } from "@/components/language-context";
+import { LanguageSelector } from "@/components/language-selector";
+import { api } from "@/lib/auth-client";
+import type { Assessment, User } from "@/lib/types";
+
+function ReportInner() {
+  const router = useRouter();
+  const { lang } = useLanguage();
+  const [user, setUser] = useState<User | null>(null);
+  const [assessment, setAssessment] = useState<Assessment | null>(null);
+
+  useEffect(() => {
+    api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
+      if (!d.user) return router.push("/login");
+      if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
+        return router.push("/dashboard");
+      }
+      setUser(d.user);
+      setAssessment(d.assessment);
+    });
+  }, [router]);
+
+  if (!user || !assessment?.report) {
+    return <div className="p-10 text-center font-bold text-indigo-600">Loading report…</div>;
+  }
+
+  const r = assessment.report;
+  const isHindiOrRegional = lang !== "en";
+  const school = "Brainorax Partner School";
+
+  return (
+    <AppShell name={user.name} role={user.role}>
+      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
+            {assessment.track === "junior" ? "Class 9-10 Stream Discovery Report" : "Class 11-12 Career Discovery Report"}
+          </p>
+          <h1 className="text-3xl md:text-4xl font-black font-heading text-slate-900 dark:text-white mt-0.5">
+            {user.name}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguageSelector />
+          <ThemeToggle />
+          <a
+            href="/api/pdf?kind=result"
+            download
+            className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-extrabold shadow-md flex items-center gap-2 cursor-pointer transition-all"
+          >
+            📄 Download Free Test Result (PDF)
+          </a>
+          <Link
+            href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
+            className="btn-primary px-6 py-2.5 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer"
+          >
+            📘 Unlock Full Rs 20 Career Booklet
+          </Link>
+        </div>
+      </div>
+
+      <article className="space-y-8 rounded-[36px] glass bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl p-6 md:p-10 shadow-2xl dark:border-slate-800 print:shadow-none print:bg-white print:text-black">
+        
+        {/* Personalized Greeting Header */}
+        <div className="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 p-6 text-white shadow-xl">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-mono font-bold uppercase tracking-wider mb-2">
+                Brainorax Psychometric Assessment Verified
+              </span>
+              <h2 className="text-2xl md:text-3xl font-black font-heading tracking-tight">
+                Namaste, {user.name}! 🙏
+              </h2>
+              <p className="mt-1 text-xs md:text-sm text-indigo-100 max-w-2xl leading-relaxed">
+                Here is your personalized Mindset, Aptitude & Career Discovery Snapshot based on your 100-question assessment response.
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3 text-center shrink-0">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-200 block">Class & School</span>
+              <span className="font-extrabold text-sm text-white">Class {user.classGrade} · {school}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Intelligence Test Header Banner */}
+        <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 py-3.5 text-center text-xs font-black uppercase tracking-[0.25em] text-cyan-400 border border-indigo-500/30 shadow-md">
+          Multiple Intelligence Test Results
+        </div>
+
+        {/* Horizontal Bar Chart for MI Scores */}
+        <HBarChart title="Multiple Intelligence Profile (MI Test Result)" items={r.miScores} hindi={isHindiOrRegional} />
+
+        <div className="grid gap-6 md:grid-cols-[1fr_220px]">
+          <ScoreTable title={isHindiOrRegional ? "इंटेलिजेंस टाइप" : "Intelligence Type"} items={r.miScores} hindi={isHindiOrRegional} />
+          <BandLegend />
+        </div>
+
+        {/* Learning Style & Stream Selection Charts */}
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4">
+            <ScoreTable title={isHindiOrRegional ? "लर्निंग स्टाइल" : "Learning Style"} items={r.learningStyle} hindi={isHindiOrRegional} headerColor="from-amber-600 to-orange-600" />
+            <VBarChart title="Learning Style Score" items={r.learningStyle} hindi={isHindiOrRegional} />
+          </div>
+          <div className="space-y-4">
+            <ScoreTable title={isHindiOrRegional ? "स्ट्रीम सिलेक्शन" : "Stream Selection"} items={r.streamScores} hindi={isHindiOrRegional} headerColor="from-teal-600 to-emerald-600" />
+            <VBarChart title="Stream Selection Score" items={r.streamScores} hindi={isHindiOrRegional} />
+          </div>
+        </div>
+
+        {/* Executive Summary */}
+        <section className="glass rounded-3xl p-6 border border-indigo-100 dark:border-slate-800 space-y-2">
+          <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
+            {isHindiOrRegional ? "सारांश" : "Executive Snapshot"}
+          </h3>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            {isHindiOrRegional ? r.summaryHi : r.summary}
+          </p>
+        </section>
+
+        {/* Score Transparency & Meaning Callout */}
+        <div className="rounded-3xl bg-indigo-50/90 dark:bg-slate-800/90 border border-indigo-200 dark:border-slate-700 p-6 space-y-3">
+          <div className="flex items-center gap-2 text-indigo-700 dark:text-cyan-400 font-extrabold text-sm font-heading">
+            <span>💡 Score Meaning & Self-Discovery Note</span>
+          </div>
+          <p className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Psychometric scores (e.g. Mindset 33/100 or Aptitude 30/100) are <strong>not marks or capacity limits</strong>. They represent your current response pattern, interest alignment, and learning habits. A lower score simply indicates an area where you have had less exposure or practice—it does not mean you lack intelligence or capability.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-3 pt-1 text-xs">
+            <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
+              <strong className="block text-indigo-600 dark:text-indigo-400 mb-0.5">Meaning</strong>
+              Shows your current dominant problem-solving preferences.
+            </div>
+            <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
+              <strong className="block text-indigo-600 dark:text-indigo-400 mb-0.5">Limitation</strong>
+              Psychometric tests capture interest, not final exam or career success guarantee.
+            </div>
+            <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
+              <strong className="block text-indigo-600 dark:text-indigo-400 mb-0.5">Actionable Step</strong>
+              Focus on 30-day mini career experiments before locking any subject choices.
+            </div>
+          </div>
+        </div>
+
+        {/* High-Impact Hero Curiosity Banner for Top 3 Categories & PDF Booklet */}
+        <div className="rounded-3xl bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 p-6 md:p-8 border border-indigo-500/40 shadow-2xl text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="relative z-10 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-mono text-cyan-300 font-bold uppercase tracking-wider">
+              🎯 Top 3 Personalized Category Recommendation
+            </div>
+            <h3 className="text-xl md:text-2xl font-black font-heading leading-tight text-white">
+              Aapke Psychometric Test ke basis par aapko in Top 3 Categories mein aage badhna chahiye!
+            </h3>
+            <p className="text-xs md:text-sm text-slate-300 leading-relaxed max-w-3xl">
+              Kya aap jaan na chahte hain ki in 3 Categories ke liye Class 11-12 mein kon-kon se main subjects lene honge? College/Graduation ke 1st Year, 2nd Year aur 3rd Year mein kya-kya sikhaya jaata hai? Kaun-kaun se top colleges aur high-paying jobs milenge?
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="/api/pdf?kind=result"
+                download
+                className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-extrabold shadow-lg flex items-center gap-2"
+              >
+                📄 Free Test Result PDF
+              </a>
+              <Link
+                href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
+                className="btn-primary px-6 py-3 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/30"
+              >
+                📘 Unlock Full Rs 20 Career Guide Booklet
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Top 3 Career & Stream Recommendations Grid */}
+        <section className="space-y-4">
+          <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
+            {isHindiOrRegional ? "टॉप 3 सिफारिशें (मार्गदर्शन केवल)" : "Top 3 Personalized Career & Stream Recommendations"}
+          </h3>
+          <div className="grid gap-6">
+            {r.topCareers.map((c, i) => (
+              <div
+                key={c.title}
+                className="glass rounded-3xl border border-indigo-100 dark:border-slate-800 p-6 shadow-sm hover:border-indigo-500 transition-all space-y-4"
+              >
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
+                    #{i + 1} Recommendation · {c.cluster}
+                  </span>
+                  <span className="text-xs font-bold font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    {c.match}% Match
+                  </span>
+                </div>
+                <h4 className="text-xl font-black font-heading text-slate-900 dark:text-white">
+                  {isHindiOrRegional ? c.titleHi : c.title}
+                </h4>
+                <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {isHindiOrRegional ? c.reasonHi : c.reason}
+                </p>
+
+                {/* 3 Strategic Explanation Sections */}
+                <div className="grid gap-3 sm:grid-cols-3 pt-2 text-xs">
+                  <div className="rounded-2xl bg-indigo-50/70 dark:bg-slate-800/70 p-3.5 border border-indigo-100 dark:border-slate-700">
+                    <strong className="block text-indigo-700 dark:text-indigo-300 font-extrabold mb-1">🔍 Why this appeared</strong>
+                    Matches your active problem solving, analytical score, and preferred learning environment.
+                  </div>
+                  <div className="rounded-2xl bg-indigo-50/70 dark:bg-slate-800/70 p-3.5 border border-indigo-100 dark:border-slate-700">
+                    <strong className="block text-indigo-700 dark:text-indigo-300 font-extrabold mb-1">🧪 Try this mini experiment</strong>
+                    Build a mini practical project, solve 5 real case problems, or interview a professional.
+                  </div>
+                  <div className="rounded-2xl bg-indigo-50/70 dark:bg-slate-800/70 p-3.5 border border-indigo-100 dark:border-slate-700">
+                    <strong className="block text-indigo-700 dark:text-indigo-300 font-extrabold mb-1">📌 Before final decision</strong>
+                    Check actual Class 11 subject options, syllabus difficulty, and college entrance requirements.
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Action Roadmap */}
+        <section className="space-y-3">
+          <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
+            {isHindiOrRegional ? "आगे का 3-स्टेप रोडमैप" : "Personal Growth Roadmap (30, 90 & 365 Days)"}
+          </h3>
+          <ol className="space-y-2.5">
+            {(isHindiOrRegional ? r.roadmapHi : r.roadmap).map((step, idx) => (
+              <li
+                key={step}
+                className="rounded-2xl bg-indigo-50/80 dark:bg-slate-800/80 border border-indigo-100/60 dark:border-slate-700 px-5 py-4 text-xs md:text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-start gap-3"
+              >
+                <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Parent & Teacher Guidance Section */}
+        <div className="rounded-3xl bg-slate-900 text-white p-6 md:p-8 space-y-3 border border-slate-800 shadow-xl">
+          <h4 className="text-base md:text-lg font-extrabold font-heading text-cyan-400">
+            👨‍👩‍👧 Parent & Teacher Guidance Note
+          </h4>
+          <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
+            Support the student by encouraging practical exploration rather than forcing rigid career choices. Allow them to conduct 30-day mini career experiments, explore subject syllabus, and discuss interests openly without comparative pressure.
+          </p>
+        </div>
+
+        {/* Guidance Disclaimer Note (Preserved Exactly as Requested) */}
+        <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-5 py-4 text-xs font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
+          This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. Full subject-to-job guide is a separate Rs 20 PDF. University recommendations will be added when partner institutes join.
+        </div>
+
+        {/* Official Report Verification Footer */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3.5 text-white shadow-md">
+          <span className="text-xs font-black uppercase tracking-widest font-heading">
+            Official Talent & Stream Report · Brainorax AI
+          </span>
+          <span className="text-xs font-semibold">Verified Guidance Record</span>
+        </div>
+      </article>
+
+      {/* Bottom Unlock PDF & Share Bar Grid */}
+      <div className="no-print mt-6 grid gap-5 md:grid-cols-2">
+        <div className="glass rounded-3xl p-6 border border-indigo-100 dark:border-slate-800 space-y-4">
+          <p className="font-extrabold text-slate-900 dark:text-white text-base font-heading">
+            Download Options
+          </p>
+          <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Download your free 1-page Test Result summary, or unlock the full Rs 20 Career Guide Booklet containing 1st, 2nd, and 3rd year degree syllabus roadmaps, top colleges, and entrance exam guides.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/api/pdf?kind=result"
+              download
+              className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md inline-flex items-center gap-2"
+            >
+              📄 Download Free Test Result (PDF)
+            </a>
+            <Link
+              href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
+              className="btn-primary inline-flex px-6 py-2.5 text-xs font-extrabold shadow-md"
+            >
+              📘 Unlock Full Rs 20 Booklet
+            </Link>
+          </div>
+        </div>
+        <ShareBar code={user.referralCode} />
+      </div>
+    </AppShell>
+  );
+}
+
+export default function ReportPage() {
+  return (
+    <Suspense fallback={<div className="p-10 text-center font-bold text-indigo-600">Loading report…</div>}>
+      <ReportInner />
+    </Suspense>
+  );
+}

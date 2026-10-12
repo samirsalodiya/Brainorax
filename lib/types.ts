@@ -1,0 +1,208 @@
+export type UserRole = "student" | "school" | "admin";
+export type AssessmentStatus = "in_progress" | "completed";
+export type ReferralStatus = "pending" | "paid";
+export type PaymentStatus = "created" | "success" | "failed";
+export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
+export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
+export type Track = "junior" | "senior";
+export type QuestionCategory =
+  | "mindset"
+  | "aptitude_logical"
+  | "aptitude_numerical"
+  | "interest"
+  | "personality";
+
+export interface User {
+  id: string;
+  name: string;
+  phone: string;
+  classGrade: string;
+  email?: string;
+  role: UserRole;
+  referralCode: string;
+  referredByCode?: string;
+  walletBalance: number;
+  referralCount: number;
+  pendingReferrals: number;
+  deviceId?: string;
+  trustedDevices?: string[];
+  pin?: string;
+  ip?: string;
+  schoolId?: string;
+  createdAt: string;
+}
+
+export interface Question {
+  id: string;
+  track: Track;
+  questionText: string;
+  questionTextHi: string;
+  questionTextHinglish?: string;
+  category: QuestionCategory;
+  categoryGroup?: string;
+  options: QuestionOption[];
+}
+
+export interface QuestionOption {
+  id: string;
+  text: string;
+  textHi: string;
+  textHinglish?: string;
+  scores: Record<string, number>;
+}
+
+
+export interface Assessment {
+  id: string;
+  userId: string;
+  track: Track;
+  questionIds: string[];
+  answers: Record<string, string>;
+  scoresJson: Record<string, number>;
+  status: AssessmentStatus;
+  currentIndex: number;
+  paymentId?: string;
+  guideUnlocked: boolean;
+  report?: CareerReport;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export interface CareerReport {
+  mindsetScore: number;
+  aptitudeScore: number;
+  interestScores: Record<string, number>;
+  personalityScores: Record<string, number>;
+  miScores: NamedScore[];
+  learningStyle: NamedScore[];
+  streamScores: NamedScore[];
+  topCareers: CareerRec[];
+  roadmap: string[];
+  roadmapHi: string[];
+  summary: string;
+  summaryHi: string;
+  strengths: string[];
+  strengthsHi: string[];
+  disclaimer: string;
+  disclaimerHi: string;
+}
+
+export interface NamedScore {
+  key: string;
+  label: string;
+  labelHi: string;
+  value: number;
+  band: "high" | "dominant" | "less" | "attention";
+}
+
+export interface CareerRec {
+  title: string;
+  titleHi: string;
+  match: number;
+  reason: string;
+  reasonHi: string;
+  cluster: string;
+  subjects: string[];
+  subjectsHi: string[];
+  learn: string[];
+  learnHi: string[];
+  jobs: string[];
+  jobsHi: string[];
+  roadmap: string[];
+  roadmapHi: string[];
+}
+
+export interface Referral {
+  id: string;
+  referrerUserId: string;
+  referredUserId: string;
+  status: ReferralStatus;
+  amount: number;
+  createdAt: string;
+  paidAt?: string;
+}
+
+export interface Payment {
+  id: string;
+  userId: string;
+  assessmentId: string;
+  amount: number;
+  status: PaymentStatus;
+  kind: PaymentKind;
+  razorpayId?: string;
+  upiId?: string;
+  consumed: boolean;
+  createdAt: string;
+}
+
+export interface Payout {
+  id: string;
+  userId: string;
+  amount: number;
+  upiId: string;
+  status: PayoutStatus;
+  requestAt: string;
+  payBeforeAt: string;
+}
+
+export interface School {
+  id: string;
+  name: string;
+  principalName: string;
+  phone: string;
+  email: string;
+  password: string;
+  createdAt: string;
+}
+
+export interface SchoolStudent {
+  id: string;
+  schoolId: string;
+  name: string;
+  classGrade: string;
+  phone: string;
+  userId?: string;
+  topCareer?: string;
+  mindsetScore?: number;
+  aptitudeScore?: number;
+}
+
+export interface OtpRecord {
+  phone: string;
+  code: string;
+  expiresAt: number;
+}
+
+export interface FraudFlag {
+  id: string;
+  type: "same_device" | "same_ip" | "self_referral" | "same_upi";
+  userId: string;
+  relatedUserId?: string;
+  detail: string;
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  name: string;
+  city: string;
+  role: string;
+  rating: number;
+  comment: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+}
+
+export interface Database {
+  users: User[];
+  questions: Question[];
+  assessments: Assessment[];
+  referrals: Referral[];
+  payments: Payment[];
+  payouts: Payout[];
+  schools: School[];
+  schoolStudents: SchoolStudent[];
+  otps: OtpRecord[];
+  fraudFlags: FraudFlag[];
+  reviews: Review[];
+}

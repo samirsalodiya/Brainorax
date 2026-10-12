@@ -1,0 +1,1658 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { api } from "@/lib/auth-client";
+import type { FraudFlag, Payment, Payout, Referral, Review, School, User } from "@/lib/types";
+
+type AssessmentSummary = {
+  id: string;
+  userId: string;
+  track: "junior" | "senior";
+  status: "in_progress" | "completed";
+  currentIndex: number;
+  scoresJson?: Record<string, any>;
+  report?: {
+    topStreams?: string[];
+    topCareers?: string[];
+  };
+  createdAt: string;
+};
+
+type Overview = {
+  users: User[];
+  payments: Payment[];
+  referrals: Referral[];
+  payouts: Payout[];
+  fraudFlags: FraudFlag[];
+  schools?: School[];
+  assessments?: AssessmentSummary[];
+  reviews?: Review[];
+};
+
+type ActiveModule =
+  | "overview"
+  | "users"
+  | "payments"
+  | "payouts"
+  | "referrals"
+  | "fraud"
+  | "schools"
+  | "reviews";
+
+export default function AdminPage() {
+  const router = useRouter();
+  const [me, setMe] = useState<User | null>(null);
+  const [data, setData] = useState<Overview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<ActiveModule>("overview");
+
+  // Filters & Search
+  const [userSearch, setUserSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("all");
+  const [paymentSearch, setPaymentSearch] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  // Reviews Moderation State
+  const [reviewFilter, setReviewFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [reviewActionLoading, setReviewActionLoading] = useState<string | null>(null);
+
+  // Inspection Drawer
+  const [inspectedUser, setInspectedUser] = useState<User | null>(null);
+
+  // Quick UPI Payout Helpers
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [qrModalPayout, setQrModalPayout] = useState<Payout | null>(null);
+
+  function copyUpi(upiId: string, id: string) {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(upiId);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2500);
+    }
+  }
+
+  async function loadData() {
+    setLoading(true);
+    try {
+      const session = await api<{ user: User | null }>("/api/me");
+      if (!session.user) {
+        router.push("/login");
+        return;
+      }
+      if (session.user.role !== "admin") {
+        router.push("/dashboard");
+        return;
+      }
+      setMe(session.user);
+      const overview = await api<Overview>("/api/admin/overview");
+      setData(overview);
+    } catch (err) {
+      console.error("Admin load error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadData();
+  }, [router]);
+
+  async function markPayout(id: string, status: string) {
+    setActionLoading(id);
+    try {
+      await api("/api/admin/payout", {
+        method: "POST",
+        body: JSON.stringify({ payoutId: id, status }),
+      });
+      await loadData();
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  async function handleReviewAction(reviewId: string, action: "approve" | "reject" | "pending" | "delete") {
+    setReviewActionLoading(reviewId);
+    try {
+      await api("/api/admin/reviews", {
+        method: "POST",
+        body: JSON.stringify({ reviewId, action }),
+      });
+      await loadData();
+    } catch (err) {
+      console.error("Failed to update review:", err);
+    } finally {
+      setReviewActionLoading(null);
+    }
+  }
+
+  async function handleLogout() {
+    await api("/api/auth/logout", { method: "POST" });
+    router.push("/");
+  }
+
+  // Export to CSV helper
+  function exportCSV(type: "users" | "payments") {
+    if (!data) return;
+    let csvContent = "";
+    let filename = "";
+
+    if (type === "users") {
+      filename = "aptora_students.csv";
+      csvContent =
+        "Name,Phone,Class,Referral Code,Wallet Balance,Referrals Count,Joined Date\n" +
+        data.users
+          .map(
+            (u) =>
+              `"${u.name}","${u.phone}","${u.classGrade}","${u.referralCode}",${u.walletBalance},${u.referralCount},"${u.createdAt}"`
+          )
+          .join("\n");
+    } else {
+      filename = "aptora_payments.csv";
+      csvContent =
+        "Razorpay ID,Amount,Status,UPI ID,Kind,Created Date\n" +
+        data.payments
+          .map(
+            (p) =>
+              `"${p.razorpayId || p.id}",${p.amount},"${p.status}","${p.upiId || ""}","${p.kind}","${p.createdAt}"`
+          )
+          .join("\n");
+    }
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // Derived Calculations
+  const revenue = useMemo(() => {
+    if (!data?.payments) return 0;
+    return data.payments
+      .filter((p) => p.status === "success")
+      .reduce((s, p) => s + p.amount, 0);
+  }, [data?.payments]);
+
+  const assessmentCount = useMemo(() => {
+    if (!data?.assessments) return 0;
+    return data.assessments.filter((a) => a.status === "completed").length;
+  }, [data?.assessments]);
+
+  const pendingPayoutsTotal = useMemo(() => {
+    if (!data?.payouts) return 0;
+    return data.payouts
+      .filter((p) => p.status === "requested" || p.status === "processing")
+      .reduce((s, p) => s + p.amount, 0);
+  }, [data?.payouts]);
+
+  const pendingReviewsCount = useMemo(() => {
+    if (!data?.reviews) return 0;
+    return data.reviews.filter((r) => r.status === "pending").length;
+  }, [data?.reviews]);
+
+  const filteredUsers = useMemo(() => {
+    if (!data?.users) return [];
+    return data.users.filter((u) => {
+      const matchSearch =
+        u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
+        u.phone.includes(userSearch) ||
+        u.referralCode.toLowerCase().includes(userSearch.toLowerCase());
+      const matchClass =
+        classFilter === "all" ? true : u.classGrade === classFilter;
+      return matchSearch && matchClass;
+    });
+  }, [data?.users, userSearch, classFilter]);
+
+  const filteredPayments = useMemo(() => {
+    if (!data?.payments) return [];
+    return data.payments.filter((p) => {
+      const matchSearch =
+        (p.razorpayId || "").toLowerCase().includes(paymentSearch.toLowerCase()) ||
+        (p.upiId || "").toLowerCase().includes(paymentSearch.toLowerCase()) ||
+        p.id.toLowerCase().includes(paymentSearch.toLowerCase());
+      const matchStatus =
+        paymentFilter === "all" ? true : p.status === paymentFilter;
+      return matchSearch && matchStatus;
+    });
+  }, [data?.payments, paymentSearch, paymentFilter]);
+
+  if (loading || !data || !me) {
+    return (
+      <div className="min-h-screen bg-[#070b14] flex flex-col items-center justify-center text-white">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center animate-pulse">
+            <span className="text-2xl font-black text-indigo-400">A</span>
+          </div>
+          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-2xl blur-lg opacity-40 animate-pulse"></div>
+        </div>
+        <p className="mt-4 text-sm font-bold tracking-widest uppercase text-slate-400 font-heading">
+          Loading Brainorax Command Center…
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col lg:flex-row antialiased font-sans selection:bg-indigo-500 selection:text-white">
+      {/* ============================================================== */}
+      {/* LEFT SIDEBAR NAVIGATION (Exact Zodark SaaS Command Style) */}
+      {/* ============================================================== */}
+      <aside className="w-full lg:w-72 bg-[#0b101c] border-b lg:border-b-0 lg:border-r border-slate-800/80 p-5 flex flex-col justify-between shrink-0">
+        <div>
+          {/* Logo & SaaS Admin Pill */}
+          <div className="flex items-center justify-between pb-6 border-b border-slate-800/80">
+            <Logo size="sm" />
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-sm">
+              SAAS ADMIN
+            </span>
+          </div>
+
+          {/* Module Command Navigation */}
+          <div className="mt-6">
+            <p className="px-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5 font-heading">
+              MODULE COMMAND NAVIGATION
+            </p>
+            <nav className="space-y-1.5">
+              {[
+                { id: "overview", label: "SaaS Dashboard", icon: "📊", badge: null },
+                {
+                  id: "users",
+                  label: "Students & Labs",
+                  icon: "👥",
+                  badge: `${data.users.length}`,
+                },
+                {
+                  id: "payments",
+                  label: "Payments & Revenue",
+                  icon: "💳",
+                  badge: "Engine",
+                },
+                {
+                  id: "payouts",
+                  label: "Payout Requests",
+                  icon: "💸",
+                  badge: data.payouts.filter((p) => p.status === "requested").length
+                    ? `${data.payouts.filter((p) => p.status === "requested").length} New`
+                    : null,
+                },
+                {
+                  id: "referrals",
+                  label: "Referral Network",
+                  icon: "🎁",
+                  badge: `${data.referrals.length}`,
+                },
+                {
+                  id: "fraud",
+                  label: "Fraud Radar Security",
+                  icon: "🛡️",
+                  badge: data.fraudFlags.length ? `${data.fraudFlags.length} Alert` : null,
+                },
+                { id: "schools", label: "School Partners", icon: "🏫", badge: "B2B" },
+                {
+                  id: "reviews",
+                  label: "User Reviews",
+                  icon: "⭐",
+                  badge: pendingReviewsCount > 0 ? `${pendingReviewsCount} New` : null,
+                },
+              ].map((m) => {
+                const active = activeTab === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => setActiveTab(m.id as ActiveModule)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      active
+                        ? "bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 shadow-md shadow-indigo-950"
+                        : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-base">{m.icon}</span>
+                      <span>{m.label}</span>
+                    </div>
+                    {m.badge ? (
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
+                          active
+                            ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
+                            : m.badge.includes("Alert") || m.badge.includes("New")
+                            ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                            : "bg-slate-800 text-slate-300"
+                        }`}
+                      >
+                        {m.badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* Sidebar Footer: Quick Action + Logged in Tag */}
+        <div className="pt-6 border-t border-slate-800/80 space-y-2.5">
+          <button
+            onClick={() => setActiveTab("reviews")}
+            className="w-full py-2.5 px-4 rounded-xl font-extrabold text-xs text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:brightness-110 shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>⭐</span> Update User Reviews {pendingReviewsCount > 0 ? `(${pendingReviewsCount} New)` : ""}
+          </button>
+
+          <button
+            onClick={() => exportCSV("users")}
+            className="w-full py-2 px-4 rounded-xl font-extrabold text-xs text-slate-300 bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>+</span> Export Students CSV
+          </button>
+
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div className="truncate pr-2">
+              <p className="text-[10px] font-black uppercase text-cyan-400 tracking-wider">
+                LOGGED IN ADMIN
+              </p>
+              <p className="text-xs font-bold text-slate-300 truncate">
+                {me.email || me.name || "admin@brainorax.ai"}
+              </p>
+            </div>
+            <button
+              onClick={handleLogout}
+              title="Logout"
+              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* ============================================================== */}
+      {/* MAIN DASHBOARD CONTENT AREA */}
+      {/* ============================================================== */}
+      <main className="flex-1 p-5 md:p-8 overflow-y-auto">
+        {/* Top Header Banner */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white font-heading">
+              Welcome to Brainorax Digital Admin!
+            </h2>
+            <p className="mt-1 text-xs md:text-sm text-slate-400 max-w-3xl leading-relaxed">
+              Monitor key metrics, student assessments, stream lab reports, payment transactions,
+              referral payouts, user reviews moderation, and fraud detection from a single high-performance dashboard.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={loadData}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <span>🔄</span> Refresh
+            </button>
+            <Link
+              href="/dashboard"
+              className="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md shadow-indigo-500/25 hover:brightness-110 transition-all"
+            >
+              Student Portal →
+            </Link>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* 5 TOP METRIC KPI CARDS (Including User Reviews Box) */}
+        {/* ============================================================== */}
+        <div
+          className="grid gap-3.5 mt-6"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          }}
+        >
+          {/* Card 1: Assessment Pipeline */}
+          <div className="rounded-2xl bg-[#0d1322] border border-slate-800/90 p-5 relative overflow-hidden group hover:border-amber-500/50 transition-all shadow-lg flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  ASSESSMENT PIPELINE
+                </p>
+                <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm border border-amber-500/30">
+                  📄
+                </div>
+              </div>
+              <h3 className="mt-3 text-2xl font-black text-white font-heading">
+                {data.users.length} Students
+              </h3>
+              <p className="text-xs font-semibold text-amber-400 mt-0.5">
+                ₹{revenue.toLocaleString()} Total Revenue
+              </p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-emerald-400 font-bold">
+                {assessmentCount} Completed
+              </span>
+              <button
+                onClick={() => setActiveTab("users")}
+                className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+              >
+                View All →
+              </button>
+            </div>
+          </div>
+
+          {/* Card 2: Stream Lab Breakdown */}
+          <div className="rounded-2xl bg-[#0d1322] border border-slate-800/90 p-5 relative overflow-hidden group hover:border-cyan-500/50 transition-all shadow-lg flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  STREAM LAB PROFILES
+                </p>
+                <div className="h-8 w-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-sm border border-cyan-500/30">
+                  👥
+                </div>
+              </div>
+              <h3 className="mt-3 text-2xl font-black text-white font-heading">
+                Class 9-12 Labs
+              </h3>
+              <p className="text-xs font-semibold text-cyan-400 mt-0.5">
+                Active Career Discovery
+              </p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-slate-400">Stream & Career Maps</span>
+              <button
+                onClick={() => setActiveTab("users")}
+                className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+              >
+                Manage →
+              </button>
+            </div>
+          </div>
+
+          {/* Card 3: Referral & Payouts */}
+          <div className="rounded-2xl bg-[#0d1322] border border-slate-800/90 p-5 relative overflow-hidden group hover:border-purple-500/50 transition-all shadow-lg flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  REFERRAL & PAYOUTS
+                </p>
+                <div className="h-8 w-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center text-sm border border-purple-500/30">
+                  💼
+                </div>
+              </div>
+              <h3 className="mt-3 text-2xl font-black text-white font-heading">
+                {data.referrals.filter((r) => r.status === "paid").length} Paid Referrals
+              </h3>
+              <p className="text-xs font-semibold text-purple-400 mt-0.5">
+                ₹{pendingPayoutsTotal} Pending Vault
+              </p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-purple-300 font-semibold">Student Wallet Vault</span>
+              <button
+                onClick={() => setActiveTab("payouts")}
+                className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+              >
+                Inspect →
+              </button>
+            </div>
+          </div>
+
+          {/* Card 4: Fraud Radar & Security */}
+          <div className="rounded-2xl bg-[#0d1322] border border-slate-800/90 p-5 relative overflow-hidden group hover:border-emerald-500/50 transition-all shadow-lg flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  FRAUD RADAR & SECURITY
+                </p>
+                <div className="h-8 w-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/30">
+                  🛡️
+                </div>
+              </div>
+              <h3 className="mt-3 text-2xl font-black text-white font-heading">
+                {data.fraudFlags.length} Threat Flags
+              </h3>
+              <p className="text-xs font-semibold text-emerald-400 mt-0.5">
+                Device & IP Watchlist
+              </p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-emerald-300 font-bold">Security Active</span>
+              <button
+                onClick={() => setActiveTab("fraud")}
+                className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+              >
+                Radar →
+              </button>
+            </div>
+          </div>
+
+          {/* Card 5: User Reviews & Feedback (Requested Box on Dashboard) */}
+          <div className="rounded-2xl bg-[#0d1322] border border-slate-800/90 p-5 relative overflow-hidden group hover:border-amber-500/50 transition-all shadow-lg flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  USER REVIEWS
+                </p>
+                <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm border border-amber-500/30">
+                  ⭐
+                </div>
+              </div>
+              <h3 className="mt-3 text-2xl font-black text-white font-heading">
+                {(data.reviews || []).length} Reviews
+              </h3>
+              {pendingReviewsCount > 0 ? (
+                <p className="text-xs font-extrabold text-amber-400 mt-0.5 flex items-center gap-1.5">
+                  <span className="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                  {pendingReviewsCount} New Review{pendingReviewsCount > 1 ? "s" : ""}
+                </p>
+              ) : (
+                <p className="text-xs font-semibold text-emerald-400 mt-0.5">
+                  All Live (4.9 ★)
+                </p>
+              )}
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className={pendingReviewsCount > 0 ? "text-amber-400 font-bold animate-pulse" : "text-emerald-400 font-bold"}>
+                {pendingReviewsCount > 0 ? "⚠️ Needs Update" : "✓ 0 Pending"}
+              </span>
+              <button
+                onClick={() => setActiveTab("reviews")}
+                className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+              >
+                Update Reviews →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* SAAS DEDICATED MODULES CONTAINER */}
+        {/* ============================================================== */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-black text-white font-heading tracking-tight">
+              SaaS Dedicated Modules
+            </h3>
+            <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-bold py-1">
+              {[
+                { id: "overview", label: "Overview" },
+                { id: "users", label: `Students (${data.users.length})` },
+                { id: "payments", label: `Payments (₹${revenue})` },
+                { id: "payouts", label: `Payouts (${data.payouts.length})` },
+                { id: "referrals", label: `Referrals (${data.referrals.length})` },
+                { id: "fraud", label: `Fraud Radar (${data.fraudFlags.length})` },
+                {
+                  id: "reviews",
+                  label: `Reviews Moderation (${(data.reviews || []).filter((r) => r.status === "pending").length} Pending)`,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as ActiveModule)}
+                  className={`px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === tab.id
+                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+                      : "bg-[#0d1322] text-slate-400 hover:text-white border border-slate-800"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* MODULE: OVERVIEW HUB (4-Card layout including User Reviews) */}
+          {activeTab === "overview" && (
+            <div className="space-y-6">
+              <div
+                className="grid gap-5"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                }}
+              >
+                {/* Module Box 1: Assessment Engine */}
+                <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 flex flex-col justify-between hover:border-amber-500/40 transition-all">
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      Assessment & Stream Engine
+                    </span>
+                    <h4 className="mt-3 text-lg font-black text-white font-heading">
+                      Class 9-10 & 11-12 Labs
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                      100-question stream test, RIASEC interest scores, aptitude mapping, and
+                      personalized career discovery roadmaps.
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">
+                      {data.users.length} Total Enrolled
+                    </span>
+                    <button
+                      onClick={() => setActiveTab("users")}
+                      className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold cursor-pointer"
+                    >
+                      Open Students →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Module Box 2: Revenue & Razorpay Gateway */}
+                <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 flex flex-col justify-between hover:border-cyan-500/40 transition-all">
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+                      Revenue & Payment Gateway
+                    </span>
+                    <h4 className="mt-3 text-lg font-black text-white font-heading">
+                      Transactions & Invoicing
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                      Rs 39 festive full test unlock and Rs 30 guidance booklet payments processed via
+                      Razorpay UPI/QR gateway.
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">
+                      ₹{revenue} Successful
+                    </span>
+                    <button
+                      onClick={() => setActiveTab("payments")}
+                      className="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-bold cursor-pointer"
+                    >
+                      View Payments →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Module Box 3: Referral Vault & UPI Payouts */}
+                <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 flex flex-col justify-between hover:border-purple-500/40 transition-all">
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-400 border border-purple-500/30">
+                      Referral Escrow & Payouts
+                    </span>
+                    <h4 className="mt-3 text-lg font-black text-white font-heading">
+                      Student Commission Vault
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                      Rs 9 reward per paid referral with 10-referral withdrawal lock to prevent
+                      fraud and incentivize organic virality.
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">
+                      {data.payouts.length} Requests
+                    </span>
+                    <button
+                      onClick={() => setActiveTab("payouts")}
+                      className="px-3.5 py-1.5 rounded-xl bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 border border-purple-500/40 text-xs font-bold cursor-pointer"
+                    >
+                      Process Payouts →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Module Box 4: User Reviews & Feedback */}
+                <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 flex flex-col justify-between hover:border-amber-500/40 transition-all">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        Reviews & Voice
+                      </span>
+                      {pendingReviewsCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wider animate-pulse">
+                          ⚠️ {pendingReviewsCount} New
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="mt-3 text-lg font-black text-white font-heading">
+                      User Reviews Vault
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                      Real-time student & parent feedback. Submissions are saved as drafts until approved by admin before appearing live on /reviews.
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">
+                      {pendingReviewsCount > 0 ? (
+                        <span className="text-amber-400 font-extrabold">{pendingReviewsCount} Waiting Approval</span>
+                      ) : (
+                        <span className="text-emerald-400 font-extrabold">All {(data.reviews || []).length} Live</span>
+                      )}
+                    </span>
+                    <button
+                      onClick={() => setActiveTab("reviews")}
+                      className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold cursor-pointer flex items-center gap-1"
+                    >
+                      <span>⭐</span> Update & Moderate →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Activity Live Stream */}
+              <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-base font-black text-white font-heading">
+                    Live System Activity Feed
+                  </h4>
+                  <span className="text-xs text-slate-400">Real-time sync</span>
+                </div>
+                <div className="space-y-3">
+                  {data.payments.slice(0, 5).map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#090d18] border border-slate-800/80 text-xs"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="h-7 w-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                          ₹
+                        </span>
+                        <div>
+                          <p className="font-bold text-slate-200">
+                            Payment of ₹{p.amount} received ({p.kind})
+                          </p>
+                          <p className="text-[11px] text-slate-500 font-mono">
+                            Razorpay ID: {p.razorpayId || p.id}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          {p.status}
+                        </span>
+                        <p className="text-[10px] text-slate-500 mt-1">
+                          {new Date(p.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: STUDENTS & LABS (Data Grid with Search & Filters) */}
+          {activeTab === "users" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Student Registrations ({filteredUsers.length})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Filter students by grade, search by name, or view individual assessment details.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Search name, phone, code…"
+                    className="px-3.5 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-cyan-400 w-52"
+                  />
+                  <select
+                    value={classFilter}
+                    onChange={(e) => setClassFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400 cursor-pointer"
+                  >
+                    <option value="all">All Grades</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                  </select>
+                  <button
+                    onClick={() => exportCSV("users")}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition-all cursor-pointer"
+                  >
+                    📥 Export CSV
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-heading">
+                      <th className="py-3 px-3">Student Name</th>
+                      <th className="py-3 px-3">Contact</th>
+                      <th className="py-3 px-3">Grade</th>
+                      <th className="py-3 px-3">Referral Code</th>
+                      <th className="py-3 px-3">Wallet</th>
+                      <th className="py-3 px-3">Referrals</th>
+                      <th className="py-3 px-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {filteredUsers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
+                        <td className="py-3 px-3 font-bold text-white flex items-center gap-2.5">
+                          <span className="h-7 w-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-extrabold text-[11px]">
+                            {u.name.charAt(0).toUpperCase()}
+                          </span>
+                          <div>
+                            <p>{u.name}</p>
+                            <span className="text-[10px] text-slate-500 font-normal">
+                              Role: {u.role}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-slate-300 font-mono">{u.phone}</td>
+                        <td className="py-3 px-3">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                            Class {u.classGrade}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-cyan-400">
+                          {u.referralCode}
+                        </td>
+                        <td className="py-3 px-3 font-bold text-emerald-400">
+                          ₹{u.walletBalance}
+                        </td>
+                        <td className="py-3 px-3 text-slate-300 font-semibold">
+                          {u.referralCount} refs
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          <button
+                            onClick={() => setInspectedUser(u)}
+                            className="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-[11px] font-bold cursor-pointer transition-colors"
+                          >
+                            Inspect 🔍
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {!filteredUsers.length && (
+                      <tr>
+                        <td colSpan={7} className="py-8 text-center text-slate-500">
+                          No matching students found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: PAYMENTS & REVENUE VAULT */}
+          {activeTab === "payments" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Transaction Logs ({filteredPayments.length})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Live payments from Rs 39 full test unlock and Rs 30 guidance booklet downloads.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="text"
+                    value={paymentSearch}
+                    onChange={(e) => setPaymentSearch(e.target.value)}
+                    placeholder="Search by ID or UPI…"
+                    className="px-3.5 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-cyan-400 w-52"
+                  />
+                  <select
+                    value={paymentFilter}
+                    onChange={(e) => setPaymentFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400 cursor-pointer"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="success">Success</option>
+                    <option value="created">Created</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                  <button
+                    onClick={() => exportCSV("payments")}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition-all cursor-pointer"
+                  >
+                    📥 Export CSV
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-heading">
+                      <th className="py-3 px-3">Razorpay / Ref ID</th>
+                      <th className="py-3 px-3">Type</th>
+                      <th className="py-3 px-3">Amount</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3">UPI ID</th>
+                      <th className="py-3 px-3 text-right">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {filteredPayments.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-800/30 transition-colors">
+                        <td className="py-3 px-3 font-mono font-bold text-slate-200">
+                          {p.razorpayId || p.id}
+                        </td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                              p.kind === "assessment"
+                                ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"
+                                : "bg-purple-500/15 text-purple-400 border border-purple-500/30"
+                            }`}
+                          >
+                            {p.kind}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-bold text-white">₹{p.amount}</td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              p.status === "success"
+                                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                            }`}
+                          >
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-mono text-slate-400">
+                          {p.upiId || "—"}
+                        </td>
+                        <td className="py-3 px-3 text-right text-slate-400">
+                          {new Date(p.createdAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                    {!filteredPayments.length && (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-slate-500">
+                          No transactions found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: PAYOUT APPROVALS ENGINE */}
+          {activeTab === "payouts" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Referral Payout Approvals ({data.payouts.length})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Approve or mark paid student withdrawals. Rule: Unlocks only at 10 paid referrals.
+                  </p>
+                </div>
+                <div className="px-3.5 py-1.5 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30 text-xs font-bold">
+                  Escrow Pending: ₹{pendingPayoutsTotal}
+                </div>
+              </div>
+
+              <div className="space-y-3.5">
+                {data.payouts.map((p) => (
+                  <div
+                    key={p.id}
+                    className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-lg font-black text-white font-heading">
+                          ₹{p.amount}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            p.status === "paid"
+                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                              : p.status === "processing"
+                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                              : "bg-rose-500/15 text-rose-400 border border-rose-500/30"
+                          }`}
+                        >
+                          {p.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1">
+                        UPI ID: <span className="font-mono text-cyan-300 font-bold">{p.upiId}</span> ·
+                        User ID: <span className="font-mono">{p.userId.slice(0, 8)}</span>
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Pay before deadline: {new Date(p.payBeforeAt).toLocaleString()}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => copyUpi(p.upiId, p.id)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer flex items-center gap-1 transition-all"
+                      >
+                        {copiedId === p.id ? "✓ Copied!" : "📋 Copy UPI"}
+                      </button>
+
+                      <a
+                        href={`upi://pay?pa=${encodeURIComponent(p.upiId)}&pn=Brainorax&am=${p.amount}&cu=INR&tn=Brainorax_Payout_${p.id.slice(0, 6)}`}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-500/40 cursor-pointer flex items-center gap-1 transition-all"
+                      >
+                        ⚡ Open UPI App
+                      </a>
+
+                      <button
+                        onClick={() => setQrModalPayout(p)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 border border-purple-500/40 cursor-pointer flex items-center gap-1 transition-all"
+                      >
+                        📷 Scan QR
+                      </button>
+
+                      {p.status !== "processing" && p.status !== "paid" && (
+                        <button
+                          disabled={actionLoading === p.id}
+                          onClick={() => markPayout(p.id, "processing")}
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          {actionLoading === p.id ? "Updating…" : "Process"}
+                        </button>
+                      )}
+                      {p.status !== "paid" && (
+                        <button
+                          disabled={actionLoading === p.id}
+                          onClick={() => markPayout(p.id, "paid")}
+                          className="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-600/30 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          {actionLoading === p.id ? "Updating…" : "Mark Paid ✓"}
+                        </button>
+                      )}
+                      {p.status === "paid" && (
+                        <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                          ✓ Settled & Completed
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                {!data.payouts.length && (
+                  <div className="py-12 text-center text-slate-500 text-xs">
+                    No payout requests submitted yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: REFERRAL NETWORK */}
+          {activeTab === "referrals" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Referral Network ({data.referrals.length})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Track viral referral trees, inviter vs invitee mappings, and commission qualification.
+                  </p>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-heading">
+                      <th className="py-3 px-3">Referrer User ID</th>
+                      <th className="py-3 px-3">Referred Student ID</th>
+                      <th className="py-3 px-3">Commission Status</th>
+                      <th className="py-3 px-3 text-right">Recorded At</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {data.referrals.map((r) => (
+                      <tr key={r.id} className="hover:bg-slate-800/30 transition-colors">
+                        <td className="py-3 px-3 font-mono font-bold text-cyan-400">
+                          {r.referrerUserId}
+                        </td>
+                        <td className="py-3 px-3 font-mono text-slate-300">
+                          {r.referredUserId}
+                        </td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              r.status === "paid"
+                                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                            }`}
+                          >
+                            {r.status.toUpperCase()} (₹9)
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right text-slate-400">
+                          {new Date(r.createdAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                    {!data.referrals.length && (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-slate-500">
+                          No referrals recorded yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: FRAUD DETECTION RADAR */}
+          {activeTab === "fraud" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Fraud Threat Radar ({data.fraudFlags.length})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Automated anti-cheat security flagging multi-accounting, duplicate device IDs, and IP cycling.
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full text-xs font-black bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                  Radar Active
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {data.fraudFlags.map((f) => (
+                  <div
+                    key={f.id}
+                    className="p-4 rounded-xl bg-rose-950/20 border border-rose-500/30 flex items-start gap-3.5"
+                  >
+                    <span className="text-xl">⚠️</span>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-black uppercase tracking-wider text-rose-400">
+                          {f.type}
+                        </p>
+                        <span className="text-[10px] text-slate-500">
+                          {new Date(f.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                        {f.detail}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-1 font-mono">
+                        Target User ID: {f.userId}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                {!data.fraudFlags.length && (
+                  <div className="py-12 text-center text-slate-500 text-xs">
+                    Clean record — no suspicious activities flagged!
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: SCHOOL PARTNERS */}
+          {activeTab === "schools" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h4 className="text-lg font-black text-white font-heading">
+                    Institutional School Partners ({data.schools?.length || 0})
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    B2B bulk student assessment codes and school counselor dashboards.
+                  </p>
+                </div>
+                <Link
+                  href="/school"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
+                >
+                  School Portal View →
+                </Link>
+              </div>
+
+              <div className="space-y-3">
+                {data.schools?.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex items-center justify-between"
+                  >
+                    <div>
+                      <h5 className="font-bold text-white text-sm">{s.name}</h5>
+                      <p className="text-xs text-slate-400">
+                        Principal: <span className="text-slate-300 font-semibold">{s.principalName}</span> ·
+                        Contact: {s.email || s.phone}
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">
+                      Active
+                    </span>
+                  </div>
+                ))}
+                {!data.schools?.length && (
+                  <div className="py-12 text-center text-slate-500 text-xs">
+                    No school partners onboarded yet. B2B portal is ready at /school.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: REVIEWS MODERATION */}
+          {activeTab === "reviews" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                    <span>✍️</span> Student & Parent Voice
+                  </div>
+                  <h4 className="mt-2 text-xl font-black text-white font-heading">
+                    Review Moderation Vault
+                  </h4>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    User submissions are draft/pending by default. Approved reviews appear publicly on /reviews.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={loadData}
+                    className="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:brightness-110 text-white shadow-md shadow-indigo-500/25 transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <span>🔄</span> Update & Refresh Reviews
+                  </button>
+                  <Link
+                    href="/reviews"
+                    target="_blank"
+                    className="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800/90 text-cyan-300 border border-slate-700 hover:bg-slate-700 transition-all flex items-center gap-1.5"
+                  >
+                    <span>👁️</span> View Live /reviews
+                  </Link>
+                </div>
+              </div>
+
+              {/* Status KPI Counters */}
+              {(() => {
+                const allRevs = data.reviews || [];
+                const pendingCount = allRevs.filter((r) => r.status === "pending").length;
+                const approvedCount = allRevs.filter((r) => r.status === "approved").length;
+                const rejectedCount = allRevs.filter((r) => r.status === "rejected").length;
+
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3.5 rounded-xl bg-[#090d18] border border-slate-800">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Total Submissions</p>
+                      <p className="text-xl font-black text-white font-heading mt-0.5">{allRevs.length}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-800/40">
+                      <p className="text-[10px] font-bold text-amber-400 uppercase">Pending Approval</p>
+                      <p className="text-xl font-black text-amber-400 font-heading mt-0.5">{pendingCount}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40">
+                      <p className="text-[10px] font-bold text-emerald-400 uppercase">Approved & Live</p>
+                      <p className="text-xl font-black text-emerald-400 font-heading mt-0.5">{approvedCount}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Rejected / Hidden</p>
+                      <p className="text-xl font-black text-slate-400 font-heading mt-0.5">{rejectedCount}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Filters & Search */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+                <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-bold">
+                  {(["pending", "approved", "rejected", "all"] as const).map((st) => (
+                    <button
+                      key={st}
+                      onClick={() => setReviewFilter(st)}
+                      className={`px-3 py-1.5 rounded-xl capitalize transition-all cursor-pointer ${
+                        reviewFilter === st
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-800/80 text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {st === "all" ? "All Submissions" : `${st} Reviews`}
+                    </button>
+                  ))}
+                </div>
+
+                <input
+                  type="text"
+                  placeholder="Search reviewer or city…"
+                  value={reviewSearch}
+                  onChange={(e) => setReviewSearch(e.target.value)}
+                  className="rounded-xl border border-slate-800 bg-[#090d18] px-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 sm:w-64"
+                />
+              </div>
+
+              {/* Review Cards List */}
+              {(() => {
+                const list = (data.reviews || []).filter((r) => {
+                  if (reviewFilter !== "all" && r.status !== reviewFilter) return false;
+                  if (reviewSearch) {
+                    const q = reviewSearch.toLowerCase();
+                    return (
+                      r.name.toLowerCase().includes(q) ||
+                      r.city.toLowerCase().includes(q) ||
+                      r.comment.toLowerCase().includes(q)
+                    );
+                  }
+                  return true;
+                });
+
+                if (list.length === 0) {
+                  return (
+                    <div className="py-12 text-center text-slate-500 text-xs">
+                      No reviews found matching the current filter ({reviewFilter}).
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-3">
+                    {list.map((r) => (
+                      <div
+                        key={r.id}
+                        className={`p-4 rounded-2xl border transition-all ${
+                          r.status === "pending"
+                            ? "bg-[#101728] border-amber-500/40 shadow-md"
+                            : r.status === "approved"
+                            ? "bg-[#090d18] border-slate-800 hover:border-emerald-500/40"
+                            : "bg-[#070a12] border-slate-900 opacity-60"
+                        }`}
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h5 className="font-bold text-white text-sm">{r.name}</h5>
+                              <span className="text-xs text-cyan-400 font-semibold">📍 {r.city}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
+                                {r.role}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex items-center gap-2 text-xs">
+                              <span className="text-amber-400">
+                                {"★".repeat(r.rating)}
+                                <span className="text-slate-600">{"★".repeat(5 - r.rating)}</span>
+                              </span>
+                              <span className="text-slate-500 font-mono text-[11px]">
+                                {new Date(r.createdAt).toLocaleString("en-IN")}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                                r.status === "pending"
+                                  ? "bg-amber-400/20 text-amber-300 border border-amber-400/40"
+                                  : r.status === "approved"
+                                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                                  : "bg-red-500/20 text-red-400 border border-red-500/40"
+                              }`}
+                            >
+                              {r.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Comment Body */}
+                        <p className="mt-3 text-xs text-slate-300 bg-[#070b14] p-3 rounded-xl border border-slate-800/80 leading-relaxed italic">
+                          &ldquo;{r.comment}&rdquo;
+                        </p>
+
+                        {/* Action Buttons */}
+                        <div className="mt-3.5 pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2 text-xs font-bold">
+                          {r.status !== "approved" ? (
+                            <button
+                              disabled={reviewActionLoading === r.id}
+                              onClick={() => handleReviewAction(r.id, "approve")}
+                              className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-1"
+                            >
+                              <span>✓</span> {reviewActionLoading === r.id ? "Updating…" : "Approve & Publish Live"}
+                            </button>
+                          ) : (
+                            <button
+                              disabled={reviewActionLoading === r.id}
+                              onClick={() => handleReviewAction(r.id, "pending")}
+                              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition-all cursor-pointer disabled:opacity-50"
+                            >
+                              Move to Draft / Unpublish
+                            </button>
+                          )}
+
+                          {r.status !== "rejected" && (
+                            <button
+                              disabled={reviewActionLoading === r.id}
+                              onClick={() => handleReviewAction(r.id, "reject")}
+                              className="px-3 py-1.5 rounded-xl bg-amber-600/60 hover:bg-amber-600 text-white transition-all cursor-pointer disabled:opacity-50"
+                            >
+                              ✕ Reject
+                            </button>
+                          )}
+
+                          <button
+                            disabled={reviewActionLoading === r.id}
+                            onClick={() => {
+                              if (confirm(`Are you sure you want to permanently delete review from ${r.name}?`)) {
+                                handleReviewAction(r.id, "delete");
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/50 transition-all cursor-pointer disabled:opacity-50"
+                          >
+                            🗑 Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* ============================================================== */}
+      {/* STUDENT INSPECTION SLIDING DRAWER / MODAL */}
+      {/* ============================================================== */}
+      {inspectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="w-full max-w-lg rounded-3xl bg-[#0b101c] border border-indigo-500/30 p-6 shadow-2xl text-slate-200 relative">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black">
+                  {inspectedUser.name.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h4 className="text-base font-black text-white font-heading">
+                    {inspectedUser.name}
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Class {inspectedUser.classGrade} · Phone: {inspectedUser.phone}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setInspectedUser(null)}
+                className="h-8 w-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-[#090d18] border border-slate-800">
+                  <p className="text-[10px] text-slate-500 font-bold uppercase">Referral Code</p>
+                  <p className="text-sm font-mono font-black text-cyan-400 mt-0.5">
+                    {inspectedUser.referralCode}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-[#090d18] border border-slate-800">
+                  <p className="text-[10px] text-slate-500 font-bold uppercase">Wallet Balance</p>
+                  <p className="text-sm font-black text-emerald-400 mt-0.5">
+                    ₹{inspectedUser.walletBalance}
+                  </p>
+                </div>
+              </div>
+
+              {/* Assessment Progress */}
+              {(() => {
+                const userAssess = data.assessments?.find(
+                  (a) => a.userId === inspectedUser.id
+                );
+                return (
+                  <div className="p-4 rounded-xl bg-[#090d18] border border-slate-800 space-y-2">
+                    <p className="text-[10px] text-slate-500 font-bold uppercase">
+                      Assessment & Stream Lab Status
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-white">
+                        {userAssess
+                          ? userAssess.status === "completed"
+                            ? "Completed 100/100 Questions"
+                            : `In Progress (${userAssess.currentIndex}/100)`
+                          : "Not Started"}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          userAssess?.status === "completed"
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : "bg-amber-500/20 text-amber-400"
+                        }`}
+                      >
+                        {userAssess?.status || "unattempted"}
+                      </span>
+                    </div>
+
+                    {userAssess?.report && (
+                      <div className="mt-3 pt-3 border-t border-slate-800/80 space-y-1.5">
+                        {userAssess.report.topStreams && userAssess.report.topStreams.length > 0 && (
+                          <p className="text-[11px] font-bold text-cyan-400">
+                            Recommended Streams:{" "}
+                            <span className="text-white">{userAssess.report.topStreams.join(", ")}</span>
+                          </p>
+                        )}
+                        {userAssess.report.topCareers && userAssess.report.topCareers.length > 0 && (
+                          <p className="text-[11px] font-bold text-purple-400">
+                            Recommended Careers:{" "}
+                            <span className="text-white">{userAssess.report.topCareers.join(", ")}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <div className="p-3 rounded-xl bg-[#090d18] border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                <p>
+                  <b>User ID:</b> <span className="font-mono">{inspectedUser.id}</span>
+                </p>
+                <p>
+                  <b>Device ID:</b>{" "}
+                  <span className="font-mono">{inspectedUser.deviceId || "Web Browser"}</span>
+                </p>
+                <p>
+                  <b>Registered At:</b> {new Date(inspectedUser.createdAt).toLocaleString()}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={() => setInspectedUser(null)}
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer"
+              >
+                Close Drawer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dynamic UPI Payment QR Modal */}
+      {qrModalPayout && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-in fade-in">
+          <div className="w-full max-w-sm rounded-3xl bg-[#0b101c] border border-cyan-500/40 p-6 shadow-2xl text-center relative">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <span className="text-xs font-black uppercase text-cyan-400 font-heading">
+                Instant UPI Settlement
+              </span>
+              <button
+                onClick={() => setQrModalPayout(null)}
+                className="h-7 w-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col items-center">
+              <div className="p-3 bg-white rounded-2xl shadow-xl">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+                    `upi://pay?pa=${qrModalPayout.upiId}&pn=Brainorax&am=${qrModalPayout.amount}&cu=INR&tn=Brainorax_Payout_${qrModalPayout.id.slice(0, 6)}`
+                  )}`}
+                  alt="UPI QR Code"
+                  className="w-48 h-48 rounded-lg"
+                />
+              </div>
+
+              <p className="mt-3 text-lg font-black text-white font-heading">
+                ₹{qrModalPayout.amount}
+              </p>
+              <p className="text-xs text-cyan-300 font-mono font-bold mt-0.5">
+                {qrModalPayout.upiId}
+              </p>
+              <p className="mt-2 text-[11px] text-slate-400 max-w-xs leading-relaxed">
+                Scan this QR code using Google Pay, PhonePe, Paytm, or BHIM app on your phone to transfer ₹{qrModalPayout.amount} directly to the student.
+              </p>
+            </div>
+
+            <div className="mt-6 flex items-center justify-center gap-2">
+              <button
+                onClick={() => copyUpi(qrModalPayout.upiId, qrModalPayout.id)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+              >
+                {copiedId === qrModalPayout.id ? "✓ Copied!" : "📋 Copy UPI ID"}
+              </button>
+              <button
+                onClick={async () => {
+                  await markPayout(qrModalPayout.id, "paid");
+                  setQrModalPayout(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-600/30 hover:brightness-110 cursor-pointer"
+              >
+                Mark Paid ✓
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

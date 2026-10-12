@@ -1,0 +1,414 @@
+import type {
+  Assessment,
+  CareerRec,
+  CareerReport,
+  NamedScore,
+  Question,
+  Track,
+} from "./types";
+
+const CAREERS: Array<{
+  title: string;
+  titleHi: string;
+  cluster: string;
+  keys: Record<string, number>;
+  reason: string;
+  reasonHi: string;
+  subjects: string[];
+  subjectsHi: string[];
+  learn: string[];
+  learnHi: string[];
+  jobs: string[];
+  jobsHi: string[];
+  roadmap: string[];
+  roadmapHi: string[];
+  tracks: Track[];
+}> = [
+  {
+    title: "PCM / Engineering & Tech",
+    titleHi: "पीसीएम / इंजीनियरिंग व टेक",
+    cluster: "Science",
+    keys: { logical: 1.2, numerical: 1.2, investigative: 1.1, realistic: 0.7 },
+    reason: "Logic + numbers + curiosity — Class 11 PCM a natural next step.",
+    reasonHi: "लॉजिक, नंबर और जिज्ञासा — ग्यारहवीं PCM नेचुरल नेक्स्ट स्टेप।",
+    subjects: ["Physics", "Chemistry", "Maths", "Optional CS / Electronics"],
+    subjectsHi: ["भौतिकी", "रसायन", "गणित", "वैकल्पिक CS"],
+    learn: ["Mechanics & electricity", "Calculus basics", "Intro coding", "Lab measurement"],
+    learnHi: ["मैकेनिक्स व बिजली", "कैलकुलस बेसिक्स", "कोडिंग परिचय", "लैब माप"],
+    jobs: ["Software / AI engineer", "Mechanical / Civil engineer", "Data analyst", "Product designer"],
+    jobsHi: ["सॉफ्टवेयर / एआई इंजीनियर", "मैकेनिकल / सिविल", "डेटा एनालिस्ट", "प्रोडक्ट डिज़ाइनर"],
+    roadmap: [
+      "Next 30 days: 4 NCERT chapters + 1 coding hour/week.",
+      "90 days: Olympiad-style problem set + small Arduino / Python project.",
+      "This year: Shortlist JEE / state CET vs skill diploma — talk to 1 engineer.",
+    ],
+    roadmapHi: [
+      "30 दिन: 4 NCERT चैप्टर + हफ्ते में 1 घंटा कोड।",
+      "90 दिन: प्रॉब्लम सेट + छोटा पायथन/आर्डुइनो प्रोजेक्ट।",
+      "इस साल: JEE / CET vs डिप्लोमा शॉर्टलिस्ट।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "PCB / Medicine & Life Sciences",
+    titleHi: "पीसीबी / मेडिसिन व लाइफ साइंस",
+    cluster: "Healthcare",
+    keys: { investigative: 1.2, social: 1.1, grit: 1, numerical: 0.6 },
+    reason: "Care for people plus disciplined study maps to PCB / healthcare.",
+    reasonHi: "देखभाल और अनुशासन पीसीबी / हेल्थकेयर से जुड़ता है।",
+    subjects: ["Physics", "Chemistry", "Biology", "Optional Psychology"],
+    subjectsHi: ["भौतिकी", "रसायन", "जीवविज्ञान", "मनोविज्ञान"],
+    learn: ["Human physiology", "Lab diagrams", "NEET-style MCQs", "First-aid basics"],
+    learnHi: ["शरीर क्रिया", "लैब डायग्राम", "NEET MCQ", "फर्स्ट-एड"],
+    jobs: ["Doctor", "Nurse / Allied health", "Biotech researcher", "Public health officer"],
+    jobsHi: ["डॉक्टर", "नर्स / एलाइड हेल्थ", "बायोटेक रिसर्चर", "पब्लिक हेल्थ"],
+    roadmap: [
+      "30 days: Daily bio diagram + 20 NEET warmup questions.",
+      "90 days: Volunteer / hospital visit + chemistry numericals.",
+      "This year: NEET vs B.Sc Biotech vs nursing — 1 counsellor chat.",
+    ],
+    roadmapHi: [
+      "30 दिन: रोज़ बायो डायग्राम + 20 NEET सवाल।",
+      "90 दिन: हॉस्पिटल विज़िट + केमिस्ट्री न्यूमेरिकल्स।",
+      "इस साल: NEET vs बायोटेक vs नर्सिंग।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "Commerce / CA & Finance",
+    titleHi: "कॉमर्स / सीए व फाइनेंस",
+    cluster: "Commerce",
+    keys: { numerical: 1.3, conventional: 1.3, grit: 0.8, enterprising: 0.5 },
+    reason: "Numbers, structure and consistency are your superpowers.",
+    reasonHi: "संख्या, संरचना और स्थिरता आपकी ताकत हैं।",
+    subjects: ["Accountancy", "Business Studies", "Economics", "Maths / Applied Maths"],
+    subjectsHi: ["अकाउंटेंसी", "बिज़नेस स्टडीज़", "अर्थशास्त्र", "गणित"],
+    learn: ["Journal & ledger", "GST basics", "Excel / Sheets", "Market news 10 min/day"],
+    learnHi: ["जर्नल-लेजर", "GST बेसिक्स", "एक्सेल", "रोज़ बाज़ार न्यूज़"],
+    jobs: ["Chartered Accountant", "Financial analyst", "Banker", "Startup CFO track"],
+    jobsHi: ["सीए", "फाइनेंस एनालिस्ट", "बैंकर", "स्टार्टअप CFO ट्रैक"],
+    roadmap: [
+      "30 days: Class 11 accounts chapter 1-2 + personal expense sheet.",
+      "90 days: CA Foundation awareness + 1 business case.",
+      "This year: Commerce vs diploma in banking — pick with a CA intern chat.",
+    ],
+    roadmapHi: [
+      "30 दिन: अकाउंट्स चैप्टर + अपना खर्च शीट।",
+      "90 दिन: CA फाउंडेशन जागरूकता।",
+      "इस साल: कॉमर्स vs बैंकिंग डिप्लोमा।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "Humanities / Public Service",
+    titleHi: "ह्यूमैनिटीज़ / पब्लिक सर्विस",
+    cluster: "Arts",
+    keys: { social: 1.1, linguistic: 1.1, grit: 1, enterprising: 0.7 },
+    reason: "People, ideas and argument — strong humanities / UPSC signal.",
+    reasonHi: "लोग, विचार और बहस — ह्यूमैनिटीज़ / UPSC संकेत।",
+    subjects: ["History / Pol Science", "Economics", "Languages", "Optional Psychology / Legal studies"],
+    subjectsHi: ["इतिहास / राजनीति", "अर्थशास्त्र", "भाषाएँ", "मनोविज्ञान / लीगल"],
+    learn: ["Daily editorial", "Debate club", "Map work", "Answer-writing 150 words"],
+    learnHi: ["रोज़ संपादकीय", "डिबेट क्लब", "मैप वर्क", "150 शब्द उत्तर"],
+    jobs: ["IAS / public policy", "Lawyer", "Journalist", "Teacher / researcher"],
+    jobsHi: ["IAS / पॉलिसी", "वकील", "पत्रकार", "शिक्षक / रिसर्चर"],
+    roadmap: [
+      "30 days: 8 editorials + 1 speech.",
+      "90 days: Join debate / MUN + NCERT polity overview.",
+      "This year: CUET humanities vs CLAT awareness.",
+    ],
+    roadmapHi: [
+      "30 दिन: 8 संपादकीय + 1 स्पीच।",
+      "90 दिन: डिबेट/MUN + पॉलिटी।",
+      "इस साल: CUET vs CLAT जागरूकता।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "Design / Creative Media",
+    titleHi: "डिज़ाइन / क्रिएटिव मीडिया",
+    cluster: "Creative",
+    keys: { artistic: 1.5, linguistic: 0.8, enterprising: 0.6 },
+    reason: "Visual thinking plus communication fits design and media.",
+    reasonHi: "विज़ुअल सोच और कम्यूनिकेशन डिज़ाइन-मीडिया से फिट।",
+    subjects: ["Fine arts / Applied arts", "English", "Optional CS / Entrepreneurship"],
+    subjectsHi: ["ललित / एप्लाइड आर्ट्स", "अंग्रेज़ी", "CS / एंटरप्रेन्योरशिप"],
+    learn: ["Sketch daily", "Figma / Canva", "Photo composition", "Storyboarding"],
+    learnHi: ["रोज़ स्केच", "Figma / Canva", "फोटो कंपोज़िशन", "स्टोरीबोर्ड"],
+    jobs: ["UI/UX designer", "Animator", "Content creator", "Creative director"],
+    jobsHi: ["UI/UX डिज़ाइनर", "एनिमेटर", "कंटेंट क्रिएटर", "क्रिएटिव डायरेक्टर"],
+    roadmap: [
+      "30 days: 15 sketches + 3 posters for school events.",
+      "90 days: Mini portfolio (6 pieces) + NID/NIFT awareness.",
+      "This year: Design entrance vs media diploma.",
+    ],
+    roadmapHi: [
+      "30 दिन: 15 स्केच + 3 पोस्टर।",
+      "90 दिन: मिनी पोर्टफोलियो + NID/NIFT।",
+      "इस साल: डिज़ाइन एंट्रेंस vs मीडिया डिप्लोमा।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "Diploma / Skilled Technician",
+    titleHi: "डिप्लोमा / स्किल्ड टेक्नीशियन",
+    cluster: "Diploma",
+    keys: { realistic: 1.4, numerical: 0.8, conventional: 0.6, grit: 0.8 },
+    reason: "Hands-on building is a valid, high-employment path — not a backup.",
+    reasonHi: "हाथों से बनाना वैध हाई-एम्प्लॉयमेंट रास्ता है — बैकअप नहीं।",
+    subjects: ["Polytechnic streams", "ITI trades", "Applied maths", "Workshop practice"],
+    subjectsHi: ["पॉलीटेक्निक", "ITI ट्रेड", "एप्लाइड मैथ्स", "वर्कशॉप"],
+    learn: ["Tools safety", "Basic CAD", "Electrical / mechanical shop", "Internship log"],
+    learnHi: ["टूल्स सेफ्टी", "बेसिक CAD", "इलेक्ट्रिकल/मैकेनिकल शॉप", "इंटर्नशिप लॉग"],
+    jobs: ["Technician / supervisor", "CNC operator", "Site engineer track", "Own service business"],
+    jobsHi: ["टेक्नीशियन / सुपरवाइज़र", "CNC ऑपरेटर", "साइट इंजीनियर ट्रैक", "खुद की सर्विस"],
+    roadmap: [
+      "30 days: Visit 1 ITI / polytechnic open day.",
+      "90 days: One skill certificate (electrical / welding / Fitter intro).",
+      "This year: Diploma vs 11th PCM — decide with a working technician.",
+    ],
+    roadmapHi: [
+      "30 दिन: एक ITI/पॉलीटेक्निक विज़िट।",
+      "90 दिन: एक स्किल सर्टिफिकेट।",
+      "इस साल: डिप्लोमा vs 11वीं PCM।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+  {
+    title: "Software / AI Builder",
+    titleHi: "सॉफ्टवेयर / एआई बिल्डर",
+    cluster: "Technology",
+    keys: { logical: 1.2, investigative: 1.3, numerical: 1, conventional: 0.3 },
+    reason: "Pattern-finding and code curiosity is already high.",
+    reasonHi: "पैटर्न और कोड जिज्ञासा पहले से ऊँची है।",
+    subjects: ["PCM or PCB + CS", "Python", "Maths", "English"],
+    subjectsHi: ["PCM/PCB + CS", "पायथन", "गणित", "अंग्रेज़ी"],
+    learn: ["Python basics", "Git", "One web app", "SQL intro"],
+    learnHi: ["पायथन बेसिक्स", "Git", "एक वेब ऐप", "SQL"],
+    jobs: ["Software engineer", "Data scientist", "AI product builder", "SRE"],
+    jobsHi: ["सॉफ्टवेयर इंजीनियर", "डेटा साइंटिस्ट", "एआई बिल्डर", "SRE"],
+    roadmap: [
+      "30 days: 15 Python hours.",
+      "90 days: Ship a tiny app (attendance / quiz).",
+      "This year: JEE CS vs BCA vs bootcamp — 1 intern coffee chat.",
+    ],
+    roadmapHi: [
+      "30 दिन: 15 घंटे पायथन।",
+      "90 दिन: छोटा ऐप शिप करो।",
+      "इस साल: JEE CS vs BCA vs बूटकैम्प।",
+    ],
+    tracks: ["senior"],
+  },
+  {
+    title: "Entrepreneur / Business Owner",
+    titleHi: "एंटरप्रेन्योर / बिज़नेस",
+    cluster: "Business",
+    keys: { enterprising: 1.5, grit: 1.1, social: 0.6 },
+    reason: "Ownership energy is high — commerce + skill beats only theory.",
+    reasonHi: "मालिकाना ऊर्जा ऊँची है — कॉमर्स + स्किल थ्योरी से बेहतर।",
+    subjects: ["Business studies", "Economics", "Accounts", "Optional entrepreneurship"],
+    subjectsHi: ["बिज़नेस स्टडीज़", "अर्थशास्त्र", "अकाउंट्स", "एंटरप्रेन्योरशिप"],
+    learn: ["Customer interviews", "Pricing", "Simple P&L", "Instagram shop ops"],
+    learnHi: ["कस्टमर बात", "प्राइसिंग", "सरल P&L", "इंस्टा शॉप"],
+    jobs: ["Founder", "Family business lead", "Sales lead", "Product manager"],
+    jobsHi: ["फाउंडर", "पारिवारिक बिज़नेस", "सेल्स लीड", "प्रोडक्ट मैनेजर"],
+    roadmap: [
+      "30 days: Sell one thing to 10 people.",
+      "90 days: Track profit in a notebook.",
+      "This year: Commerce 11th vs skill + side hustle.",
+    ],
+    roadmapHi: [
+      "30 दिन: 10 लोगों को एक चीज़ बेचो।",
+      "90 दिन: नोटबुक में प्रॉफिट।",
+      "इस साल: 11वीं कॉमर्स vs स्किल+हसल।",
+    ],
+    tracks: ["junior", "senior"],
+  },
+];
+
+function clamp(n: number) {
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function band(value: number): NamedScore["band"] {
+  if (value >= 80) return "high";
+  if (value >= 62) return "dominant";
+  if (value >= 45) return "less";
+  return "attention";
+}
+
+function named(
+  key: string,
+  label: string,
+  labelHi: string,
+  value: number
+): NamedScore {
+  return { key, label, labelHi, value: clamp(value), band: band(value) };
+}
+
+export function computeReport(
+  assessment: Assessment,
+  questions: Question[]
+): CareerReport {
+  const totals: Record<string, number> = {};
+  const counts: Record<string, number> = {};
+
+  for (const qid of assessment.questionIds) {
+    const q = questions.find((x) => x.id === qid);
+    const oid = assessment.answers[qid];
+    if (!q || !oid) continue;
+    const opt = q.options.find((o) => o.id === oid);
+    if (!opt) continue;
+    for (const [k, v] of Object.entries(opt.scores)) {
+      totals[k] = (totals[k] || 0) + v;
+      counts[k] = (counts[k] || 0) + 1;
+    }
+  }
+
+  const avg = (k: string, fallback = 55) =>
+    counts[k] ? clamp((totals[k] / (counts[k] * 4)) * 100) : fallback;
+
+  const mindsetScore = clamp(
+    avg("growth") * 0.45 + avg("grit") * 0.35 + avg("curiosity") * 0.2
+  );
+  const aptitudeScore = clamp(
+    avg("logical") * 0.4 + avg("numerical") * 0.35 + avg("linguistic") * 0.25
+  );
+
+  const interestScores = {
+    realistic: avg("realistic"),
+    investigative: avg("investigative"),
+    artistic: avg("artistic"),
+    social: avg("social"),
+    enterprising: avg("enterprising"),
+    conventional: avg("conventional"),
+  };
+
+  const personalityScores = {
+    growth: avg("growth"),
+    grit: avg("grit"),
+    curiosity: avg("curiosity"),
+    leadership: avg("enterprising"),
+  };
+
+  const miScores: NamedScore[] = [
+    named("naturalist", "Naturalist", "नेचुरलिस्ट", avg("realistic") * 0.6 + avg("curiosity") * 0.4),
+    named("logical", "Logical-Mathematical", "लॉजिकल-मैथ्स", avg("logical") * 0.55 + avg("numerical") * 0.45),
+    named("musical", "Musical", "म्यूज़िकल", avg("artistic") * 0.7 + 28),
+    named("linguistic", "Linguistic", "भाषा", avg("linguistic") * 0.7 + avg("social") * 0.3),
+    named("interpersonal", "Interpersonal", "इंटरपर्सनल", avg("social")),
+    named("bodily", "Bodily-Kinesthetic", "शारीरिक", avg("realistic") * 0.8 + 15),
+    named("spatial", "Spatial-Visual", "स्थानिक-विज़ुअल", avg("artistic") * 0.55 + avg("logical") * 0.25),
+    named("intrapersonal", "Intrapersonal", "इंट्रापर्सनल", avg("growth") * 0.5 + avg("grit") * 0.5),
+  ];
+
+  const learningStyle: NamedScore[] = [
+    named("visual", "Visual Learner (V)", "विज़ुअल लर्नर", avg("artistic") * 0.5 + avg("logical") * 0.2 + 20),
+    named("auditory", "Auditory Learner (A)", "ऑडिटरी लर्नर", avg("linguistic") * 0.6 + avg("social") * 0.3),
+    named("kinesthetic", "Kinesthetic Learner (K)", "काइनेस्थेटिक", avg("realistic") * 0.7 + avg("grit") * 0.2),
+  ];
+
+  const streamScores: NamedScore[] = [
+    named(
+      "science",
+      "Science",
+      "साइंस",
+      avg("investigative") * 0.35 + avg("logical") * 0.3 + avg("numerical") * 0.25 + avg("grit") * 0.1
+    ),
+    named(
+      "commerce",
+      "Commerce",
+      "कॉमर्स",
+      avg("conventional") * 0.4 + avg("numerical") * 0.35 + avg("enterprising") * 0.25
+    ),
+    named(
+      "arts",
+      "Arts",
+      "आर्ट्स",
+      avg("artistic") * 0.35 + avg("linguistic") * 0.3 + avg("social") * 0.25 + avg("curiosity") * 0.1
+    ),
+    named(
+      "diploma",
+      "Diploma",
+      "डिप्लोमा",
+      avg("realistic") * 0.45 + avg("grit") * 0.25 + avg("numerical") * 0.15 + avg("conventional") * 0.15
+    ),
+  ];
+
+  const track = assessment.track || "junior";
+  const ranked: CareerRec[] = CAREERS.filter((c) => c.tracks.includes(track))
+    .map((c) => {
+      let weightedSum = 0;
+      let weightTotal = 0;
+      for (const [k, w] of Object.entries(c.keys)) {
+        weightedSum += avg(k) * w;
+        weightTotal += w;
+      }
+      const match = weightTotal > 0 ? clamp(weightedSum / weightTotal) : 55;
+      return {
+        title: c.title,
+        titleHi: c.titleHi,
+        cluster: c.cluster,
+        match,
+        reason: c.reason,
+        reasonHi: c.reasonHi,
+        subjects: c.subjects,
+        subjectsHi: c.subjectsHi,
+        learn: c.learn,
+        learnHi: c.learnHi,
+        jobs: c.jobs,
+        jobsHi: c.jobsHi,
+        roadmap: c.roadmap,
+        roadmapHi: c.roadmapHi,
+      };
+    })
+    .sort((a, b) => b.match - a.match || a.title.localeCompare(b.title))
+    .slice(0, 3);
+
+  const strengths: string[] = [];
+  const strengthsHi: string[] = [];
+  if (mindsetScore >= 70) {
+    strengths.push("Growth mindset — bounce back and keep learning.");
+    strengthsHi.push("ग्रोथ माइंडसेट — सीखते रहना आपकी आदत है।");
+  }
+  if (aptitudeScore >= 70) {
+    strengths.push("Strong aptitude for structured problem solving.");
+    strengthsHi.push("संरचित समस्या-समाधान में मजबूत एप्टीट्यूड।");
+  }
+  const topMi = [...miScores].sort((a, b) => b.value - a.value)[0];
+  if (topMi) {
+    strengths.push(`Highest intelligence signal: ${topMi.label}.`);
+    strengthsHi.push(`सबसे ऊँचा इंटेलिजेंस संकेत: ${topMi.labelHi}।`);
+  }
+  const topStream = [...streamScores].sort((a, b) => b.value - a.value)[0];
+  if (topStream) {
+    strengths.push(`Stream lean: ${topStream.label}.`);
+    strengthsHi.push(`स्ट्रीम झुकाव: ${topStream.labelHi}।`);
+  }
+
+  const junior = track === "junior";
+  return {
+    mindsetScore,
+    aptitudeScore,
+    interestScores,
+    personalityScores,
+    miScores,
+    learningStyle,
+    streamScores,
+    topCareers: ranked,
+    roadmap: ranked[0]?.roadmap || [],
+    roadmapHi: ranked[0]?.roadmapHi || [],
+    summary: junior
+      ? `Class 9-10 snapshot: Mindset ${mindsetScore}/100, Aptitude ${aptitudeScore}/100. Best-fit stream lean is ${topStream?.label}. Top 3 paths below are guidance for Class 11 subject choice — not a final decision.`
+      : `Class 11-12 snapshot: Mindset ${mindsetScore}/100, Aptitude ${aptitudeScore}/100. Strongest cluster ${ranked[0]?.cluster}. This map guides graduation-to-job options — not a final verdict. University matches come later when partners join Brainorax.`,
+    summaryHi: junior
+      ? `कक्षा 9-10 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। स्ट्रीम झुकाव ${topStream?.labelHi}। यह ग्यारहवीं सब्जेक्ट गाइड है, अंतिम फैसला नहीं।`
+      : `कक्षा 11-12 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। क्लस्टर ${ranked[0]?.cluster}। यह मार्गदर्शन है, अंतिम फैसला नहीं।`,
+    strengths: strengths.slice(0, 4),
+    strengthsHi: strengthsHi.slice(0, 4),
+    disclaimer:
+      "This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. Full subject-to-job guide is a separate Rs 30 PDF (Festive 50% OFF, was Rs 60). University recommendations will be added when partner institutes join.",
+    disclaimerHi:
+      "यह केवल मार्गदर्शन है। Brainorax आपकी स्ट्रीम, कॉलेज या नौकरी लॉक नहीं करता। टॉप 3 सिफारिशें हैं। पूरा सब्जेक्ट-टू-जॉब गाइड अलग Rs 30 PDF है (फेस्टिव ऑफर, पहले Rs 60)।",
+  };
+}

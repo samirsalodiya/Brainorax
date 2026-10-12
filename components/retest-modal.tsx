@@ -1,0 +1,35 @@
+"use client";
+
+export function RetestModal({
+  open,
+  onView,
+  onRetest,
+}: {
+  open: boolean;
+  onView: () => void;
+  onRetest: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-zinc-900">
+        <p className="text-xs font-bold uppercase tracking-widest text-violet-500">Already completed</p>
+        <h2 className="mt-2 text-2xl font-extrabold">You are already test de diya hai</h2>
+        <p className="mt-2 text-sm text-violet-900/70 dark:text-zinc-300">
+          Result ready hai. Wapas naya 100-question test dena ho to Rs 39 (was Rs 139) pay karo, ya apna report dekho.
+        </p>
+        <div className="mt-5 grid gap-2">
+          <button onClick={onView} className="btn-primary py-3">
+            Apna result dekho
+          </button>
+          <button
+            onClick={onRetest}
+            className="rounded-full border border-violet-200 bg-white py-3 font-bold text-violet-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+          >
+            Wapas test ke liye pay kijiye · Rs 39
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
