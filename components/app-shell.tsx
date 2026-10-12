@@ -77,7 +77,7 @@ export function AppShell({
               onClick={logout}
               className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
-              <span className="hidden sm:inline">{name ? `${name.split(" ")[0]} · ` : ""}</span>
+              <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span>
               {t("nav_logout")}
             </button>
           </div>

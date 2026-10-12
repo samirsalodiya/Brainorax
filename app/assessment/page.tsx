@@ -913,10 +913,10 @@ function AssessmentInner() {
           <div className="mb-2.5 sm:mb-3.5 flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-                {trackLabel} · SECTION {q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"} · {sectionTitle}
+                <span translate="no" className="notranslate">{trackLabel}</span> · SECTION {q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"} · {sectionTitle}
               </p>
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white mt-0.5">
-                {answered}/100 {t("q_completed")}
+                <span translate="no" className="notranslate">{answered}/100 </span>{t("q_completed")}
               </h1>
             </div>
           </div>
@@ -951,7 +951,7 @@ function AssessmentInner() {
             {/* Question Bar: Counter, Free Trial Badge, and Synchronized Language Selector */}
             <div className="flex flex-wrap gap-2 justify-between items-center px-1 sm:px-2 md:px-4 mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
+                <span translate="no" className="notranslate text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
                   QUESTION {idx + 1} OF 100
                 </span>
                 {idx < 10 && !assessment.paymentId ? (
@@ -1073,7 +1073,8 @@ function AssessmentInner() {
 
                         <div className="flex items-center gap-2.5 sm:gap-3 w-full relative z-10">
                           <span
-                            className={`text-sm sm:text-base md:text-lg font-black shrink-0 ${
+                            translate="no"
+                            className={`notranslate text-sm sm:text-base md:text-lg font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
                             style={{ fontFamily: "Arial, Helvetica, sans-serif" }}

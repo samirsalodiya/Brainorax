@@ -7,12 +7,13 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
   const { lang, setLang } = useLanguage();
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block notranslate" translate="no">
       <select
+        translate="no"
         value={lang}
         onChange={(e) => setLang(e.target.value as LanguageCode)}
         aria-label="Select Language"
-        className={`glass-pill font-extrabold rounded-full border border-indigo-200/60 dark:border-indigo-500/40 text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-cyan-400 transition-all cursor-pointer shadow-sm outline-none bg-white/90 dark:bg-slate-900/95 ${
+        className={`notranslate glass-pill font-extrabold rounded-full border border-indigo-200/60 dark:border-indigo-500/40 text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-cyan-400 transition-all cursor-pointer shadow-sm outline-none bg-white/90 dark:bg-slate-900/95 ${
           compact ? "px-2 py-1 text-[11px] min-w-[72px]" : "px-3 py-1.5 text-xs"
         }`}
       >
@@ -20,7 +21,8 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
           <option
             key={l.code}
             value={l.code}
-            className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+            translate="no"
+            className="notranslate bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
           >
             {compact ? `${l.flag} ${l.code === "hinglish" ? "HINGLISH" : l.code.slice(0, 2).toUpperCase()}` : `${l.flag} ${l.nativeName}`}
           </option>

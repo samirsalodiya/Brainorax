@@ -35,7 +35,8 @@ export function Logo({
   return (
     <Link
       href="/"
-      className={`relative inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-2xl no-underline group focus:outline-none transition-all duration-300 hover:scale-[1.02] shrink-0 ${className}`}
+      translate="no"
+      className={`notranslate relative inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-2xl no-underline group focus:outline-none transition-all duration-300 hover:scale-[1.02] shrink-0 ${className}`}
       aria-label="Brainorax - Discover Your Potential"
       style={{
         backdropFilter: "blur(12px)",
@@ -217,13 +218,15 @@ export function Logo({
         <div className="flex flex-col justify-center leading-none select-none">
           {/* Main Title: BrainOrax */}
           <div
-            className={`font-heading font-black tracking-[-0.03em] flex items-baseline leading-none ${titleSize}`}
+            translate="no"
+            className={`notranslate font-heading font-black tracking-[-0.03em] flex items-baseline leading-none ${titleSize}`}
           >
-            <span className="text-[#1E2B8A] dark:text-[#F8FAFC] transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)]">
+            <span translate="no" className="notranslate text-[#1E2B8A] dark:text-[#F8FAFC] transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)]">
               Brain
             </span>
             <span
-              className="bg-gradient-to-r from-[#2030A5] via-[#2563EB] to-[#4F46E5] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-[#A5B4FC] bg-clip-text text-transparent font-extrabold"
+              translate="no"
+              className="notranslate bg-gradient-to-r from-[#2030A5] via-[#2563EB] to-[#4F46E5] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-[#A5B4FC] bg-clip-text text-transparent font-extrabold"
               style={{
                 textShadow: "0 0 20px rgba(6,182,212,0.25)",
               }}
@@ -234,7 +237,8 @@ export function Logo({
 
           {/* Subtitle: Discover Your Potential */}
           <span
-            className={`font-sans font-extrabold tracking-[0.06em] mt-0.5 text-[#1E2B8A] dark:text-[#38BDF8] transition-colors drop-shadow-sm ${subSize} ${
+            translate="no"
+            className={`notranslate font-sans font-extrabold tracking-[0.06em] mt-0.5 text-[#1E2B8A] dark:text-[#38BDF8] transition-colors drop-shadow-sm ${subSize} ${
               hideSubtitleOnMobile ? "hidden sm:inline-block" : ""
             }`}
             style={{
