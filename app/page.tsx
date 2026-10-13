@@ -35,8 +35,11 @@ export default function Home() {
     <div className="flex min-h-screen flex-col aptora-grid">
       <SiteNav />
 
-      {/* Hero Header Section */}
-      <header className="mx-auto grid w-full max-w-6xl gap-6 px-4 pb-8 pt-4 md:grid-cols-2 md:items-center md:pt-6 lg:gap-8">
+      {/* Hero Carousel — Full Screen, Edge to Edge */}
+      <HeroCarousel />
+
+      {/* Hero Text Section — Below Carousel */}
+      <header className="mx-auto grid w-full max-w-6xl gap-6 px-4 pb-8 pt-8 md:grid-cols-2 md:items-center md:pt-10 lg:gap-8">
         <div>
           <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
             <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
@@ -126,11 +129,6 @@ export default function Home() {
           </div>
         </div>
       </header>
-
-      {/* Hero Carousel — Before/After Student Stories */}
-      <div className="w-full max-w-6xl mx-auto px-0 sm:px-4 pb-4">
-        <HeroCarousel />
-      </div>
 
       {/* 4 Simple Steps Section */}
       <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12">
