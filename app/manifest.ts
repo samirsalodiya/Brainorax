@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Brainorax",
     description:
       "AI-Powered Student Stream Selection & Career Guidance for Class 9-12 Students in India",
-    start_url: "/",
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     background_color: "#070b14",

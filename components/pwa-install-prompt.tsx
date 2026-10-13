@@ -8,16 +8,17 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+type WidgetState = "hidden" | "tab" | "expanded";
+
 export function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showWidget, setShowWidget] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [widgetState, setWidgetState] = useState<WidgetState>("hidden");
   const [isIos, setIsIos] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
 
   useEffect(() => {
-    // Already installed as app — don't show
+    // Already running as installed PWA — don't show
     const isStandaloneMode =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
@@ -27,30 +28,30 @@ export function PwaInstallPrompt() {
       return;
     }
 
-    // Don't show if dismissed within 24 hrs
-    const dismissedAt = localStorage.getItem("brainorax_pwa_dismissed");
-    if (dismissedAt) {
-      const diffHours = (Date.now() - parseInt(dismissedAt, 10)) / (1000 * 60 * 60);
-      if (diffHours < 24) return;
-    }
-
-    // Detect iOS
+    // Restore saved state (tab or hidden — never fully gone unless installed)
+    const savedState = localStorage.getItem("brainorax_pwa_state") as WidgetState | null;
+    // Default to "tab" after first dismiss, "expanded" on first visit
     const ua = window.navigator.userAgent.toLowerCase();
     const isIosDevice = /iphone|ipad|ipod/.test(ua);
     setIsIos(isIosDevice);
 
-    // Android / Chrome — capture install event
+    // Android/Chrome: capture install event
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setTimeout(() => setShowWidget(true), 3000);
+      setTimeout(() => {
+        // Show as tab if previously dismissed, else expanded
+        setWidgetState(savedState === "tab" ? "tab" : "expanded");
+      }, 2500);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
 
-    // iOS — show widget after 3 seconds on mobile
-    if (isIosDevice && !isStandaloneMode) {
-      setTimeout(() => setShowWidget(true), 3000);
+    // iOS: show after delay
+    if (isIosDevice) {
+      setTimeout(() => {
+        setWidgetState(savedState === "tab" ? "tab" : "expanded");
+      }, 3000);
     }
 
     return () => {
@@ -58,145 +59,296 @@ export function PwaInstallPrompt() {
     };
   }, []);
 
-  const handleInstallClick = async () => {
+  const handleInstall = async () => {
     if (isIos) {
       setShowIosGuide(true);
-      setExpanded(false);
       return;
     }
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     if (choice.outcome === "accepted") {
-      setShowWidget(false);
-      setExpanded(false);
+      // Mark as installed — widget fully hides
+      localStorage.setItem("brainorax_pwa_state", "installed");
+      setWidgetState("hidden");
     }
     setDeferredPrompt(null);
   };
 
-  const handleDismiss = () => {
-    setShowWidget(false);
-    setExpanded(false);
-    try {
-      localStorage.setItem("brainorax_pwa_dismissed", Date.now().toString());
-    } catch { /* ignore */ }
+  // X click → collapse to right-side tab (never fully disappear)
+  const handleCollapse = () => {
+    setWidgetState("tab");
+    localStorage.setItem("brainorax_pwa_state", "tab");
   };
 
-  if (isStandalone || !showWidget) return null;
+  // Tab click → expand back
+  const handleExpand = () => {
+    setWidgetState("expanded");
+  };
+
+  if (isStandalone || widgetState === "hidden") return null;
 
   return (
     <>
-      {/* ── Floating Widget ─────────────────────────────────── */}
-      <div className="fixed bottom-20 right-3 z-50 md:hidden flex flex-col items-end gap-2">
-
-        {/* Expanded Mini Card */}
-        {expanded && (
-          <div
-            className="glass rounded-2xl p-3 border border-indigo-500/40 shadow-2xl bg-white/95 dark:bg-[#0c1222]/95 backdrop-blur-2xl w-52 animate-in slide-in-from-bottom-2 fade-in duration-200"
-            style={{ animation: "slideUpFade 0.2s ease-out" }}
-          >
-            {/* Header row */}
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl overflow-hidden border border-indigo-400/40 shrink-0">
-                  <Image src="/icons/icon-192.png" alt="Brainorax" width={32} height={32} className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <p className="text-[11px] font-black text-slate-900 dark:text-white leading-none font-heading">Brainorax</p>
-                  <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-none mt-0.5">Free · 0 MB</p>
-                </div>
-              </div>
-              <button
-                onClick={handleDismiss}
-                className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[10px] cursor-pointer"
-                aria-label="Dismiss"
-              >✕</button>
-            </div>
-
-            <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed mb-2.5">
-              {isIos ? "Safari se Home Screen pe add karein — 1 tap access!" : "Phone par install karein — instant 1-tap access!"}
-            </p>
-
-            <button
-              onClick={handleInstallClick}
-              className="w-full btn-primary py-2 text-[11px] font-black flex items-center justify-center gap-1.5 cursor-pointer rounded-xl shadow-md"
-            >
-              <span>📲</span>
-              <span>{isIos ? "Add to Home Screen" : "Install App"}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Floating Icon Widget Button */}
+      {/* ── RIGHT-SIDE STICKY TAB (collapsed state) ─────── */}
+      {widgetState === "tab" && (
         <button
-          onClick={() => setExpanded((v) => !v)}
-          aria-label="Install Brainorax App"
-          className="relative w-14 h-14 rounded-2xl shadow-2xl overflow-hidden border-2 border-indigo-500/60 cursor-pointer transition-transform duration-200 active:scale-95"
+          onClick={handleExpand}
+          aria-label="Open Brainorax Install Widget"
+          className="fixed right-0 top-1/2 -translate-y-1/2 z-50 md:hidden flex flex-col items-center justify-center gap-1 cursor-pointer"
           style={{
-            background: "linear-gradient(135deg, #1e1b4b 0%, #0c4a6e 100%)",
-            boxShadow: "0 8px 32px -4px rgba(79,70,229,0.5)",
+            background: "linear-gradient(180deg, #4f46e5 0%, #0c4a6e 100%)",
+            borderRadius: "12px 0 0 12px",
+            padding: "10px 6px",
+            boxShadow: "-4px 4px 20px rgba(79,70,229,0.5)",
+            border: "1px solid rgba(99,102,241,0.6)",
+            borderRight: "none",
           }}
         >
-          {/* Pulsing ring */}
-          <span
-            className="absolute inset-0 rounded-2xl border-2 border-cyan-400/60 animate-ping"
-            style={{ animationDuration: "2s" }}
-          />
           {/* App icon */}
-          <Image
-            src="/icons/icon-192.png"
-            alt="Install Brainorax"
-            width={56}
-            height={56}
-            className="w-full h-full object-cover"
-          />
-          {/* Install badge */}
+          <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/20 shrink-0">
+            <Image
+              src="/icons/icon-192.png"
+              alt="Brainorax"
+              width={36}
+              height={36}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          {/* Vertical "Install" text */}
           <span
-            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 flex items-center justify-center"
-            style={{ fontSize: "9px", fontWeight: 900, color: "white", lineHeight: 1 }}
+            style={{
+              fontSize: "8px",
+              fontWeight: 900,
+              color: "white",
+              letterSpacing: "0.08em",
+              writingMode: "vertical-rl",
+              textOrientation: "mixed",
+              transform: "rotate(180deg)",
+              marginTop: "4px",
+              textTransform: "uppercase",
+              lineHeight: 1,
+            }}
           >
-            ↓
+            Install
+          </span>
+          {/* Arrow indicator */}
+          <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.7)", marginTop: "2px" }}>
+            ◀
           </span>
         </button>
-      </div>
+      )}
 
-      {/* iOS Safari Guide Modal */}
-      {showIosGuide && (
-        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end justify-center p-4 md:hidden">
-          <div className="w-full max-w-sm glass rounded-3xl p-6 bg-white dark:bg-slate-900 border border-indigo-500/40 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl overflow-hidden border border-indigo-300/40">
-                  <Image src="/icons/icon-192.png" alt="Brainorax" width={40} height={40} className="w-full h-full object-cover" />
+      {/* ── EXPANDED MINI CARD (expanded state) ─────────── */}
+      {widgetState === "expanded" && (
+        <div
+          className="fixed bottom-[4.5rem] right-2.5 z-50 md:hidden"
+          style={{ animation: "slideInRight 0.25s ease-out" }}
+        >
+          <div
+            className="rounded-2xl border border-indigo-500/50 shadow-2xl backdrop-blur-2xl overflow-hidden"
+            style={{
+              background: "rgba(10, 14, 30, 0.95)",
+              width: "220px",
+              boxShadow: "0 16px 48px -8px rgba(79,70,229,0.6)",
+            }}
+          >
+            {/* Header */}
+            <div
+              className="flex items-center justify-between px-3 pt-3 pb-2"
+              style={{ borderBottom: "1px solid rgba(99,102,241,0.25)" }}
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl overflow-hidden border border-indigo-400/40 shrink-0">
+                  <Image
+                    src="/icons/icon-192.png"
+                    alt="Brainorax"
+                    width={36}
+                    height={36}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white font-heading">
-                  iPhone par Install Karein
-                </h3>
+                <div>
+                  <p
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 900,
+                      color: "white",
+                      lineHeight: 1,
+                      fontFamily: "var(--font-heading, sans-serif)",
+                    }}
+                  >
+                    Brainorax
+                  </p>
+                  <p style={{ fontSize: "9px", color: "rgba(148,163,184,1)", marginTop: "2px" }}>
+                    Free App · 0 MB
+                  </p>
+                </div>
               </div>
+              {/* X → collapse to tab */}
               <button
-                onClick={() => setShowIosGuide(false)}
-                className="text-slate-400 hover:text-white text-sm cursor-pointer"
-              >✕</button>
+                onClick={handleCollapse}
+                aria-label="Minimize widget"
+                className="cursor-pointer"
+                style={{
+                  width: "20px",
+                  height: "20px",
+                  borderRadius: "50%",
+                  background: "rgba(99,102,241,0.2)",
+                  border: "1px solid rgba(99,102,241,0.4)",
+                  color: "rgba(148,163,184,1)",
+                  fontSize: "10px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  lineHeight: 1,
+                }}
+              >
+                ✕
+              </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-              <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                <p>Safari browser ke <strong>bottom mein Share ⎋</strong> button par tap karein</p>
+            {/* Body */}
+            <div className="px-3 py-2.5 space-y-2.5">
+              <p style={{ fontSize: "10px", color: "rgba(148,163,184,1)", lineHeight: 1.5 }}>
+                {isIos
+                  ? "Safari se Home Screen pe add karo — 1 tap access!"
+                  : "Phone par install karo — App jaisi feel, instant access!"}
+              </p>
+
+              {/* Features */}
+              <div className="space-y-1">
+                {[
+                  "✓ Login karo — Dashboard seedha khule",
+                  "✓ Offline bhi kaam kare",
+                  "✓ 0 MB storage use",
+                ].map((f) => (
+                  <p key={f} style={{ fontSize: "9.5px", color: "rgba(167,243,208,1)", fontWeight: 700 }}>
+                    {f}
+                  </p>
+                ))}
               </div>
-              <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                <p>Scroll karein aur <strong>&quot;Add to Home Screen&quot; ➕</strong> par tap karein</p>
+
+              {/* Install button */}
+              <button
+                onClick={handleInstall}
+                className="w-full cursor-pointer"
+                style={{
+                  background: "linear-gradient(135deg, #4f46e5, #06b6d4)",
+                  borderRadius: "10px",
+                  padding: "8px",
+                  fontSize: "11px",
+                  fontWeight: 900,
+                  color: "white",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  boxShadow: "0 4px 12px rgba(79,70,229,0.4)",
+                }}
+              >
+                <span>📲</span>
+                <span>{isIos ? "Add to Home Screen" : "Install App Free"}</span>
+              </button>
+
+              {/* Minimize hint */}
+              <p
+                style={{
+                  fontSize: "8.5px",
+                  color: "rgba(100,116,139,1)",
+                  textAlign: "center",
+                  lineHeight: 1.4,
+                }}
+              >
+                ✕ dabao — side tab ban jaata hai, kabhi nahi jaata
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── DESKTOP Install Widget (bottom-right, small) ── */}
+      {widgetState === "expanded" && (
+        <div
+          className="fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-3 rounded-2xl border border-indigo-500/40 shadow-2xl px-4 py-3 cursor-pointer"
+          style={{
+            background: "rgba(10, 14, 30, 0.95)",
+            backdropFilter: "blur(20px)",
+            animation: "slideInRight 0.25s ease-out",
+            maxWidth: "280px",
+          }}
+          onClick={handleInstall}
+        >
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-indigo-400/40 shrink-0">
+            <Image src="/icons/icon-192.png" alt="Brainorax" width={40} height={40} className="w-full h-full object-cover" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p style={{ fontSize: "12px", fontWeight: 900, color: "white", lineHeight: 1 }}>
+              Brainorax App Install Karein
+            </p>
+            <p style={{ fontSize: "10px", color: "rgba(148,163,184,1)", marginTop: "3px" }}>
+              Desktop pe 1-click access · Free
+            </p>
+          </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); handleCollapse(); }}
+            style={{ fontSize: "11px", color: "rgba(100,116,139,1)", cursor: "pointer" }}
+          >✕</button>
+        </div>
+      )}
+
+      {/* ── iOS Guide Modal ─────────────────────────────── */}
+      {showIosGuide && (
+        <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end justify-center p-4">
+          <div
+            className="w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl border border-indigo-500/40"
+            style={{ background: "rgba(10,14,30,0.98)" }}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl overflow-hidden border border-indigo-400/40">
+                  <Image src="/icons/icon-192.png" alt="Brainorax" width={44} height={44} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: "14px", fontWeight: 900, color: "white" }}>
+                    iPhone par Install Karein
+                  </h3>
+                  <p style={{ fontSize: "10px", color: "rgba(148,163,184,1)" }}>Seedha Home Screen pe</p>
+                </div>
               </div>
-              <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">✓</span>
-                <p>Brainorax app aapke Home Screen par aa jayega — bilkul native app jaisa!</p>
-              </div>
+              <button onClick={() => setShowIosGuide(false)} style={{ color: "rgba(100,116,139,1)", fontSize: "14px", cursor: "pointer" }}>✕</button>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                { n: "1", text: "Safari browser ke bottom mein Share ⎋ button tap karo" },
+                { n: "2", text: 'Scroll karo aur "Add to Home Screen" ➕ par tap karo' },
+                { n: "✓", text: "Brainorax app add ho jayega — login karo, dashboard seedha khulega!", green: true },
+              ].map((s) => (
+                <div key={s.n} className="flex items-start gap-3">
+                  <span
+                    style={{
+                      width: "24px", height: "24px", borderRadius: "50%",
+                      background: s.green ? "#16a34a" : "#4f46e5",
+                      color: "white", fontSize: "11px", fontWeight: 900,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >{s.n}</span>
+                  <p style={{ fontSize: "12px", color: s.green ? "rgba(167,243,208,1)" : "rgba(203,213,225,1)", lineHeight: 1.5 }}>
+                    {s.text}
+                  </p>
+                </div>
+              ))}
             </div>
 
             <button
               onClick={() => setShowIosGuide(false)}
-              className="w-full btn-primary py-2.5 text-xs font-bold cursor-pointer"
+              style={{
+                width: "100%", background: "linear-gradient(135deg,#4f46e5,#06b6d4)",
+                borderRadius: "12px", padding: "10px",
+                fontSize: "13px", fontWeight: 900, color: "white", cursor: "pointer",
+              }}
             >
               Samajh Gaya 👍
             </button>
@@ -205,9 +357,9 @@ export function PwaInstallPrompt() {
       )}
 
       <style jsx global>{`
-        @keyframes slideUpFade {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
+        @keyframes slideInRight {
+          from { opacity: 0; transform: translateX(20px); }
+          to   { opacity: 1; transform: translateX(0); }
         }
       `}</style>
     </>
