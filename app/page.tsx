@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Logo } from "@/components/logo";
 import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
+import { HeroCarousel } from "@/components/hero-carousel";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -125,6 +126,11 @@ export default function Home() {
           </div>
         </div>
       </header>
+
+      {/* Hero Carousel — Before/After Student Stories */}
+      <div className="w-full max-w-6xl mx-auto px-0 sm:px-4 pb-4">
+        <HeroCarousel />
+      </div>
 
       {/* 4 Simple Steps Section */}
       <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12">
