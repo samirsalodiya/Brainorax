@@ -4,6 +4,7 @@ import type {
   Assessment,
   Database,
   FraudFlag,
+  FreeCode,
   Payment,
   Payout,
   Referral,
@@ -11,6 +12,7 @@ import type {
   SchoolStudent,
   User,
 } from "./types";
+
 import { ALL_QUESTIONS } from "./questions";
 import os from "os";
 import crypto from "crypto";
@@ -52,6 +54,7 @@ function emptyDb(): Database {
     otps: [],
     fraudFlags: [],
     reviews: [],
+    freeCodes: [],
   };
 }
 
@@ -81,12 +84,13 @@ function seed(db: Database): Database {
 
   const admin = mkUser({
     id: "user_admin",
-    name: "Aptora Super Admin",
-    phone: "9999999999",
+    name: "Brainorax Admin",
+    phone: "7869278692",
     classGrade: "-",
     role: "admin",
-    referralCode: "APTORA",
-    email: "ivan.p@example.net",
+    referralCode: "BRAINORAX",
+    email: "admin@brainorax.com",
+    pin: "7869",
   });
 
   const riya = mkUser({

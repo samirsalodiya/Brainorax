@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
-import type { FraudFlag, Payment, Payout, Referral, Review, School, User } from "@/lib/types";
+import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, User } from "@/lib/types";
+
 
 type AssessmentSummary = {
   id: string;
@@ -40,7 +41,9 @@ type ActiveModule =
   | "referrals"
   | "fraud"
   | "schools"
-  | "reviews";
+  | "reviews"
+  | "freecodes";
+
 
 export default function AdminPage() {
   const router = useRouter();
@@ -60,6 +63,41 @@ export default function AdminPage() {
   const [reviewFilter, setReviewFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [reviewSearch, setReviewSearch] = useState("");
   const [reviewActionLoading, setReviewActionLoading] = useState<string | null>(null);
+
+  // Free Codes State
+  const [freeCodes, setFreeCodes] = useState<FreeCode[]>([]);
+  const [freeCodeKind, setFreeCodeKind] = useState<"assessment" | "combo" | "guide">("combo");
+  const [freeCodeLabel, setFreeCodeLabel] = useState("");
+  const [freeCodeCreating, setFreeCodeCreating] = useState(false);
+  const [newCode, setNewCode] = useState("");
+
+  async function loadFreeCodes() {
+    try {
+      const res = await api<{ codes: FreeCode[] }>("/api/admin/freecodes");
+      setFreeCodes(res.codes || []);
+    } catch {}
+  }
+
+  async function createFreeCode() {
+    setFreeCodeCreating(true);
+    setNewCode("");
+    try {
+      const res = await api<{ ok: boolean; code: string }>("/api/admin/freecodes", {
+        method: "POST",
+        body: JSON.stringify({ kind: freeCodeKind, label: freeCodeLabel || `Free ${freeCodeKind} code` }),
+      });
+      if (res.ok) {
+        setNewCode(res.code);
+        await loadFreeCodes();
+      }
+    } catch {}
+    finally { setFreeCodeCreating(false); }
+  }
+
+  async function deleteFreeCode(code: string) {
+    await api("/api/admin/freecodes?code=" + code, { method: "DELETE" });
+    await loadFreeCodes();
+  }
 
   // Inspection Drawer
   const [inspectedUser, setInspectedUser] = useState<User | null>(null);
@@ -101,6 +139,10 @@ export default function AdminPage() {
   useEffect(() => {
     loadData();
   }, [router]);
+
+  useEffect(() => {
+    if (activeTab === "freecodes") loadFreeCodes();
+  }, [activeTab]);
 
   async function markPayout(id: string, status: string) {
     setActionLoading(id);
@@ -302,6 +344,7 @@ export default function AdminPage() {
                   icon: "⭐",
                   badge: pendingReviewsCount > 0 ? `${pendingReviewsCount} New` : null,
                 },
+                { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
               ].map((m) => {
                 const active = activeTab === m.id;
                 return (
@@ -1254,6 +1297,115 @@ export default function AdminPage() {
                 {!data.schools?.length && (
                   <div className="py-12 text-center text-slate-500 text-xs">
                     No school partners onboarded yet. B2B portal is ready at /school.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MODULE: FREE ACCESS CODES */}
+          {activeTab === "freecodes" && (
+            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl space-y-6">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                  <span>🎁</span> Free Access Code Generator
+                </div>
+                <h4 className="mt-2 text-xl font-black text-white font-heading">Generate Free Access Codes</h4>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Create 6-digit codes for friends, testers, or VIPs to bypass payment. Each code is single-use only.
+                </p>
+              </div>
+
+              {/* Create New Code */}
+              <div className="rounded-2xl bg-[#0d1830] border border-amber-500/30 p-5 space-y-4">
+                <h5 className="text-sm font-black text-white">✨ Generate New Code</h5>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400">Code Unlocks</label>
+                    <select
+                      value={freeCodeKind}
+                      onChange={(e) => setFreeCodeKind(e.target.value as "assessment" | "combo" | "guide")}
+                      className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500"
+                    >
+                      <option value="combo">Full Combo (Test + Book) — ₹0</option>
+                      <option value="assessment">Assessment Only — ₹0</option>
+                      <option value="guide">Career Guide Book Only — ₹0</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-[10px] font-bold uppercase text-slate-400">Your Note (who is this for?)</label>
+                    <input
+                      type="text"
+                      value={freeCodeLabel}
+                      onChange={(e) => setFreeCodeLabel(e.target.value)}
+                      placeholder="e.g. For Riya – bhai ki friend"
+                      className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  onClick={createFreeCode}
+                  disabled={freeCodeCreating}
+                  className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {freeCodeCreating ? "Generating..." : "🎁 Generate Free Code"}
+                </button>
+
+                {newCode && (
+                  <div className="mt-3 p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase text-emerald-400">New Code Generated! Share this:</p>
+                      <p className="text-3xl font-black font-mono text-white tracking-[0.3em] mt-1">{newCode}</p>
+                    </div>
+                    <button
+                      onClick={() => navigator.clipboard?.writeText(newCode)}
+                      className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30 cursor-pointer"
+                    >
+                      📋 Copy
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Existing Codes Table */}
+              <div>
+                <h5 className="text-sm font-black text-white mb-3">📋 All Codes ({freeCodes.length})</h5>
+                {freeCodes.length === 0 ? (
+                  <p className="text-xs text-slate-500 text-center py-8">No codes generated yet. Create your first one above!</p>
+                ) : (
+                  <div className="space-y-2">
+                    {freeCodes.map((fc) => (
+                      <div key={fc.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border text-xs ${fc.usedBy ? "bg-[#090d18] border-slate-800 opacity-60" : "bg-[#101728] border-amber-500/30"}`}>
+                        <div className="flex items-center gap-4">
+                          <span className="font-mono font-black text-white text-lg tracking-widest">{fc.code}</span>
+                          <div>
+                            <p className="font-bold text-slate-300">{fc.label}</p>
+                            <p className="text-slate-500">{fc.kind} · Created {new Date(fc.createdAt).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {fc.usedBy ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-400">✓ Used</span>
+                          ) : (
+                            <>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Available</span>
+                              <button
+                                onClick={() => navigator.clipboard?.writeText(fc.code)}
+                                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                              >
+                                📋 Copy
+                              </button>
+                              <button
+                                onClick={() => deleteFreeCode(fc.code)}
+                                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-900/40 text-rose-400 hover:bg-rose-900/60 cursor-pointer"
+                              >
+                                🗑
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

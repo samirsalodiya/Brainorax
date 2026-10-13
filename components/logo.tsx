@@ -7,10 +7,12 @@ export function Logo({
   size = "responsive",
   className = "",
   hideSubtitleOnMobile = true,
+  href = "/",
 }: {
   size?: "sm" | "md" | "lg" | "responsive";
   className?: string;
   hideSubtitleOnMobile?: boolean;
+  href?: string;
 }) {
   const isResponsive = size === "responsive";
   const iconHeight = size === "lg" ? 52 : size === "sm" ? 30 : 40;
@@ -34,7 +36,7 @@ export function Logo({
 
   return (
     <Link
-      href="/"
+      href={href}
       translate="no"
       className={`notranslate relative inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-2xl no-underline group focus:outline-none transition-all duration-300 hover:scale-[1.02] shrink-0 ${className}`}
       aria-label="Brainorax - Discover Your Potential"

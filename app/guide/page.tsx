@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -298,6 +298,35 @@ export default function GuidePage() {
           <p className="text-xs text-slate-500">Checking your assessment status</p>
         </div>
       </div>
+    );
+  }
+
+  // If logged-in user visits guide without completing test, show AppShell + steps
+  if (!hasCompletedGuide && !showSample && dbUser) {
+    return (
+      <AppShell name={dbUser.name} role={dbUser.role}>
+        <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10 space-y-6">
+          <div className="text-center space-y-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
+              <span>📘</span> 15-Page Career Guidance Blueprint
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black font-heading text-slate-900 dark:text-white leading-tight">
+              Aapki Personalized Career Booklet Kaise Milegi?
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
+              Test poora karo aur apna personalized 15-page career roadmap unlock karo!
+            </p>
+          </div>
+          <div className="pt-2 space-y-3">
+            <Link href="/assessment" className="btn-primary w-full py-3.5 px-6 text-sm font-extrabold shadow-lg flex items-center justify-center gap-2 cursor-pointer text-center">
+              <span>🚀</span> Continue Your Assessment →
+            </Link>
+            <button onClick={() => setShowSample(true)} className="glass w-full py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 cursor-pointer transition-all border border-indigo-200/80 dark:border-indigo-900">
+              <span>👁️</span> Sample Booklet Preview Dekhein
+            </button>
+          </div>
+        </main>
+      </AppShell>
     );
   }
 

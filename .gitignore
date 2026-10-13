@@ -42,3 +42,5 @@ next-env.d.ts
 
 # local json db
 /data/db.json
+
+.vercel

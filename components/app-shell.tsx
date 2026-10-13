@@ -43,7 +43,7 @@ export function AppShell({
     <div className="min-h-screen aptora-grid">
       <nav className="sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          <Logo size="responsive" />
+          <Logo size="responsive" href="/dashboard" />
           
           {/* Middle links: Desktop Only (Mobile has bottom dock) */}
           <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold py-1">

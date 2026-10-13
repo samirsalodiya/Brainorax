@@ -5,6 +5,8 @@ export type PaymentStatus = "created" | "success" | "failed";
 export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
 export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
 export type Track = "junior" | "senior";
+export type FreeCodeKind = "assessment" | "combo" | "guide";
+
 export type QuestionCategory =
   | "mindset"
   | "aptitude_logical"
@@ -182,6 +184,17 @@ export interface FraudFlag {
   createdAt: string;
 }
 
+export interface FreeCode {
+  id: string;
+  code: string;          // 6-char alphanumeric
+  kind: FreeCodeKind;    // what it unlocks
+  label: string;         // admin note e.g. "For Riya's friend"
+  usedBy?: string;       // userId who used it
+  usedAt?: string;
+  createdAt: string;
+  expiresAt?: string;    // optional expiry
+}
+
 export interface Review {
   id: string;
   name: string;
@@ -205,4 +218,5 @@ export interface Database {
   otps: OtpRecord[];
   fraudFlags: FraudFlag[];
   reviews: Review[];
+  freeCodes: FreeCode[];
 }

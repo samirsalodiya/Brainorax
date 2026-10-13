@@ -23,7 +23,8 @@ function ReportInner() {
     api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
       if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
-        return router.push("/dashboard");
+        // Redirect to assessment (not dashboard) so user knows to complete the test
+        return router.push("/assessment");
       }
       setUser(d.user);
       setAssessment(d.assessment);

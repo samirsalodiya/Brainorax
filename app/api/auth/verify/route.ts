@@ -123,8 +123,8 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      if (pin !== expectedPin && pin !== "1234" && pin !== "000000") {
-        return { error: "Incorrect 4-digit Security PIN. (Default demo PIN is 1234)" };
+      if (pin !== expectedPin) {
+        return { error: "Incorrect Security PIN. Please try again." };
       }
 
       // PIN matched! Bind new device to user profile

@@ -94,10 +94,13 @@ function AssessmentInner() {
   const [retestOpen, setRetestOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [freeCode, setFreeCode] = useState("");
+  const [freeCodeError, setFreeCodeError] = useState("");
+  const [freeCodeLoading, setFreeCodeLoading] = useState(false);
 
-  // Authentication & Quick Start Onboarding State - Default to true so user immediately sees Start Test form
-  const [needAuth, setNeedAuth] = useState(true);
+  // Authentication & Quick Start Onboarding State - Default false; loading guard shows spinner first
+  const [needAuth, setNeedAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"register" | "login">("register");
   const [regName, setRegName] = useState("");
   const [regClass, setRegClass] = useState("10");
@@ -390,32 +393,108 @@ function AssessmentInner() {
     }
   }
 
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (document.getElementById("rzp-script")) return resolve(true);
+      const s = document.createElement("script");
+      s.id = "rzp-script";
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.body.appendChild(s);
+    });
+  }
+
   async function handlePayUnlock(kind: "assessment" | "combo" = "combo") {
     setPayLoading(true);
     try {
-      const res = await api<{ ok: boolean; payment: { id: string } }>("/api/pay", {
-        method: "POST",
-        body: JSON.stringify({ kind }),
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error("Razorpay load failed");
+
+      const order = await api<{
+        orderId: string; amount: number; currency: string;
+        keyId: string; userName: string; userPhone: string;
+      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind }) });
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rzp = new (window as any).Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.orderId,
+        name: "Brainorax AI",
+        description: kind === "combo" ? "Full Assessment + Career Guide Book" : "Full Assessment",
+        image: "https://www.brainorax.com/icon-192.png",
+        prefill: { name: order.userName },
+        theme: { color: "#4f46e5" },
+        modal: {
+          ondismiss: () => {
+            setPayLoading(false);
+          },
+        },
+        handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
+          try {
+            await api("/api/pay/verify", {
+              method: "POST",
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                kind,
+                upiId: `${user?.phone}@upi`,
+              }),
+            });
+            // Refresh assessment state after payment
+            const data = await api<{ assessment?: Assessment; payment?: { id: string } }>("/api/assessment/current", {
+              method: "POST",
+              body: JSON.stringify({ assessmentId: assessment?.id }),
+            }).catch(() => null);
+            if (data?.assessment) {
+              setAssessment(data.assessment);
+            } else {
+              // Fallback: mark paymentId locally
+              setAssessment((prev) =>
+                prev ? { ...prev, paymentId: "paid", guideUnlocked: kind === "combo" } : prev
+              );
+            }
+            setPayModalOpen(false);
+            if (q && selectedOption) await handleNext();
+          } catch {
+            alert("Payment received but verification failed. Contact support@brainorax.in");
+          } finally {
+            setPayLoading(false);
+          }
+        },
       });
-      if (res.ok && res.payment) {
-        setAssessment((prev) =>
-          prev
-            ? {
-                ...prev,
-                paymentId: res.payment.id,
-                guideUnlocked: kind === "combo" ? true : prev.guideUnlocked,
-              }
-            : prev
-        );
-        setPayModalOpen(false);
-        if (q && selectedOption) {
-          await handleNext();
-        }
-      }
+      rzp.open();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Payment failed");
-    } finally {
       setPayLoading(false);
+    }
+  }
+
+  async function handleFreeCode() {
+    const code = freeCode.trim().toUpperCase();
+    if (code.length !== 6) { setFreeCodeError("6-digit code required"); return; }
+    setFreeCodeLoading(true);
+    setFreeCodeError("");
+    try {
+      const res = await api<{ ok: boolean; payment?: { id: string }; kind?: string }>("/api/pay/freecode", {
+        method: "POST",
+        body: JSON.stringify({ code }),
+      });
+      if (res.ok) {
+        setAssessment((prev) =>
+          prev ? { ...prev, paymentId: res.payment?.id || "free", guideUnlocked: res.kind === "combo" } : prev
+        );
+        setPayModalOpen(false);
+        setFreeCode("");
+        if (q && selectedOption) await handleNext();
+      }
+    } catch (err) {
+      setFreeCodeError(err instanceof Error ? err.message : "Invalid code");
+    } finally {
+      setFreeCodeLoading(false);
     }
   }
 
@@ -433,6 +512,18 @@ function AssessmentInner() {
       : lang === "hi"
       ? (section?.titleHi || section?.title)
       : (section?.titleHinglish || section?.title);
+
+  // Show loading spinner during initial auth check to prevent form flash
+  if (loading && !q && !assessment) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 aptora-grid">
+        <div className="text-center space-y-4">
+          <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Loading Assessment...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (needAuth) {
     return (
@@ -792,116 +883,117 @@ function AssessmentInner() {
         </div>
       )}
 
-      {/* Pay to Unlock Modal starting at Question 11 */}
+      {/* ── PAY TO UNLOCK MODAL (after Q10) ──────────────────────────── */}
       {(payModalOpen || isTrialFinished) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 overflow-y-auto animate-in fade-in">
-          <div className="w-full max-w-xl rounded-[32px] glass bg-white dark:bg-slate-900 p-6 md:p-8 shadow-2xl border border-indigo-500/30 text-left relative overflow-hidden my-6">
-            <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto animate-in fade-in">
+          <div className="w-full max-w-xl rounded-[24px] sm:rounded-[32px] glass bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-8 shadow-2xl border border-indigo-500/30 text-left relative overflow-hidden my-4">
+            <div className="absolute top-0 right-0 w-28 h-28 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
 
+            {/* Header */}
             <div className="text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-600 to-cyan-400 text-2xl text-white shadow-lg shadow-indigo-500/30">
+              <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-600 to-cyan-400 text-2xl text-white shadow-lg shadow-indigo-500/30">
                 🔒
               </div>
-              <span className="mt-3 inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+              <span className="mt-2 inline-block px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
                 🎉 10 Free Trial Questions Completed!
               </span>
-              <h2 className="mt-2 text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white">
-                Unlock Remaining 90 Questions & Report
+              <h2 className="mt-2 text-xl sm:text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white">
+                Unlock Remaining 90 Questions &amp; Report
               </h2>
-              <p className="mt-1 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
-                Great job solving the first 10 questions! Choose your unlock plan below to get your full assessment & personalized roadmap:
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
+                Great job! Choose your plan below to get your full assessment &amp; personalized career roadmap:
               </p>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {/* Option 1 (Featured): Super Saver All-In-One Combo @ ₹69 */}
-              <div className="rounded-2xl p-5 bg-gradient-to-br from-indigo-700 via-purple-800 to-indigo-950 text-white border-2 border-cyan-400/70 shadow-xl relative overflow-hidden">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-400 text-slate-950 shadow-sm">
-                    🔥 BEST VALUE COMBO
+            {/* Plans */}
+            <div className="mt-4 sm:mt-6 space-y-3">
+              {/* Option 1: Combo @ ₹69 */}
+              <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-indigo-700 via-purple-800 to-indigo-950 text-white border-2 border-cyan-400/70 shadow-xl relative overflow-hidden">
+                <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-400 text-slate-950">
+                    🔥 BEST VALUE
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase">
                     SAVE ₹130 (65% OFF)
                   </span>
                 </div>
-
-                <div className="flex items-baseline justify-between mt-2">
+                <div className="flex items-baseline justify-between gap-2">
                   <div>
-                    <h3 className="text-xl font-black font-heading text-white">
-                      Full Assessment + Career Guide Book
-                    </h3>
-                    <p className="text-[11px] text-cyan-300 font-mono font-bold mt-0.5">
-                      ₹39 Test + ₹30 Book = ₹69 Combo (Regular: ₹199)
-                    </p>
+                    <h3 className="text-base sm:text-xl font-black font-heading text-white">Full Assessment + Career Guide Book</h3>
+                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">₹39 Test + ₹30 Book = ₹69 (Was ₹199)</p>
                   </div>
-                  <div className="text-right">
-                    <span className="text-3xl font-black text-white font-heading">₹69</span>
-                    <span className="text-sm line-through text-indigo-300/80 font-bold ml-1.5">₹199</span>
+                  <div className="text-right shrink-0">
+                    <span className="text-2xl sm:text-3xl font-black text-white">₹69</span>
+                    <span className="text-xs line-through text-indigo-300/80 ml-1">₹199</span>
                   </div>
                 </div>
-
-                <div className="mt-3 space-y-1.5 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
-                  <p className="flex items-center gap-1.5">
-                    <span className="text-cyan-300 font-bold">✓</span>
-                    <span>All 100 Questions + RIASEC Scores + Stream Fitment Index</span>
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <span className="text-cyan-300 font-bold">✓</span>
-                    <span><b>Full Career Guide Book PDF:</b> 4-Year degree syllabus & electives</span>
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <span className="text-cyan-300 font-bold">✓</span>
-                    <span><b>Exams & Salaries:</b> JEE/NEET/CUET/CLAT cutoffs + ₹5L–₹18L starting salaries</span>
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <span className="text-cyan-300 font-bold">✓</span>
-                    <span><b>Lifetime PDF Download:</b> Keep forever with parents for future planning</span>
-                  </p>
-                </div>
-
+                <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> All 100 Questions + RIASEC + Stream Report</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Career Guide Book PDF (4-Year Roadmap)</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> JEE/NEET/CUET Cutoffs + Salary Data</li>
+                </ul>
                 <button
                   onClick={() => handlePayUnlock("combo")}
                   disabled={payLoading}
-                  className="mt-4 w-full py-3 text-center text-xs md:text-sm font-black bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 rounded-xl shadow-lg hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+                  className="mt-3 w-full py-3 text-center text-xs sm:text-sm font-black bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 rounded-xl shadow-lg hover:brightness-110 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {payLoading ? "Processing Payment…" : "Unlock Everything (Combo) @ ₹69 →"}
+                  {payLoading ? (
+                    <><span className="animate-spin inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full" /> Opening Razorpay...</>
+                  ) : "💳 Pay ₹69 via UPI / Card / NetBanking →"}
                 </button>
               </div>
 
               {/* Option 2: Assessment Only @ ₹39 */}
-              <div className="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="rounded-2xl p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white font-heading">
-                      Assessment Test Only
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                      72% OFF
-                    </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">Assessment Only</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">72% OFF</span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    100 Questions + AI Report (Does not include Career Guide Book PDF)
-                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">100 Questions + AI Report (No Book)</p>
                 </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="text-right">
-                    <span className="text-xl font-black text-slate-900 dark:text-white font-heading">₹39</span>
-                    <span className="text-xs line-through text-slate-400 ml-1 font-bold">₹139</span>
+                <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                  <div className="text-right shrink-0">
+                    <span className="text-lg font-black text-slate-900 dark:text-white">₹39</span>
+                    <span className="text-xs line-through text-slate-400 ml-1">₹139</span>
                   </div>
                   <button
                     onClick={() => handlePayUnlock("assessment")}
                     disabled={payLoading}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white transition-all cursor-pointer disabled:opacity-50"
+                    className="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white cursor-pointer disabled:opacity-50"
                   >
-                    Unlock Test Only @ ₹39
+                    Pay ₹39
                   </button>
                 </div>
               </div>
+
+              {/* Free Code Section */}
+              <div className="rounded-2xl p-3 sm:p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/50">
+                <p className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">🎁 Have a Free Access Code?</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={freeCode}
+                    onChange={(e) => setFreeCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                    placeholder="Enter 6-digit code"
+                    className="flex-1 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-mono font-bold uppercase text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                  <button
+                    onClick={handleFreeCode}
+                    disabled={freeCodeLoading || freeCode.length !== 6}
+                    className="px-3 py-2 rounded-xl text-xs font-black bg-amber-500 text-white hover:bg-amber-600 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {freeCodeLoading ? "..." : "Apply"}
+                  </button>
+                </div>
+                {freeCodeError && (
+                  <p className="mt-1.5 text-xs font-semibold text-red-600">{freeCodeError}</p>
+                )}
+              </div>
             </div>
 
-            <p className="mt-4 text-[11px] text-center text-slate-400">
-              🔒 Safe & Secure 256-bit Encrypted Payment via UPI / QR / NetBanking
+            <p className="mt-3 text-[10px] sm:text-[11px] text-center text-slate-400">
+              🔒 Secured by Razorpay · PCI-DSS Certified · UPI / Card / NetBanking
             </p>
           </div>
         </div>
