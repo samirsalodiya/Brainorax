@@ -42,12 +42,14 @@ function ReportInner() {
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [noReport, setNoReport] = useState(false);
 
   useEffect(() => {
     api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
       if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
-        return router.push("/assessment");
+        setNoReport(true);
+        return;
       }
       setUser(d.user);
       setAssessment(d.assessment);
@@ -65,6 +67,71 @@ function ReportInner() {
     );
     setPdfLoading(false);
   }, [user, lang]);
+
+  // Show guide screen when test not completed yet
+  if (noReport) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 px-4">
+        <div className="w-full max-w-md space-y-6">
+          {/* Header */}
+          <div className="text-center space-y-2">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white text-3xl font-black mx-auto shadow-lg shadow-indigo-500/30">
+              B
+            </div>
+            <h1 className="text-2xl font-black text-slate-900 dark:text-white font-heading">
+              Your Report is Almost Ready!
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Complete 3 simple steps to unlock your personalized career report
+            </p>
+          </div>
+
+          {/* Steps */}
+          <div className="space-y-3">
+            {[
+              { n: 1, icon: "✅", color: "from-emerald-500 to-teal-400", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20", time: "Done!", title: "Account Created", desc: "You are already logged in. Great start!" },
+              { n: 2, icon: "⚡", color: "from-indigo-600 to-cyan-500", badge: "bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border-indigo-500/20", time: "~20 min", title: "Complete the 100-Question Test", desc: "Answer our psychometric questions so our AI can analyze your unique brain profile." },
+              { n: 3, icon: "📥", color: "from-purple-600 to-pink-500", badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20", time: "Instant", title: "Download Your Career Report", desc: "Get your 15-page personalized career roadmap PDF immediately after the test." },
+            ].map((s) => (
+              <div key={s.n} className="flex items-start gap-3.5 rounded-2xl p-4 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${s.color} text-white flex items-center justify-center font-black text-base shrink-0 shadow-md`}>
+                  {s.n}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{s.title}</h3>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${s.badge}`}>{s.icon} {s.time}</span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <div className="space-y-2.5">
+            <Link
+              href="/assessment"
+              className="btn-primary w-full py-3.5 px-6 text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 text-center"
+            >
+              <span>🚀</span> Start / Continue Assessment →
+            </Link>
+            <Link
+              href="/guide"
+              className="w-full py-3 px-6 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-400 transition-all"
+            >
+              <span>📘</span> Preview Career Guide Booklet
+            </Link>
+          </div>
+
+          {/* Reassurance */}
+          <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
+            🔒 Your data is safe · Free to start · No payment needed for first 10 questions
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user || !assessment?.report) {
     return <div className="p-10 text-center font-bold text-indigo-600">Loading report…</div>;
