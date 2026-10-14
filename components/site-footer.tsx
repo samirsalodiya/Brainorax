@@ -36,9 +36,6 @@ export function SiteFooter() {
                 <span>🏅</span> Govt. MSME Registered
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 pt-1">
-              📱 <a href="tel:+919106848437" className="hover:text-indigo-600 dark:hover:text-cyan-400 font-semibold">+91 91068 48437</a> &nbsp;·&nbsp; UDYAM-GJ-11-0061559
-            </p>
           </div>
 
           {/* Quick Platform Links */}
@@ -144,14 +141,6 @@ export function SiteFooter() {
                     ✉️ support@brainorax.in
                   </a>
                 </p>
-                <p>
-                  <a
-                    href="tel:+919106848437"
-                    className="hover:underline text-indigo-600 dark:text-cyan-400 font-semibold"
-                  >
-                    📱 +91 91068 48437
-                  </a>
-                </p>
               </li>
             </ul>
           </div>
@@ -170,12 +159,6 @@ export function SiteFooter() {
               >
                 Zodark Digital
               </a>
-            </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              © 2026 Zodark Digital (MSME Reg: UDYAM-GJ-11-0061559) · Block 27, Nandanvan Society, Joshipara, Junagadh, Gujarat — 362001
-            </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Made with ❤️ for Indian Students · Payments powered by Razorpay
             </p>
           </div>
           <p className="text-[11px] text-center md:text-right max-w-xl text-slate-400">
