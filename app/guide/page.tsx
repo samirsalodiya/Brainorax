@@ -140,28 +140,74 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
   }
 }
 
-// Mobile-safe PDF download — works on iOS/Android too
+// One-tap PDF download (mobile + desktop) in the CURRENTLY SELECTED language.
+// The on-screen booklet is already translated (Google Translate on the DOM), so we
+// capture each .pdf-page as an image and build an A4 PDF in the browser.
+// No window.open after await → no popup blocking on mobile.
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 async function downloadGuidePdf(lang: string, userName: string) {
+  const safeName = (userName || "Student").replace(/\s+/g, "_");
+  const filename = `BrainOrax_Career_Guide_${safeName}_${lang}.pdf`;
+  const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page"));
+
   try {
-    const safeName = userName.replace(/\s+/g, "_") || "Student";
+    if (!pages.length) throw new Error("no pages");
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import("html2canvas-pro"),
+      import("jspdf"),
+    ]);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const scale = isMobile ? 1.3 : 2; // keep memory low on phones
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+
+    for (let i = 0; i < pages.length; i++) {
+      const canvas = await html2canvas(pages[i], {
+        scale,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        windowWidth: Math.max(900, pages[i].scrollWidth),
+      });
+      const imgH = (canvas.height * pageW) / canvas.width;
+      const img = canvas.toDataURL("image/jpeg", 0.85);
+      // Tall pages are split across multiple A4 sheets
+      let y = 0;
+      let first = true;
+      while (y < imgH - 0.5) {
+        if (i > 0 || !first) pdf.addPage();
+        pdf.addImage(img, "JPEG", 0, -y, pageW, imgH);
+        y += pageH;
+        first = false;
+      }
+      canvas.width = canvas.height = 0; // free memory
+    }
+
+    triggerBlobDownload(pdf.output("blob"), filename);
+    return;
+  } catch (err) {
+    console.error("Client PDF failed, falling back to server PDF", err);
+  }
+
+  // Fallback: server-generated PDF (direct download, no popup)
+  try {
     const res = await fetch(`/api/pdf?lang=${lang}`);
     if (!res.ok) throw new Error("PDF fetch failed");
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    if (isMobile) {
-      window.open(blobUrl, "_blank");
-    } else {
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `BrainOrax_Career_Guide_${safeName}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    triggerBlobDownload(await res.blob(), filename);
   } catch {
-    window.print(); // fallback
+    window.print();
   }
 }
 
@@ -194,7 +240,13 @@ export default function GuidePage() {
   const { lang } = useLanguage();
 
   async function handlePrintOrPdf() {
-    await downloadGuidePdf(lang, dbUser?.name || "Student");
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadGuidePdf(lang, dbUser?.name || "Student");
+    } finally {
+      setDownloading(false);
+    }
   }
 
   const sampleUser: User = {
@@ -645,9 +697,14 @@ export default function GuidePage() {
           <ThemeToggle />
           <button
             onClick={handlePrintOrPdf}
-            className="btn-primary px-5 sm:px-6 py-2.5 text-xs md:text-sm font-black shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer"
+            disabled={downloading}
+            className="btn-primary px-5 sm:px-6 py-2.5 text-xs md:text-sm font-black shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
           >
-            <span>📥</span> Download / Print 15-Page PDF
+            {downloading ? (
+              <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Generating PDF…</>
+            ) : (
+              <><span>📥</span> Download 15-Page PDF</>
+            )}
           </button>
         </div>
       </div>

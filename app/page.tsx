@@ -75,7 +75,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How-it-works guide video — full width (20px side gap desktop, 10px mobile) */}
+      {/* How-it-works guide video — hidden until GUIDE_VIDEO_URL is set */}
+      {GUIDE_VIDEO_URL && (
       <section id="guide-video" className="w-full px-[10px] md:px-[20px] pb-10">
         <div className="relative w-full aspect-video overflow-hidden rounded-3xl glass shadow-2xl">
           {GUIDE_VIDEO_URL ? (
@@ -95,6 +96,7 @@ export default function Home() {
           )}
         </div>
       </section>
+      )}
 
       {/* 4 Simple Steps Section */}
       <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12">
