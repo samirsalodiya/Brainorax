@@ -126,8 +126,17 @@ export function CategoryCarouselSection() {
 
   // Slot config
   const maxDist = isMobile ? 1 : 2;   // how many sides to show
-  const slotW   = isMobile ? 33.33 : 20; // % width per slot
-  const leftOf  = (offset: number) => 50 + offset * slotW; // % from left
+  const slotW   = isMobile ? 36 : 24; // % width per slot (base, before scale)
+  const GAP     = 10;                  // px visual gap between boxes
+  // Visual half-widths after scale: center 0.60, near 0.44, far 0.35 (× slotW)
+  const leftOf  = (offset: number) => {
+    const d = Math.abs(offset);
+    const sign = offset < 0 ? -1 : 1;
+    if (d === 0) return "50%";
+    if (d === 1) return `calc(50% + ${sign} * (${(1.04 * slotW).toFixed(2)}% + ${GAP}px))`;
+    if (d === 2) return `calc(50% + ${sign} * (${(1.83 * slotW).toFixed(2)}% + ${GAP * 2}px))`;
+    return `calc(50% + ${sign} * ${(2.6 * slotW).toFixed(2)}%)`;
+  };
 
   // Compute each slide's wrapped offset from center
   const slideOffsets = SLIDES.map((_, idx) => {
@@ -144,7 +153,7 @@ export function CategoryCarouselSection() {
       onMouseLeave={() => setPaused(false)}
     >
       {/* ── Carousel container — 30% smaller than before ────── */}
-      <div className="relative h-[195px] sm:h-[230px] md:h-[260px] overflow-hidden">
+      <div className="relative h-[210px] sm:h-[336px] md:h-[380px] overflow-hidden">
 
         {/* Each slide mapped with STABLE key (= slide index) → image stays cached */}
         {SLIDES.map((slide, idx) => {
@@ -157,9 +166,9 @@ export function CategoryCarouselSection() {
           return (
             <div
               key={idx}                    /* stable key — card never unmounts */
-              className="absolute top-0 bottom-0 transition-all duration-700 ease-in-out"
+              className="absolute top-[9%] bottom-[9%] transition-all duration-700 ease-in-out"
               style={{
-                left:         `${left}%`,
+                left:         left,
                 width:        `${slotW}%`,
                 transform:    `translateX(-50%) scale(${scale})`,
                 opacity:      show ? opacity : 0,

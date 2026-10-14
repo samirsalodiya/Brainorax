@@ -8,6 +8,9 @@ import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
 
+
+// Paste YouTube embed (https://www.youtube.com/embed/ID) or Loom embed (https://www.loom.com/embed/ID) URL here
+const GUIDE_VIDEO_URL = "";
 export default function Home() {
   const { t } = useLanguage();
 
@@ -35,100 +38,63 @@ export default function Home() {
     <div className="flex min-h-screen flex-col aptora-grid">
       <SiteNav />
 
+      {/* Hero heading — above carousel */}
+      <header className="mx-auto w-full max-w-6xl px-4 pt-5 md:pt-7 text-center">
+        <p className="text-xs sm:text-sm md:text-base font-bold text-slate-700 dark:text-slate-200">
+          {t("hero_badge")}
+        </p>
+        <h1 className="mt-1.5 text-2xl sm:text-3xl md:text-[2.5rem] font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white font-heading">
+          {t("hero_h1_part1")} <span className="gradient-text">{t("hero_h1_part2")}</span>
+        </h1>
+      </header>
+
       {/* Category Image Carousel + Buttons Section */}
       <CategoryCarouselSection />
 
-      {/* Hero Text Section — Below Carousel */}
-      <header className="mx-auto grid w-full max-w-6xl gap-6 px-4 pb-8 pt-8 md:grid-cols-2 md:items-center md:pt-10 lg:gap-8">
-        <div>
-          <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            {t("hero_badge")}
-          </p>
-
-          <h1 className="mt-2 text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] font-heading">
-            {t("hero_h1_part1")}
-            <span className="block gradient-text mt-0.5">
-              {t("hero_h1_part2")}
-            </span>
-          </h1>
-
-          <p className="mt-2.5 max-w-lg text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-            {t("hero_desc")}
-          </p>
-
-          <p className="mt-1 text-xs italic text-slate-500 dark:text-slate-400">
-            *{t("hero_guidance")}*
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href="/signup"
-              className="btn-primary px-6 py-2.5 md:py-3 text-sm md:text-base shadow-indigo-500/25 cursor-pointer font-bold"
-            >
-              {t("hero_start_btn")}
-            </Link>
-            <Link
-              href="/login"
-              className="glass rounded-full px-6 py-2.5 md:py-3 text-sm md:text-base font-semibold text-slate-800 hover:bg-white/90 dark:text-white dark:hover:bg-slate-800/80 transition-all cursor-pointer"
-            >
-              {t("hero_login_btn")}
-            </Link>
-          </div>
+      {/* Hero description + CTAs — below carousel */}
+      <section className="mx-auto w-full max-w-4xl px-4 pb-8 text-center">
+        <p className="text-sm md:text-lg font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
+          {t("hero_desc")}
+        </p>
+        <p className="mt-1 text-xs italic text-slate-500 dark:text-slate-400 md:text-right">
+          *{t("hero_guidance")}*
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/signup"
+            className="btn-primary px-6 py-2.5 md:py-3 text-sm md:text-base shadow-indigo-500/25 cursor-pointer font-bold"
+          >
+            {t("hero_start_btn")}
+          </Link>
+          <Link
+            href="/login"
+            className="glass rounded-full px-6 py-2.5 md:py-3 text-sm md:text-base font-semibold text-slate-800 hover:bg-white/90 dark:text-white dark:hover:bg-slate-800/80 transition-all cursor-pointer"
+          >
+            {t("hero_login_btn")}
+          </Link>
         </div>
+      </section>
 
-        {/* Live Visual Report Snapshot Card */}
-        <div className="pop-in glass rounded-[28px] p-3.5 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-400/10 rounded-full blur-2xl"></div>
-          <div className="flex items-center justify-between pb-2 border-b border-indigo-100 dark:border-indigo-900/40">
-            <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-              {t("card_report_snapshot")}
-            </p>
-            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
-              {t("card_demo_tag")}
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
-            {[
-              [t("card_science"), "78", t("card_high_aptitude"), "from-indigo-500 to-violet-500"],
-              [t("card_commerce"), "71", t("card_good_fit"), "from-cyan-500 to-blue-500"],
-              [t("card_arts"), "64", t("card_moderate"), "from-purple-500 to-pink-500"],
-              [t("card_diploma"), "69", t("card_technical"), "from-teal-500 to-emerald-500"],
-            ].map(([k, v, tag, bgGrad]) => (
-              <div
-                key={k}
-                className="rounded-2xl bg-white/90 dark:bg-slate-900/90 p-2.5 sm:p-3.5 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
-              >
-                <div className="flex justify-between items-center gap-1">
-                  <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading truncate">
-                    {k}
-                  </p>
-                  <span className="text-[9px] sm:text-[10px] font-medium text-indigo-600 dark:text-cyan-300 shrink-0">
-                    {tag}
-                  </span>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between gap-1">
-                  <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-heading">
-                    {v}
-                    <span className="text-[10px] sm:text-xs font-normal text-slate-400">/100</span>
-                  </p>
-                  <div className={`h-1.5 sm:h-2 w-8 sm:w-12 rounded-full bg-gradient-to-r ${bgGrad}`}></div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 p-3 sm:p-3.5 text-white shadow-lg shadow-indigo-500/20">
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider opacity-90 font-heading">
-              {t("card_top_rec")}
-            </p>
-            <p className="font-extrabold text-xs sm:text-sm md:text-base mt-0.5">
-              {t("card_rec_list")}
-            </p>
-          </div>
+      {/* How-it-works guide video — full width (20px side gap desktop, 10px mobile) */}
+      <section id="guide-video" className="w-full px-[10px] md:px-[20px] pb-10">
+        <div className="relative w-full aspect-video overflow-hidden rounded-3xl glass shadow-2xl">
+          {GUIDE_VIDEO_URL ? (
+            <iframe
+              src={GUIDE_VIDEO_URL}
+              title="How Brainorax works"
+              className="absolute inset-0 h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-indigo-600/15 via-purple-600/10 to-cyan-500/15 text-center px-4">
+              <div className="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-cyan-500 text-white text-2xl md:text-3xl shadow-xl animate-pulse">▶</div>
+              <p className="text-lg md:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">How Brainorax Works</p>
+              <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300">Guide video coming soon</p>
+            </div>
+          )}
         </div>
-      </header>
+      </section>
 
       {/* 4 Simple Steps Section */}
       <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12">
