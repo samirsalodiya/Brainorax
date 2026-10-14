@@ -18,8 +18,11 @@ export interface User {
   id: string;
   name: string;
   phone: string;
+  whatsapp?: string;
   classGrade: string;
   email?: string;
+  schoolName?: string;
+  city?: string;
   role: UserRole;
   referralCode: string;
   referredByCode?: string;

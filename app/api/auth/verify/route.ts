@@ -7,8 +7,12 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const phone = String(body.phone || "").replace(/\D/g, "");
+    const whatsapp = String(body.whatsapp || body.phone || "").replace(/\D/g, "");
     const name = String(body.name || "").trim();
     const classGrade = String(body.classGrade || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const schoolName = String(body.schoolName || "").trim();
+    const city = String(body.city || "").trim();
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
     const deviceId = String(body.deviceId || "");
     const pin = String(body.pin || "").trim();
@@ -68,7 +72,11 @@ export async function POST(req: NextRequest) {
           id: id(),
           name,
           phone,
+          whatsapp: whatsapp || phone,
           classGrade,
+          email: email || undefined,
+          schoolName: schoolName || undefined,
+          city: city || undefined,
           role: "student",
           referralCode: userReferralCode,
           referredByCode: referredByCode || undefined,
