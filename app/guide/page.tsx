@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -9,6 +9,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { getUserReferralCode } from "@/lib/referral";
+import { useLanguage } from "@/components/language-context";
 import type { Assessment, CareerRec, CareerReport, User } from "@/lib/types";
 
 interface PathwayDetails {
@@ -37,13 +38,13 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
 
   if (cluster.includes("healthcare") || title.includes("pcb") || title.includes("medicine") || title.includes("biotech")) {
     return {
-      oneLineEssence: "मानव स्वास्थ्य, रोगों के निदान, आधुनिक चिकित्सा विज्ञान एवं जीवन रक्षक तकनीकों पर शोध व उपचार करना।",
+      oneLineEssence: "à¤®à¤¾à¤¨à¤µ à¤¸à¥à¤µà¤¾à¤¸à¥à¤¥à¥à¤¯, à¤°à¥‹à¤—à¥‹à¤‚ à¤•à¥‡ à¤¨à¤¿à¤¦à¤¾à¤¨, à¤†à¤§à¥à¤¨à¤¿à¤• à¤šà¤¿à¤•à¤¿à¤¤à¥à¤¸à¤¾ à¤µà¤¿à¤œà¥à¤žà¤¾à¤¨ à¤à¤µà¤‚ à¤œà¥€à¤µà¤¨ à¤°à¤•à¥à¤·à¤• à¤¤à¤•à¤¨à¥€à¤•à¥‹à¤‚ à¤ªà¤° à¤¶à¥‹à¤§ à¤µ à¤‰à¤ªà¤šà¤¾à¤° à¤•à¤°à¤¨à¤¾à¥¤",
       degreeTracks: "MBBS (5.5 Yrs) | BAMS/BHMS (5.5 Yrs) | B.Sc Biotechnology / Clinical Psychology (3-4 Yrs)",
       top5Subjects: ["Biology", "Chemistry", "Physics", "English Core", "Psychology / Biotechnology"],
       entranceExams: "NEET-UG (Target 650+ for Govt MBBS, 520+ for BAMS) | CUET-UG (Top Central Universities)",
       jobRoles: ["General Physician", "Clinical Researcher", "Biotechnologist", "Healthcare Administrator", "Diagnostic Specialist"],
-      startingSalary: "₹6.0L – ₹14.0L LPA",
-      experiencedSalary: "₹18.0L – ₹35.0L LPA",
+      startingSalary: "â‚¹6.0L â€“ â‚¹14.0L LPA",
+      experiencedSalary: "â‚¹18.0L â€“ â‚¹35.0L LPA",
       topCompanies: ["Apollo Hospitals", "Fortis Healthcare", "Max Healthcare", "Biocon", "Dr. Reddy's Laboratories"],
       year1Syllabus: "Human Anatomy, Medical Biochemistry, Physiology & Medical Ethics",
       year2Syllabus: "Pathology, Microbiology, Pharmacology & Forensic Medicine",
@@ -57,13 +58,13 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
     };
   } else if (cluster.includes("commerce") || title.includes("commerce") || title.includes("ca") || title.includes("finance")) {
     return {
-      oneLineEssence: "वित्तीय बाजारों, कंपनियों के खातों, निवेश रणनीति, टैक्स ऑडिटिंग और कॉर्पोरेट वैल्यूएशन का प्रबंधन करना।",
+      oneLineEssence: "à¤µà¤¿à¤¤à¥à¤¤à¥€à¤¯ à¤¬à¤¾à¤œà¤¾à¤°à¥‹à¤‚, à¤•à¤‚à¤ªà¤¨à¤¿à¤¯à¥‹à¤‚ à¤•à¥‡ à¤–à¤¾à¤¤à¥‹à¤‚, à¤¨à¤¿à¤µà¥‡à¤¶ à¤°à¤£à¤¨à¥€à¤¤à¤¿, à¤Ÿà¥ˆà¤•à¥à¤¸ à¤‘à¤¡à¤¿à¤Ÿà¤¿à¤‚à¤— à¤”à¤° à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤µà¥ˆà¤²à¥à¤¯à¥‚à¤à¤¶à¤¨ à¤•à¤¾ à¤ªà¥à¤°à¤¬à¤‚à¤§à¤¨ à¤•à¤°à¤¨à¤¾à¥¤",
       degreeTracks: "B.Com (Hons) (3 Yrs) | BBA Finance (3 Yrs) | CA (Chartered Accountancy) | IPMAT (IIM 5 Yrs)",
       top5Subjects: ["Accountancy", "Business Studies", "Economics", "Applied Mathematics", "English Core"],
       entranceExams: "CUET-UG (Target 780+/800 for SRCC/Hindu) | CA Foundation (250+ Marks) | IPMAT (IIM Indore)",
       jobRoles: ["Investment Banking Analyst", "Chartered Accountant", "Risk Advisory Consultant", "Equity Research Associate", "Financial Controller"],
-      startingSalary: "₹5.5L – ₹15.0L LPA",
-      experiencedSalary: "₹16.0L – ₹32.0L LPA",
+      startingSalary: "â‚¹5.5L â€“ â‚¹15.0L LPA",
+      experiencedSalary: "â‚¹16.0L â€“ â‚¹32.0L LPA",
       topCompanies: ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "Goldman Sachs", "HDFC Bank"],
       year1Syllabus: "Financial Accounting, Microeconomics, Business Laws & Quantitative Methods",
       year2Syllabus: "Corporate Accounting, Direct Tax & GST, Macroeconomics & Costing",
@@ -77,13 +78,13 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
     };
   } else if (cluster.includes("arts") || title.includes("humanities") || title.includes("law") || title.includes("policy")) {
     return {
-      oneLineEssence: "संवैधानिक कानून, सार्वजनिक नीति, कॉर्पोरेट लीगल कॉन्ट्रैक्ट्स, मानवाधिकार एवं अंतर्राष्ट्रीय संबंधों का विश्लेषण।",
+      oneLineEssence: "à¤¸à¤‚à¤µà¥ˆà¤§à¤¾à¤¨à¤¿à¤• à¤•à¤¾à¤¨à¥‚à¤¨, à¤¸à¤¾à¤°à¥à¤µà¤œà¤¨à¤¿à¤• à¤¨à¥€à¤¤à¤¿, à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤²à¥€à¤—à¤² à¤•à¥‰à¤¨à¥à¤Ÿà¥à¤°à¥ˆà¤•à¥à¤Ÿà¥à¤¸, à¤®à¤¾à¤¨à¤µà¤¾à¤§à¤¿à¤•à¤¾à¤° à¤à¤µà¤‚ à¤…à¤‚à¤¤à¤°à¥à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤¸à¤‚à¤¬à¤‚à¤§à¥‹à¤‚ à¤•à¤¾ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£à¥¤",
       degreeTracks: "BA LLB (5 Yrs Integrated via CLAT) | BA Political Science & Economics (3-4 Yrs) | Master of Public Policy",
       top5Subjects: ["Legal Studies", "Political Science", "Economics", "History", "English Core"],
       entranceExams: "CLAT (All India Rank < 500 for Top NLUs) | AILET (NLU Delhi) | CUET-UG (DU/JNU)",
       jobRoles: ["Corporate Legal Counsel", "Cyber Law Specialist", "Policy Analyst", "Judicial Officer", "M&A Legal Advisor"],
-      startingSalary: "₹7.5L – ₹16.0L LPA",
-      experiencedSalary: "₹18.0L – ₹38.0L LPA",
+      startingSalary: "â‚¹7.5L â€“ â‚¹16.0L LPA",
+      experiencedSalary: "â‚¹18.0L â€“ â‚¹38.0L LPA",
       topCompanies: ["Shardul Amarchand Mangaldas", "Khaitan & Co", "AZB & Partners", "Trilegal", "UN Agencies", "NITI Aayog"],
       year1Syllabus: "Constitutional Law, Legal Methods, Law of Torts & Political Theory",
       year2Syllabus: "Criminal Law (BNS), Contract Law, Family Law & Macroeconomics",
@@ -97,13 +98,13 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
     };
   } else if (cluster.includes("creative") || title.includes("design") || title.includes("animation")) {
     return {
-      oneLineEssence: "डिजिटल ऐप्स, वेबसाइट्स, गेमिंग, ब्रांड आइडेंटिटी और यूजर एक्सपीरियंस (UI/UX) के लिए विजुअल डिजाइन तैयार करना।",
+      oneLineEssence: "à¤¡à¤¿à¤œà¤¿à¤Ÿà¤² à¤à¤ªà¥à¤¸, à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿà¥à¤¸, à¤—à¥‡à¤®à¤¿à¤‚à¤—, à¤¬à¥à¤°à¤¾à¤‚à¤¡ à¤†à¤‡à¤¡à¥‡à¤‚à¤Ÿà¤¿à¤Ÿà¥€ à¤”à¤° à¤¯à¥‚à¤œà¤° à¤à¤•à¥à¤¸à¤ªà¥€à¤°à¤¿à¤¯à¤‚à¤¸ (UI/UX) à¤•à¥‡ à¤²à¤¿à¤ à¤µà¤¿à¤œà¥à¤…à¤² à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤¤à¥ˆà¤¯à¤¾à¤° à¤•à¤°à¤¨à¤¾à¥¤",
       degreeTracks: "B.Des (Bachelor of Design - 4 Yrs) | B.Voc Digital Media | B.Sc Animation & VFX (3 Yrs)",
       top5Subjects: ["Fine Arts / Painting", "English Core", "Computer Applications", "Psychology", "Design"],
       entranceExams: "UCEED (IIT Bombay/Delhi) | NID DAT (NID Ahmedabad) | NIFT (Design) | Portfolio Review",
       jobRoles: ["UI/UX Product Designer", "Brand Identity Specialist", "Motion Graphics Animator", "Visual Experience Lead", "Game Asset Designer"],
-      startingSalary: "₹5.0L – ₹12.0L LPA",
-      experiencedSalary: "₹15.0L – ₹28.0L LPA",
+      startingSalary: "â‚¹5.0L â€“ â‚¹12.0L LPA",
+      experiencedSalary: "â‚¹15.0L â€“ â‚¹28.0L LPA",
       topCompanies: ["Google", "CRED", "Swiggy", "Zomato", "Microsoft India", "Razorpay", "Ogilvy"],
       year1Syllabus: "Design Fundamentals, Drawing & Visualization, Color Psychology & Typography",
       year2Syllabus: "User Interface (UI) Design, User Research (UX), Wireframing & Figma Mastery",
@@ -118,13 +119,13 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
   } else {
     // Technology / Engineering / PCM Track
     return {
-      oneLineEssence: "सॉफ्टवेयर इंजीनियरिंग, आर्टिफिशियल इंटेलिजेंस, क्लाउड कंप्यूटिंग एवं एल्गोरिदम के जरिए तकनीकी समस्याओं का समाधान।",
+      oneLineEssence: "à¤¸à¥‰à¤«à¥à¤Ÿà¤µà¥‡à¤¯à¤° à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°à¤¿à¤‚à¤—, à¤†à¤°à¥à¤Ÿà¤¿à¤«à¤¿à¤¶à¤¿à¤¯à¤² à¤‡à¤‚à¤Ÿà¥‡à¤²à¤¿à¤œà¥‡à¤‚à¤¸, à¤•à¥à¤²à¤¾à¤‰à¤¡ à¤•à¤‚à¤ªà¥à¤¯à¥‚à¤Ÿà¤¿à¤‚à¤— à¤à¤µà¤‚ à¤à¤²à¥à¤—à¥‹à¤°à¤¿à¤¦à¤® à¤•à¥‡ à¤œà¤°à¤¿à¤ à¤¤à¤•à¤¨à¥€à¤•à¥€ à¤¸à¤®à¤¸à¥à¤¯à¤¾à¤“à¤‚ à¤•à¤¾ à¤¸à¤®à¤¾à¤§à¤¾à¤¨à¥¤",
       degreeTracks: "B.Tech Computer Science & AI (4 Yrs) | BCA + MCA (Software Systems) | B.Sc Data Science (3-4 Yrs)",
       top5Subjects: ["Physics", "Mathematics", "Chemistry", "Computer Science (Python)", "English Core"],
       entranceExams: "JEE Main (Target 98.5+ Percentile for Top NITs/IIITs) | JEE Advanced (IITs) | BITSAT (Score 290+)",
       jobRoles: ["Generative AI Engineer", "Full Stack Software Developer", "Cloud Solutions Architect", "Data Scientist", "Cybersecurity Analyst"],
-      startingSalary: "₹7.5L – ₹18.0L LPA",
-      experiencedSalary: "₹20.0L – ₹45.0L LPA",
+      startingSalary: "â‚¹7.5L â€“ â‚¹18.0L LPA",
+      experiencedSalary: "â‚¹20.0L â€“ â‚¹45.0L LPA",
       topCompanies: ["Microsoft", "Google", "Amazon", "Adobe", "TCS Digital", "Flipkart", "NVIDIA"],
       year1Syllabus: "Engineering Mathematics (Calculus), Python Programming, Engineering Physics & CAD",
       year2Syllabus: "Data Structures & Algorithms (DSA), Object Oriented Programming, DBMS & SQL",
@@ -136,6 +137,30 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
         month5_6: "Build 1 working web application or calculator tool & solve past 5-year JEE Main maths problems.",
       },
     };
+  }
+}
+
+// Mobile-safe PDF download (works on iOS/Android)
+async function downloadGuidePdf(lang: string, userName: string) {
+  try {
+    const safeName = userName.replace(/\s+/g, "_") || "Student";
+    const res = await fetch(`/api/pdf?lang=${lang}`);
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.open(blobUrl, "_blank");
+    } else {
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `BrainOrax_Career_Guide_${safeName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  } catch {
+    window.print(); // fallback
   }
 }
 
@@ -164,8 +189,11 @@ export default function GuidePage() {
       });
   }, []);
 
+  const { lang } = useLanguage();
+  const isHindi = lang !== "en";
+
   function handlePrintOrPdf() {
-    window.print();
+    downloadGuidePdf(lang, dbUser?.name || "Student");
   }
 
   const sampleUser: User = {
@@ -187,65 +215,65 @@ export default function GuidePage() {
     interestScores: { technical: 92, analytical: 88, creative: 82 },
     personalityScores: { leadership: 85, diligence: 90 },
     miScores: [
-      { key: "logical", label: "Logical-Mathematical", labelHi: "तार्किक-गणितीय", value: 92, band: "dominant" },
-      { key: "spatial", label: "Visual-Spatial", labelHi: "दृश्य-स्थानिक", value: 85, band: "high" },
-      { key: "linguistic", label: "Verbal-Linguistic", labelHi: "मौखिक-भाषाई", value: 78, band: "high" },
+      { key: "logical", label: "Logical-Mathematical", labelHi: "à¤¤à¤¾à¤°à¥à¤•à¤¿à¤•-à¤—à¤£à¤¿à¤¤à¥€à¤¯", value: 92, band: "dominant" },
+      { key: "spatial", label: "Visual-Spatial", labelHi: "à¤¦à¥ƒà¤¶à¥à¤¯-à¤¸à¥à¤¥à¤¾à¤¨à¤¿à¤•", value: 85, band: "high" },
+      { key: "linguistic", label: "Verbal-Linguistic", labelHi: "à¤®à¥Œà¤–à¤¿à¤•-à¤­à¤¾à¤·à¤¾à¤ˆ", value: 78, band: "high" },
     ],
     learningStyle: [
-      { key: "visual", label: "Visual Learner", labelHi: "विजुअल अधिगम", value: 88, band: "dominant" },
+      { key: "visual", label: "Visual Learner", labelHi: "à¤µà¤¿à¤œà¥à¤…à¤² à¤…à¤§à¤¿à¤—à¤®", value: 88, band: "dominant" },
     ],
     streamScores: [
-      { key: "science_pcm", label: "Science (PCM)", labelHi: "साइंस (PCM)", value: 92, band: "dominant" },
-      { key: "commerce_maths", label: "Commerce with Applied Maths", labelHi: "कॉमर्स विथ मैथ्स", value: 86, band: "high" },
+      { key: "science_pcm", label: "Science (PCM)", labelHi: "à¤¸à¤¾à¤‡à¤‚à¤¸ (PCM)", value: 92, band: "dominant" },
+      { key: "commerce_maths", label: "Commerce with Applied Maths", labelHi: "à¤•à¥‰à¤®à¤°à¥à¤¸ à¤µà¤¿à¤¥ à¤®à¥ˆà¤¥à¥à¤¸", value: 86, band: "high" },
     ],
     topCareers: [
       {
         title: "Software & AI Engineer",
-        titleHi: "सॉफ्टवेयर और एआई इंजीनियर",
+        titleHi: "à¤¸à¥‰à¤«à¥à¤Ÿà¤µà¥‡à¤¯à¤° à¤”à¤° à¤à¤†à¤ˆ à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°",
         cluster: "technology",
         match: 94,
         reason: "High logical aptitude, algorithmic thinking and structured problem solving.",
-        reasonHi: "उच्च तार्किक क्षमता और व्यवस्थित समस्या समाधान।",
+        reasonHi: "à¤‰à¤šà¥à¤š à¤¤à¤¾à¤°à¥à¤•à¤¿à¤• à¤•à¥à¤·à¤®à¤¤à¤¾ à¤”à¤° à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¿à¤¤ à¤¸à¤®à¤¸à¥à¤¯à¤¾ à¤¸à¤®à¤¾à¤§à¤¾à¤¨à¥¤",
         subjects: ["Maths", "Physics", "Computer Science"],
-        subjectsHi: ["गणित", "भौतिकी", "कंप्यूटर"],
+        subjectsHi: ["à¤—à¤£à¤¿à¤¤", "à¤­à¥Œà¤¤à¤¿à¤•à¥€", "à¤•à¤‚à¤ªà¥à¤¯à¥‚à¤Ÿà¤°"],
         learn: ["Python", "Algorithms", "Prompt Engineering"],
-        learnHi: ["पायथन", "डेटा संरचना", "प्रॉम्प्ट इंजीनियरिंग"],
+        learnHi: ["à¤ªà¤¾à¤¯à¤¥à¤¨", "à¤¡à¥‡à¤Ÿà¤¾ à¤¸à¤‚à¤°à¤šà¤¨à¤¾", "à¤ªà¥à¤°à¥‰à¤®à¥à¤ªà¥à¤Ÿ à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°à¤¿à¤‚à¤—"],
         jobs: ["AI Engineer", "Software Dev", "Cloud Architect"],
-        jobsHi: ["एआई इंजीनियर", "सॉफ्टवेयर डेवलपर", "क्लाउड आर्किटेक्ट"],
+        jobsHi: ["à¤à¤†à¤ˆ à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°", "à¤¸à¥‰à¤«à¥à¤Ÿà¤µà¥‡à¤¯à¤° à¤¡à¥‡à¤µà¤²à¤ªà¤°", "à¤•à¥à¤²à¤¾à¤‰à¤¡ à¤†à¤°à¥à¤•à¤¿à¤Ÿà¥‡à¤•à¥à¤Ÿ"],
         roadmap: ["Class 11: Master Calculus & Physics", "Class 12: JEE Main & Python Projects"],
-        roadmapHi: ["कक्षा 11: कैलकुलस और भौतिकी में महारत", "कक्षा 12: जेईई मेन और पायथन प्रोजेक्ट"],
+        roadmapHi: ["à¤•à¤•à¥à¤·à¤¾ 11: à¤•à¥ˆà¤²à¤•à¥à¤²à¤¸ à¤”à¤° à¤­à¥Œà¤¤à¤¿à¤•à¥€ à¤®à¥‡à¤‚ à¤®à¤¹à¤¾à¤°à¤¤", "à¤•à¤•à¥à¤·à¤¾ 12: à¤œà¥‡à¤ˆà¤ˆ à¤®à¥‡à¤¨ à¤”à¤° à¤ªà¤¾à¤¯à¤¥à¤¨ à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿ"],
       },
       {
         title: "Data Analytics & Quant Specialist",
-        titleHi: "डेटा एनालिटिक्स और क्वांट विशेषज्ञ",
+        titleHi: "à¤¡à¥‡à¤Ÿà¤¾ à¤à¤¨à¤¾à¤²à¤¿à¤Ÿà¤¿à¤•à¥à¤¸ à¤”à¤° à¤•à¥à¤µà¤¾à¤‚à¤Ÿ à¤µà¤¿à¤¶à¥‡à¤·à¤œà¥à¤ž",
         cluster: "commerce",
         match: 88,
         reason: "Strong analytical curiosity, numerical intuition and financial pattern recognition.",
-        reasonHi: "गहन विश्लेषणात्मक जिज्ञासा और वित्तीय पैटर्न पहचान।",
+        reasonHi: "à¤—à¤¹à¤¨ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£à¤¾à¤¤à¥à¤®à¤• à¤œà¤¿à¤œà¥à¤žà¤¾à¤¸à¤¾ à¤”à¤° à¤µà¤¿à¤¤à¥à¤¤à¥€à¤¯ à¤ªà¥ˆà¤Ÿà¤°à¥à¤¨ à¤ªà¤¹à¤šà¤¾à¤¨à¥¤",
         subjects: ["Economics", "Maths", "Accounts"],
-        subjectsHi: ["अर्थशास्त्र", "गणित", "अकाउंट्स"],
+        subjectsHi: ["à¤…à¤°à¥à¤¥à¤¶à¤¾à¤¸à¥à¤¤à¥à¤°", "à¤—à¤£à¤¿à¤¤", "à¤…à¤•à¤¾à¤‰à¤‚à¤Ÿà¥à¤¸"],
         learn: ["Advanced Excel", "Statistics", "Financial Modeling"],
-        learnHi: ["एडवांस्ड एक्सेल", "सांख्यिकी", "वित्तीय मॉडलिंग"],
+        learnHi: ["à¤à¤¡à¤µà¤¾à¤‚à¤¸à¥à¤¡ à¤à¤•à¥à¤¸à¥‡à¤²", "à¤¸à¤¾à¤‚à¤–à¥à¤¯à¤¿à¤•à¥€", "à¤µà¤¿à¤¤à¥à¤¤à¥€à¤¯ à¤®à¥‰à¤¡à¤²à¤¿à¤‚à¤—"],
         jobs: ["Data Analyst", "Financial Modeler", "Risk Analyst"],
-        jobsHi: ["डेटा विश्लेषक", "फाइनेंशियल मॉडलर", "जोखिम विश्लेषक"],
+        jobsHi: ["à¤¡à¥‡à¤Ÿà¤¾ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤•", "à¤«à¤¾à¤‡à¤¨à¥‡à¤‚à¤¶à¤¿à¤¯à¤² à¤®à¥‰à¤¡à¤²à¤°", "à¤œà¥‹à¤–à¤¿à¤® à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤•"],
         roadmap: ["Class 11: Applied Maths & Statistics", "Class 12: CUET-UG & Financial Excel"],
-        roadmapHi: ["कक्षा 11: एप्लाइड मैथ्स और सांख्यिकी", "कक्षा 12: सीयूईटी-यूजी और वित्तीय एक्सेल"],
+        roadmapHi: ["à¤•à¤•à¥à¤·à¤¾ 11: à¤à¤ªà¥à¤²à¤¾à¤‡à¤¡ à¤®à¥ˆà¤¥à¥à¤¸ à¤”à¤° à¤¸à¤¾à¤‚à¤–à¥à¤¯à¤¿à¤•à¥€", "à¤•à¤•à¥à¤·à¤¾ 12: à¤¸à¥€à¤¯à¥‚à¤ˆà¤Ÿà¥€-à¤¯à¥‚à¤œà¥€ à¤”à¤° à¤µà¤¿à¤¤à¥à¤¤à¥€à¤¯ à¤à¤•à¥à¤¸à¥‡à¤²"],
       },
       {
         title: "Strategic UI/UX & Product Designer",
-        titleHi: "स्ट्रेटेजिक यूआई/यूएक्स और प्रोडक्ट डिजाइनर",
+        titleHi: "à¤¸à¥à¤Ÿà¥à¤°à¥‡à¤Ÿà¥‡à¤œà¤¿à¤• à¤¯à¥‚à¤†à¤ˆ/à¤¯à¥‚à¤à¤•à¥à¤¸ à¤”à¤° à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤¡à¤¿à¤œà¤¾à¤‡à¤¨à¤°",
         cluster: "creative",
         match: 82,
         reason: "Excellent visual thinking, user empathy and creative problem solving.",
-        reasonHi: "उत्कृष्ट दृश्य सोच, मानवीय सहानुभूति और रचनात्मक समाधान।",
+        reasonHi: "à¤‰à¤¤à¥à¤•à¥ƒà¤·à¥à¤Ÿ à¤¦à¥ƒà¤¶à¥à¤¯ à¤¸à¥‹à¤š, à¤®à¤¾à¤¨à¤µà¥€à¤¯ à¤¸à¤¹à¤¾à¤¨à¥à¤­à¥‚à¤¤à¤¿ à¤”à¤° à¤°à¤šà¤¨à¤¾à¤¤à¥à¤®à¤• à¤¸à¤®à¤¾à¤§à¤¾à¤¨à¥¤",
         subjects: ["Fine Arts", "Psychology", "Design Thinking"],
-        subjectsHi: ["ललित कला", "मनोविज्ञान", "डिजाइन थिंकिंग"],
+        subjectsHi: ["à¤²à¤²à¤¿à¤¤ à¤•à¤²à¤¾", "à¤®à¤¨à¥‹à¤µà¤¿à¤œà¥à¤žà¤¾à¤¨", "à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤¥à¤¿à¤‚à¤•à¤¿à¤‚à¤—"],
         learn: ["Figma", "Canva", "Design Systems"],
-        learnHi: ["फिग्मा", "कैनवा", "डिजाइन सिस्टम"],
+        learnHi: ["à¤«à¤¿à¤—à¥à¤®à¤¾", "à¤•à¥ˆà¤¨à¤µà¤¾", "à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤¸à¤¿à¤¸à¥à¤Ÿà¤®"],
         jobs: ["UI Designer", "Product Lead", "UX Researcher"],
-        jobsHi: ["यूआई डिजाइनर", "प्रोडक्ट लीड", "यूएक्स शोधकर्ता"],
+        jobsHi: ["à¤¯à¥‚à¤†à¤ˆ à¤¡à¤¿à¤œà¤¾à¤‡à¤¨à¤°", "à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤²à¥€à¤¡", "à¤¯à¥‚à¤à¤•à¥à¤¸ à¤¶à¥‹à¤§à¤•à¤°à¥à¤¤à¤¾"],
         roadmap: ["Class 11: Daily Sketching & Figma UI Basics", "Class 12: UCEED/NID Preparation & Design Portfolio"],
-        roadmapHi: ["कक्षा 11: दैनिक स्केचिंग और फिग्मा बेसिक्स", "कक्षा 12: यूसीईईडी/एनआईडी तैयारी और पोर्टफोलियो"],
+        roadmapHi: ["à¤•à¤•à¥à¤·à¤¾ 11: à¤¦à¥ˆà¤¨à¤¿à¤• à¤¸à¥à¤•à¥‡à¤šà¤¿à¤‚à¤— à¤”à¤° à¤«à¤¿à¤—à¥à¤®à¤¾ à¤¬à¥‡à¤¸à¤¿à¤•à¥à¤¸", "à¤•à¤•à¥à¤·à¤¾ 12: à¤¯à¥‚à¤¸à¥€à¤ˆà¤ˆà¤¡à¥€/à¤à¤¨à¤†à¤ˆà¤¡à¥€ à¤¤à¥ˆà¤¯à¤¾à¤°à¥€ à¤”à¤° à¤ªà¥‹à¤°à¥à¤Ÿà¤«à¥‹à¤²à¤¿à¤¯à¥‹"],
       },
     ],
     roadmap: [
@@ -254,12 +282,12 @@ export default function GuidePage() {
       "Month 5-6: Solve past 5-year competitive exam papers and lock college targets.",
     ],
     roadmapHi: [
-      "महीना 1-2: बुनियादी विश्लेषणात्मक अवधारणाओं को मजबूत करें।",
-      "महीना 3-4: व्यावहारिक प्रोजेक्ट बनाएं और प्रवेश परीक्षा सिलेबस समझें।",
-      "महीना 5-6: पिछले 5 वर्षों के प्रश्नपत्र हल करें और लक्ष्य तय करें।",
+      "à¤®à¤¹à¥€à¤¨à¤¾ 1-2: à¤¬à¥à¤¨à¤¿à¤¯à¤¾à¤¦à¥€ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£à¤¾à¤¤à¥à¤®à¤• à¤…à¤µà¤§à¤¾à¤°à¤£à¤¾à¤“à¤‚ à¤•à¥‹ à¤®à¤œà¤¬à¥‚à¤¤ à¤•à¤°à¥‡à¤‚à¥¤",
+      "à¤®à¤¹à¥€à¤¨à¤¾ 3-4: à¤µà¥à¤¯à¤¾à¤µà¤¹à¤¾à¤°à¤¿à¤• à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿ à¤¬à¤¨à¤¾à¤à¤‚ à¤”à¤° à¤ªà¥à¤°à¤µà¥‡à¤¶ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤¸à¤¿à¤²à¥‡à¤¬à¤¸ à¤¸à¤®à¤à¥‡à¤‚à¥¤",
+      "à¤®à¤¹à¥€à¤¨à¤¾ 5-6: à¤ªà¤¿à¤›à¤²à¥‡ 5 à¤µà¤°à¥à¤·à¥‹à¤‚ à¤•à¥‡ à¤ªà¥à¤°à¤¶à¥à¤¨à¤ªà¤¤à¥à¤° à¤¹à¤² à¤•à¤°à¥‡à¤‚ à¤”à¤° à¤²à¤•à¥à¤·à¥à¤¯ à¤¤à¤¯ à¤•à¤°à¥‡à¤‚à¥¤",
     ],
     summary: "Your natural aptitude profile demonstrates remarkable strength in logical-mathematical analysis, creative abstraction and strategic decision velocity.",
-    summaryHi: "आपकी प्राकृतिक क्षमता प्रोफाइल तार्किक-गणितीय विश्लेषण, रचनात्मक सोच और रणनीतिक निर्णय लेने की गति में असाधारण मजबूती दर्शाती है।",
+    summaryHi: "à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¤¾à¤•à¥ƒà¤¤à¤¿à¤• à¤•à¥à¤·à¤®à¤¤à¤¾ à¤ªà¥à¤°à¥‹à¤«à¤¾à¤‡à¤² à¤¤à¤¾à¤°à¥à¤•à¤¿à¤•-à¤—à¤£à¤¿à¤¤à¥€à¤¯ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£, à¤°à¤šà¤¨à¤¾à¤¤à¥à¤®à¤• à¤¸à¥‹à¤š à¤”à¤° à¤°à¤£à¤¨à¥€à¤¤à¤¿à¤• à¤¨à¤¿à¤°à¥à¤£à¤¯ à¤²à¥‡à¤¨à¥‡ à¤•à¥€ à¤—à¤¤à¤¿ à¤®à¥‡à¤‚ à¤…à¤¸à¤¾à¤§à¤¾à¤°à¤£ à¤®à¤œà¤¬à¥‚à¤¤à¥€ à¤¦à¤°à¥à¤¶à¤¾à¤¤à¥€ à¤¹à¥ˆà¥¤",
     strengths: [
       "Algorithmic Problem Decomposition",
       "Quantitative & Data Pattern Recognition",
@@ -267,13 +295,13 @@ export default function GuidePage() {
       "Goal-Oriented Execution Discipline",
     ],
     strengthsHi: [
-      "समस्याओं का व्यवस्थित तार्किक विश्लेषण",
-      "संख्यात्मक व डेटा पैटर्न पहचान",
-      "रचनात्मक डिजाइन व सिस्टम सोच",
-      "लक्ष्य-उन्मुख कार्य निष्पादन",
+      "à¤¸à¤®à¤¸à¥à¤¯à¤¾à¤“à¤‚ à¤•à¤¾ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¿à¤¤ à¤¤à¤¾à¤°à¥à¤•à¤¿à¤• à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£",
+      "à¤¸à¤‚à¤–à¥à¤¯à¤¾à¤¤à¥à¤®à¤• à¤µ à¤¡à¥‡à¤Ÿà¤¾ à¤ªà¥ˆà¤Ÿà¤°à¥à¤¨ à¤ªà¤¹à¤šà¤¾à¤¨",
+      "à¤°à¤šà¤¨à¤¾à¤¤à¥à¤®à¤• à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤µ à¤¸à¤¿à¤¸à¥à¤Ÿà¤® à¤¸à¥‹à¤š",
+      "à¤²à¤•à¥à¤·à¥à¤¯-à¤‰à¤¨à¥à¤®à¥à¤– à¤•à¤¾à¤°à¥à¤¯ à¤¨à¤¿à¤·à¥à¤ªà¤¾à¤¦à¤¨",
     ],
     disclaimer: "This report is generated via Brainorax AI Cognitive Architecture for educational advisory guidance only.",
-    disclaimerHi: "यह रिपोर्ट केवल शैक्षिक मार्गदर्शन हेतु ब्रैनोरैक्स एआई प्रणाली द्वारा तैयार की गई है।",
+    disclaimerHi: "à¤¯à¤¹ à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤•à¥‡à¤µà¤² à¤¶à¥ˆà¤•à¥à¤·à¤¿à¤• à¤®à¤¾à¤°à¥à¤—à¤¦à¤°à¥à¤¶à¤¨ à¤¹à¥‡à¤¤à¥ à¤¬à¥à¤°à¥ˆà¤¨à¥‹à¤°à¥ˆà¤•à¥à¤¸ à¤à¤†à¤ˆ à¤ªà¥à¤°à¤£à¤¾à¤²à¥€ à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤¤à¥ˆà¤¯à¤¾à¤° à¤•à¥€ à¤—à¤ˆ à¤¹à¥ˆà¥¤",
   };
 
   const hasCompletedGuide = Boolean(dbUser && assessment?.report);
@@ -293,7 +321,7 @@ export default function GuidePage() {
         <div className="p-8 max-w-md mx-auto text-center space-y-3 mt-12 glass rounded-3xl border border-indigo-100 dark:border-indigo-950">
           <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
-            Career Guidance Hub Loading…
+            Career Guidance Hub Loadingâ€¦
           </h2>
           <p className="text-xs text-slate-500">Checking your assessment status</p>
         </div>
@@ -308,7 +336,7 @@ export default function GuidePage() {
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10 space-y-6">
           <div className="text-center space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
-              <span>📘</span> 15-Page Career Guidance Blueprint
+              <span>ðŸ“˜</span> 15-Page Career Guidance Blueprint
             </div>
             <h1 className="text-2xl sm:text-3xl font-black font-heading text-slate-900 dark:text-white leading-tight">
               Aapki Personalized Career Booklet Kaise Milegi?
@@ -319,10 +347,10 @@ export default function GuidePage() {
           </div>
           <div className="pt-2 space-y-3">
             <Link href="/assessment" className="btn-primary w-full py-3.5 px-6 text-sm font-extrabold shadow-lg flex items-center justify-center gap-2 cursor-pointer text-center">
-              <span>🚀</span> Continue Your Assessment →
+              <span>ðŸš€</span> Continue Your Assessment â†’
             </Link>
             <button onClick={() => setShowSample(true)} className="glass w-full py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 cursor-pointer transition-all border border-indigo-200/80 dark:border-indigo-900">
-              <span>👁️</span> Sample Booklet Preview Dekhein
+              <span>ðŸ‘ï¸</span> Sample Booklet Preview Dekhein
             </button>
           </div>
         </main>
@@ -356,7 +384,7 @@ export default function GuidePage() {
           {/* Hero Header */}
           <div className="text-center space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
-              <span>📘</span> 15-Page Career Guidance Blueprint
+              <span>ðŸ“˜</span> 15-Page Career Guidance Blueprint
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black font-heading text-slate-900 dark:text-white leading-tight">
               Aapki Personalized Career Booklet Kaise Milegi?
@@ -379,14 +407,14 @@ export default function GuidePage() {
                     Free Account Register / Login
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                    ⏱️ 30 Second
+                    â±ï¸ 30 Second
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   Apna naam aur class (Class 9, 10, 11 ya 12) select karke apna student account banayein. Bilkul instant aur simple.
                 </p>
                 <div className="mt-2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                  ✓ Bilkul Free &amp; Zero Delay
+                  âœ“ Bilkul Free &amp; Zero Delay
                 </div>
               </div>
             </div>
@@ -402,14 +430,14 @@ export default function GuidePage() {
                     100 Questions Ka Mind-Capture Test De
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
-                    ⚡ 10 Free Questions Trial
+                    âš¡ 10 Free Questions Trial
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   Aapke natural thoughts, logic, creative problem-solving aur subject interest ke 100 questions ke answers de. AI aapke brain ka real aptitude profile analyze karega.
                 </p>
                 <div className="mt-2 text-[11px] font-bold text-indigo-600 dark:text-cyan-400">
-                  ✓ Pehle 10 Questions Bina Kisi Commitment Ke Free
+                  âœ“ Pehle 10 Questions Bina Kisi Commitment Ke Free
                 </div>
               </div>
             </div>
@@ -425,14 +453,14 @@ export default function GuidePage() {
                     Result ke Baad Apni Full Booklet Download Karein
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20">
-                    📥 Direct PDF Download
+                    ðŸ“¥ Direct PDF Download
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   Test submit hote hi aapka result report generate hota hai aur aapki personalized 15-Page Career Roadmap Booklet PDF download ke liye ready ho jati hai!
                 </p>
                 <div className="mt-2 text-[11px] font-bold text-purple-600 dark:text-purple-400">
-                  ✓ Print-Ready 15-Page A4 Format
+                  âœ“ Print-Ready 15-Page A4 Format
                 </div>
               </div>
             </div>
@@ -444,14 +472,14 @@ export default function GuidePage() {
               href="/assessment"
               className="btn-primary w-full py-3.5 px-6 text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer text-center"
             >
-              <span>🚀</span> Start Free Test Now (10 Free Questions) →
+              <span>ðŸš€</span> Start Free Test Now (10 Free Questions) â†’
             </Link>
 
             <button
               onClick={() => setShowSample(true)}
               className="glass w-full py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 hover:border-indigo-400 flex items-center justify-center gap-2 cursor-pointer transition-all border border-indigo-200/80 dark:border-indigo-900"
             >
-              <span>👁️</span> Sample Career Booklet Preview Dekhein (15 Pages Demo)
+              <span>ðŸ‘ï¸</span> Sample Career Booklet Preview Dekhein (15 Pages Demo)
             </button>
           </div>
 
@@ -462,22 +490,22 @@ export default function GuidePage() {
             </h4>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-left">
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
-                <span className="text-base">🪪</span>
+                <span className="text-base">ðŸªª</span>
                 <p className="font-extrabold text-xs text-slate-900 dark:text-white mt-1">Student Cover Page</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Aapka Mindset Archetype Tag</p>
               </div>
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
-                <span className="text-base">📊</span>
+                <span className="text-base">ðŸ“Š</span>
                 <p className="font-extrabold text-xs text-slate-900 dark:text-white mt-1">5-Skill Radar Graph</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Mindler-style 5 core abilities</p>
               </div>
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
-                <span className="text-base">🎯</span>
+                <span className="text-base">ðŸŽ¯</span>
                 <p className="font-extrabold text-xs text-slate-900 dark:text-white mt-1">Top 3 Career Roadmaps</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Job roles &amp; 2026 Salary Packages</p>
               </div>
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
-                <span className="text-base">🗺️</span>
+                <span className="text-base">ðŸ—ºï¸</span>
                 <p className="font-extrabold text-xs text-slate-900 dark:text-white mt-1">6-Month Action Plan</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Month-by-month study roadmap</p>
               </div>
@@ -503,14 +531,21 @@ export default function GuidePage() {
   const c3 = r.topCareers[2] || { title: "Strategic UI/UX & Product Designer", cluster: "creative", match: 82, reason: "Excellent visual thinking and empathy.", subjects: ["Fine Arts", "Psychology", "Design"], learn: ["Figma", "Canva"], jobs: ["UI Designer", "Product Lead"] };
   const c3Details = getCareerPathwayDetails(c3);
 
-  // Student 5-skill benchmark profile (Mindler Style)
-  const skills5 = [
-    { name: "Creative & Design Thinking", score: 86, desc: "नया सोचने, विजुअल इमेजिनेशन और आउट-ऑफ-द-बॉक्स आइडियाज में श्रेष्ठ" },
-    { name: "Logical & Analytical Reasoning", score: 82, desc: "समस्याओं का व्यवस्थित विश्लेषण, तर्क और डेटा आधारित निर्णय" },
-    { name: "Observation & Spatial Acuity", score: 88, desc: "सूक्ष्म विवरणों को पकड़ने और पैटर्न को जल्दी पहचानने की क्षमता" },
-    { name: "Problem Solving & Decision Velocity", score: 79, desc: "कठिन परिस्थितियों में घबराए बिना व्यावहारिक समाधान खोजना" },
-    { name: "Positive Emotional & Leadership Mindset", score: 84, desc: "टीम के साथ मिलकर काम करने, संवाद करने और सकारात्मक रहने की ताकत" },
-  ];
+
+  // Student 5-skill benchmark profile - REAL scores from user assessment
+  const skills5 = (() => {
+    const mi = r.miScores || [];
+    const ls = r.learningStyle || [];
+    const gs = (keys: string[]) => { const m = mi.find((x: {key?: string; value: number}) => keys.some(k => (x.key||"").toLowerCase().includes(k))); return m ? Math.min(100, m.value) : 75; };
+    const gl = (keys: string[]) => { const m = ls.find((x: {key?: string; value: number}) => keys.some(k => (x.key||"").toLowerCase().includes(k))); return m ? Math.min(100, m.value) : 72; };
+    return [
+      { name: isHindi ? "रचनात्मक सोच" : "Creative & Design Thinking", score: gs(["spatial","musical","creative"]), desc: isHindi ? "नया सोचने, विजुअल इमेजिनेशन और आउट-ऑफ-द-बॉक्स आइडियाज में श्रेष्ठ" : "Excels in visual imagination and out-of-the-box ideas" },
+      { name: isHindi ? "तार्किक विश्लेषण" : "Logical & Analytical Reasoning", score: gs(["logical","mathematical"]), desc: isHindi ? "समस्याओं का व्यवस्थित विश्लेषण, तर्क और डेटा आधारित निर्णय" : "Systematic analysis, logic and data-driven decisions" },
+      { name: isHindi ? "निरीक्षण क्षमता" : "Observation & Spatial Acuity", score: gs(["naturalist","bodily","spatial"]), desc: isHindi ? "सूक्ष्म विवरणों को पकड़ने और पैटर्न को जल्दी पहचानने की क्षमता" : "Ability to spot fine details and recognize patterns" },
+      { name: isHindi ? "समस्या समाधान" : "Problem Solving & Decision Velocity", score: gl(["kinesthetic","reading","active"]), desc: isHindi ? "कठिन परिस्थितियों में घबराए बिना व्यावहारिक समाधान खोजना" : "Finding practical solutions calmly under pressure" },
+      { name: isHindi ? "नेतृत्व मानसिकता" : "Positive Emotional & Leadership Mindset", score: gs(["interpersonal","intrapersonal"]), desc: isHindi ? "टीम के साथ मिलकर काम करने, संवाद और सकारात्मक रहने की ताकत" : "Strength in teamwork, communication and positivity" },
+    ];
+  })();
 
   return (
     <AppShell name={user.name} role={user.role}>
@@ -572,7 +607,7 @@ export default function GuidePage() {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-cyan-400 border border-indigo-500/20">
-              ★ Brainorax Official 15-Page Career Bible
+              â˜… Brainorax Official 15-Page Career Bible
             </span>
             {showSample && (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
@@ -584,7 +619,7 @@ export default function GuidePage() {
             Complete Career Guide &amp; Decision Playbook (Class {user.classGrade})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            15 High-Impact Pages · Tailored for {user.name} · Print Ready (A4 Format)
+            15 High-Impact Pages Â· Tailored for {user.name} Â· Print Ready (A4 Format)
           </p>
         </div>
 
@@ -594,7 +629,7 @@ export default function GuidePage() {
               onClick={() => setShowSample(false)}
               className="glass px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-xl hover:border-indigo-400 cursor-pointer transition-all border border-indigo-200 dark:border-indigo-900"
             >
-              ← Wapas Steps Par Jayein
+              â† Wapas Steps Par Jayein
             </button>
           )}
           <ThemeToggle />
@@ -602,7 +637,7 @@ export default function GuidePage() {
             onClick={handlePrintOrPdf}
             className="btn-primary px-5 sm:px-6 py-2.5 text-xs md:text-sm font-black shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer"
           >
-            <span>📥</span> Download / Print 15-Page PDF
+            <span>ðŸ“¥</span> Download / Print 15-Page PDF
           </button>
         </div>
       </div>
@@ -626,7 +661,7 @@ export default function GuidePage() {
                     BRAINORAX AI
                   </h2>
                   <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-widest font-mono">
-                    A product by Zodark Digital · Career Intelligence System
+                    A product by Zodark Digital Â· Career Intelligence System
                   </p>
                 </div>
               </div>
@@ -655,7 +690,7 @@ export default function GuidePage() {
               <div className="pt-2">
                 <div className="inline-block rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-6 py-3 text-center">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Aapka Natural Mindset Archetype</p>
-                  <p className="text-2xl font-black text-cyan-300 font-heading">🌟 CREATIVE STRATEGIC LEADER</p>
+                  <p className="text-2xl font-black text-cyan-300 font-heading">ðŸŒŸ CREATIVE STRATEGIC LEADER</p>
                 </div>
               </div>
             </div>
@@ -693,8 +728,8 @@ export default function GuidePage() {
 
           {/* Page Footer */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · A Product by Zodark Digital (www.zodark.in)</span>
-            <span className="font-bold text-slate-900">Page 1 of 15 · Cover Page</span>
+            <span>Brainorax AI Â· A Product by Zodark Digital (www.zodark.in)</span>
+            <span className="font-bold text-slate-900">Page 1 of 15 Â· Cover Page</span>
           </div>
         </div>
 
@@ -706,7 +741,7 @@ export default function GuidePage() {
             <div className="border-b-2 border-slate-900 pb-2 flex items-center justify-between">
               <div>
                 <span className="text-xs font-mono font-extrabold text-indigo-700 uppercase tracking-widest">
-                  SECTION A · PERSONAL PSYCHOMETRIC PROFILE
+                  SECTION A Â· PERSONAL PSYCHOMETRIC PROFILE
                 </span>
                 <h2 className="text-2xl font-black font-heading text-slate-900">
                   Aapka 5-Core Cognitive Skills Matrix (Mindler Benchmark)
@@ -718,7 +753,7 @@ export default function GuidePage() {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              यह स्कोर कोई पारंपरिक स्कूल परीक्षा के अंक नहीं हैं, बल्कि यह दर्शाते हैं कि आपका मस्तिष्क समस्याओं को हल करते समय किस तरह की सोच का स्वाभाविक रूप से उपयोग करता है:
+              à¤¯à¤¹ à¤¸à¥à¤•à¥‹à¤° à¤•à¥‹à¤ˆ à¤ªà¤¾à¤°à¤‚à¤ªà¤°à¤¿à¤• à¤¸à¥à¤•à¥‚à¤² à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤•à¥‡ à¤…à¤‚à¤• à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¤‚, à¤¬à¤²à¥à¤•à¤¿ à¤¯à¤¹ à¤¦à¤°à¥à¤¶à¤¾à¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤•à¤¿ à¤†à¤ªà¤•à¤¾ à¤®à¤¸à¥à¤¤à¤¿à¤·à¥à¤• à¤¸à¤®à¤¸à¥à¤¯à¤¾à¤“à¤‚ à¤•à¥‹ à¤¹à¤² à¤•à¤°à¤¤à¥‡ à¤¸à¤®à¤¯ à¤•à¤¿à¤¸ à¤¤à¤°à¤¹ à¤•à¥€ à¤¸à¥‹à¤š à¤•à¤¾ à¤¸à¥à¤µà¤¾à¤­à¤¾à¤µà¤¿à¤• à¤°à¥‚à¤ª à¤¸à¥‡ à¤‰à¤ªà¤¯à¥‹à¤— à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ:
             </p>
 
             {/* 5-Skill Visual Bars */}
@@ -745,17 +780,17 @@ export default function GuidePage() {
             {/* Key Psychological Takeaway */}
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-1.5">
               <h4 className="text-xs font-black text-amber-950 uppercase tracking-wider flex items-center gap-1.5 font-heading">
-                💡 Expert Psychologist Note On Your Scores
+                ðŸ’¡ Expert Psychologist Note On Your Scores
               </h4>
               <p className="text-xs text-amber-900 leading-relaxed font-medium">
-                आपके स्कोर से स्पष्ट है कि आपका <b>Observation &amp; Creative Ideation</b> सबसे मजबूत पिलर है। आपको ऐसे करियर चुनने चाहिए जहां रटने वाले दोहराव (repetitive rote work) के बजाय लगातार नए आइडियाज, विजुअल प्रॉब्लम सॉल्विंग और प्रैक्टिकल इनोवेशन की गुंजाइश हो।
+                à¤†à¤ªà¤•à¥‡ à¤¸à¥à¤•à¥‹à¤° à¤¸à¥‡ à¤¸à¥à¤ªà¤·à¥à¤Ÿ à¤¹à¥ˆ à¤•à¤¿ à¤†à¤ªà¤•à¤¾ <b>Observation &amp; Creative Ideation</b> à¤¸à¤¬à¤¸à¥‡ à¤®à¤œà¤¬à¥‚à¤¤ à¤ªà¤¿à¤²à¤° à¤¹à¥ˆà¥¤ à¤†à¤ªà¤•à¥‹ à¤à¤¸à¥‡ à¤•à¤°à¤¿à¤¯à¤° à¤šà¥à¤¨à¤¨à¥‡ à¤šà¤¾à¤¹à¤¿à¤ à¤œà¤¹à¤¾à¤‚ à¤°à¤Ÿà¤¨à¥‡ à¤µà¤¾à¤²à¥‡ à¤¦à¥‹à¤¹à¤°à¤¾à¤µ (repetitive rote work) à¤•à¥‡ à¤¬à¤œà¤¾à¤¯ à¤²à¤—à¤¾à¤¤à¤¾à¤° à¤¨à¤ à¤†à¤‡à¤¡à¤¿à¤¯à¤¾à¤œ, à¤µà¤¿à¤œà¥à¤…à¤² à¤ªà¥à¤°à¥‰à¤¬à¥à¤²à¤® à¤¸à¥‰à¤²à¥à¤µà¤¿à¤‚à¤— à¤”à¤° à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤•à¤² à¤‡à¤¨à¥‹à¤µà¥‡à¤¶à¤¨ à¤•à¥€ à¤—à¥à¤‚à¤œà¤¾à¤‡à¤¶ à¤¹à¥‹à¥¤
               </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Cognitive Science &amp; Assessment Wing</span>
-            <span className="font-bold text-slate-900">Page 2 of 15 · 5-Skill Radar Matrix</span>
+            <span>Brainorax AI Â· Cognitive Science &amp; Assessment Wing</span>
+            <span className="font-bold text-slate-900">Page 2 of 15 Â· 5-Skill Radar Matrix</span>
           </div>
         </div>
 
@@ -767,7 +802,7 @@ export default function GuidePage() {
             <div className="border-b-2 border-slate-900 pb-2 flex items-center justify-between">
               <div>
                 <span className="text-xs font-mono font-extrabold text-indigo-700 uppercase tracking-widest">
-                  PRIMARY CAREER MATCH #1 · 1-PAGE COMPLETE BLUEPRINT
+                  PRIMARY CAREER MATCH #1 Â· 1-PAGE COMPLETE BLUEPRINT
                 </span>
                 <h2 className="text-2xl font-black font-heading text-slate-900">
                   #1 {c1.title}
@@ -781,7 +816,7 @@ export default function GuidePage() {
             {/* 1-Line Plain Hindi Essence */}
             <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
               <p className="text-xs font-bold text-indigo-950">
-                📌 काम क्या होता है? (In Plain Words):{" "}
+                ðŸ“Œ à¤•à¤¾à¤® à¤•à¥à¤¯à¤¾ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆ? (In Plain Words):{" "}
                 <span className="font-medium text-slate-800">{c1Details.oneLineEssence}</span>
               </p>
             </div>
@@ -793,7 +828,7 @@ export default function GuidePage() {
                 <p className="font-bold text-slate-900 text-xs">{c1Details.degreeTracks}</p>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11वीं-12वीं में 5 मुख्य विषय:</span>
+                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11à¤µà¥€à¤‚-12à¤µà¥€à¤‚ à¤®à¥‡à¤‚ 5 à¤®à¥à¤–à¥à¤¯ à¤µà¤¿à¤·à¤¯:</span>
                 <p className="font-bold text-indigo-700 text-xs">{c1Details.top5Subjects.join(", ")}</p>
               </div>
             </div>
@@ -817,7 +852,7 @@ export default function GuidePage() {
                 <ul className="space-y-1 text-slate-700 font-semibold">
                   {c1Details.jobRoles.map((j) => (
                     <li key={j} className="flex items-center gap-1.5">
-                      <span className="text-emerald-500">✓</span> {j}
+                      <span className="text-emerald-500">âœ“</span> {j}
                     </li>
                   ))}
                 </ul>
@@ -828,7 +863,7 @@ export default function GuidePage() {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {c1Details.topCompanies.map((comp) => (
                     <span key={comp} className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[11px] font-bold text-slate-800">
-                      🏢 {comp}
+                      ðŸ¢ {comp}
                     </span>
                   ))}
                 </div>
@@ -838,7 +873,7 @@ export default function GuidePage() {
             {/* 4-Year College Curriculum Roadmap */}
             <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2 text-xs">
               <span className="font-mono text-[10px] font-black text-indigo-900 uppercase tracking-wider block">
-                🗺️ 4-Year Degree Syllabus Roadmap:
+                ðŸ—ºï¸ 4-Year Degree Syllabus Roadmap:
               </span>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="bg-white p-2 rounded-xl border border-indigo-100">
@@ -862,8 +897,8 @@ export default function GuidePage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Primary Career Specialization</span>
-            <span className="font-bold text-slate-900">Page 3 of 15 · Career #1 Details</span>
+            <span>Brainorax AI Â· Primary Career Specialization</span>
+            <span className="font-bold text-slate-900">Page 3 of 15 Â· Career #1 Details</span>
           </div>
         </div>
 
@@ -875,7 +910,7 @@ export default function GuidePage() {
             <div className="border-b-2 border-slate-900 pb-2 flex items-center justify-between">
               <div>
                 <span className="text-xs font-mono font-extrabold text-purple-700 uppercase tracking-widest">
-                  SECONDARY CAREER MATCH #2 · 1-PAGE COMPLETE BLUEPRINT
+                  SECONDARY CAREER MATCH #2 Â· 1-PAGE COMPLETE BLUEPRINT
                 </span>
                 <h2 className="text-2xl font-black font-heading text-slate-900">
                   #2 {c2.title}
@@ -888,7 +923,7 @@ export default function GuidePage() {
 
             <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
               <p className="text-xs font-bold text-purple-950">
-                📌 काम क्या होता है? (In Plain Words):{" "}
+                ðŸ“Œ à¤•à¤¾à¤® à¤•à¥à¤¯à¤¾ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆ? (In Plain Words):{" "}
                 <span className="font-medium text-slate-800">{c2Details.oneLineEssence}</span>
               </p>
             </div>
@@ -899,7 +934,7 @@ export default function GuidePage() {
                 <p className="font-bold text-slate-900 text-xs">{c2Details.degreeTracks}</p>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11वीं-12वीं में 5 मुख्य विषय:</span>
+                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11à¤µà¥€à¤‚-12à¤µà¥€à¤‚ à¤®à¥‡à¤‚ 5 à¤®à¥à¤–à¥à¤¯ à¤µà¤¿à¤·à¤¯:</span>
                 <p className="font-bold text-purple-700 text-xs">{c2Details.top5Subjects.join(", ")}</p>
               </div>
             </div>
@@ -921,7 +956,7 @@ export default function GuidePage() {
                 <ul className="space-y-1 text-slate-700 font-semibold">
                   {c2Details.jobRoles.map((j) => (
                     <li key={j} className="flex items-center gap-1.5">
-                      <span className="text-purple-600">✓</span> {j}
+                      <span className="text-purple-600">âœ“</span> {j}
                     </li>
                   ))}
                 </ul>
@@ -932,7 +967,7 @@ export default function GuidePage() {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {c2Details.topCompanies.map((comp) => (
                     <span key={comp} className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[11px] font-bold text-slate-800">
-                      🏢 {comp}
+                      ðŸ¢ {comp}
                     </span>
                   ))}
                 </div>
@@ -941,7 +976,7 @@ export default function GuidePage() {
 
             <div className="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2 text-xs">
               <span className="font-mono text-[10px] font-black text-purple-900 uppercase tracking-wider block">
-                🗺️ 4-Year Degree Syllabus Roadmap:
+                ðŸ—ºï¸ 4-Year Degree Syllabus Roadmap:
               </span>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="bg-white p-2 rounded-xl border border-purple-100">
@@ -965,8 +1000,8 @@ export default function GuidePage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Secondary Career Specialization</span>
-            <span className="font-bold text-slate-900">Page 4 of 15 · Career #2 Details</span>
+            <span>Brainorax AI Â· Secondary Career Specialization</span>
+            <span className="font-bold text-slate-900">Page 4 of 15 Â· Career #2 Details</span>
           </div>
         </div>
 
@@ -978,7 +1013,7 @@ export default function GuidePage() {
             <div className="border-b-2 border-slate-900 pb-2 flex items-center justify-between">
               <div>
                 <span className="text-xs font-mono font-extrabold text-amber-700 uppercase tracking-widest">
-                  TERTIARY CAREER MATCH #3 · 1-PAGE COMPLETE BLUEPRINT
+                  TERTIARY CAREER MATCH #3 Â· 1-PAGE COMPLETE BLUEPRINT
                 </span>
                 <h2 className="text-2xl font-black font-heading text-slate-900">
                   #3 {c3.title}
@@ -991,7 +1026,7 @@ export default function GuidePage() {
 
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
               <p className="text-xs font-bold text-amber-950">
-                📌 काम क्या होता है? (In Plain Words):{" "}
+                ðŸ“Œ à¤•à¤¾à¤® à¤•à¥à¤¯à¤¾ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆ? (In Plain Words):{" "}
                 <span className="font-medium text-slate-800">{c3Details.oneLineEssence}</span>
               </p>
             </div>
@@ -1002,7 +1037,7 @@ export default function GuidePage() {
                 <p className="font-bold text-slate-900 text-xs">{c3Details.degreeTracks}</p>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11वीं-12वीं में 5 मुख्य विषय:</span>
+                <span className="font-mono text-[10px] font-black text-slate-500 uppercase block">11à¤µà¥€à¤‚-12à¤µà¥€à¤‚ à¤®à¥‡à¤‚ 5 à¤®à¥à¤–à¥à¤¯ à¤µà¤¿à¤·à¤¯:</span>
                 <p className="font-bold text-amber-800 text-xs">{c3Details.top5Subjects.join(", ")}</p>
               </div>
             </div>
@@ -1024,7 +1059,7 @@ export default function GuidePage() {
                 <ul className="space-y-1 text-slate-700 font-semibold">
                   {c3Details.jobRoles.map((j) => (
                     <li key={j} className="flex items-center gap-1.5">
-                      <span className="text-amber-600">✓</span> {j}
+                      <span className="text-amber-600">âœ“</span> {j}
                     </li>
                   ))}
                 </ul>
@@ -1035,7 +1070,7 @@ export default function GuidePage() {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {c3Details.topCompanies.map((comp) => (
                     <span key={comp} className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[11px] font-bold text-slate-800">
-                      🏢 {comp}
+                      ðŸ¢ {comp}
                     </span>
                   ))}
                 </div>
@@ -1044,7 +1079,7 @@ export default function GuidePage() {
 
             <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2 text-xs">
               <span className="font-mono text-[10px] font-black text-amber-900 uppercase tracking-wider block">
-                🗺️ 4-Year Degree Syllabus Roadmap:
+                ðŸ—ºï¸ 4-Year Degree Syllabus Roadmap:
               </span>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="bg-white p-2 rounded-xl border border-amber-100">
@@ -1068,8 +1103,8 @@ export default function GuidePage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Tertiary Career Specialization</span>
-            <span className="font-bold text-slate-900">Page 5 of 15 · Career #3 Details</span>
+            <span>Brainorax AI Â· Tertiary Career Specialization</span>
+            <span className="font-bold text-slate-900">Page 5 of 15 Â· Career #3 Details</span>
           </div>
         </div>
 
@@ -1080,12 +1115,12 @@ export default function GuidePage() {
           <div className="space-y-6">
             <div className="border-b-2 border-slate-900 pb-2">
               <span className="text-xs font-mono font-extrabold text-indigo-700 uppercase tracking-widest">
-                SECTION B · ACTIONABLE EXECUTION ROADMAP
+                SECTION B Â· ACTIONABLE EXECUTION ROADMAP
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 Agle 6 Mahine Kya Karein? (Actionable Steps)
               </h2>
-              <p className="text-xs text-slate-500">Mindler ya kisi aur report me yeh nahi milta — direct practical targets for {user.name}.</p>
+              <p className="text-xs text-slate-500">Mindler ya kisi aur report me yeh nahi milta â€” direct practical targets for {user.name}.</p>
             </div>
 
             {/* 3 Phases of 60 Days Each */}
@@ -1097,7 +1132,7 @@ export default function GuidePage() {
                   </span>
                   <span className="text-xs font-bold text-indigo-700">Daily 30 Mins</span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">टूल्स और बेसिक्स पर पकड़ बनाएं:</h4>
+                <h4 className="text-sm font-bold text-slate-900">à¤Ÿà¥‚à¤²à¥à¤¸ à¤”à¤° à¤¬à¥‡à¤¸à¤¿à¤•à¥à¤¸ à¤ªà¤° à¤ªà¤•à¤¡à¤¼ à¤¬à¤¨à¤¾à¤à¤‚:</h4>
                 <p className="text-xs text-slate-700 leading-relaxed">
                   {c1Details.actionRoadmap.month1_2}
                 </p>
@@ -1110,7 +1145,7 @@ export default function GuidePage() {
                   </span>
                   <span className="text-xs font-bold text-purple-700">Weekend 2 Hours</span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">सर्वश्रेष्ठ यूट्यूब चैनल्स से सीखें:</h4>
+                <h4 className="text-sm font-bold text-slate-900">à¤¸à¤°à¥à¤µà¤¶à¥à¤°à¥‡à¤·à¥à¤  à¤¯à¥‚à¤Ÿà¥à¤¯à¥‚à¤¬ à¤šà¥ˆà¤¨à¤²à¥à¤¸ à¤¸à¥‡ à¤¸à¥€à¤–à¥‡à¤‚:</h4>
                 <p className="text-xs text-slate-700 leading-relaxed">
                   {c1Details.actionRoadmap.month3_4}
                 </p>
@@ -1123,7 +1158,7 @@ export default function GuidePage() {
                   </span>
                   <span className="text-xs font-bold text-emerald-700">Project Milestone</span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">पहला मिनी-प्रोजेक्ट व परीक्षा तैयारी:</h4>
+                <h4 className="text-sm font-bold text-slate-900">à¤ªà¤¹à¤²à¤¾ à¤®à¤¿à¤¨à¥€-à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿ à¤µ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤¤à¥ˆà¤¯à¤¾à¤°à¥€:</h4>
                 <p className="text-xs text-slate-700 leading-relaxed">
                   {c1Details.actionRoadmap.month5_6}
                 </p>
@@ -1133,7 +1168,7 @@ export default function GuidePage() {
             {/* Weekly Habit Tracker Grid */}
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
               <h4 className="text-xs font-black uppercase tracking-wider text-cyan-300 font-heading">
-                ⚡ 4 Golden Micro-Habits For Every School Student:
+                âš¡ 4 Golden Micro-Habits For Every School Student:
               </h4>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
@@ -1157,8 +1192,8 @@ export default function GuidePage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Practical Action Architecture</span>
-            <span className="font-bold text-slate-900">Page 6 of 15 · 6-Month Roadmap</span>
+            <span>Brainorax AI Â· Practical Action Architecture</span>
+            <span className="font-bold text-slate-900">Page 6 of 15 Â· 6-Month Roadmap</span>
           </div>
         </div>
 
@@ -1169,52 +1204,52 @@ export default function GuidePage() {
           <div className="space-y-5">
             <div className="border-b-2 border-indigo-700 pb-3 text-center space-y-1">
               <span className="px-3.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-black text-xs uppercase font-heading">
-                अभिभावक परामर्श विशेषांक (Parent Advisory)
+                à¤…à¤­à¤¿à¤­à¤¾à¤µà¤• à¤ªà¤°à¤¾à¤®à¤°à¥à¤¶ à¤µà¤¿à¤¶à¥‡à¤·à¤¾à¤‚à¤• (Parent Advisory)
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                आदरणीय माता-पिता जी, आपके बच्चे के नाम यह खुला पत्र
+                à¤†à¤¦à¤°à¤£à¥€à¤¯ à¤®à¤¾à¤¤à¤¾-à¤ªà¤¿à¤¤à¤¾ à¤œà¥€, à¤†à¤ªà¤•à¥‡ à¤¬à¤šà¥à¤šà¥‡ à¤•à¥‡ à¤¨à¤¾à¤® à¤¯à¤¹ à¤–à¥à¤²à¤¾ à¤ªà¤¤à¥à¤°
               </h2>
-              <p className="text-xs text-slate-600">विद्यार्थी: {user.name} · कक्षा: {user.classGrade}</p>
+              <p className="text-xs text-slate-600">à¤µà¤¿à¤¦à¥à¤¯à¤¾à¤°à¥à¤¥à¥€: {user.name} Â· à¤•à¤•à¥à¤·à¤¾: {user.classGrade}</p>
             </div>
 
             <div className="space-y-4 text-xs md:text-sm text-slate-800 leading-relaxed">
               <p>
-                <b>नमस्ते,</b><br />
-                हर माता-पिता का एक ही सपना होता है — उनका बच्चा जीवन में सफल हो, सुरक्षित रहे और आत्मनिर्भर बने। लेकिन अक्सर 10वीं और 12वीं की दहलीज पर आकर कई परिवार केवल सामाजिक दबाव (Peer Pressure) या पड़ोसियों को देखकर ऐसे फैसले ले लेते हैं जो बच्चे के स्वाभाविक हुनर के विपरीत होते हैं।
+                <b>à¤¨à¤®à¤¸à¥à¤¤à¥‡,</b><br />
+                à¤¹à¤° à¤®à¤¾à¤¤à¤¾-à¤ªà¤¿à¤¤à¤¾ à¤•à¤¾ à¤à¤• à¤¹à¥€ à¤¸à¤ªà¤¨à¤¾ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆ â€” à¤‰à¤¨à¤•à¤¾ à¤¬à¤šà¥à¤šà¤¾ à¤œà¥€à¤µà¤¨ à¤®à¥‡à¤‚ à¤¸à¤«à¤² à¤¹à¥‹, à¤¸à¥à¤°à¤•à¥à¤·à¤¿à¤¤ à¤°à¤¹à¥‡ à¤”à¤° à¤†à¤¤à¥à¤®à¤¨à¤¿à¤°à¥à¤­à¤° à¤¬à¤¨à¥‡à¥¤ à¤²à¥‡à¤•à¤¿à¤¨ à¤…à¤•à¥à¤¸à¤° 10à¤µà¥€à¤‚ à¤”à¤° 12à¤µà¥€à¤‚ à¤•à¥€ à¤¦à¤¹à¤²à¥€à¤œ à¤ªà¤° à¤†à¤•à¤° à¤•à¤ˆ à¤ªà¤°à¤¿à¤µà¤¾à¤° à¤•à¥‡à¤µà¤² à¤¸à¤¾à¤®à¤¾à¤œà¤¿à¤• à¤¦à¤¬à¤¾à¤µ (Peer Pressure) à¤¯à¤¾ à¤ªà¤¡à¤¼à¥‹à¤¸à¤¿à¤¯à¥‹à¤‚ à¤•à¥‹ à¤¦à¥‡à¤–à¤•à¤° à¤à¤¸à¥‡ à¤«à¥ˆà¤¸à¤²à¥‡ à¤²à¥‡ à¤²à¥‡à¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤œà¥‹ à¤¬à¤šà¥à¤šà¥‡ à¤•à¥‡ à¤¸à¥à¤µà¤¾à¤­à¤¾à¤µà¤¿à¤• à¤¹à¥à¤¨à¤° à¤•à¥‡ à¤µà¤¿à¤ªà¤°à¥€à¤¤ à¤¹à¥‹à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤
               </p>
 
               {/* Box 1: Bacche Ki Khubi */}
               <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1">
-                <h4 className="font-black text-indigo-950 text-sm">🌟 आपके बच्चे में क्या खास प्रतिभा है?</h4>
+                <h4 className="font-black text-indigo-950 text-sm">ðŸŒŸ à¤†à¤ªà¤•à¥‡ à¤¬à¤šà¥à¤šà¥‡ à¤®à¥‡à¤‚ à¤•à¥à¤¯à¤¾ à¤–à¤¾à¤¸ à¤ªà¥à¤°à¤¤à¤¿à¤­à¤¾ à¤¹à¥ˆ?</h4>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  इस 100-प्रश्नों के वैज्ञानिक टेस्ट से साफ निकला है कि <b>{user.name}</b> में <b>{skills5[0].name}</b> और <b>{skills5[1].name}</b> बहुत स्वाभाविक है। यह बच्चा किसी बात को सिर्फ रटने के बजाय उसके पीछे का कारण समझना पसंद करता है। अगर इसे सही मार्गदर्शन मिले, तो यह अपने चुने हुए क्षेत्र में टॉप 5% में पहुंच सकता है।
+                  à¤‡à¤¸ 100-à¤ªà¥à¤°à¤¶à¥à¤¨à¥‹à¤‚ à¤•à¥‡ à¤µà¥ˆà¤œà¥à¤žà¤¾à¤¨à¤¿à¤• à¤Ÿà¥‡à¤¸à¥à¤Ÿ à¤¸à¥‡ à¤¸à¤¾à¤« à¤¨à¤¿à¤•à¤²à¤¾ à¤¹à¥ˆ à¤•à¤¿ <b>{user.name}</b> à¤®à¥‡à¤‚ <b>{skills5[0].name}</b> à¤”à¤° <b>{skills5[1].name}</b> à¤¬à¤¹à¥à¤¤ à¤¸à¥à¤µà¤¾à¤­à¤¾à¤µà¤¿à¤• à¤¹à¥ˆà¥¤ à¤¯à¤¹ à¤¬à¤šà¥à¤šà¤¾ à¤•à¤¿à¤¸à¥€ à¤¬à¤¾à¤¤ à¤•à¥‹ à¤¸à¤¿à¤°à¥à¤« à¤°à¤Ÿà¤¨à¥‡ à¤•à¥‡ à¤¬à¤œà¤¾à¤¯ à¤‰à¤¸à¤•à¥‡ à¤ªà¥€à¤›à¥‡ à¤•à¤¾ à¤•à¤¾à¤°à¤£ à¤¸à¤®à¤à¤¨à¤¾ à¤ªà¤¸à¤‚à¤¦ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤…à¤—à¤° à¤‡à¤¸à¥‡ à¤¸à¤¹à¥€ à¤®à¤¾à¤°à¥à¤—à¤¦à¤°à¥à¤¶à¤¨ à¤®à¤¿à¤²à¥‡, à¤¤à¥‹ à¤¯à¤¹ à¤…à¤ªà¤¨à¥‡ à¤šà¥à¤¨à¥‡ à¤¹à¥à¤ à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤®à¥‡à¤‚ à¤Ÿà¥‰à¤ª 5% à¤®à¥‡à¤‚ à¤ªà¤¹à¥à¤‚à¤š à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤
                 </p>
               </div>
 
               {/* Box 2: 3 Savdhaniyan */}
               <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
-                <h4 className="font-black text-rose-950 text-sm">⚠️ 3 गलतियाँ जिनसे हर माता-पिता को बचना चाहिए:</h4>
+                <h4 className="font-black text-rose-950 text-sm">âš ï¸ 3 à¤—à¤²à¤¤à¤¿à¤¯à¤¾à¤ à¤œà¤¿à¤¨à¤¸à¥‡ à¤¹à¤° à¤®à¤¾à¤¤à¤¾-à¤ªà¤¿à¤¤à¤¾ à¤•à¥‹ à¤¬à¤šà¤¨à¤¾ à¤šà¤¾à¤¹à¤¿à¤:</h4>
                 <ul className="space-y-1.5 text-xs text-slate-700">
                   <li className="flex items-start gap-1.5">
                     <span className="text-rose-600 font-bold shrink-0">1.</span>
-                    <span><b>तुलना करने से बचें:</b> &quot;शर्मा जी के बेटे ने साइंस ली है तो तुम्हें भी लेनी होगी&quot; — हर बच्चे का दिमाग अलग वायरिंग से बना होता है।</span>
+                    <span><b>à¤¤à¥à¤²à¤¨à¤¾ à¤•à¤°à¤¨à¥‡ à¤¸à¥‡ à¤¬à¤šà¥‡à¤‚:</b> &quot;à¤¶à¤°à¥à¤®à¤¾ à¤œà¥€ à¤•à¥‡ à¤¬à¥‡à¤Ÿà¥‡ à¤¨à¥‡ à¤¸à¤¾à¤‡à¤‚à¤¸ à¤²à¥€ à¤¹à¥ˆ à¤¤à¥‹ à¤¤à¥à¤®à¥à¤¹à¥‡à¤‚ à¤­à¥€ à¤²à¥‡à¤¨à¥€ à¤¹à¥‹à¤—à¥€&quot; â€” à¤¹à¤° à¤¬à¤šà¥à¤šà¥‡ à¤•à¤¾ à¤¦à¤¿à¤®à¤¾à¤— à¤…à¤²à¤— à¤µà¤¾à¤¯à¤°à¤¿à¤‚à¤— à¤¸à¥‡ à¤¬à¤¨à¤¾ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤</span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-rose-600 font-bold shrink-0">2.</span>
-                    <span><b>सिर्फ एक परीक्षा पर सारा भविष्य न टिकाएं:</b> सिर्फ IIT या MBBS ही दुनिया का अंत नहीं है। आज कॉर्पोरेट लॉ, AI डेटा साइंस और डिजाइन में करोड़ों के पैकेज हैं।</span>
+                    <span><b>à¤¸à¤¿à¤°à¥à¤« à¤à¤• à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤ªà¤° à¤¸à¤¾à¤°à¤¾ à¤­à¤µà¤¿à¤·à¥à¤¯ à¤¨ à¤Ÿà¤¿à¤•à¤¾à¤à¤‚:</b> à¤¸à¤¿à¤°à¥à¤« IIT à¤¯à¤¾ MBBS à¤¹à¥€ à¤¦à¥à¤¨à¤¿à¤¯à¤¾ à¤•à¤¾ à¤…à¤‚à¤¤ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤†à¤œ à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤²à¥‰, AI à¤¡à¥‡à¤Ÿà¤¾ à¤¸à¤¾à¤‡à¤‚à¤¸ à¤”à¤° à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤®à¥‡à¤‚ à¤•à¤°à¥‹à¤¡à¤¼à¥‹à¤‚ à¤•à¥‡ à¤ªà¥ˆà¤•à¥‡à¤œ à¤¹à¥ˆà¤‚à¥¤</span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-rose-600 font-bold shrink-0">3.</span>
-                    <span><b>शुरुआती 6 महीने धैर्य रखें:</b> 11वीं में सिलेबस 3 गुना बढ़ जाता है, पहले कुछ टेस्ट में नंबर कम आ सकते हैं। बच्चे का हौसला न तोड़ें।</span>
+                    <span><b>à¤¶à¥à¤°à¥à¤†à¤¤à¥€ 6 à¤®à¤¹à¥€à¤¨à¥‡ à¤§à¥ˆà¤°à¥à¤¯ à¤°à¤–à¥‡à¤‚:</b> 11à¤µà¥€à¤‚ à¤®à¥‡à¤‚ à¤¸à¤¿à¤²à¥‡à¤¬à¤¸ 3 à¤—à¥à¤¨à¤¾ à¤¬à¤¢à¤¼ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆ, à¤ªà¤¹à¤²à¥‡ à¤•à¥à¤› à¤Ÿà¥‡à¤¸à¥à¤Ÿ à¤®à¥‡à¤‚ à¤¨à¤‚à¤¬à¤° à¤•à¤® à¤† à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤¬à¤šà¥à¤šà¥‡ à¤•à¤¾ à¤¹à¥Œà¤¸à¤²à¤¾ à¤¨ à¤¤à¥‹à¤¡à¤¼à¥‡à¤‚à¥¤</span>
                   </li>
                 </ul>
               </div>
 
               {/* Box 3: Hamari Sifarish */}
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-                <h4 className="font-black text-emerald-950 text-sm">🎯 हमारी निष्पक्ष सिफारिश:</h4>
+                <h4 className="font-black text-emerald-950 text-sm">ðŸŽ¯ à¤¹à¤®à¤¾à¤°à¥€ à¤¨à¤¿à¤·à¥à¤ªà¤•à¥à¤· à¤¸à¤¿à¤«à¤¾à¤°à¤¿à¤¶:</h4>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  बच्चे के लिए प्राथमिक रूप से <b>{c1.title}</b> या <b>{c2.title}</b> की दिशा सबसे बेहतरीन है। इसके साथ 11वीं में सुझाए गए 5 विषयों को ही प्राथमिकता दें और बच्चे को सप्ताह में 30 मिनट प्रैक्टिकल सीखने का अवसर दें।
+                  à¤¬à¤šà¥à¤šà¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤• à¤°à¥‚à¤ª à¤¸à¥‡ <b>{c1.title}</b> à¤¯à¤¾ <b>{c2.title}</b> à¤•à¥€ à¤¦à¤¿à¤¶à¤¾ à¤¸à¤¬à¤¸à¥‡ à¤¬à¥‡à¤¹à¤¤à¤°à¥€à¤¨ à¤¹à¥ˆà¥¤ à¤‡à¤¸à¤•à¥‡ à¤¸à¤¾à¤¥ 11à¤µà¥€à¤‚ à¤®à¥‡à¤‚ à¤¸à¥à¤à¤¾à¤ à¤—à¤ 5 à¤µà¤¿à¤·à¤¯à¥‹à¤‚ à¤•à¥‹ à¤¹à¥€ à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾ à¤¦à¥‡à¤‚ à¤”à¤° à¤¬à¤šà¥à¤šà¥‡ à¤•à¥‹ à¤¸à¤ªà¥à¤¤à¤¾à¤¹ à¤®à¥‡à¤‚ 30 à¤®à¤¿à¤¨à¤Ÿ à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤•à¤² à¤¸à¥€à¤–à¤¨à¥‡ à¤•à¤¾ à¤…à¤µà¤¸à¤° à¤¦à¥‡à¤‚à¥¤
                 </p>
               </div>
             </div>
@@ -1222,16 +1257,16 @@ export default function GuidePage() {
             {/* Parent Sign Box */}
             <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-between text-xs">
               <div>
-                <p className="font-bold text-slate-900">माता-पिता के हस्ताक्षर व सहमति:</p>
-                <p className="text-[10px] text-slate-500">बच्चे की रुचि के अनुसार करियर निर्णय लेने का संकल्प</p>
+                <p className="font-bold text-slate-900">à¤®à¤¾à¤¤à¤¾-à¤ªà¤¿à¤¤à¤¾ à¤•à¥‡ à¤¹à¤¸à¥à¤¤à¤¾à¤•à¥à¤·à¤° à¤µ à¤¸à¤¹à¤®à¤¤à¤¿:</p>
+                <p className="text-[10px] text-slate-500">à¤¬à¤šà¥à¤šà¥‡ à¤•à¥€ à¤°à¥à¤šà¤¿ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤•à¤°à¤¿à¤¯à¤° à¤¨à¤¿à¤°à¥à¤£à¤¯ à¤²à¥‡à¤¨à¥‡ à¤•à¤¾ à¤¸à¤‚à¤•à¤²à¥à¤ª</p>
               </div>
               <div className="w-36 h-8 border-b-2 border-slate-400"></div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Parent Guidance &amp; Family Counselling Cell</span>
-            <span className="font-bold text-slate-900">Page 7 of 15 · Parent Letter</span>
+            <span>Brainorax AI Â· Parent Guidance &amp; Family Counselling Cell</span>
+            <span className="font-bold text-slate-900">Page 7 of 15 Â· Parent Letter</span>
           </div>
         </div>
 
@@ -1242,12 +1277,12 @@ export default function GuidePage() {
           <div className="space-y-5">
             <div className="border-b-2 border-slate-900 pb-2">
               <span className="text-xs font-mono font-extrabold text-indigo-700 uppercase tracking-widest">
-                SECTION C · STRATEGIC DECISION PLAYBOOK
+                SECTION C Â· STRATEGIC DECISION PLAYBOOK
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 The Ultimate Stream Selection Decision Matrix (10th to 11th)
               </h2>
-              <p className="text-xs text-slate-600">PCM vs PCB vs PCMB vs Commerce vs Humanities: यथार्थवादी तुलना</p>
+              <p className="text-xs text-slate-600">PCM vs PCB vs PCMB vs Commerce vs Humanities: à¤¯à¤¥à¤¾à¤°à¥à¤¥à¤µà¤¾à¤¦à¥€ à¤¤à¥à¤²à¤¨à¤¾</p>
             </div>
 
             <div className="space-y-3 text-xs">
@@ -1257,41 +1292,41 @@ export default function GuidePage() {
                   <thead>
                     <tr className="bg-slate-900 text-white">
                       <th className="p-3 font-heading uppercase">Stream</th>
-                      <th className="p-3 font-heading uppercase">किसके लिए उपयुक्त?</th>
-                      <th className="p-3 font-heading uppercase">मुख्य करियर रास्ते</th>
-                      <th className="p-3 font-heading uppercase">कठिनाई स्तर</th>
+                      <th className="p-3 font-heading uppercase">à¤•à¤¿à¤¸à¤•à¥‡ à¤²à¤¿à¤ à¤‰à¤ªà¤¯à¥à¤•à¥à¤¤?</th>
+                      <th className="p-3 font-heading uppercase">à¤®à¥à¤–à¥à¤¯ à¤•à¤°à¤¿à¤¯à¤° à¤°à¤¾à¤¸à¥à¤¤à¥‡</th>
+                      <th className="p-3 font-heading uppercase">à¤•à¤ à¤¿à¤¨à¤¾à¤ˆ à¤¸à¥à¤¤à¤°</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     <tr className="bg-white">
                       <td className="p-3 font-bold text-indigo-900">Science PCM</td>
-                      <td className="p-3 text-slate-700">मजबूत गणितीय तर्क, टेक्नोलॉजी, कोडिंग व रिसर्च में रुचि</td>
+                      <td className="p-3 text-slate-700">à¤®à¤œà¤¬à¥‚à¤¤ à¤—à¤£à¤¿à¤¤à¥€à¤¯ à¤¤à¤°à¥à¤•, à¤Ÿà¥‡à¤•à¥à¤¨à¥‹à¤²à¥‰à¤œà¥€, à¤•à¥‹à¤¡à¤¿à¤‚à¤— à¤µ à¤°à¤¿à¤¸à¤°à¥à¤š à¤®à¥‡à¤‚ à¤°à¥à¤šà¤¿</td>
                       <td className="p-3 text-slate-700">Engineering, Architecture, NDA, Data Science, Pilot</td>
-                      <td className="p-3 font-bold text-rose-600">कठिन (उच्च संकल्प)</td>
+                      <td className="p-3 font-bold text-rose-600">à¤•à¤ à¤¿à¤¨ (à¤‰à¤šà¥à¤š à¤¸à¤‚à¤•à¤²à¥à¤ª)</td>
                     </tr>
                     <tr className="bg-slate-50">
                       <td className="p-3 font-bold text-cyan-900">Science PCB</td>
-                      <td className="p-3 text-slate-700">जीव विज्ञान, चिकित्सा, पशु चिकित्सा व डायग्नोस्टिक्स में रुचि</td>
+                      <td className="p-3 text-slate-700">à¤œà¥€à¤µ à¤µà¤¿à¤œà¥à¤žà¤¾à¤¨, à¤šà¤¿à¤•à¤¿à¤¤à¥à¤¸à¤¾, à¤ªà¤¶à¥ à¤šà¤¿à¤•à¤¿à¤¤à¥à¤¸à¤¾ à¤µ à¤¡à¤¾à¤¯à¤—à¥à¤¨à¥‹à¤¸à¥à¤Ÿà¤¿à¤•à¥à¤¸ à¤®à¥‡à¤‚ à¤°à¥à¤šà¤¿</td>
                       <td className="p-3 text-slate-700">MBBS, BDS, BAMS, Biotech, Genetics, Forensic</td>
-                      <td className="p-3 font-bold text-rose-600">कठिन (गहन अध्ययन)</td>
+                      <td className="p-3 font-bold text-rose-600">à¤•à¤ à¤¿à¤¨ (à¤—à¤¹à¤¨ à¤…à¤§à¥à¤¯à¤¯à¤¨)</td>
                     </tr>
                     <tr className="bg-white">
                       <td className="p-3 font-bold text-purple-900">Commerce With Math</td>
-                      <td className="p-3 text-slate-700">फाइनेंस, स्टॉक मार्केट, इकोनॉमिक्स व कॉर्पोरेट बिजनेस में रुचि</td>
+                      <td className="p-3 text-slate-700">à¤«à¤¾à¤‡à¤¨à¥‡à¤‚à¤¸, à¤¸à¥à¤Ÿà¥‰à¤• à¤®à¤¾à¤°à¥à¤•à¥‡à¤Ÿ, à¤‡à¤•à¥‹à¤¨à¥‰à¤®à¤¿à¤•à¥à¤¸ à¤µ à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤¬à¤¿à¤œà¤¨à¥‡à¤¸ à¤®à¥‡à¤‚ à¤°à¥à¤šà¤¿</td>
                       <td className="p-3 text-slate-700">CA, CFA, Investment Banking, IIM IPMAT, B.Com Hons</td>
-                      <td className="p-3 font-bold text-amber-600">मध्यम-कठिन</td>
+                      <td className="p-3 font-bold text-amber-600">à¤®à¤§à¥à¤¯à¤®-à¤•à¤ à¤¿à¤¨</td>
                     </tr>
                     <tr className="bg-slate-50">
                       <td className="p-3 font-bold text-slate-800">Commerce Without Math</td>
-                      <td className="p-3 text-slate-700">थ्योरी बिजनेस, एकाउंट्स व जनरल मैनेजमेंट (गणित से परहेज)</td>
+                      <td className="p-3 text-slate-700">à¤¥à¥à¤¯à¥‹à¤°à¥€ à¤¬à¤¿à¤œà¤¨à¥‡à¤¸, à¤à¤•à¤¾à¤‰à¤‚à¤Ÿà¥à¤¸ à¤µ à¤œà¤¨à¤°à¤² à¤®à¥ˆà¤¨à¥‡à¤œà¤®à¥‡à¤‚à¤Ÿ (à¤—à¤£à¤¿à¤¤ à¤¸à¥‡ à¤ªà¤°à¤¹à¥‡à¤œ)</td>
                       <td className="p-3 text-slate-700">BBA, Corporate Secretary (CS), Law, Marketing</td>
-                      <td className="p-3 font-bold text-emerald-600">मध्यम</td>
+                      <td className="p-3 font-bold text-emerald-600">à¤®à¤§à¥à¤¯à¤®</td>
                     </tr>
                     <tr className="bg-white">
                       <td className="p-3 font-bold text-amber-900">Humanities / Arts</td>
-                      <td className="p-3 text-slate-700">भाषा, कानून, राजनीति, समाजशास्त्र, क्रिएटिव डिजाइन में रुचि</td>
+                      <td className="p-3 text-slate-700">à¤­à¤¾à¤·à¤¾, à¤•à¤¾à¤¨à¥‚à¤¨, à¤°à¤¾à¤œà¤¨à¥€à¤¤à¤¿, à¤¸à¤®à¤¾à¤œà¤¶à¤¾à¤¸à¥à¤¤à¥à¤°, à¤•à¥à¤°à¤¿à¤à¤Ÿà¤¿à¤µ à¤¡à¤¿à¤œà¤¾à¤‡à¤¨ à¤®à¥‡à¤‚ à¤°à¥à¤šà¤¿</td>
                       <td className="p-3 text-slate-700">Corporate Law (CLAT), UI/UX Design, UPSC, Journalism</td>
-                      <td className="p-3 font-bold text-emerald-600">मध्यम (विश्लेषणात्मक)</td>
+                      <td className="p-3 font-bold text-emerald-600">à¤®à¤§à¥à¤¯à¤® (à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£à¤¾à¤¤à¥à¤®à¤•)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1300,22 +1335,22 @@ export default function GuidePage() {
               {/* 5 Blunders */}
               <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
                 <h4 className="font-black text-rose-950 uppercase tracking-wider text-xs font-heading">
-                  🛑 5 सबसे बड़ी गलतियाँ जो 90% छात्र 10वीं के बाद करते हैं:
+                  ðŸ›‘ 5 à¤¸à¤¬à¤¸à¥‡ à¤¬à¤¡à¤¼à¥€ à¤—à¤²à¤¤à¤¿à¤¯à¤¾à¤ à¤œà¥‹ 90% à¤›à¤¾à¤¤à¥à¤° 10à¤µà¥€à¤‚ à¤•à¥‡ à¤¬à¤¾à¤¦ à¤•à¤°à¤¤à¥‡ à¤¹à¥ˆà¤‚:
                 </h4>
                 <ul className="space-y-1 text-slate-700 text-[11px] list-disc list-inside">
-                  <li><b>दस्तों के पीछे भागना:</b> बेस्ट फ्रेंड ने साइंस ली तो मैं भी ले लूं — यह 6 महीने में फेलियर का कारण बनता है।</li>
-                  <li><b>बिना सोचे PCMB लेना:</b> Maths और Bio दोनों साथ लेना 95% छात्रों के लिए भारी मानसिक बर्नआउट बन जाता है।</li>
-                  <li><b>आर्ट्स को कमजोर समझना:</b> आज कॉर्पोरेट लॉयर्स (NLUs) B.Tech इंजीनियरों से दुगुना पैकेज पा रहे हैं।</li>
-                  <li><b>कमजोर गणित के बावजूद Maths खींचना:</b> बोर्ड का कुल प्रतिशत (Aggregate) खराब हो जाता है।</li>
-                  <li><b>सब्जेक्ट कॉम्बिनेशन चेक न करना:</b> बाद में पता चलता है कि कॉलेज एडमिशन के लिए कोई खास विषय अनिवार्य था।</li>
+                  <li><b>à¤¦à¤¸à¥à¤¤à¥‹à¤‚ à¤•à¥‡ à¤ªà¥€à¤›à¥‡ à¤­à¤¾à¤—à¤¨à¤¾:</b> à¤¬à¥‡à¤¸à¥à¤Ÿ à¤«à¥à¤°à¥‡à¤‚à¤¡ à¤¨à¥‡ à¤¸à¤¾à¤‡à¤‚à¤¸ à¤²à¥€ à¤¤à¥‹ à¤®à¥ˆà¤‚ à¤­à¥€ à¤²à¥‡ à¤²à¥‚à¤‚ â€” à¤¯à¤¹ 6 à¤®à¤¹à¥€à¤¨à¥‡ à¤®à¥‡à¤‚ à¤«à¥‡à¤²à¤¿à¤¯à¤° à¤•à¤¾ à¤•à¤¾à¤°à¤£ à¤¬à¤¨à¤¤à¤¾ à¤¹à¥ˆà¥¤</li>
+                  <li><b>à¤¬à¤¿à¤¨à¤¾ à¤¸à¥‹à¤šà¥‡ PCMB à¤²à¥‡à¤¨à¤¾:</b> Maths à¤”à¤° Bio à¤¦à¥‹à¤¨à¥‹à¤‚ à¤¸à¤¾à¤¥ à¤²à¥‡à¤¨à¤¾ 95% à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤­à¤¾à¤°à¥€ à¤®à¤¾à¤¨à¤¸à¤¿à¤• à¤¬à¤°à¥à¤¨à¤†à¤‰à¤Ÿ à¤¬à¤¨ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆà¥¤</li>
+                  <li><b>à¤†à¤°à¥à¤Ÿà¥à¤¸ à¤•à¥‹ à¤•à¤®à¤œà¥‹à¤° à¤¸à¤®à¤à¤¨à¤¾:</b> à¤†à¤œ à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤²à¥‰à¤¯à¤°à¥à¤¸ (NLUs) B.Tech à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°à¥‹à¤‚ à¤¸à¥‡ à¤¦à¥à¤—à¥à¤¨à¤¾ à¤ªà¥ˆà¤•à¥‡à¤œ à¤ªà¤¾ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚à¥¤</li>
+                  <li><b>à¤•à¤®à¤œà¥‹à¤° à¤—à¤£à¤¿à¤¤ à¤•à¥‡ à¤¬à¤¾à¤µà¤œà¥‚à¤¦ Maths à¤–à¥€à¤‚à¤šà¤¨à¤¾:</b> à¤¬à¥‹à¤°à¥à¤¡ à¤•à¤¾ à¤•à¥à¤² à¤ªà¥à¤°à¤¤à¤¿à¤¶à¤¤ (Aggregate) à¤–à¤°à¤¾à¤¬ à¤¹à¥‹ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆà¥¤</li>
+                  <li><b>à¤¸à¤¬à¥à¤œà¥‡à¤•à¥à¤Ÿ à¤•à¥‰à¤®à¥à¤¬à¤¿à¤¨à¥‡à¤¶à¤¨ à¤šà¥‡à¤• à¤¨ à¤•à¤°à¤¨à¤¾:</b> à¤¬à¤¾à¤¦ à¤®à¥‡à¤‚ à¤ªà¤¤à¤¾ à¤šà¤²à¤¤à¤¾ à¤¹à¥ˆ à¤•à¤¿ à¤•à¥‰à¤²à¥‡à¤œ à¤à¤¡à¤®à¤¿à¤¶à¤¨ à¤•à¥‡ à¤²à¤¿à¤ à¤•à¥‹à¤ˆ à¤–à¤¾à¤¸ à¤µà¤¿à¤·à¤¯ à¤…à¤¨à¤¿à¤µà¤¾à¤°à¥à¤¯ à¤¥à¤¾à¥¤</li>
                 </ul>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Academic Stream Selection Matrix</span>
-            <span className="font-bold text-slate-900">Page 8 of 15 · Stream Decision Matrix</span>
+            <span>Brainorax AI Â· Academic Stream Selection Matrix</span>
+            <span className="font-bold text-slate-900">Page 8 of 15 Â· Stream Decision Matrix</span>
           </div>
         </div>
 
@@ -1331,7 +1366,7 @@ export default function GuidePage() {
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 Master Entrance Exams Directory (Beyond JEE &amp; NEET)
               </h2>
-              <p className="text-xs text-slate-600">भारत की टॉप 12 राष्ट्रीय प्रवेश परीक्षाएं, टाइमलाइन व सेफ स्कोर</p>
+              <p className="text-xs text-slate-600">à¤­à¤¾à¤°à¤¤ à¤•à¥€ à¤Ÿà¥‰à¤ª 12 à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤ªà¥à¤°à¤µà¥‡à¤¶ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾à¤à¤‚, à¤Ÿà¤¾à¤‡à¤®à¤²à¤¾à¤‡à¤¨ à¤µ à¤¸à¥‡à¤« à¤¸à¥à¤•à¥‹à¤°</p>
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200 text-xs shadow-sm">
@@ -1409,17 +1444,17 @@ export default function GuidePage() {
             {/* Strategic Exam Tip */}
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1">
               <h4 className="text-xs font-black text-indigo-950 uppercase font-heading">
-                💡 Golden Advice for Class 11 &amp; 12:
+                ðŸ’¡ Golden Advice for Class 11 &amp; 12:
               </h4>
               <p className="text-xs text-indigo-900 leading-relaxed font-medium">
-                हमेशा अपने प्राथमिक लक्ष्य (Primary Goal) के साथ कम से कम 2 अन्य राष्ट्रीय परीक्षाओं (जैसे JEE के साथ CUET और IPMAT) का फॉर्म जरूर भरें। इससे छात्र पर अनुचित मानसिक दबाव नहीं बनता और करियर सुरक्षित रहता है।
+                à¤¹à¤®à¥‡à¤¶à¤¾ à¤…à¤ªà¤¨à¥‡ à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤• à¤²à¤•à¥à¤·à¥à¤¯ (Primary Goal) à¤•à¥‡ à¤¸à¤¾à¤¥ à¤•à¤® à¤¸à¥‡ à¤•à¤® 2 à¤…à¤¨à¥à¤¯ à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾à¤“à¤‚ (à¤œà¥ˆà¤¸à¥‡ JEE à¤•à¥‡ à¤¸à¤¾à¤¥ CUET à¤”à¤° IPMAT) à¤•à¤¾ à¤«à¥‰à¤°à¥à¤® à¤œà¤°à¥‚à¤° à¤­à¤°à¥‡à¤‚à¥¤ à¤‡à¤¸à¤¸à¥‡ à¤›à¤¾à¤¤à¥à¤° à¤ªà¤° à¤…à¤¨à¥à¤šà¤¿à¤¤ à¤®à¤¾à¤¨à¤¸à¤¿à¤• à¤¦à¤¬à¤¾à¤µ à¤¨à¤¹à¥€à¤‚ à¤¬à¤¨à¤¤à¤¾ à¤”à¤° à¤•à¤°à¤¿à¤¯à¤° à¤¸à¥à¤°à¤•à¥à¤·à¤¿à¤¤ à¤°à¤¹à¤¤à¤¾ à¤¹à¥ˆà¥¤
               </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · National Entrance Exams Playbook</span>
-            <span className="font-bold text-slate-900">Page 9 of 15 · Entrance Directory</span>
+            <span>Brainorax AI Â· National Entrance Exams Playbook</span>
+            <span className="font-bold text-slate-900">Page 9 of 15 Â· Entrance Directory</span>
           </div>
         </div>
 
@@ -1433,17 +1468,17 @@ export default function GuidePage() {
                 MENTAL WELLNESS &amp; RESILIENCE ARCHITECTURE
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                The &quot;Plan B &amp; Plan C&quot; Safety Net (डिप्रेशन से 100% बचाव)
+                The &quot;Plan B &amp; Plan C&quot; Safety Net (à¤¡à¤¿à¤ªà¥à¤°à¥‡à¤¶à¤¨ à¤¸à¥‡ 100% à¤¬à¤šà¤¾à¤µ)
               </h2>
-              <p className="text-xs text-slate-600">अगर JEE या NEET में कटऑफ न निकले, तो जीवन खत्म नहीं होता — उच्च वेतन वाले वैकल्पिक रास्ते</p>
+              <p className="text-xs text-slate-600">à¤…à¤—à¤° JEE à¤¯à¤¾ NEET à¤®à¥‡à¤‚ à¤•à¤Ÿà¤‘à¤« à¤¨ à¤¨à¤¿à¤•à¤²à¥‡, à¤¤à¥‹ à¤œà¥€à¤µà¤¨ à¤–à¤¤à¥à¤® à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹à¤¤à¤¾ â€” à¤‰à¤šà¥à¤š à¤µà¥‡à¤¤à¤¨ à¤µà¤¾à¤²à¥‡ à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤• à¤°à¤¾à¤¸à¥à¤¤à¥‡</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-1">
               <h4 className="text-xs font-black text-amber-950 uppercase font-heading">
-                कड़वा यथार्थ: 98% छात्र JEE और NEET में रह जाते हैं
+                à¤•à¤¡à¤¼à¤µà¤¾ à¤¯à¤¥à¤¾à¤°à¥à¤¥: 98% à¤›à¤¾à¤¤à¥à¤° JEE à¤”à¤° NEET à¤®à¥‡à¤‚ à¤°à¤¹ à¤œà¤¾à¤¤à¥‡ à¤¹à¥ˆà¤‚
               </h4>
               <p className="text-xs text-amber-900 leading-relaxed">
-                हर साल 25 लाख छात्र NEET और 14 लाख छात्र JEE देते हैं, लेकिन सरकारी सीटें केवल 2% होती हैं। एक समझदार परिवार वह है जिसके पास पहले दिन से ही मजबूत बैकअप प्लान (Plan B &amp; C) तैयार हो।
+                à¤¹à¤° à¤¸à¤¾à¤² 25 à¤²à¤¾à¤– à¤›à¤¾à¤¤à¥à¤° NEET à¤”à¤° 14 à¤²à¤¾à¤– à¤›à¤¾à¤¤à¥à¤° JEE à¤¦à¥‡à¤¤à¥‡ à¤¹à¥ˆà¤‚, à¤²à¥‡à¤•à¤¿à¤¨ à¤¸à¤°à¤•à¤¾à¤°à¥€ à¤¸à¥€à¤Ÿà¥‡à¤‚ à¤•à¥‡à¤µà¤² 2% à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¤‚à¥¤ à¤à¤• à¤¸à¤®à¤à¤¦à¤¾à¤° à¤ªà¤°à¤¿à¤µà¤¾à¤° à¤µà¤¹ à¤¹à¥ˆ à¤œà¤¿à¤¸à¤•à¥‡ à¤ªà¤¾à¤¸ à¤ªà¤¹à¤²à¥‡ à¤¦à¤¿à¤¨ à¤¸à¥‡ à¤¹à¥€ à¤®à¤œà¤¬à¥‚à¤¤ à¤¬à¥ˆà¤•à¤…à¤ª à¤ªà¥à¤²à¤¾à¤¨ (Plan B &amp; C) à¤¤à¥ˆà¤¯à¤¾à¤° à¤¹à¥‹à¥¤
               </p>
             </div>
 
@@ -1453,12 +1488,12 @@ export default function GuidePage() {
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-cyan-600 text-white font-mono">
                   MEDICAL / PCB BACKUPS
                 </span>
-                <h4 className="font-bold text-slate-900">अगर MBBS न मिले तो:</h4>
+                <h4 className="font-bold text-slate-900">à¤…à¤—à¤° MBBS à¤¨ à¤®à¤¿à¤²à¥‡ à¤¤à¥‹:</h4>
                 <ul className="space-y-1 text-slate-700 text-[11px]">
-                  <li>• <b>B.Sc Clinical Psychology:</b> भारत में मेंटल हेल्थ प्रोफेशनल्स की भारी कमी है (₹8L–₹16L).</li>
-                  <li>• <b>Biotechnology &amp; Genetics:</b> फार्मा और वैक्सीन रिसर्च (₹6L–₹14L).</li>
-                  <li>• <b>BAMS / BHMS (Ayush):</b> वेलनेस व सरकारी मेडिकल अफसर (₹7L–₹15L).</li>
-                  <li>• <b>Forensic Science &amp; Cyber Forensics:</b> जांच एजेंसियों में डायरेक्ट मांग.</li>
+                  <li>â€¢ <b>B.Sc Clinical Psychology:</b> à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ à¤®à¥‡à¤‚à¤Ÿà¤² à¤¹à¥‡à¤²à¥à¤¥ à¤ªà¥à¤°à¥‹à¤«à¥‡à¤¶à¤¨à¤²à¥à¤¸ à¤•à¥€ à¤­à¤¾à¤°à¥€ à¤•à¤®à¥€ à¤¹à¥ˆ (â‚¹8Lâ€“â‚¹16L).</li>
+                  <li>â€¢ <b>Biotechnology &amp; Genetics:</b> à¤«à¤¾à¤°à¥à¤®à¤¾ à¤”à¤° à¤µà¥ˆà¤•à¥à¤¸à¥€à¤¨ à¤°à¤¿à¤¸à¤°à¥à¤š (â‚¹6Lâ€“â‚¹14L).</li>
+                  <li>â€¢ <b>BAMS / BHMS (Ayush):</b> à¤µà¥‡à¤²à¤¨à¥‡à¤¸ à¤µ à¤¸à¤°à¤•à¤¾à¤°à¥€ à¤®à¥‡à¤¡à¤¿à¤•à¤² à¤…à¤«à¤¸à¤° (â‚¹7Lâ€“â‚¹15L).</li>
+                  <li>â€¢ <b>Forensic Science &amp; Cyber Forensics:</b> à¤œà¤¾à¤‚à¤š à¤à¤œà¥‡à¤‚à¤¸à¤¿à¤¯à¥‹à¤‚ à¤®à¥‡à¤‚ à¤¡à¤¾à¤¯à¤°à¥‡à¤•à¥à¤Ÿ à¤®à¤¾à¤‚à¤—.</li>
                 </ul>
               </div>
 
@@ -1467,12 +1502,12 @@ export default function GuidePage() {
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-600 text-white font-mono">
                   ENGINEERING / PCM BACKUPS
                 </span>
-                <h4 className="font-bold text-slate-900">अगर IIT/NIT न मिले तो:</h4>
+                <h4 className="font-bold text-slate-900">à¤…à¤—à¤° IIT/NIT à¤¨ à¤®à¤¿à¤²à¥‡ à¤¤à¥‹:</h4>
                 <ul className="space-y-1 text-slate-700 text-[11px]">
-                  <li>• <b>BCA + MCA Integrated:</b> टॉप IT कंपनियों में B.Tech के बराबर पैकेज (₹7L–₹18L).</li>
-                  <li>• <b>B.Sc Data Science:</b> IIT मद्रास ऑनलाइन डिग्री + लोकल कॉलेज (हाई ROI).</li>
-                  <li>• <b>Merchant Navy (DNS/B.Sc Nautical):</b> 22 साल की उम्र में टैक्स-फ्री डॉलर सैलरी (₹12L+).</li>
-                  <li>• <b>Top State Govt Colleges:</b> CET के जरिए कम फीस में बेहतरीन प्लेसमेंट.</li>
+                  <li>â€¢ <b>BCA + MCA Integrated:</b> à¤Ÿà¥‰à¤ª IT à¤•à¤‚à¤ªà¤¨à¤¿à¤¯à¥‹à¤‚ à¤®à¥‡à¤‚ B.Tech à¤•à¥‡ à¤¬à¤°à¤¾à¤¬à¤° à¤ªà¥ˆà¤•à¥‡à¤œ (â‚¹7Lâ€“â‚¹18L).</li>
+                  <li>â€¢ <b>B.Sc Data Science:</b> IIT à¤®à¤¦à¥à¤°à¤¾à¤¸ à¤‘à¤¨à¤²à¤¾à¤‡à¤¨ à¤¡à¤¿à¤—à¥à¤°à¥€ + à¤²à¥‹à¤•à¤² à¤•à¥‰à¤²à¥‡à¤œ (à¤¹à¤¾à¤ˆ ROI).</li>
+                  <li>â€¢ <b>Merchant Navy (DNS/B.Sc Nautical):</b> 22 à¤¸à¤¾à¤² à¤•à¥€ à¤‰à¤®à¥à¤° à¤®à¥‡à¤‚ à¤Ÿà¥ˆà¤•à¥à¤¸-à¤«à¥à¤°à¥€ à¤¡à¥‰à¤²à¤° à¤¸à¥ˆà¤²à¤°à¥€ (â‚¹12L+).</li>
+                  <li>â€¢ <b>Top State Govt Colleges:</b> CET à¤•à¥‡ à¤œà¤°à¤¿à¤ à¤•à¤® à¤«à¥€à¤¸ à¤®à¥‡à¤‚ à¤¬à¥‡à¤¹à¤¤à¤°à¥€à¤¨ à¤ªà¥à¤²à¥‡à¤¸à¤®à¥‡à¤‚à¤Ÿ.</li>
                 </ul>
               </div>
 
@@ -1481,24 +1516,24 @@ export default function GuidePage() {
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-600 text-white font-mono">
                   COMMERCE &amp; ARTS BACKUPS
                 </span>
-                <h4 className="font-bold text-slate-900">अगर SRCC या NLU न मिले तो:</h4>
+                <h4 className="font-bold text-slate-900">à¤…à¤—à¤° SRCC à¤¯à¤¾ NLU à¤¨ à¤®à¤¿à¤²à¥‡ à¤¤à¥‹:</h4>
                 <ul className="space-y-1 text-slate-700 text-[11px]">
-                  <li>• <b>BBA Finance + CFA Level 1:</b> 21 साल की उम्र में ग्लोबल इन्वेस्टमेंट बैंक.</li>
-                  <li>• <b>Corporate Law via Private NLUs:</b> सिम्बायोसिस, जिंदल या NMIMS.</li>
-                  <li>• <b>Product &amp; UI/UX Design:</b> जीरो कोडिंग, केवल यूजर मनोविज्ञान पर ₹8L–₹16L.</li>
-                  <li>• <b>Applied Economics &amp; Analytics:</b> फिनटेक कंपनियों में भारी मांग.</li>
+                  <li>â€¢ <b>BBA Finance + CFA Level 1:</b> 21 à¤¸à¤¾à¤² à¤•à¥€ à¤‰à¤®à¥à¤° à¤®à¥‡à¤‚ à¤—à¥à¤²à¥‹à¤¬à¤² à¤‡à¤¨à¥à¤µà¥‡à¤¸à¥à¤Ÿà¤®à¥‡à¤‚à¤Ÿ à¤¬à¥ˆà¤‚à¤•.</li>
+                  <li>â€¢ <b>Corporate Law via Private NLUs:</b> à¤¸à¤¿à¤®à¥à¤¬à¤¾à¤¯à¥‹à¤¸à¤¿à¤¸, à¤œà¤¿à¤‚à¤¦à¤² à¤¯à¤¾ NMIMS.</li>
+                  <li>â€¢ <b>Product &amp; UI/UX Design:</b> à¤œà¥€à¤°à¥‹ à¤•à¥‹à¤¡à¤¿à¤‚à¤—, à¤•à¥‡à¤µà¤² à¤¯à¥‚à¤œà¤° à¤®à¤¨à¥‹à¤µà¤¿à¤œà¥à¤žà¤¾à¤¨ à¤ªà¤° â‚¹8Lâ€“â‚¹16L.</li>
+                  <li>â€¢ <b>Applied Economics &amp; Analytics:</b> à¤«à¤¿à¤¨à¤Ÿà¥‡à¤• à¤•à¤‚à¤ªà¤¨à¤¿à¤¯à¥‹à¤‚ à¤®à¥‡à¤‚ à¤­à¤¾à¤°à¥€ à¤®à¤¾à¤‚à¤—.</li>
                 </ul>
               </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-medium">
-              ✅ <b>निष्कर्ष:</b> किसी भी परीक्षा में असफल होना छात्र की विफलता नहीं है। सही बैकअप प्लान के साथ छात्र बिना ड्रॉप लिए अपने समय और आत्मविश्वास दोनों की रक्षा कर सकता है।
+              âœ… <b>à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤·:</b> à¤•à¤¿à¤¸à¥€ à¤­à¥€ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤®à¥‡à¤‚ à¤…à¤¸à¤«à¤² à¤¹à¥‹à¤¨à¤¾ à¤›à¤¾à¤¤à¥à¤° à¤•à¥€ à¤µà¤¿à¤«à¤²à¤¤à¤¾ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤¸à¤¹à¥€ à¤¬à¥ˆà¤•à¤…à¤ª à¤ªà¥à¤²à¤¾à¤¨ à¤•à¥‡ à¤¸à¤¾à¤¥ à¤›à¤¾à¤¤à¥à¤° à¤¬à¤¿à¤¨à¤¾ à¤¡à¥à¤°à¥‰à¤ª à¤²à¤¿à¤ à¤…à¤ªà¤¨à¥‡ à¤¸à¤®à¤¯ à¤”à¤° à¤†à¤¤à¥à¤®à¤µà¤¿à¤¶à¥à¤µà¤¾à¤¸ à¤¦à¥‹à¤¨à¥‹à¤‚ à¤•à¥€ à¤°à¤•à¥à¤·à¤¾ à¤•à¤° à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Student Mental Safety Net</span>
-            <span className="font-bold text-slate-900">Page 10 of 15 · Plan B &amp; C Playbook</span>
+            <span>Brainorax AI Â· Student Mental Safety Net</span>
+            <span className="font-bold text-slate-900">Page 10 of 15 Â· Plan B &amp; C Playbook</span>
           </div>
         </div>
 
@@ -1514,26 +1549,26 @@ export default function GuidePage() {
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 School vs Dummy School vs Coaching Reality &amp; Backlog Guide
               </h2>
-              <p className="text-xs text-slate-600">डमी स्कूल का सच, 11वीं का बैकलॉग रोकने का 5-पॉइंट फॉर्मूला, और 4-घंटे का डेली टाइम-टेबल</p>
+              <p className="text-xs text-slate-600">à¤¡à¤®à¥€ à¤¸à¥à¤•à¥‚à¤² à¤•à¤¾ à¤¸à¤š, 11à¤µà¥€à¤‚ à¤•à¤¾ à¤¬à¥ˆà¤•à¤²à¥‰à¤— à¤°à¥‹à¤•à¤¨à¥‡ à¤•à¤¾ 5-à¤ªà¥‰à¤‡à¤‚à¤Ÿ à¤«à¥‰à¤°à¥à¤®à¥‚à¤²à¤¾, à¤”à¤° 4-à¤˜à¤‚à¤Ÿà¥‡ à¤•à¤¾ à¤¡à¥‡à¤²à¥€ à¤Ÿà¤¾à¤‡à¤®-à¤Ÿà¥‡à¤¬à¤²</p>
             </div>
 
             {/* Dummy School Reality */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
                 <span className="font-black text-rose-950 text-xs uppercase font-heading">
-                  ⚠️ डमी स्कूल (Dummy School) के खतरे:
+                  âš ï¸ à¤¡à¤®à¥€ à¤¸à¥à¤•à¥‚à¤² (Dummy School) à¤•à¥‡ à¤–à¤¤à¤°à¥‡:
                 </span>
                 <p className="text-slate-700 text-[11px] leading-relaxed">
-                  अधिकतर छात्र सोचते हैं कि स्कूल छोड़कर दिनभर कोचिंग में पढ़ने से रैंक आ जाएगी। वास्तविकता यह है कि 80% छात्र अकेले कमरे में दिनभर बैठकर <b>सोशल मीडिया डिप्रेशन, अनुशासनहीनता (indiscipline) और आइसोलेशन</b> का शिकार हो जाते हैं। केवल अत्यधिक आत्म-नियंत्रित (self-disciplined) छात्रों को ही डमी चुनना चाहिए।
+                  à¤…à¤§à¤¿à¤•à¤¤à¤° à¤›à¤¾à¤¤à¥à¤° à¤¸à¥‹à¤šà¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤•à¤¿ à¤¸à¥à¤•à¥‚à¤² à¤›à¥‹à¤¡à¤¼à¤•à¤° à¤¦à¤¿à¤¨à¤­à¤° à¤•à¥‹à¤šà¤¿à¤‚à¤— à¤®à¥‡à¤‚ à¤ªà¤¢à¤¼à¤¨à¥‡ à¤¸à¥‡ à¤°à¥ˆà¤‚à¤• à¤† à¤œà¤¾à¤à¤—à¥€à¥¤ à¤µà¤¾à¤¸à¥à¤¤à¤µà¤¿à¤•à¤¤à¤¾ à¤¯à¤¹ à¤¹à¥ˆ à¤•à¤¿ 80% à¤›à¤¾à¤¤à¥à¤° à¤…à¤•à¥‡à¤²à¥‡ à¤•à¤®à¤°à¥‡ à¤®à¥‡à¤‚ à¤¦à¤¿à¤¨à¤­à¤° à¤¬à¥ˆà¤ à¤•à¤° <b>à¤¸à¥‹à¤¶à¤² à¤®à¥€à¤¡à¤¿à¤¯à¤¾ à¤¡à¤¿à¤ªà¥à¤°à¥‡à¤¶à¤¨, à¤…à¤¨à¥à¤¶à¤¾à¤¸à¤¨à¤¹à¥€à¤¨à¤¤à¤¾ (indiscipline) à¤”à¤° à¤†à¤‡à¤¸à¥‹à¤²à¥‡à¤¶à¤¨</b> à¤•à¤¾ à¤¶à¤¿à¤•à¤¾à¤° à¤¹à¥‹ à¤œà¤¾à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤•à¥‡à¤µà¤² à¤…à¤¤à¥à¤¯à¤§à¤¿à¤• à¤†à¤¤à¥à¤®-à¤¨à¤¿à¤¯à¤‚à¤¤à¥à¤°à¤¿à¤¤ (self-disciplined) à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥‹ à¤¹à¥€ à¤¡à¤®à¥€ à¤šà¥à¤¨à¤¨à¤¾ à¤šà¤¾à¤¹à¤¿à¤à¥¤
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                 <span className="font-black text-emerald-950 text-xs uppercase font-heading">
-                  ✅ रेगुलर स्कूल + हाइब्रिड मॉडल का फायदा:
+                  âœ… à¤°à¥‡à¤—à¥à¤²à¤° à¤¸à¥à¤•à¥‚à¤² + à¤¹à¤¾à¤‡à¤¬à¥à¤°à¤¿à¤¡ à¤®à¥‰à¤¡à¤² à¤•à¤¾ à¤«à¤¾à¤¯à¤¦à¤¾:
                 </span>
                 <p className="text-slate-700 text-[11px] leading-relaxed">
-                  रेगुलर स्कूल में साथियों के साथ सामाजिक संवाद (social sanity), स्कूल के फिक्स घंटे और शाम को 3-4 घंटे की एकाग्र पढ़ाई ज्यादा टिकाऊ (sustainable) होती है। बोर्ड परीक्षा में 75% उपस्थिति का कोई डर नहीं रहता।
+                  à¤°à¥‡à¤—à¥à¤²à¤° à¤¸à¥à¤•à¥‚à¤² à¤®à¥‡à¤‚ à¤¸à¤¾à¤¥à¤¿à¤¯à¥‹à¤‚ à¤•à¥‡ à¤¸à¤¾à¤¥ à¤¸à¤¾à¤®à¤¾à¤œà¤¿à¤• à¤¸à¤‚à¤µà¤¾à¤¦ (social sanity), à¤¸à¥à¤•à¥‚à¤² à¤•à¥‡ à¤«à¤¿à¤•à¥à¤¸ à¤˜à¤‚à¤Ÿà¥‡ à¤”à¤° à¤¶à¤¾à¤® à¤•à¥‹ 3-4 à¤˜à¤‚à¤Ÿà¥‡ à¤•à¥€ à¤à¤•à¤¾à¤—à¥à¤° à¤ªà¤¢à¤¼à¤¾à¤ˆ à¤œà¥à¤¯à¤¾à¤¦à¤¾ à¤Ÿà¤¿à¤•à¤¾à¤Š (sustainable) à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¥¤ à¤¬à¥‹à¤°à¥à¤¡ à¤ªà¤°à¥€à¤•à¥à¤·à¤¾ à¤®à¥‡à¤‚ 75% à¤‰à¤ªà¤¸à¥à¤¥à¤¿à¤¤à¤¿ à¤•à¤¾ à¤•à¥‹à¤ˆ à¤¡à¤° à¤¨à¤¹à¥€à¤‚ à¤°à¤¹à¤¤à¤¾à¥¤
                 </p>
               </div>
             </div>
@@ -1541,42 +1576,42 @@ export default function GuidePage() {
             {/* 11th Backlog Prevention Formula */}
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 text-xs">
               <h4 className="font-black text-indigo-950 uppercase text-xs font-heading">
-                📌 11वीं का बैकलॉग (Backlog) रोकने का 5-पॉइंट अचूक फॉर्मूला:
+                ðŸ“Œ 11à¤µà¥€à¤‚ à¤•à¤¾ à¤¬à¥ˆà¤•à¤²à¥‰à¤— (Backlog) à¤°à¥‹à¤•à¤¨à¥‡ à¤•à¤¾ 5-à¤ªà¥‰à¤‡à¤‚à¤Ÿ à¤…à¤šà¥‚à¤• à¤«à¥‰à¤°à¥à¤®à¥‚à¤²à¤¾:
               </h4>
               <ul className="space-y-1 text-slate-800 text-[11px]">
-                <li><b>1. वीकेंड क्लियरेंस:</b> हफ्ते में जो भी टॉपिक समझ न आए, शनिवार को बिना नया पढ़े पहले उसे पूरा करें।</li>
-                <li><b>2. 3-सोर्स लिमिट:</b> 10 तरह की किताबें न खरीदें — सिर्फ NCERT + 1 रेफरेंस बुक + कोचिंग मॉड्यूल पर टिके रहें।</li>
-                <li><b>3. 20-Minute Daily Revision:</b> अगले दिन की क्लास से पहले पिछली क्लास के 3 पेज नोट्स सिर्फ 20 मिनट पढ़ें।</li>
-                <li><b>4. शॉर्ट नोट्स (Short Notes):</b> हर चैप्टर खत्म होते ही 2 पन्नों में फॉर्मूला और मुख्य थ्योरम लिख लें।</li>
-                <li><b>5. संडे नो-न्यू स्टडी:</b> रविवार केवल मॉक टेस्ट और रिवीज़न के लिए आरक्षित रखें।</li>
+                <li><b>1. à¤µà¥€à¤•à¥‡à¤‚à¤¡ à¤•à¥à¤²à¤¿à¤¯à¤°à¥‡à¤‚à¤¸:</b> à¤¹à¤«à¥à¤¤à¥‡ à¤®à¥‡à¤‚ à¤œà¥‹ à¤­à¥€ à¤Ÿà¥‰à¤ªà¤¿à¤• à¤¸à¤®à¤ à¤¨ à¤†à¤, à¤¶à¤¨à¤¿à¤µà¤¾à¤° à¤•à¥‹ à¤¬à¤¿à¤¨à¤¾ à¤¨à¤¯à¤¾ à¤ªà¤¢à¤¼à¥‡ à¤ªà¤¹à¤²à¥‡ à¤‰à¤¸à¥‡ à¤ªà¥‚à¤°à¤¾ à¤•à¤°à¥‡à¤‚à¥¤</li>
+                <li><b>2. 3-à¤¸à¥‹à¤°à¥à¤¸ à¤²à¤¿à¤®à¤¿à¤Ÿ:</b> 10 à¤¤à¤°à¤¹ à¤•à¥€ à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤¨ à¤–à¤°à¥€à¤¦à¥‡à¤‚ â€” à¤¸à¤¿à¤°à¥à¤« NCERT + 1 à¤°à¥‡à¤«à¤°à¥‡à¤‚à¤¸ à¤¬à¥à¤• + à¤•à¥‹à¤šà¤¿à¤‚à¤— à¤®à¥‰à¤¡à¥à¤¯à¥‚à¤² à¤ªà¤° à¤Ÿà¤¿à¤•à¥‡ à¤°à¤¹à¥‡à¤‚à¥¤</li>
+                <li><b>3. 20-Minute Daily Revision:</b> à¤…à¤—à¤²à¥‡ à¤¦à¤¿à¤¨ à¤•à¥€ à¤•à¥à¤²à¤¾à¤¸ à¤¸à¥‡ à¤ªà¤¹à¤²à¥‡ à¤ªà¤¿à¤›à¤²à¥€ à¤•à¥à¤²à¤¾à¤¸ à¤•à¥‡ 3 à¤ªà¥‡à¤œ à¤¨à¥‹à¤Ÿà¥à¤¸ à¤¸à¤¿à¤°à¥à¤« 20 à¤®à¤¿à¤¨à¤Ÿ à¤ªà¤¢à¤¼à¥‡à¤‚à¥¤</li>
+                <li><b>4. à¤¶à¥‰à¤°à¥à¤Ÿ à¤¨à¥‹à¤Ÿà¥à¤¸ (Short Notes):</b> à¤¹à¤° à¤šà¥ˆà¤ªà¥à¤Ÿà¤° à¤–à¤¤à¥à¤® à¤¹à¥‹à¤¤à¥‡ à¤¹à¥€ 2 à¤ªà¤¨à¥à¤¨à¥‹à¤‚ à¤®à¥‡à¤‚ à¤«à¥‰à¤°à¥à¤®à¥‚à¤²à¤¾ à¤”à¤° à¤®à¥à¤–à¥à¤¯ à¤¥à¥à¤¯à¥‹à¤°à¤® à¤²à¤¿à¤– à¤²à¥‡à¤‚à¥¤</li>
+                <li><b>5. à¤¸à¤‚à¤¡à¥‡ à¤¨à¥‹-à¤¨à¥à¤¯à¥‚ à¤¸à¥à¤Ÿà¤¡à¥€:</b> à¤°à¤µà¤¿à¤µà¤¾à¤° à¤•à¥‡à¤µà¤² à¤®à¥‰à¤• à¤Ÿà¥‡à¤¸à¥à¤Ÿ à¤”à¤° à¤°à¤¿à¤µà¥€à¤œà¤¼à¤¨ à¤•à¥‡ à¤²à¤¿à¤ à¤†à¤°à¤•à¥à¤·à¤¿à¤¤ à¤°à¤–à¥‡à¤‚à¥¤</li>
               </ul>
             </div>
 
             {/* Practical Daily Timetable */}
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2 text-xs">
               <span className="text-cyan-400 font-bold uppercase text-[10px] tracking-wider font-mono">
-                📅 4-HOUR BALANCED DAILY STUDY ROUTINE (AFTER SCHOOL):
+                ðŸ“… 4-HOUR BALANCED DAILY STUDY ROUTINE (AFTER SCHOOL):
               </span>
               <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
                 <div className="p-2 bg-slate-800 rounded-xl border border-slate-700">
                   <p className="font-bold text-amber-300">Slot 1 (5:30 - 7:00 PM)</p>
-                  <p className="text-slate-300 text-[10px]">कठिन विषय (Maths/Physics/Accounts) न्यूमेरिकल प्रैक्टिस</p>
+                  <p className="text-slate-300 text-[10px]">à¤•à¤ à¤¿à¤¨ à¤µà¤¿à¤·à¤¯ (Maths/Physics/Accounts) à¤¨à¥à¤¯à¥‚à¤®à¥‡à¤°à¤¿à¤•à¤² à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤¸</p>
                 </div>
                 <div className="p-2 bg-slate-800 rounded-xl border border-slate-700">
                   <p className="font-bold text-amber-300">Slot 2 (7:30 - 9:00 PM)</p>
-                  <p className="text-slate-300 text-[10px]">थ्योरी व कॉन्सेप्ट (Bio/Chem/Eco/Pol Sci) नोट्स मेकिंग</p>
+                  <p className="text-slate-300 text-[10px]">à¤¥à¥à¤¯à¥‹à¤°à¥€ à¤µ à¤•à¥‰à¤¨à¥à¤¸à¥‡à¤ªà¥à¤Ÿ (Bio/Chem/Eco/Pol Sci) à¤¨à¥‹à¤Ÿà¥à¤¸ à¤®à¥‡à¤•à¤¿à¤‚à¤—</p>
                 </div>
                 <div className="p-2 bg-slate-800 rounded-xl border border-slate-700">
                   <p className="font-bold text-amber-300">Slot 3 (9:30 - 10:30 PM)</p>
-                  <p className="text-slate-300 text-[10px]">स्कूल होमवर्क + पिछले दिन का 20 मिनट रिवीज़न</p>
+                  <p className="text-slate-300 text-[10px]">à¤¸à¥à¤•à¥‚à¤² à¤¹à¥‹à¤®à¤µà¤°à¥à¤• + à¤ªà¤¿à¤›à¤²à¥‡ à¤¦à¤¿à¤¨ à¤•à¤¾ 20 à¤®à¤¿à¤¨à¤Ÿ à¤°à¤¿à¤µà¥€à¤œà¤¼à¤¨</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Academic Routine &amp; Time Mastery</span>
-            <span className="font-bold text-slate-900">Page 11 of 15 · School vs Coaching Reality</span>
+            <span>Brainorax AI Â· Academic Routine &amp; Time Mastery</span>
+            <span className="font-bold text-slate-900">Page 11 of 15 Â· School vs Coaching Reality</span>
           </div>
         </div>
 
@@ -1590,58 +1625,58 @@ export default function GuidePage() {
                 MARKET INTELLIGENCE &amp; FUTURE SALARIES
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                2026–2030 Future Skills &amp; Salary Reality Check
+                2026â€“2030 Future Skills &amp; Salary Reality Check
               </h2>
-              <p className="text-xs text-slate-600">औसत पैकेज बनाम 1 करोड़ के झांसे का कड़वा सच + 4 अनिवार्य कॉलेज स्किल्स</p>
+              <p className="text-xs text-slate-600">à¤”à¤¸à¤¤ à¤ªà¥ˆà¤•à¥‡à¤œ à¤¬à¤¨à¤¾à¤® 1 à¤•à¤°à¥‹à¤¡à¤¼ à¤•à¥‡ à¤à¤¾à¤‚à¤¸à¥‡ à¤•à¤¾ à¤•à¤¡à¤¼à¤µà¤¾ à¤¸à¤š + 4 à¤…à¤¨à¤¿à¤µà¤¾à¤°à¥à¤¯ à¤•à¥‰à¤²à¥‡à¤œ à¤¸à¥à¤•à¤¿à¤²à¥à¤¸</p>
             </div>
 
             {/* Average vs Highest CTC Reality */}
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs">
               <h4 className="font-black text-indigo-950 uppercase text-xs font-heading">
-                📊 कॉलेज पैम्फलेट्स का गणित: Average vs Highest Package का सच
+                ðŸ“Š à¤•à¥‰à¤²à¥‡à¤œ à¤ªà¥ˆà¤®à¥à¤«à¤²à¥‡à¤Ÿà¥à¤¸ à¤•à¤¾ à¤—à¤£à¤¿à¤¤: Average vs Highest Package à¤•à¤¾ à¤¸à¤š
               </h4>
               <p className="text-slate-700 leading-relaxed text-[11px]">
-                प्राइवेट कॉलेज विज्ञापनों में &quot;₹1.2 Crore International Package&quot; दिखाते हैं जो 5,000 छात्रों में से सिर्फ 1 को मिलता है (और उसमें भी टैक्स कटने के बाद हाथ में आधा ही आता है)। असली पैमाना कॉलेज का <b>औसत (Average) पैकेज</b> और <b>मीडियन (Median) प्लेसमेंट</b> होता है। भारत में टियर-1 का औसत पैकेज ₹14L–₹22L और टियर-2 का औसत ₹4.5L–₹7.5L होता है।
+                à¤ªà¥à¤°à¤¾à¤‡à¤µà¥‡à¤Ÿ à¤•à¥‰à¤²à¥‡à¤œ à¤µà¤¿à¤œà¥à¤žà¤¾à¤ªà¤¨à¥‹à¤‚ à¤®à¥‡à¤‚ &quot;â‚¹1.2 Crore International Package&quot; à¤¦à¤¿à¤–à¤¾à¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤œà¥‹ 5,000 à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤®à¥‡à¤‚ à¤¸à¥‡ à¤¸à¤¿à¤°à¥à¤« 1 à¤•à¥‹ à¤®à¤¿à¤²à¤¤à¤¾ à¤¹à¥ˆ (à¤”à¤° à¤‰à¤¸à¤®à¥‡à¤‚ à¤­à¥€ à¤Ÿà¥ˆà¤•à¥à¤¸ à¤•à¤Ÿà¤¨à¥‡ à¤•à¥‡ à¤¬à¤¾à¤¦ à¤¹à¤¾à¤¥ à¤®à¥‡à¤‚ à¤†à¤§à¤¾ à¤¹à¥€ à¤†à¤¤à¤¾ à¤¹à¥ˆ)à¥¤ à¤…à¤¸à¤²à¥€ à¤ªà¥ˆà¤®à¤¾à¤¨à¤¾ à¤•à¥‰à¤²à¥‡à¤œ à¤•à¤¾ <b>à¤”à¤¸à¤¤ (Average) à¤ªà¥ˆà¤•à¥‡à¤œ</b> à¤”à¤° <b>à¤®à¥€à¤¡à¤¿à¤¯à¤¨ (Median) à¤ªà¥à¤²à¥‡à¤¸à¤®à¥‡à¤‚à¤Ÿ</b> à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ à¤Ÿà¤¿à¤¯à¤°-1 à¤•à¤¾ à¤”à¤¸à¤¤ à¤ªà¥ˆà¤•à¥‡à¤œ â‚¹14Lâ€“â‚¹22L à¤”à¤° à¤Ÿà¤¿à¤¯à¤°-2 à¤•à¤¾ à¤”à¤¸à¤¤ â‚¹4.5Lâ€“â‚¹7.5L à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤
               </p>
             </div>
 
             {/* 4 Mandatory College Skills */}
             <div className="space-y-2 text-xs">
               <h4 className="font-black text-slate-900 uppercase text-xs font-heading">
-                🚀 4 अनिवार्य स्किल्स जो हर कॉलेज छात्र को सीखनी ही पड़ेंगी (No Matter What Stream):
+                ðŸš€ 4 à¤…à¤¨à¤¿à¤µà¤¾à¤°à¥à¤¯ à¤¸à¥à¤•à¤¿à¤²à¥à¤¸ à¤œà¥‹ à¤¹à¤° à¤•à¥‰à¤²à¥‡à¤œ à¤›à¤¾à¤¤à¥à¤° à¤•à¥‹ à¤¸à¥€à¤–à¤¨à¥€ à¤¹à¥€ à¤ªà¤¡à¤¼à¥‡à¤‚à¤—à¥€ (No Matter What Stream):
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="font-black text-indigo-700 text-xs">1. AI Tools &amp; Prompt Engineering:</span>
-                  <p className="text-slate-600 text-[11px]">ChatGPT, Claude और Midjourney से अपने काम की स्पीड 5 गुना तेज करना। AI से डरने वाले नहीं, AI इस्तेमाल करने वाले आगे बढ़ेंगे।</p>
+                  <p className="text-slate-600 text-[11px]">ChatGPT, Claude à¤”à¤° Midjourney à¤¸à¥‡ à¤…à¤ªà¤¨à¥‡ à¤•à¤¾à¤® à¤•à¥€ à¤¸à¥à¤ªà¥€à¤¡ 5 à¤—à¥à¤¨à¤¾ à¤¤à¥‡à¤œ à¤•à¤°à¤¨à¤¾à¥¤ AI à¤¸à¥‡ à¤¡à¤°à¤¨à¥‡ à¤µà¤¾à¤²à¥‡ à¤¨à¤¹à¥€à¤‚, AI à¤‡à¤¸à¥à¤¤à¥‡à¤®à¤¾à¤² à¤•à¤°à¤¨à¥‡ à¤µà¤¾à¤²à¥‡ à¤†à¤—à¥‡ à¤¬à¤¢à¤¼à¥‡à¤‚à¤—à¥‡à¥¤</p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="font-black text-indigo-700 text-xs">2. Public Speaking &amp; Business Communication:</span>
-                  <p className="text-slate-600 text-[11px]">कॉर्पोरेट ईमेल लिखना, प्रेजेंटेशन देना और अंग्रेजी में आत्मविश्वास के साथ अपनी बात रखना। यह अकेली स्किल 50% सैलरी हाइक दिलाती है।</p>
+                  <p className="text-slate-600 text-[11px]">à¤•à¥‰à¤°à¥à¤ªà¥‹à¤°à¥‡à¤Ÿ à¤ˆà¤®à¥‡à¤² à¤²à¤¿à¤–à¤¨à¤¾, à¤ªà¥à¤°à¥‡à¤œà¥‡à¤‚à¤Ÿà¥‡à¤¶à¤¨ à¤¦à¥‡à¤¨à¤¾ à¤”à¤° à¤…à¤‚à¤—à¥à¤°à¥‡à¤œà¥€ à¤®à¥‡à¤‚ à¤†à¤¤à¥à¤®à¤µà¤¿à¤¶à¥à¤µà¤¾à¤¸ à¤•à¥‡ à¤¸à¤¾à¤¥ à¤…à¤ªà¤¨à¥€ à¤¬à¤¾à¤¤ à¤°à¤–à¤¨à¤¾à¥¤ à¤¯à¤¹ à¤…à¤•à¥‡à¤²à¥€ à¤¸à¥à¤•à¤¿à¤² 50% à¤¸à¥ˆà¤²à¤°à¥€ à¤¹à¤¾à¤‡à¤• à¤¦à¤¿à¤²à¤¾à¤¤à¥€ à¤¹à¥ˆà¥¤</p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="font-black text-indigo-700 text-xs">3. Spreadsheets &amp; Data Analysis (Excel / SQL):</span>
-                  <p className="text-slate-600 text-[11px]">चाहे आप डॉक्टर हों, वकील हों या मार्केटर — डेटा देखकर सही फैसला लेना 2026 की सबसे प्रीमियम मांग है।</p>
+                  <p className="text-slate-600 text-[11px]">à¤šà¤¾à¤¹à¥‡ à¤†à¤ª à¤¡à¥‰à¤•à¥à¤Ÿà¤° à¤¹à¥‹à¤‚, à¤µà¤•à¥€à¤² à¤¹à¥‹à¤‚ à¤¯à¤¾ à¤®à¤¾à¤°à¥à¤•à¥‡à¤Ÿà¤° â€” à¤¡à¥‡à¤Ÿà¤¾ à¤¦à¥‡à¤–à¤•à¤° à¤¸à¤¹à¥€ à¤«à¥ˆà¤¸à¤²à¤¾ à¤²à¥‡à¤¨à¤¾ 2026 à¤•à¥€ à¤¸à¤¬à¤¸à¥‡ à¤ªà¥à¤°à¥€à¤®à¤¿à¤¯à¤® à¤®à¤¾à¤‚à¤— à¤¹à¥ˆà¥¤</p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="font-black text-indigo-700 text-xs">4. LinkedIn &amp; Personal Branding:</span>
-                  <p className="text-slate-600 text-[11px]">कॉलेज के दूसरे साल से ही अपने प्रोजेक्ट्स और काम को ऑनलाइन शेयर करना। आज 70% अच्छी नौकरियां बिना रिज्यूमे, डायरेक्ट प्रोफाइल से मिलती हैं।</p>
+                  <p className="text-slate-600 text-[11px]">à¤•à¥‰à¤²à¥‡à¤œ à¤•à¥‡ à¤¦à¥‚à¤¸à¤°à¥‡ à¤¸à¤¾à¤² à¤¸à¥‡ à¤¹à¥€ à¤…à¤ªà¤¨à¥‡ à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿà¥à¤¸ à¤”à¤° à¤•à¤¾à¤® à¤•à¥‹ à¤‘à¤¨à¤²à¤¾à¤‡à¤¨ à¤¶à¥‡à¤¯à¤° à¤•à¤°à¤¨à¤¾à¥¤ à¤†à¤œ 70% à¤…à¤šà¥à¤›à¥€ à¤¨à¥Œà¤•à¤°à¤¿à¤¯à¤¾à¤‚ à¤¬à¤¿à¤¨à¤¾ à¤°à¤¿à¤œà¥à¤¯à¥‚à¤®à¥‡, à¤¡à¤¾à¤¯à¤°à¥‡à¤•à¥à¤Ÿ à¤ªà¥à¤°à¥‹à¤«à¤¾à¤‡à¤² à¤¸à¥‡ à¤®à¤¿à¤²à¤¤à¥€ à¤¹à¥ˆà¤‚à¥¤</p>
                 </div>
               </div>
             </div>
 
             {/* Outdated Degrees Warning */}
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1">
-              <span className="font-bold uppercase text-[10px] tracking-wider">⚠️ चेतावनी: किन पुरानी डिग्रियों की मांग घट रही है?</span>
+              <span className="font-bold uppercase text-[10px] tracking-wider">âš ï¸ à¤šà¥‡à¤¤à¤¾à¤µà¤¨à¥€: à¤•à¤¿à¤¨ à¤ªà¥à¤°à¤¾à¤¨à¥€ à¤¡à¤¿à¤—à¥à¤°à¤¿à¤¯à¥‹à¤‚ à¤•à¥€ à¤®à¤¾à¤‚à¤— à¤˜à¤Ÿ à¤°à¤¹à¥€ à¤¹à¥ˆ?</span>
               <p className="text-[11px] leading-relaxed text-slate-700">
-                पारंपरिक जेनेरिक B.A/B.Sc जिसमें कोई प्रैक्टिकल स्किल नहीं है, या वो इंजीनियरिंग कॉलेज जिनमें कोई लैब या प्लेसमेंट रिकॉर्ड नहीं है, वहां सिर्फ डिग्री के लिए 4 साल गंवाने से बचें। डिग्री के साथ प्रैक्टिकल पोर्टफोलियो अनिवार्य है।
+                à¤ªà¤¾à¤°à¤‚à¤ªà¤°à¤¿à¤• à¤œà¥‡à¤¨à¥‡à¤°à¤¿à¤• B.A/B.Sc à¤œà¤¿à¤¸à¤®à¥‡à¤‚ à¤•à¥‹à¤ˆ à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤•à¤² à¤¸à¥à¤•à¤¿à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ, à¤¯à¤¾ à¤µà¥‹ à¤‡à¤‚à¤œà¥€à¤¨à¤¿à¤¯à¤°à¤¿à¤‚à¤— à¤•à¥‰à¤²à¥‡à¤œ à¤œà¤¿à¤¨à¤®à¥‡à¤‚ à¤•à¥‹à¤ˆ à¤²à¥ˆà¤¬ à¤¯à¤¾ à¤ªà¥à¤²à¥‡à¤¸à¤®à¥‡à¤‚à¤Ÿ à¤°à¤¿à¤•à¥‰à¤°à¥à¤¡ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ, à¤µà¤¹à¤¾à¤‚ à¤¸à¤¿à¤°à¥à¤« à¤¡à¤¿à¤—à¥à¤°à¥€ à¤•à¥‡ à¤²à¤¿à¤ 4 à¤¸à¤¾à¤² à¤—à¤‚à¤µà¤¾à¤¨à¥‡ à¤¸à¥‡ à¤¬à¤šà¥‡à¤‚à¥¤ à¤¡à¤¿à¤—à¥à¤°à¥€ à¤•à¥‡ à¤¸à¤¾à¤¥ à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤•à¤² à¤ªà¥‹à¤°à¥à¤Ÿà¤«à¥‹à¤²à¤¿à¤¯à¥‹ à¤…à¤¨à¤¿à¤µà¤¾à¤°à¥à¤¯ à¤¹à¥ˆà¥¤
               </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Industry Analytics &amp; Future Skills Cell</span>
-            <span className="font-bold text-slate-900">Page 12 of 15 · Salary Reality Check</span>
+            <span>Brainorax AI Â· Industry Analytics &amp; Future Skills Cell</span>
+            <span className="font-bold text-slate-900">Page 12 of 15 Â· Salary Reality Check</span>
           </div>
         </div>
 
@@ -1652,12 +1687,12 @@ export default function GuidePage() {
           <div className="space-y-5">
             <div className="border-b-2 border-slate-900 pb-2">
               <span className="text-xs font-mono font-extrabold text-amber-700 uppercase tracking-widest">
-                STUDY TABLE POSTER · 2-YEAR MASTER CHECKLIST
+                STUDY TABLE POSTER Â· 2-YEAR MASTER CHECKLIST
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 2-Year Month-by-Month Action Checklist (11th &amp; 12th)
               </h2>
-              <p className="text-xs text-slate-600">इस पेज को प्रिंट करके छात्र अपनी स्टडी टेबल के सामने दीवार पर चिपकाएं</p>
+              <p className="text-xs text-slate-600">à¤‡à¤¸ à¤ªà¥‡à¤œ à¤•à¥‹ à¤ªà¥à¤°à¤¿à¤‚à¤Ÿ à¤•à¤°à¤•à¥‡ à¤›à¤¾à¤¤à¥à¤° à¤…à¤ªà¤¨à¥€ à¤¸à¥à¤Ÿà¤¡à¥€ à¤Ÿà¥‡à¤¬à¤² à¤•à¥‡ à¤¸à¤¾à¤®à¤¨à¥‡ à¤¦à¥€à¤µà¤¾à¤° à¤ªà¤° à¤šà¤¿à¤ªà¤•à¤¾à¤à¤‚</p>
             </div>
 
             {/* 4 Quarter Pillars */}
@@ -1665,55 +1700,55 @@ export default function GuidePage() {
               {/* Pillar 1 */}
               <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-700 text-white font-mono">
-                  CLASS 11 · MONTH 1 TO 6 (FOUNDATION &amp; HABIT FORMATION)
+                  CLASS 11 Â· MONTH 1 TO 6 (FOUNDATION &amp; HABIT FORMATION)
                 </span>
                 <ul className="space-y-1 text-slate-700 text-[11px] pt-1">
-                  <li>⬜ <b>Month 1-2:</b> स्कूल के 5 मुख्य विषयों के NCERT बेसिक कॉन्सेप्ट्स को बिना बैकलॉग के पूरा करना।</li>
-                  <li>⬜ <b>Month 3-4:</b> हर चैप्टर के फॉर्मूला शॉर्ट-नोट्स बनाना और हफ्ते में 15 घंटे सेल्फ-स्टडी फिक्स करना।</li>
-                  <li>⬜ <b>Month 5-6:</b> पहले हाफ-ईयरली एग्जाम का एनालिसिस और कमजोर चैप्टर्स की अलग से री-स्टडी।</li>
+                  <li>â¬œ <b>Month 1-2:</b> à¤¸à¥à¤•à¥‚à¤² à¤•à¥‡ 5 à¤®à¥à¤–à¥à¤¯ à¤µà¤¿à¤·à¤¯à¥‹à¤‚ à¤•à¥‡ NCERT à¤¬à¥‡à¤¸à¤¿à¤• à¤•à¥‰à¤¨à¥à¤¸à¥‡à¤ªà¥à¤Ÿà¥à¤¸ à¤•à¥‹ à¤¬à¤¿à¤¨à¤¾ à¤¬à¥ˆà¤•à¤²à¥‰à¤— à¤•à¥‡ à¤ªà¥‚à¤°à¤¾ à¤•à¤°à¤¨à¤¾à¥¤</li>
+                  <li>â¬œ <b>Month 3-4:</b> à¤¹à¤° à¤šà¥ˆà¤ªà¥à¤Ÿà¤° à¤•à¥‡ à¤«à¥‰à¤°à¥à¤®à¥‚à¤²à¤¾ à¤¶à¥‰à¤°à¥à¤Ÿ-à¤¨à¥‹à¤Ÿà¥à¤¸ à¤¬à¤¨à¤¾à¤¨à¤¾ à¤”à¤° à¤¹à¤«à¥à¤¤à¥‡ à¤®à¥‡à¤‚ 15 à¤˜à¤‚à¤Ÿà¥‡ à¤¸à¥‡à¤²à¥à¤«-à¤¸à¥à¤Ÿà¤¡à¥€ à¤«à¤¿à¤•à¥à¤¸ à¤•à¤°à¤¨à¤¾à¥¤</li>
+                  <li>â¬œ <b>Month 5-6:</b> à¤ªà¤¹à¤²à¥‡ à¤¹à¤¾à¤«-à¤ˆà¤¯à¤°à¤²à¥€ à¤à¤—à¥à¤œà¤¾à¤® à¤•à¤¾ à¤à¤¨à¤¾à¤²à¤¿à¤¸à¤¿à¤¸ à¤”à¤° à¤•à¤®à¤œà¥‹à¤° à¤šà¥ˆà¤ªà¥à¤Ÿà¤°à¥à¤¸ à¤•à¥€ à¤…à¤²à¤— à¤¸à¥‡ à¤°à¥€-à¤¸à¥à¤Ÿà¤¡à¥€à¥¤</li>
                 </ul>
               </div>
 
               {/* Pillar 2 */}
               <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-700 text-white font-mono">
-                  CLASS 11 · MONTH 7 TO 12 (BACKLOG CLEARANCE &amp; COMPETITIVE SEED)
+                  CLASS 11 Â· MONTH 7 TO 12 (BACKLOG CLEARANCE &amp; COMPETITIVE SEED)
                 </span>
                 <ul className="space-y-1 text-slate-700 text-[11px] pt-1">
-                  <li>⬜ <b>Month 7-8:</b> 11वीं के कठिन चैप्टर्स का रिवीजन + 1 कॉम्पिटिटिव बुक सॉल्व करना शुरू करना।</li>
-                  <li>⬜ <b>Month 9-10:</b> 11वीं के फाइनल बोर्ड्स पर 100% फोकस ताकि 11वीं का कोई टॉपिक कमजोर न रहे।</li>
-                  <li>⬜ <b>Month 11-12:</b> 11वीं खत्म होते ही 15 दिन का ब्रेक + 12वीं के पहले 2 चैप्टर्स की एडवांस रीडिंग।</li>
+                  <li>â¬œ <b>Month 7-8:</b> 11à¤µà¥€à¤‚ à¤•à¥‡ à¤•à¤ à¤¿à¤¨ à¤šà¥ˆà¤ªà¥à¤Ÿà¤°à¥à¤¸ à¤•à¤¾ à¤°à¤¿à¤µà¥€à¤œà¤¨ + 1 à¤•à¥‰à¤®à¥à¤ªà¤¿à¤Ÿà¤¿à¤Ÿà¤¿à¤µ à¤¬à¥à¤• à¤¸à¥‰à¤²à¥à¤µ à¤•à¤°à¤¨à¤¾ à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¨à¤¾à¥¤</li>
+                  <li>â¬œ <b>Month 9-10:</b> 11à¤µà¥€à¤‚ à¤•à¥‡ à¤«à¤¾à¤‡à¤¨à¤² à¤¬à¥‹à¤°à¥à¤¡à¥à¤¸ à¤ªà¤° 100% à¤«à¥‹à¤•à¤¸ à¤¤à¤¾à¤•à¤¿ 11à¤µà¥€à¤‚ à¤•à¤¾ à¤•à¥‹à¤ˆ à¤Ÿà¥‰à¤ªà¤¿à¤• à¤•à¤®à¤œà¥‹à¤° à¤¨ à¤°à¤¹à¥‡à¥¤</li>
+                  <li>â¬œ <b>Month 11-12:</b> 11à¤µà¥€à¤‚ à¤–à¤¤à¥à¤® à¤¹à¥‹à¤¤à¥‡ à¤¹à¥€ 15 à¤¦à¤¿à¤¨ à¤•à¤¾ à¤¬à¥à¤°à¥‡à¤• + 12à¤µà¥€à¤‚ à¤•à¥‡ à¤ªà¤¹à¤²à¥‡ 2 à¤šà¥ˆà¤ªà¥à¤Ÿà¤°à¥à¤¸ à¤•à¥€ à¤à¤¡à¤µà¤¾à¤‚à¤¸ à¤°à¥€à¤¡à¤¿à¤‚à¤—à¥¤</li>
                 </ul>
               </div>
 
               {/* Pillar 3 */}
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-700 text-white font-mono">
-                  CLASS 12 · MONTH 1 TO 6 (80% SYLLABUS FINISH &amp; MOCKS)
+                  CLASS 12 Â· MONTH 1 TO 6 (80% SYLLABUS FINISH &amp; MOCKS)
                 </span>
                 <ul className="space-y-1 text-slate-700 text-[11px] pt-1">
-                  <li>⬜ <b>Month 1-3:</b> 12वीं का 50% सिलेबस खत्म करना; स्कूल प्रैक्टिकल्स को समय पर सबमिट करना।</li>
-                  <li>⬜ <b>Month 4-6:</b> अक्टूबर तक 12वीं का पूरा बोर्ड सिलेबस खत्म कर लेना ताकि आगे केवल रिवीजन रहे।</li>
+                  <li>â¬œ <b>Month 1-3:</b> 12à¤µà¥€à¤‚ à¤•à¤¾ 50% à¤¸à¤¿à¤²à¥‡à¤¬à¤¸ à¤–à¤¤à¥à¤® à¤•à¤°à¤¨à¤¾; à¤¸à¥à¤•à¥‚à¤² à¤ªà¥à¤°à¥ˆà¤•à¥à¤Ÿà¤¿à¤•à¤²à¥à¤¸ à¤•à¥‹ à¤¸à¤®à¤¯ à¤ªà¤° à¤¸à¤¬à¤®à¤¿à¤Ÿ à¤•à¤°à¤¨à¤¾à¥¤</li>
+                  <li>â¬œ <b>Month 4-6:</b> à¤…à¤•à¥à¤Ÿà¥‚à¤¬à¤° à¤¤à¤• 12à¤µà¥€à¤‚ à¤•à¤¾ à¤ªà¥‚à¤°à¤¾ à¤¬à¥‹à¤°à¥à¤¡ à¤¸à¤¿à¤²à¥‡à¤¬à¤¸ à¤–à¤¤à¥à¤® à¤•à¤° à¤²à¥‡à¤¨à¤¾ à¤¤à¤¾à¤•à¤¿ à¤†à¤—à¥‡ à¤•à¥‡à¤µà¤² à¤°à¤¿à¤µà¥€à¤œà¤¨ à¤°à¤¹à¥‡à¥¤</li>
                 </ul>
               </div>
 
               {/* Pillar 4 */}
               <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-700 text-white font-mono">
-                  CLASS 12 · MONTH 7 TO 12 (PRE-BOARDS, PYQs &amp; ENTRANCE SPRINTS)
+                  CLASS 12 Â· MONTH 7 TO 12 (PRE-BOARDS, PYQs &amp; ENTRANCE SPRINTS)
                 </span>
                 <ul className="space-y-1 text-slate-700 text-[11px] pt-1">
-                  <li>⬜ <b>Month 7-8:</b> पिछले 10 साल के प्रीवियस ईयर पेपर्स (PYQs) 3 घंटे का टाइमर लगाकर हल करना।</li>
-                  <li>⬜ <b>Month 9-10:</b> बोर्ड एग्जाम्स में 85%+ स्कोर सुनिश्चित करना + एंट्रेंस एग्जाम फॉर्म्स की समय पर फाइलिंग।</li>
-                  <li>⬜ <b>Month 11-12:</b> CUET / JEE / NEET / CLAT / NID के फाइनल मॉक टेस्ट्स और शांत दिमाग से एग्ज़ाम।</li>
+                  <li>â¬œ <b>Month 7-8:</b> à¤ªà¤¿à¤›à¤²à¥‡ 10 à¤¸à¤¾à¤² à¤•à¥‡ à¤ªà¥à¤°à¥€à¤µà¤¿à¤¯à¤¸ à¤ˆà¤¯à¤° à¤ªà¥‡à¤ªà¤°à¥à¤¸ (PYQs) 3 à¤˜à¤‚à¤Ÿà¥‡ à¤•à¤¾ à¤Ÿà¤¾à¤‡à¤®à¤° à¤²à¤—à¤¾à¤•à¤° à¤¹à¤² à¤•à¤°à¤¨à¤¾à¥¤</li>
+                  <li>â¬œ <b>Month 9-10:</b> à¤¬à¥‹à¤°à¥à¤¡ à¤à¤—à¥à¤œà¤¾à¤®à¥à¤¸ à¤®à¥‡à¤‚ 85%+ à¤¸à¥à¤•à¥‹à¤° à¤¸à¥à¤¨à¤¿à¤¶à¥à¤šà¤¿à¤¤ à¤•à¤°à¤¨à¤¾ + à¤à¤‚à¤Ÿà¥à¤°à¥‡à¤‚à¤¸ à¤à¤—à¥à¤œà¤¾à¤® à¤«à¥‰à¤°à¥à¤®à¥à¤¸ à¤•à¥€ à¤¸à¤®à¤¯ à¤ªà¤° à¤«à¤¾à¤‡à¤²à¤¿à¤‚à¤—à¥¤</li>
+                  <li>â¬œ <b>Month 11-12:</b> CUET / JEE / NEET / CLAT / NID à¤•à¥‡ à¤«à¤¾à¤‡à¤¨à¤² à¤®à¥‰à¤• à¤Ÿà¥‡à¤¸à¥à¤Ÿà¥à¤¸ à¤”à¤° à¤¶à¤¾à¤‚à¤¤ à¤¦à¤¿à¤®à¤¾à¤— à¤¸à¥‡ à¤à¤—à¥à¤œà¤¼à¤¾à¤®à¥¤</li>
                 </ul>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · 2-Year Execution Action Plan</span>
-            <span className="font-bold text-slate-900">Page 13 of 15 · Action Checklist</span>
+            <span>Brainorax AI Â· 2-Year Execution Action Plan</span>
+            <span className="font-bold text-slate-900">Page 13 of 15 Â· Action Checklist</span>
           </div>
         </div>
 
@@ -1727,9 +1762,9 @@ export default function GuidePage() {
                 FAMILY FINANCIAL PLANNING &amp; SCHOLARSHIPS
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                Parent College Budget &amp; ROI Guide (सरकारी vs प्राइवेट)
+                Parent College Budget &amp; ROI Guide (à¤¸à¤°à¤•à¤¾à¤°à¥€ vs à¤ªà¥à¤°à¤¾à¤‡à¤µà¥‡à¤Ÿ)
               </h2>
-              <p className="text-xs text-slate-600">4 साल की पढ़ाई, हॉस्टल खर्च, एजुकेशन लोन (विद्यालक्ष्मी) और सरकारी स्कॉलरशिप्स</p>
+              <p className="text-xs text-slate-600">4 à¤¸à¤¾à¤² à¤•à¥€ à¤ªà¤¢à¤¼à¤¾à¤ˆ, à¤¹à¥‰à¤¸à¥à¤Ÿà¤² à¤–à¤°à¥à¤š, à¤à¤œà¥à¤•à¥‡à¤¶à¤¨ à¤²à¥‹à¤¨ (à¤µà¤¿à¤¦à¥à¤¯à¤¾à¤²à¤•à¥à¤·à¥à¤®à¥€) à¤”à¤° à¤¸à¤°à¤•à¤¾à¤°à¥€ à¤¸à¥à¤•à¥‰à¤²à¤°à¤¶à¤¿à¤ªà¥à¤¸</p>
             </div>
 
             {/* Govt vs Private Cost Comparison Table */}
@@ -1737,34 +1772,34 @@ export default function GuidePage() {
               <table className="w-full text-left border-collapse text-[11px]">
                 <thead>
                   <tr className="bg-slate-900 text-white">
-                    <th className="p-2.5 font-heading">कॉलेज का प्रकार</th>
-                    <th className="p-2.5 font-heading">4-साल की कुल फीस</th>
-                    <th className="p-2.5 font-heading">हॉस्टल व रहने का खर्च</th>
-                    <th className="p-2.5 font-heading">औसत प्लेसमेंट (CTC)</th>
-                    <th className="p-2.5 font-heading">ROI रिकवरी समय</th>
+                    <th className="p-2.5 font-heading">à¤•à¥‰à¤²à¥‡à¤œ à¤•à¤¾ à¤ªà¥à¤°à¤•à¤¾à¤°</th>
+                    <th className="p-2.5 font-heading">4-à¤¸à¤¾à¤² à¤•à¥€ à¤•à¥à¤² à¤«à¥€à¤¸</th>
+                    <th className="p-2.5 font-heading">à¤¹à¥‰à¤¸à¥à¤Ÿà¤² à¤µ à¤°à¤¹à¤¨à¥‡ à¤•à¤¾ à¤–à¤°à¥à¤š</th>
+                    <th className="p-2.5 font-heading">à¤”à¤¸à¤¤ à¤ªà¥à¤²à¥‡à¤¸à¤®à¥‡à¤‚à¤Ÿ (CTC)</th>
+                    <th className="p-2.5 font-heading">ROI à¤°à¤¿à¤•à¤µà¤°à¥€ à¤¸à¤®à¤¯</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   <tr className="bg-emerald-50/50">
-                    <td className="p-2.5 font-bold text-emerald-950">टॉप सरकारी (IIT/NIT/DU/NLU)</td>
-                    <td className="p-2.5 font-mono font-bold">₹2.5L – ₹8.0L</td>
-                    <td className="p-2.5 font-mono">₹2.0L – ₹4.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-emerald-700">₹12.0L – ₹22.0L</td>
-                    <td className="p-2.5 font-bold text-emerald-800">मात्र 6 से 12 महीने</td>
+                    <td className="p-2.5 font-bold text-emerald-950">à¤Ÿà¥‰à¤ª à¤¸à¤°à¤•à¤¾à¤°à¥€ (IIT/NIT/DU/NLU)</td>
+                    <td className="p-2.5 font-mono font-bold">â‚¹2.5L â€“ â‚¹8.0L</td>
+                    <td className="p-2.5 font-mono">â‚¹2.0L â€“ â‚¹4.0L</td>
+                    <td className="p-2.5 font-mono font-bold text-emerald-700">â‚¹12.0L â€“ â‚¹22.0L</td>
+                    <td className="p-2.5 font-bold text-emerald-800">à¤®à¤¾à¤¤à¥à¤° 6 à¤¸à¥‡ 12 à¤®à¤¹à¥€à¤¨à¥‡</td>
                   </tr>
                   <tr className="bg-white">
-                    <td className="p-2.5 font-bold text-indigo-950">टियर-1 प्राइवेट (BITS/Manipal/Symbiosis)</td>
-                    <td className="p-2.5 font-mono font-bold">₹16.0L – ₹24.0L</td>
-                    <td className="p-2.5 font-mono">₹5.0L – ₹8.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-indigo-700">₹10.0L – ₹16.0L</td>
-                    <td className="p-2.5 text-slate-700 font-semibold">2 से 3 साल</td>
+                    <td className="p-2.5 font-bold text-indigo-950">à¤Ÿà¤¿à¤¯à¤°-1 à¤ªà¥à¤°à¤¾à¤‡à¤µà¥‡à¤Ÿ (BITS/Manipal/Symbiosis)</td>
+                    <td className="p-2.5 font-mono font-bold">â‚¹16.0L â€“ â‚¹24.0L</td>
+                    <td className="p-2.5 font-mono">â‚¹5.0L â€“ â‚¹8.0L</td>
+                    <td className="p-2.5 font-mono font-bold text-indigo-700">â‚¹10.0L â€“ â‚¹16.0L</td>
+                    <td className="p-2.5 text-slate-700 font-semibold">2 à¤¸à¥‡ 3 à¤¸à¤¾à¤²</td>
                   </tr>
                   <tr className="bg-rose-50/50">
-                    <td className="p-2.5 font-bold text-rose-950">लोकल प्राइवेट कॉलेज (बिना ब्रांड)</td>
-                    <td className="p-2.5 font-mono font-bold">₹6.0L – ₹12.0L</td>
-                    <td className="p-2.5 font-mono">₹3.0L – ₹5.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-rose-700">₹3.0L – ₹4.5L</td>
-                    <td className="p-2.5 font-bold text-rose-800">4 से 6 साल (खराब ROI)</td>
+                    <td className="p-2.5 font-bold text-rose-950">à¤²à¥‹à¤•à¤² à¤ªà¥à¤°à¤¾à¤‡à¤µà¥‡à¤Ÿ à¤•à¥‰à¤²à¥‡à¤œ (à¤¬à¤¿à¤¨à¤¾ à¤¬à¥à¤°à¤¾à¤‚à¤¡)</td>
+                    <td className="p-2.5 font-mono font-bold">â‚¹6.0L â€“ â‚¹12.0L</td>
+                    <td className="p-2.5 font-mono">â‚¹3.0L â€“ â‚¹5.0L</td>
+                    <td className="p-2.5 font-mono font-bold text-rose-700">â‚¹3.0L â€“ â‚¹4.5L</td>
+                    <td className="p-2.5 font-bold text-rose-800">4 à¤¸à¥‡ 6 à¤¸à¤¾à¤² (à¤–à¤°à¤¾à¤¬ ROI)</td>
                   </tr>
                 </tbody>
               </table>
@@ -1774,40 +1809,40 @@ export default function GuidePage() {
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-black text-indigo-950 uppercase font-heading text-xs">
-                  🏦 Vidya Lakshmi Portal (Govt of India Education Loan):
+                  ðŸ¦ Vidya Lakshmi Portal (Govt of India Education Loan):
                 </span>
                 <span className="font-bold text-indigo-700 text-[11px]">www.vidyalakshmi.co.in</span>
               </div>
               <p className="text-slate-700 leading-relaxed text-[11px]">
-                भारत सरकार के नियम अनुसार <b>₹7.5 लाख तक के शिक्षा ऋण पर किसी भी तरह की गारंटी (Collateral Security) की आवश्यकता नहीं होती</b>। यदि परिवार की वार्षिक आय ₹4.5 लाख से कम है, तो &quot;CSIS स्कीम&quot; के तहत पढ़ाई की अवधि के दौरान ब्याज पर 100% सब्सिडी (Subsidy) मिलती है।
+                à¤­à¤¾à¤°à¤¤ à¤¸à¤°à¤•à¤¾à¤° à¤•à¥‡ à¤¨à¤¿à¤¯à¤® à¤…à¤¨à¥à¤¸à¤¾à¤° <b>â‚¹7.5 à¤²à¤¾à¤– à¤¤à¤• à¤•à¥‡ à¤¶à¤¿à¤•à¥à¤·à¤¾ à¤‹à¤£ à¤ªà¤° à¤•à¤¿à¤¸à¥€ à¤­à¥€ à¤¤à¤°à¤¹ à¤•à¥€ à¤—à¤¾à¤°à¤‚à¤Ÿà¥€ (Collateral Security) à¤•à¥€ à¤†à¤µà¤¶à¥à¤¯à¤•à¤¤à¤¾ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹à¤¤à¥€</b>à¥¤ à¤¯à¤¦à¤¿ à¤ªà¤°à¤¿à¤µà¤¾à¤° à¤•à¥€ à¤µà¤¾à¤°à¥à¤·à¤¿à¤• à¤†à¤¯ â‚¹4.5 à¤²à¤¾à¤– à¤¸à¥‡ à¤•à¤® à¤¹à¥ˆ, à¤¤à¥‹ &quot;CSIS à¤¸à¥à¤•à¥€à¤®&quot; à¤•à¥‡ à¤¤à¤¹à¤¤ à¤ªà¤¢à¤¼à¤¾à¤ˆ à¤•à¥€ à¤…à¤µà¤§à¤¿ à¤•à¥‡ à¤¦à¥Œà¤°à¤¾à¤¨ à¤¬à¥à¤¯à¤¾à¤œ à¤ªà¤° 100% à¤¸à¤¬à¥à¤¸à¤¿à¤¡à¥€ (Subsidy) à¤®à¤¿à¤²à¤¤à¥€ à¤¹à¥ˆà¥¤
               </p>
             </div>
 
             {/* Scholarships Grid */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
               <span className="font-black text-slate-900 uppercase text-xs font-heading">
-                🎓 3 प्रमुख सरकारी व राष्ट्रीय स्कॉलरशिप्स:
+                ðŸŽ“ 3 à¤ªà¥à¤°à¤®à¥à¤– à¤¸à¤°à¤•à¤¾à¤°à¥€ à¤µ à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤¸à¥à¤•à¥‰à¤²à¤°à¤¶à¤¿à¤ªà¥à¤¸:
               </span>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200">
                   <p className="font-bold text-indigo-900">National Scholarship Portal (NSP):</p>
-                  <p className="text-slate-600">scholarships.gov.in — मेरिट व वर्ग अनुसार कॉलेज ट्यूशन फीस में ₹20,000 से ₹50,000 प्रति वर्ष।</p>
+                  <p className="text-slate-600">scholarships.gov.in â€” à¤®à¥‡à¤°à¤¿à¤Ÿ à¤µ à¤µà¤°à¥à¤— à¤…à¤¨à¥à¤¸à¤¾à¤° à¤•à¥‰à¤²à¥‡à¤œ à¤Ÿà¥à¤¯à¥‚à¤¶à¤¨ à¤«à¥€à¤¸ à¤®à¥‡à¤‚ â‚¹20,000 à¤¸à¥‡ â‚¹50,000 à¤ªà¥à¤°à¤¤à¤¿ à¤µà¤°à¥à¤·à¥¤</p>
                 </div>
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200">
                   <p className="font-bold text-indigo-900">PM-USP Higher Education Scheme:</p>
-                  <p className="text-slate-600">12वीं बोर्ड में टॉप 20th परसेंटाइल आने वाले मेधावी छात्रों को कॉलेज के लिए सालाना ₹12,000–₹20,000।</p>
+                  <p className="text-slate-600">12à¤µà¥€à¤‚ à¤¬à¥‹à¤°à¥à¤¡ à¤®à¥‡à¤‚ à¤Ÿà¥‰à¤ª 20th à¤ªà¤°à¤¸à¥‡à¤‚à¤Ÿà¤¾à¤‡à¤² à¤†à¤¨à¥‡ à¤µà¤¾à¤²à¥‡ à¤®à¥‡à¤§à¤¾à¤µà¥€ à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥‹ à¤•à¥‰à¤²à¥‡à¤œ à¤•à¥‡ à¤²à¤¿à¤ à¤¸à¤¾à¤²à¤¾à¤¨à¤¾ â‚¹12,000â€“â‚¹20,000à¥¤</p>
                 </div>
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200">
                   <p className="font-bold text-indigo-900">State Govt Fee Waivers:</p>
-                  <p className="text-slate-600">महाराष्ट्र, यूपी, दिल्ली, बंगाल आदि राज्यों में सरकारी कॉलेज में कम आय वाले छात्रों की 50-100% फीस छूट।</p>
+                  <p className="text-slate-600">à¤®à¤¹à¤¾à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°, à¤¯à¥‚à¤ªà¥€, à¤¦à¤¿à¤²à¥à¤²à¥€, à¤¬à¤‚à¤—à¤¾à¤² à¤†à¤¦à¤¿ à¤°à¤¾à¤œà¥à¤¯à¥‹à¤‚ à¤®à¥‡à¤‚ à¤¸à¤°à¤•à¤¾à¤°à¥€ à¤•à¥‰à¤²à¥‡à¤œ à¤®à¥‡à¤‚ à¤•à¤® à¤†à¤¯ à¤µà¤¾à¤²à¥‡ à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥€ 50-100% à¤«à¥€à¤¸ à¤›à¥‚à¤Ÿà¥¤</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Family Financial Planning Wing</span>
-            <span className="font-bold text-slate-900">Page 14 of 15 · College Budget &amp; Loan Guide</span>
+            <span>Brainorax AI Â· Family Financial Planning Wing</span>
+            <span className="font-bold text-slate-900">Page 14 of 15 Â· College Budget &amp; Loan Guide</span>
           </div>
         </div>
 
@@ -1818,12 +1853,12 @@ export default function GuidePage() {
           <div className="space-y-6">
             <div className="border-b-2 border-slate-900 pb-3 text-center space-y-1">
               <span className="px-3.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs uppercase font-heading">
-                🎁 Brainorax Student Club &amp; Verification
+                ðŸŽ Brainorax Student Club &amp; Verification
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 Apne Doston Ko Share Karein &amp; Payout Kamaein
               </h2>
-              <p className="text-xs text-slate-600">Refer &amp; Earn ₹9 Per Paid Referral · Direct UPI at 10 Referrals (₹90)</p>
+              <p className="text-xs text-slate-600">Refer &amp; Earn â‚¹9 Per Paid Referral Â· Direct UPI at 10 Referrals (â‚¹90)</p>
             </div>
 
             {/* Big Referral Banner */}
@@ -1833,13 +1868,13 @@ export default function GuidePage() {
                 {refCode}
               </div>
               <p className="text-xs text-indigo-200 max-w-md mx-auto">
-                जब भी आपका कोई दोस्त आपके कोड से 100-Question Test या Career Guide Book अनलॉक करेगा, आपके Brainorax Wallet में तुरंत <b>₹9</b> क्रेडिट होंगे।
+                à¤œà¤¬ à¤­à¥€ à¤†à¤ªà¤•à¤¾ à¤•à¥‹à¤ˆ à¤¦à¥‹à¤¸à¥à¤¤ à¤†à¤ªà¤•à¥‡ à¤•à¥‹à¤¡ à¤¸à¥‡ 100-Question Test à¤¯à¤¾ Career Guide Book à¤…à¤¨à¤²à¥‰à¤• à¤•à¤°à¥‡à¤—à¤¾, à¤†à¤ªà¤•à¥‡ Brainorax Wallet à¤®à¥‡à¤‚ à¤¤à¥à¤°à¤‚à¤¤ <b>â‚¹9</b> à¤•à¥à¤°à¥‡à¤¡à¤¿à¤Ÿ à¤¹à¥‹à¤‚à¤—à¥‡à¥¤
               </p>
               <div className="pt-2 flex items-center justify-center gap-4 text-xs font-bold text-cyan-300">
-                <span>3 Friends = ₹27</span>
-                <span>•</span>
-                <span>10 Friends = ₹90 (Direct Bank/UPI)</span>
-                <span>•</span>
+                <span>3 Friends = â‚¹27</span>
+                <span>â€¢</span>
+                <span>10 Friends = â‚¹90 (Direct Bank/UPI)</span>
+                <span>â€¢</span>
                 <span>Unlimited Referrals</span>
               </div>
             </div>
@@ -1853,13 +1888,13 @@ export default function GuidePage() {
                 <h4 className="text-sm font-black text-slate-900">Official Psychometric Certificate ID:</h4>
                 <p className="font-mono text-[11px] text-slate-600">HASH: BAX-{user.id.slice(0, 8).toUpperCase()}-2026-VAL</p>
                 <p className="text-[11px] text-slate-500">
-                  Issued to: <b>{user.name}</b> (Class {user.classGrade}) · Verified via Brainorax Engine
+                  Issued to: <b>{user.name}</b> (Class {user.classGrade}) Â· Verified via Brainorax Engine
                 </p>
               </div>
 
               {/* Verified Badge Graphic */}
               <div className="w-24 h-24 rounded-2xl bg-white border-2 border-indigo-500 flex flex-col items-center justify-center text-center p-2 shadow-md shrink-0">
-                <span className="text-2xl">🛡️</span>
+                <span className="text-2xl">ðŸ›¡ï¸</span>
                 <span className="text-[9px] font-black text-indigo-900 uppercase font-mono mt-1">VERIFIED</span>
                 <span className="text-[8px] font-bold text-slate-500">NEP 2020</span>
               </div>
@@ -1871,15 +1906,15 @@ export default function GuidePage() {
                 <b>*Statutory Guidance Notice:</b> This booklet provides scientific and psychometric career recommendations based on RIASEC &amp; Multiple Intelligence models to assist decision-making. It is not an irreversible verdict. Salary figures and cutoff estimates are based on 2026 industry approximations.
               </p>
               <p>
-                Corporate Division: <b>Brainorax — A product by Zodark Digital</b> (<a href="https://www.zodark.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-indigo-600">www.zodark.in</a>).<br />
+                Corporate Division: <b>Brainorax â€” A product by Zodark Digital</b> (<a href="https://www.zodark.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-indigo-600">www.zodark.in</a>).<br />
                 Support &amp; Student Inquiries: <span className="font-bold text-slate-700">support@brainorax.in</span>
               </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · End of Official Publication · © 2026</span>
-            <span className="font-bold text-slate-900">Page 15 of 15 · Certification</span>
+            <span>Brainorax AI Â· End of Official Publication Â· Â© 2026</span>
+            <span className="font-bold text-slate-900">Page 15 of 15 Â· Certification</span>
           </div>
         </div>
 
