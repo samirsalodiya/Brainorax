@@ -6,7 +6,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { Logo } from "@/components/logo";
 import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
-import { HeroCarousel } from "@/components/hero-carousel";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
 
 export default function Home() {
@@ -35,9 +34,6 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col aptora-grid">
       <SiteNav />
-
-      {/* Hero Carousel — Full Screen, Edge to Edge */}
-      <HeroCarousel />
 
       {/* Category Image Carousel + Buttons Section */}
       <CategoryCarouselSection />
