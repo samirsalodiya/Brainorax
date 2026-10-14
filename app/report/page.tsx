@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
@@ -13,17 +13,40 @@ import { api } from "@/lib/auth-client";
 import { getUserReferralCode } from "@/lib/referral";
 import type { Assessment, User } from "@/lib/types";
 
+// Mobile-safe PDF download using blob (works on iOS/Android)
+async function downloadPdf(url: string, filename: string) {
+  try {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.open(blobUrl, "_blank");
+    } else {
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  } catch {
+    window.open(url, "_blank");
+  }
+}
+
 function ReportInner() {
   const router = useRouter();
   const { lang } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   useEffect(() => {
     api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
       if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
-        // Redirect to assessment (not dashboard) so user knows to complete the test
         return router.push("/assessment");
       }
       setUser(d.user);
@@ -31,13 +54,24 @@ function ReportInner() {
     });
   }, [router]);
 
+  const handlePdfDownload = useCallback(async () => {
+    if (!user) return;
+    setPdfLoading(true);
+    const pdfLang = lang !== "en" ? lang : "en";
+    const safeName = user.name.replace(/\s+/g, "_");
+    await downloadPdf(
+      `/api/pdf?kind=result&lang=${pdfLang}`,
+      `BrainOrax_Result_${safeName}.pdf`
+    );
+    setPdfLoading(false);
+  }, [user, lang]);
+
   if (!user || !assessment?.report) {
     return <div className="p-10 text-center font-bold text-indigo-600">Loading report…</div>;
   }
 
   const r = assessment.report;
   const isHindiOrRegional = lang !== "en";
-  const school = "Aptora Partner School";
 
   return (
     <AppShell name={user.name} role={user.role}>
@@ -53,13 +87,13 @@ function ReportInner() {
         <div className="flex flex-wrap items-center gap-3">
           <LanguageSelector />
           <ThemeToggle />
-          <a
-            href="/api/pdf?kind=result"
-            download
-            className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-extrabold shadow-md flex items-center gap-2 cursor-pointer transition-all"
+          <button
+            onClick={handlePdfDownload}
+            disabled={pdfLoading}
+            className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs md:text-sm font-extrabold shadow-md flex items-center gap-2 cursor-pointer transition-all"
           >
-            📄 Download Free Test Result (PDF)
-          </a>
+            {pdfLoading ? "⏳ Generating…" : "📄 Download Test Result (PDF)"}
+          </button>
           <Link
             href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
             className="btn-primary px-6 py-2.5 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer"
@@ -76,7 +110,7 @@ function ReportInner() {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-mono font-bold uppercase tracking-wider mb-2">
-                Aptora Psychometric Assessment Verified
+                BrainOrax Psychometric Assessment Verified ✓
               </span>
               <h2 className="text-2xl md:text-3xl font-black font-heading tracking-tight">
                 Namaste, {user.name}! 🙏
@@ -86,8 +120,8 @@ function ReportInner() {
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3 text-center shrink-0">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-200 block">Class & School</span>
-              <span className="font-extrabold text-sm text-white">Class {user.classGrade} · {school}</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-200 block">Class</span>
+              <span className="font-extrabold text-sm text-white">Class {user.classGrade}{user.schoolName ? ` · ${user.schoolName}` : ""}</span>
             </div>
           </div>
         </div>
@@ -165,13 +199,13 @@ function ReportInner() {
               Kya aap jaan na chahte hain ki in 3 Categories ke liye Class 11-12 mein kon-kon se main subjects lene honge? College/Graduation ke 1st Year, 2nd Year aur 3rd Year mein kya-kya sikhaya jaata hai? Kaun-kaun se top colleges aur high-paying jobs milenge?
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
-                href="/api/pdf?kind=result"
-                download
-                className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-extrabold shadow-lg flex items-center gap-2"
+              <button
+                onClick={handlePdfDownload}
+                disabled={pdfLoading}
+                className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs md:text-sm font-extrabold shadow-lg flex items-center gap-2"
               >
-                📄 Free Test Result PDF
-              </a>
+                {pdfLoading ? "⏳ Generating…" : "📄 Free Test Result PDF"}
+              </button>
               <Link
                 href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="btn-primary px-6 py-3 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/30"
@@ -266,9 +300,9 @@ function ReportInner() {
         {/* Official Report Verification Footer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3.5 text-white shadow-md">
           <span className="text-xs font-black uppercase tracking-widest font-heading">
-            Official Talent & Stream Report · Aptora AI
+            Official Talent & Career Report · BrainOrax
           </span>
-          <span className="text-xs font-semibold">Verified Guidance Record</span>
+          <span className="text-xs font-semibold">brainorax.com · Verified Guidance Record</span>
         </div>
       </article>
 
@@ -282,13 +316,13 @@ function ReportInner() {
             Download your free 1-page Test Result summary, or unlock the full Festive ₹30 Career Guide Booklet (was ₹60 · 50% OFF) containing 1st, 2nd, and 3rd year degree syllabus roadmaps, top colleges, and entrance exam guides.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="/api/pdf?kind=result"
-              download
-              className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md inline-flex items-center gap-2"
+            <button
+              onClick={handlePdfDownload}
+              disabled={pdfLoading}
+              className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-extrabold shadow-md inline-flex items-center gap-2"
             >
-              📄 Download Free Test Result (PDF)
-            </a>
+              {pdfLoading ? "⏳ Generating…" : "📄 Download Test Result (PDF)"}
+            </button>
             <Link
               href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
               className="btn-primary inline-flex px-6 py-2.5 text-xs font-extrabold shadow-md"

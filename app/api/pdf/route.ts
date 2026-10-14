@@ -7,7 +7,8 @@ import jsPDF from "jspdf";
 
 function cleanText(text: string): string {
   if (!text) return "";
-  return text.replace(/[^\x00-\x7F]/g, "").trim();
+  // Keep all characters including Hindi/Unicode — only remove PDF control chars
+  return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
 }
 
 function getCareerPathwayDetails(c: CareerRec) {
@@ -108,6 +109,8 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const isResultOnly = searchParams.get("kind") === "result";
+  const lang = searchParams.get("lang") || "en";
+  const isHindi = lang !== "en";
 
   const data = await withDb((db) => {
     const user = db.users.find((u) => u.id === sessionUser.id) || sessionUser;
@@ -145,7 +148,7 @@ export async function GET(request: Request) {
     pdf.setTextColor(15, 23, 42);
     pdf.setFontSize(18);
     pdf.setFont("helvetica", "bold");
-    pdf.text("APTORA AI", 30, 16);
+    pdf.text("BRAINORAX", 30, 16);
 
     pdf.setTextColor(79, 70, 229); // Indigo 600
     pdf.setFontSize(8.5);
@@ -155,7 +158,7 @@ export async function GET(request: Request) {
     pdf.setTextColor(100, 116, 139);
     pdf.setFontSize(8);
     pdf.setFont("helvetica", "normal");
-    pdf.text("Official Support: support@aptora.in  |  www.aptora.in", 14, 27);
+    pdf.text("Official Support: admin@brainorax.com  |  www.brainorax.com", 14, 27);
 
     // Right Header Student Box
     pdf.setFillColor(248, 250, 252);
@@ -170,7 +173,7 @@ export async function GET(request: Request) {
     pdf.setFontSize(7.5);
     pdf.setFont("helvetica", "normal");
     pdf.setTextColor(51, 65, 85);
-    pdf.text(`Class ${user.classGrade} · Aptora Partner School`, 123, 19);
+    pdf.text(`Class ${user.classGrade}${user.schoolName ? ` · ${user.schoolName}` : ""}`, 123, 19);
     pdf.text(`Mobile: +91 ${user.phone}`, 123, 22.5);
     pdf.text(`Ref Code: ${refCode}  |  Date: ${dateStr}`, 123, 26);
 
@@ -319,17 +322,18 @@ export async function GET(request: Request) {
     pdf.setFontSize(7.5);
     pdf.setFont("helvetica", "mono");
     pdf.setTextColor(100, 116, 139);
-    pdf.text("Official Seal Verification: Text :: APTORA-FREE-RESULT-2026", 14, ry);
+    pdf.text("Official Seal Verification: Text :: BRAINORAX-FREE-RESULT-2026", 14, ry);
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(15, 23, 42);
     pdf.text("Verified Free Assessment Result Record", 196, ry, { align: "right" });
 
     const pdfArrayBuffer = pdf.output("arraybuffer");
+    const safeName = cleanText(user.name).replace(/\s+/g, "_") || "Student";
     return new NextResponse(pdfArrayBuffer, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Aptora_Free_Test_Result_${user.name.replace(/\s+/g, "_")}.pdf"`,
+        "Content-Disposition": `attachment; filename="BrainOrax_Result_${safeName}.pdf"`,
       },
     });
   }
@@ -349,7 +353,7 @@ export async function GET(request: Request) {
   pdf.setTextColor(15, 23, 42);
   pdf.setFontSize(18);
   pdf.setFont("helvetica", "bold");
-  pdf.text("APTORA AI", 30, 18);
+  pdf.text("BRAINORAX", 30, 18);
 
   pdf.setTextColor(79, 70, 229); // Indigo 600
   pdf.setFontSize(8.5);
@@ -359,7 +363,7 @@ export async function GET(request: Request) {
   pdf.setTextColor(100, 116, 139);
   pdf.setFontSize(8);
   pdf.setFont("helvetica", "normal");
-  pdf.text("Official Support: support@aptora.in  |  www.aptora.in", 14, 30);
+  pdf.text("Official Support: admin@brainorax.com  |  www.brainorax.com", 14, 30);
 
   // Right Header Credentials Box (Width 76mm, Height 20mm)
   pdf.setFillColor(248, 250, 252);
@@ -374,7 +378,7 @@ export async function GET(request: Request) {
   pdf.setFontSize(8);
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(51, 65, 85);
-  pdf.text(`Class ${user.classGrade} · Aptora Partner School`, 123, 21.5);
+  pdf.text(`Class ${user.classGrade}${user.schoolName ? ` · ${user.schoolName}` : ""}`, 123, 21.5);
   pdf.text(`Mobile: +91 ${user.phone}`, 123, 25.5);
   pdf.text(`Ref Code: ${refCode}  |  Date: ${dateStr}`, 123, 29.5);
 
@@ -883,17 +887,18 @@ export async function GET(request: Request) {
   pdf.setFontSize(7.5);
   pdf.setFont("helvetica", "mono");
   pdf.setTextColor(100, 116, 139);
-  pdf.text("Official Seal Verification: Text :: APTORA-GUIDE-PDF-2026", 14, p3y);
+  pdf.text("Official Seal Verification: Text :: BRAINORAX-GUIDE-PDF-2026", 14, p3y);
   pdf.setFont("helvetica", "bold");
   pdf.setTextColor(15, 23, 42);
   pdf.text("Verified Career Guidance Record", 196, p3y, { align: "right" });
 
+  const guideSafeName = cleanText(user.name).replace(/\s+/g, "_") || "Student";
   const pdfArrayBuffer = pdf.output("arraybuffer");
   return new NextResponse(pdfArrayBuffer, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="Aptora_Career_Guide_${user.name.replace(/\s+/g, "_")}.pdf"`,
+      "Content-Disposition": `attachment; filename="BrainOrax_Career_Guide_${guideSafeName}.pdf"`,
     },
   });
 }
