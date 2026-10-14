@@ -1,5 +1,9 @@
-import { promises as fs } from "fs";
-import path from "path";
+/**
+ * lib/db.ts — Supabase-backed database layer
+ * Permanent PostgreSQL storage — replaces old JSON-file system.
+ */
+
+import { supabase } from "./supabase";
 import type {
   Assessment,
   Database,
@@ -8,329 +12,441 @@ import type {
   Payment,
   Payout,
   Referral,
+  Review,
   School,
   SchoolStudent,
+  OtpRecord,
   User,
 } from "./types";
-
 import { ALL_QUESTIONS } from "./questions";
-import os from "os";
 import crypto from "crypto";
-import { generateReferralCode } from "./referral";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __brainorax_db: Database | undefined;
-}
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
-const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const DATA_DIR = IS_SERVERLESS ? os.tmpdir() : path.join(process.cwd(), "data");
-const DATA_PATH = path.join(DATA_DIR, "brainorax_db.json");
-const BUNDLED_DB_PATH = path.join(process.cwd(), "data", "db.json");
-
-let chain: Promise<unknown> = Promise.resolve();
-
-function uid() {
+export function id() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
   return "id_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now().toString(36);
 }
 
-function now() {
+export function iso() {
   return new Date().toISOString();
 }
 
-function emptyDb(): Database {
+// ── Row mappers (snake_case DB ↔ camelCase app) ───────────────────────────────
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+function toUser(r: Row): User {
   return {
-    users: [],
-    questions: ALL_QUESTIONS,
-    assessments: [],
-    referrals: [],
-    payments: [],
-    payouts: [],
-    schools: [],
-    schoolStudents: [],
-    otps: [],
-    fraudFlags: [],
-    reviews: [],
-    freeCodes: [],
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    classGrade: r.class_grade,
+    email: r.email ?? undefined,
+    role: r.role,
+    pin: r.pin ?? undefined,
+    referralCode: r.referral_code,
+    referredByCode: r.referred_by_code ?? undefined,
+    walletBalance: Number(r.wallet_balance ?? 0),
+    referralCount: Number(r.referral_count ?? 0),
+    pendingReferrals: Number(r.pending_referrals ?? 0),
+    deviceId: r.device_id ?? undefined,
+    ip: r.ip ?? undefined,
+    schoolId: r.school_id ?? undefined,
+    createdAt: r.created_at,
   };
 }
 
-function seed(db: Database): Database {
-  const codes = new Set<string>();
-  const mkUser = (partial: Partial<User> & Pick<User, "name" | "phone" | "classGrade" | "role">): User => {
-    const referralCode = partial.referralCode || generateReferralCode(partial.name, codes);
-    codes.add(referralCode);
-    return {
-      id: partial.id || uid(),
-      name: partial.name,
-      phone: partial.phone,
-      classGrade: partial.classGrade,
-      email: partial.email,
-      role: partial.role,
-      referralCode,
-      referredByCode: partial.referredByCode,
-      walletBalance: partial.walletBalance ?? 0,
-      referralCount: partial.referralCount ?? 0,
-      pendingReferrals: partial.pendingReferrals ?? 0,
-      deviceId: partial.deviceId,
-      ip: partial.ip,
-      schoolId: partial.schoolId,
-      createdAt: partial.createdAt || now(),
-    };
+function fromUser(u: Partial<User>): Row {
+  return {
+    id: u.id,
+    name: u.name,
+    phone: u.phone,
+    class_grade: u.classGrade,
+    email: u.email ?? null,
+    role: u.role,
+    pin: u.pin ?? null,
+    referral_code: u.referralCode,
+    referred_by_code: u.referredByCode ?? null,
+    wallet_balance: u.walletBalance ?? 0,
+    referral_count: u.referralCount ?? 0,
+    pending_referrals: u.pendingReferrals ?? 0,
+    device_id: u.deviceId ?? null,
+    ip: u.ip ?? null,
+    school_id: u.schoolId ?? null,
+    created_at: u.createdAt ?? iso(),
   };
+}
 
-  const admin = mkUser({
-    id: "user_admin",
-    name: "Brainorax Admin",
-    phone: "7869278692",
-    classGrade: "-",
-    role: "admin",
-    referralCode: "BRAINORAX",
-    email: "admin@brainorax.com",
-    pin: "7869",
-  });
-
-  const riya = mkUser({
-    id: "user_riya",
-    name: "Riya Sharma",
-    phone: "9876543210",
-    classGrade: "10",
-    role: "student",
-    referralCode: "RYSH7K",
-    walletBalance: 36,
-    referralCount: 4,
-    pendingReferrals: 1,
-    email: "riya@example.com",
-    deviceId: "dev_riya",
-    ip: "10.0.1.4",
-  });
-
-  const arjun = mkUser({
-    id: "user_arjun",
-    name: "Arjun Patel",
-    phone: "9876543211",
-    classGrade: "12",
-    role: "student",
-    referralCode: "ARJUNX",
-    walletBalance: 90,
-    referralCount: 10,
-    pendingReferrals: 0,
-    email: "arjun@example.com",
-    deviceId: "dev_arjun",
-    ip: "10.0.2.8",
-  });
-
-  const paidKids: User[] = [];
-  for (let i = 0; i < 10; i++) {
-    paidKids.push(
-      mkUser({
-        id: `user_ref_${i}`,
-        name: `Student ${i + 1}`,
-        phone: `90000000${String(i).padStart(2, "0")}`,
-        classGrade: String(8 + (i % 5)),
-        role: "student",
-        referredByCode: i < 4 ? "RYSH7K" : "ARJUNX",
-        deviceId: `dev_ref_${i}`,
-        ip: `103.21.4.${10 + i}`,
-      })
-    );
-  }
-
-  const pending = mkUser({
-    id: "user_pending",
-    name: "Kabir Das",
-    phone: "9000000099",
-    classGrade: "10",
-    role: "student",
-    referredByCode: "RYSH7K",
-    deviceId: "dev_pending",
-  });
-
-  const school: School = {
-    id: "school_greenfield",
-    name: "Greenfield Public School",
-    principalName: "Meera Iyer",
-    phone: "9800000001",
-    email: "ursula.b@example.com",
-    password: "demo123",
-    createdAt: now(),
+function toAssessment(r: Row): Assessment {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    track: r.track ?? "junior",
+    status: r.status ?? "in_progress",
+    questionIds: r.question_ids ?? [],
+    answers: r.answers ?? {},
+    scoresJson: r.scores_json ?? {},
+    currentIndex: r.current_index ?? 0,
+    paymentId: r.payment_id ?? undefined,
+    guideUnlocked: Boolean(r.guide_unlocked),
+    report: r.report ?? undefined,
+    createdAt: r.created_at,
+    completedAt: r.completed_at ?? undefined,
   };
-
-  const schoolStudents: SchoolStudent[] = [
-    { id: uid(), schoolId: school.id, name: "Ananya Gupta", classGrade: "10", phone: "9111100001", topCareer: "Doctor / Healthcare", mindsetScore: 82, aptitudeScore: 76 },
-    { id: uid(), schoolId: school.id, name: "Vivaan Shah", classGrade: "10", phone: "9111100002", topCareer: "Software Engineer", mindsetScore: 74, aptitudeScore: 88 },
-    { id: uid(), schoolId: school.id, name: "Ishaan Reddy", classGrade: "11", phone: "9111100003", topCareer: "IAS / Public Policy", mindsetScore: 90, aptitudeScore: 71 },
-    { id: uid(), schoolId: school.id, name: "Sara Khan", classGrade: "11", phone: "9111100004", topCareer: "Designer / Creative", mindsetScore: 77, aptitudeScore: 69 },
-    { id: uid(), schoolId: school.id, name: "Dev Mishra", classGrade: "12", phone: "9111100005", topCareer: "CA / Finance Analyst", mindsetScore: 68, aptitudeScore: 91 },
-    { id: uid(), schoolId: school.id, name: "Myra Nair", classGrade: "9", phone: "9111100006", topCareer: "Data Scientist", mindsetScore: 80, aptitudeScore: 85 },
-    { id: uid(), schoolId: school.id, name: "Kabir Joshi", classGrade: "8", phone: "9111100007", topCareer: "Entrepreneur", mindsetScore: 73, aptitudeScore: 64 },
-    { id: uid(), schoolId: school.id, name: "Zara Ali", classGrade: "12", phone: "9111100008", topCareer: "Teacher / Educationist", mindsetScore: 86, aptitudeScore: 70 },
-  ];
-
-  const referrals: Referral[] = [];
-  paidKids.forEach((u, i) => {
-    const referrer = i < 4 ? riya : arjun;
-    referrals.push({
-      id: uid(),
-      referrerUserId: referrer.id,
-      referredUserId: u.id,
-      status: "paid",
-      amount: 9,
-      createdAt: now(),
-      paidAt: now(),
-    });
-  });
-  referrals.push({
-    id: uid(),
-    referrerUserId: riya.id,
-    referredUserId: pending.id,
-    status: "pending",
-    amount: 9,
-    createdAt: now(),
-  });
-
-  const payments: Payment[] = paidKids.map((u) => ({
-    id: uid(),
-    userId: u.id,
-    assessmentId: "",
-    amount: 29,
-    status: "success",
-    kind: "assessment",
-    razorpayId: `pay_demo_${u.id.slice(-6)}`,
-    upiId: iUpi(u.phone),
-    consumed: true,
-    createdAt: now(),
-  }));
-
-  const fraudFlags: FraudFlag[] = [
-    {
-      id: uid(),
-      type: "same_device",
-      userId: paidKids[0].id,
-      relatedUserId: paidKids[1].id,
-      detail: "Two signups attempted from similar device fingerprint pattern (demo flag).",
-      createdAt: now(),
-    },
-  ];
-
-  db.users = [admin, riya, arjun, pending, ...paidKids];
-  db.schools = [school];
-  db.schoolStudents = schoolStudents;
-  db.referrals = referrals;
-  db.payments = payments;
-  db.payouts = [];
-  db.fraudFlags = fraudFlags;
-  db.questions = ALL_QUESTIONS;
-  return db;
 }
 
-function iUpi(phone: string) {
-  return `${phone}@paytm`;
+function fromAssessment(a: Partial<Assessment>): Row {
+  return {
+    id: a.id,
+    user_id: a.userId,
+    track: a.track ?? "junior",
+    status: a.status ?? "in_progress",
+    question_ids: a.questionIds ?? [],
+    answers: a.answers ?? {},
+    scores_json: a.scoresJson ?? {},
+    current_index: a.currentIndex ?? 0,
+    payment_id: a.paymentId ?? null,
+    guide_unlocked: a.guideUnlocked ?? false,
+    report: a.report ?? null,
+    created_at: a.createdAt ?? iso(),
+    completed_at: a.completedAt ?? null,
+  };
 }
 
-async function ensure() {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  } catch {
-    // Ignore read-only filesystem or if folder already exists
-  }
-
-  try {
-    await fs.access(DATA_PATH);
-  } catch {
-    let initial: Database;
-    try {
-      const raw = await fs.readFile(BUNDLED_DB_PATH, "utf8");
-      initial = JSON.parse(raw) as Database;
-    } catch {
-      initial = seed(emptyDb());
-    }
-    try {
-      await fs.writeFile(DATA_PATH, JSON.stringify(initial, null, 2), "utf8");
-    } catch {
-      // In case writing fails on read-only environments, initial state is kept in memory
-    }
-  }
+function toPayment(r: Row): Payment {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    assessmentId: r.assessment_id,
+    amount: Number(r.amount),
+    status: r.status,
+    kind: r.kind ?? "assessment",
+    razorpayId: r.razorpay_id ?? undefined,
+    upiId: r.upi_id ?? undefined,
+    consumed: Boolean(r.consumed),
+    createdAt: r.created_at,
+  };
 }
 
-async function read(): Promise<Database> {
-  if (globalThis.__brainorax_db) {
-    return globalThis.__brainorax_db;
-  }
-
-  await ensure();
-
-  let db: Database;
-  try {
-    const raw = await fs.readFile(DATA_PATH, "utf8");
-    db = JSON.parse(raw) as Database;
-  } catch {
-    try {
-      const raw = await fs.readFile(BUNDLED_DB_PATH, "utf8");
-      db = JSON.parse(raw) as Database;
-    } catch {
-      db = seed(emptyDb());
-    }
-  }
-
-  db.questions = ALL_QUESTIONS;
-  db.reviews = db.reviews || [];
-  db.payments = (db.payments || []).map((p) => ({
-    ...p,
-    kind: p.kind || "assessment",
-    consumed: p.consumed ?? p.status === "success",
-  }));
-  db.assessments = (db.assessments || []).map((a) => {
-    const status = (a.status as string) === "paid" ? "completed" : a.status;
-    return {
-      ...a,
-      status,
-      track: a.track || (Number(db.users.find((u) => u.id === a.userId)?.classGrade) >= 11 ? "senior" : "junior"),
-      guideUnlocked: Boolean(a.guideUnlocked),
-    };
-  });
-
-  globalThis.__brainorax_db = db;
-  return db;
+function fromPayment(p: Partial<Payment>): Row {
+  return {
+    id: p.id,
+    user_id: p.userId,
+    assessment_id: p.assessmentId ?? null,
+    amount: p.amount,
+    status: p.status,
+    kind: p.kind ?? "assessment",
+    razorpay_id: p.razorpayId ?? null,
+    upi_id: p.upiId ?? null,
+    consumed: p.consumed ?? false,
+    created_at: p.createdAt ?? iso(),
+  };
 }
 
-async function write(db: Database) {
-  globalThis.__brainorax_db = db;
-  const copy = { ...db, questions: [] as Database["questions"] };
-  try {
-    await fs.writeFile(DATA_PATH, JSON.stringify(copy, null, 2), "utf8");
-  } catch {
-    try {
-      await fs.writeFile(path.join(os.tmpdir(), "brainorax_db.json"), JSON.stringify(copy, null, 2), "utf8");
-    } catch {
-      // State is already safely saved in globalThis.__brainorax_db memory
-    }
-  }
+function toReferral(r: Row): Referral {
+  return {
+    id: r.id,
+    referrerUserId: r.referrer_user_id,
+    referredUserId: r.referred_user_id,
+    status: r.status,
+    amount: Number(r.amount ?? 9),
+    createdAt: r.created_at,
+    paidAt: r.paid_at ?? undefined,
+  };
 }
+
+function fromReferral(r: Partial<Referral>): Row {
+  return {
+    id: r.id,
+    referrer_user_id: r.referrerUserId,
+    referred_user_id: r.referredUserId,
+    status: r.status,
+    amount: r.amount ?? 9,
+    created_at: r.createdAt ?? iso(),
+    paid_at: r.paidAt ?? null,
+  };
+}
+
+function toPayout(r: Row): Payout {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    amount: Number(r.amount),
+    upiId: r.upi_id,
+    status: r.status,
+    requestAt: r.request_at ?? r.created_at ?? iso(),
+    payBeforeAt: r.pay_before_at ?? r.created_at ?? iso(),
+  };
+}
+
+function fromPayout(p: Partial<Payout>): Row {
+  return {
+    id: p.id,
+    user_id: p.userId,
+    amount: p.amount,
+    upi_id: p.upiId,
+    status: p.status,
+    request_at: p.requestAt ?? iso(),
+    pay_before_at: p.payBeforeAt ?? iso(),
+    created_at: iso(),
+  };
+}
+
+function toSchool(r: Row): School {
+  return {
+    id: r.id,
+    name: r.name,
+    principalName: r.principal_name ?? "",
+    phone: r.phone,
+    email: r.email ?? "",
+    password: r.password,
+    createdAt: r.created_at,
+  };
+}
+
+function fromSchool(s: Partial<School>): Row {
+  return {
+    id: s.id,
+    name: s.name,
+    principal_name: s.principalName ?? null,
+    phone: s.phone,
+    email: s.email ?? null,
+    password: s.password,
+    created_at: s.createdAt ?? iso(),
+  };
+}
+
+function toSchoolStudent(r: Row): SchoolStudent {
+  return {
+    id: r.id,
+    schoolId: r.school_id,
+    name: r.name,
+    classGrade: r.class_grade,
+    phone: r.phone ?? "",
+    userId: r.user_id ?? undefined,
+    topCareer: r.top_career ?? undefined,
+    mindsetScore: r.mindset_score ?? undefined,
+    aptitudeScore: r.aptitude_score ?? undefined,
+  };
+}
+
+function fromSchoolStudent(s: Partial<SchoolStudent>): Row {
+  return {
+    id: s.id,
+    school_id: s.schoolId,
+    name: s.name,
+    class_grade: s.classGrade,
+    phone: s.phone ?? null,
+    user_id: s.userId ?? null,
+    top_career: s.topCareer ?? null,
+    mindset_score: s.mindsetScore ?? null,
+    aptitude_score: s.aptitudeScore ?? null,
+  };
+}
+
+function toOtp(r: Row): OtpRecord {
+  return {
+    phone: r.phone,
+    code: r.otp ?? r.code,
+    expiresAt: typeof r.expires_at === "number"
+      ? r.expires_at
+      : new Date(r.expires_at).getTime(),
+  };
+}
+
+function fromOtp(o: OtpRecord): Row {
+  return {
+    id: id(),
+    phone: o.phone,
+    otp: o.code,
+    expires_at: new Date(o.expiresAt).toISOString(),
+    used: false,
+    created_at: iso(),
+  };
+}
+
+function toFraudFlag(r: Row): FraudFlag {
+  return {
+    id: r.id,
+    type: r.type,
+    userId: r.user_id ?? "",
+    relatedUserId: r.related_user_id ?? undefined,
+    detail: r.detail ?? "",
+    createdAt: r.created_at,
+  };
+}
+
+function fromFraudFlag(f: Partial<FraudFlag>): Row {
+  return {
+    id: f.id,
+    type: f.type,
+    user_id: f.userId ?? null,
+    related_user_id: f.relatedUserId ?? null,
+    detail: f.detail ?? null,
+    created_at: f.createdAt ?? iso(),
+  };
+}
+
+function toReview(r: Row): Review {
+  return {
+    id: r.id,
+    name: r.name ?? "",
+    city: r.city ?? "",
+    role: r.role ?? "",
+    rating: Number(r.rating ?? 5),
+    comment: r.comment ?? r.text ?? "",
+    status: r.status ?? (r.approved ? "approved" : "pending"),
+    createdAt: r.created_at,
+  };
+}
+
+function fromReview(r: Partial<Review>): Row {
+  return {
+    id: r.id,
+    name: r.name ?? null,
+    city: r.city ?? null,
+    role: r.role ?? null,
+    rating: r.rating ?? 5,
+    comment: r.comment ?? null,
+    status: r.status ?? "pending",
+    created_at: r.createdAt ?? iso(),
+  };
+}
+
+function toFreeCode(r: Row): FreeCode {
+  return {
+    id: r.id,
+    code: r.code,
+    kind: r.kind ?? "assessment",
+    label: r.label ?? "",
+    usedBy: r.used_by ?? undefined,
+    usedAt: r.used_at ?? undefined,
+    createdAt: r.created_at,
+    expiresAt: r.expires_at ?? undefined,
+  };
+}
+
+function fromFreeCode(f: Partial<FreeCode>): Row {
+  return {
+    id: f.id,
+    code: f.code,
+    kind: f.kind ?? "assessment",
+    label: f.label ?? null,
+    used_by: f.usedBy ?? null,
+    used_at: f.usedAt ?? null,
+    created_at: f.createdAt ?? iso(),
+    expires_at: f.expiresAt ?? null,
+  };
+}
+
+// ── withDb — core function used by all API routes ─────────────────────────────
 
 export function withDb<T>(fn: (db: Database) => Promise<T> | T): Promise<T> {
-  const run = chain.then(async () => {
-    const db = await read();
-    const result = await fn(db);
-    await write(db);
-    return result;
+  return _withDb(fn);
+}
+
+async function _withDb<T>(fn: (db: Database) => Promise<T> | T): Promise<T> {
+  // Load all tables from Supabase in parallel
+  const [
+    usersRes, assessmentsRes, paymentsRes, referralsRes,
+    payoutsRes, schoolsRes, schoolStudentsRes, otpsRes,
+    fraudFlagsRes, reviewsRes, freeCodesRes,
+  ] = await Promise.all([
+    supabase.from("users").select("*"),
+    supabase.from("assessments").select("*"),
+    supabase.from("payments").select("*"),
+    supabase.from("referrals").select("*"),
+    supabase.from("payouts").select("*"),
+    supabase.from("schools").select("*"),
+    supabase.from("school_students").select("*"),
+    supabase.from("otps").select("*"),
+    supabase.from("fraud_flags").select("*"),
+    supabase.from("reviews").select("*"),
+    supabase.from("free_codes").select("*"),
+  ]);
+
+  const db: Database = {
+    users: (usersRes.data ?? []).map(toUser),
+    assessments: (assessmentsRes.data ?? []).map(toAssessment),
+    payments: (paymentsRes.data ?? []).map(toPayment),
+    referrals: (referralsRes.data ?? []).map(toReferral),
+    payouts: (payoutsRes.data ?? []).map(toPayout),
+    schools: (schoolsRes.data ?? []).map(toSchool),
+    schoolStudents: (schoolStudentsRes.data ?? []).map(toSchoolStudent),
+    otps: (otpsRes.data ?? []).map(toOtp),
+    fraudFlags: (fraudFlagsRes.data ?? []).map(toFraudFlag),
+    reviews: (reviewsRes.data ?? []).map(toReview),
+    freeCodes: (freeCodesRes.data ?? []).map(toFreeCode),
+    questions: ALL_QUESTIONS,
+  };
+
+  // Snapshot before mutations
+  const before = JSON.parse(JSON.stringify(db)) as Database;
+
+  // Run the business-logic callback
+  const result = await fn(db);
+
+  // Flush changed/new rows back to Supabase
+  await flushChanges(before, db);
+
+  return result;
+}
+
+// ── Flush — detect new/changed rows and upsert ────────────────────────────────
+
+async function upsertDiff<T extends object & { id?: string }>(
+  table: string,
+  before: T[],
+  after: T[],
+  toRow: (item: T) => Row,
+  keyFn: (item: T) => string = (item) => (item as { id: string }).id
+) {
+  const beforeMap = new Map(before.map((x) => [keyFn(x), JSON.stringify(x)]));
+  const afterIds = new Set(after.map(keyFn));
+
+  const toUpsert = after.filter((x) => {
+    const k = keyFn(x);
+    return !beforeMap.has(k) || beforeMap.get(k) !== JSON.stringify(x);
   });
-  chain = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
+
+  if (toUpsert.length > 0) {
+    await supabase.from(table).upsert(toUpsert.map(toRow));
+  }
+
+  // Delete rows removed from the array (e.g. consumed OTPs)
+  const removedIds = [...beforeMap.keys()].filter((k) => !afterIds.has(k));
+  if (removedIds.length > 0) {
+    // Only delete for tables where deletion makes sense (otps)
+    if (table === "otps") {
+      await supabase.from(table).delete().in("phone", removedIds);
+    }
+  }
 }
 
-export function id() {
-  return uid();
-}
-
-export function iso() {
-  return now();
+async function flushChanges(before: Database, after: Database) {
+  await Promise.all([
+    upsertDiff("users", before.users, after.users, fromUser),
+    upsertDiff("assessments", before.assessments, after.assessments, fromAssessment),
+    upsertDiff("payments", before.payments, after.payments, fromPayment),
+    upsertDiff("referrals", before.referrals, after.referrals, fromReferral),
+    upsertDiff("payouts", before.payouts, after.payouts, fromPayout),
+    upsertDiff("schools", before.schools, after.schools, fromSchool),
+    upsertDiff("school_students", before.schoolStudents, after.schoolStudents, fromSchoolStudent),
+    upsertDiff(
+      "otps",
+      before.otps,
+      after.otps,
+      fromOtp,
+      (o: OtpRecord) => o.phone
+    ),
+    upsertDiff("fraud_flags", before.fraudFlags, after.fraudFlags, fromFraudFlag),
+    upsertDiff("reviews", before.reviews, after.reviews, fromReview),
+    upsertDiff("free_codes", before.freeCodes, after.freeCodes, fromFreeCode),
+  ]);
 }
 
 export type { Assessment, User, Referral, Payment, Payout, School, SchoolStudent, FraudFlag };
