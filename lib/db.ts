@@ -31,7 +31,10 @@ export function id() {
 }
 
 export function iso() {
-  return new Date().toISOString();
+  // Store as IST (UTC+5:30) so Supabase shows Indian time
+  const now = new Date();
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  return new Date(now.getTime() + istOffset).toISOString().replace('Z', '+05:30');
 }
 
 // ── Row mappers (snake_case DB ↔ camelCase app) ───────────────────────────────
