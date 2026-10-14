@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { CategoryCarouselSection } from "@/components/category-carousel-section";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -37,6 +38,9 @@ export default function Home() {
 
       {/* Hero Carousel — Full Screen, Edge to Edge */}
       <HeroCarousel />
+
+      {/* Category Image Carousel + Buttons Section */}
+      <CategoryCarouselSection />
 
       {/* Hero Text Section — Below Carousel */}
       <header className="mx-auto grid w-full max-w-6xl gap-6 px-4 pb-8 pt-8 md:grid-cols-2 md:items-center md:pt-10 lg:gap-8">
