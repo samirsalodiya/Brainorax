@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
-import { generateReferralCode } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,7 +40,10 @@ export async function POST(req: NextRequest) {
 
         if (referredByCode) {
           const referrer = db.users.find((u) => u.referralCode === referredByCode);
-          if (!referrer) return { error: "Invalid referral code" };
+          const referrerHasResult = Boolean(referrer && db.assessments.some(
+            (assessment) => assessment.userId === referrer.id && assessment.status === "completed" && Boolean(assessment.report),
+          ));
+          if (!referrer || !referrerHasResult) return { error: "Invalid referral code" };
           if (referrer.phone === phone) {
             db.fraudFlags.push({
               id: id(),
@@ -64,9 +66,6 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const existingCodes = new Set(db.users.map((u) => u.referralCode).filter(Boolean));
-        const userReferralCode = generateReferralCode(name, existingCodes);
-
         const userPin = pin || "1234";
         user = {
           id: id(),
@@ -78,7 +77,7 @@ export async function POST(req: NextRequest) {
           schoolName: schoolName || undefined,
           city: city || undefined,
           role: "student",
-          referralCode: userReferralCode,
+          referralCode: "",
           referredByCode: referredByCode || undefined,
           walletBalance: 0,
           referralCount: 0,

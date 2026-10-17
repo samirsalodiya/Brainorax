@@ -15,50 +15,16 @@ const LanguageContext = createContext<LanguageContextType>({
   t: (key) => key,
 });
 
-export function syncGoogleTranslate(targetCode: string) {
+let pendingTranslationInterval: number | null = null;
+
+export function syncGoogleTranslate(targetCode: string, force = false) {
   if (typeof window === "undefined") return;
-
-  // For English and Hinglish: Do NOT invoke Google Translate!
-  // Google Translate does not support "hinglish" and forcing "hi" causes pure Devanagari translation of everything.
-  // Instead, reset Google Translate to original text ("en") and clear cookies.
-  if (targetCode === "en" || targetCode === "hinglish") {
-    try {
-      const expire = "expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.cookie = `googtrans=; ${expire}`;
-      document.cookie = "googtrans=/en/en; path=/;";
-      if (window.location.hostname) {
-        document.cookie = `googtrans=; ${expire} domain=${window.location.hostname};`;
-        document.cookie = `googtrans=/en/en; path=/; domain=${window.location.hostname};`;
-        const parts = window.location.hostname.split(".");
-        if (parts.length > 1) {
-          const rootDomain = `.${parts.slice(-2).join(".")}`;
-          document.cookie = `googtrans=; ${expire} domain=${rootDomain};`;
-          document.cookie = `googtrans=/en/en; path=/; domain=${rootDomain};`;
-        }
-      }
-    } catch {
-      // ignore cookie errors
-    }
-
-    let attempts = 0;
-    const interval = setInterval(() => {
-      attempts++;
-      const select = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
-      if (select) {
-        if (select.value && select.value !== "en") {
-          select.value = "en";
-          select.dispatchEvent(new Event("change"));
-        }
-        clearInterval(interval);
-      } else if (attempts >= 10) {
-        clearInterval(interval);
-      }
-    }, 200);
-    return;
+  if (pendingTranslationInterval !== null) {
+    window.clearInterval(pendingTranslationInterval);
+    pendingTranslationInterval = null;
   }
-
-  // Regional languages: hi, mr, gu, bn, ta, te, kn, ur
-  const target = targetCode;
+  // Hinglish uses the English page copy and the assessment's Romanized strings.
+  const target = targetCode === "hinglish" ? "en" : targetCode;
   const cookieVal = `/en/${target}`;
 
   try {
@@ -74,21 +40,23 @@ export function syncGoogleTranslate(targetCode: string) {
     // ignore cookie errors
   }
 
-  // Poll for .goog-te-combo up to 15 times (~3 seconds)
   let attempts = 0;
-  const interval = setInterval(() => {
+  pendingTranslationInterval = window.setInterval(() => {
     attempts++;
     const select = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
     if (select) {
-      if (select.value !== target) {
+      if (select.value !== target || force) {
         select.value = target;
-        select.dispatchEvent(new Event("change"));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      clearInterval(interval);
-    } else if (attempts >= 15) {
-      clearInterval(interval);
+      window.clearInterval(pendingTranslationInterval!);
+      pendingTranslationInterval = null;
+    } else if (attempts >= 60) {
+      // Keep retrying longer than script load latency; initialization also reapplies saved choice.
+      window.clearInterval(pendingTranslationInterval!);
+      pendingTranslationInterval = null;
     }
-  }, 200);
+  }, 250);
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {

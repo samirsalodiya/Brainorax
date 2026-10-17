@@ -6,7 +6,6 @@ import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { LanguageSelector } from "./language-selector";
-import { useLanguage } from "./language-context";
 
 export function AppShell({
   children,
@@ -19,14 +18,13 @@ export function AppShell({
 }) {
   const path = usePathname();
   const router = useRouter();
-  const { t } = useLanguage();
 
   const studentLinks = [
-    { href: "/dashboard", label: t("nav_dashboard") },
-    { href: "/assessment", label: t("nav_assessment") },
-    { href: "/report", label: t("nav_report") },
-    { href: "/guide", label: t("nav_guide") },
-    { href: "/wallet", label: t("nav_wallet") },
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/assessment", label: "Assessment" },
+    { href: "/report", label: "My Report" },
+    { href: "/guide", label: "Career Guide" },
+    { href: "/wallet", label: "Wallet" },
   ];
 
   const links =
@@ -41,7 +39,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen aptora-grid">
-      <nav className="sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
+      <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           <Logo size="responsive" href="/dashboard" />
           
@@ -78,7 +76,7 @@ export function AppShell({
               className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span>
-              {t("nav_logout")}
+              Logout
             </button>
           </div>
         </div>

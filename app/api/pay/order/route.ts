@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
-import { ASSESSMENT_PRICE, GUIDE_PRICE, COMBO_PRICE, RETEST_PRICE } from "@/lib/referral";
-import type { PaymentKind } from "@/lib/types";
+import { withDb } from "@/lib/db";
+import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
 import Razorpay from "razorpay";
 
 const razorpay = new Razorpay({
@@ -11,30 +11,61 @@ const razorpay = new Razorpay({
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
-  if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+
+  if (!user) {
+    return NextResponse.json(
+      { error: "Login required" },
+      { status: 401 },
+    );
+  }
 
   const body = await req.json().catch(() => ({}));
-  const kind = (body.kind as PaymentKind) || "assessment";
+  const kind = String(body.kind || "guide");
+  if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
+    return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
+  }
 
   const amount =
-    kind === "combo"
-      ? COMBO_PRICE
-      : kind === "guide"
-      ? GUIDE_PRICE
-      : kind === "retest"
-      ? RETEST_PRICE
-      : ASSESSMENT_PRICE;
+    kind === "guide" ? getGuidePrice() :
+    kind === "combo" ? getComboPrice() : getAssessmentPrice();
+  if (amount <= 0) {
+    return NextResponse.json(
+      { error: "The assessment is free during the launch offer." },
+      { status: 400 },
+    );
+  }
+
+  if (kind === "guide") {
+    const completed = await withDb((db) =>
+      [...db.assessments].reverse().some(
+        (assessment) => assessment.userId === user.id && assessment.status === "completed" && Boolean(assessment.report),
+      ),
+    );
+    if (!completed) {
+      return NextResponse.json(
+        { error: "Complete the assessment before purchasing the guidebook." },
+        { status: 400 },
+      );
+    }
+  }
+
+  const activeAssessment = await withDb((db) =>
+    [...db.assessments].reverse().find((assessment) => assessment.userId === user.id),
+  );
 
   try {
     const order = await razorpay.orders.create({
-      amount: amount * 100, // Razorpay uses paise (multiply by 100)
+      amount: amount * 100,
       currency: "INR",
-      receipt: `rcpt_${user.id.slice(0, 8)}_${Date.now()}`,
+      receipt: `${kind}_${user.id.slice(0, 8)}_${Date.now()}`,
       notes: {
         userId: user.id,
         kind,
+        amount: String(amount),
+        assessmentId: activeAssessment?.id || "",
         userName: user.name,
         userPhone: user.phone,
+        offerEnds: "20 November 2026",
       },
     });
 
@@ -48,8 +79,12 @@ export async function POST(req: NextRequest) {
       userPhone: user.phone,
       kind,
     });
-  } catch (err) {
-    console.error("Razorpay order create error:", err);
-    return NextResponse.json({ error: "Payment initiation failed" }, { status: 500 });
+  } catch (error) {
+    console.error("Razorpay order error:", error);
+
+    return NextResponse.json(
+      { error: "Payment initiation failed" },
+      { status: 500 },
+    );
   }
 }

@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme";
 import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
-import { getUserReferralCode } from "@/lib/referral";
+import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
 import type { Assessment, User } from "@/lib/types";
 
 // Mobile-safe PDF download using blob (works on iOS/Android)
@@ -39,6 +39,8 @@ async function downloadPdf(url: string, filename: string) {
 function ReportInner() {
   const router = useRouter();
   const { lang } = useLanguage();
+  const guidePrice = getGuidePrice();
+  const launchOfferActive = isLaunchOfferActive();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -165,7 +167,7 @@ function ReportInner() {
             href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
             className="btn-primary px-6 py-2.5 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer"
           >
-            📘 Unlock Full Career Booklet @ ₹30 (50% OFF)
+            📘 Unlock Full Career Booklet @ ₹{guidePrice}{launchOfferActive ? ` (was ₹${GUIDE_REGULAR_PRICE})` : ""}
           </Link>
         </div>
       </div>
@@ -277,7 +279,7 @@ function ReportInner() {
                 href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="btn-primary px-6 py-3 text-xs md:text-sm font-extrabold shadow-lg shadow-indigo-500/30"
               >
-                📘 Unlock Full Career Booklet @ ₹30 (was ₹60)
+                📘 Unlock Full Career Booklet @ ₹{guidePrice}{launchOfferActive ? ` (was ₹${GUIDE_REGULAR_PRICE})` : ""}
               </Link>
             </div>
           </div>
@@ -361,7 +363,7 @@ function ReportInner() {
 
         {/* Guidance Disclaimer Note (Preserved Exactly as Requested) */}
         <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-5 py-4 text-xs font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
-          This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. Full subject-to-job guide is a separate ₹30 PDF (Festive 50% OFF, was ₹60). University recommendations will be added when partner institutes join.
+          This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. The full subject-to-job guide is available separately for ₹{guidePrice}{launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}. University recommendations will be added when partner institutes join.
         </div>
 
         {/* Official Report Verification Footer */}
@@ -380,7 +382,7 @@ function ReportInner() {
             Download Options
           </p>
           <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Download your free 1-page Test Result summary, or unlock the full Festive ₹30 Career Guide Booklet (was ₹60 · 50% OFF) containing 1st, 2nd, and 3rd year degree syllabus roadmaps, top colleges, and entrance exam guides.
+            Download your free 1-page Test Result summary, or unlock the ₹{guidePrice} Career Guide Booklet{launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""} containing degree roadmaps, subject choices, and entrance exam guidance.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -394,7 +396,7 @@ function ReportInner() {
               href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"}
               className="btn-primary inline-flex px-6 py-2.5 text-xs font-extrabold shadow-md"
             >
-              📘 Unlock Full Booklet @ ₹30
+              📘 Unlock Full Booklet @ ₹{guidePrice}
             </Link>
           </div>
         </div>

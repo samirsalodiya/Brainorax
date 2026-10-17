@@ -49,7 +49,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "Discover Your Strengths with AI.",
     hero_h1_part2: "Choose Your Future.",
     hero_desc:
-      "Brainorax helps Class 9–10 choose the right stream and Class 11–12 explore top careers. Try 10 free questions — unlock full report for just ₹39 (was ₹139).",
+      "Take the complete career assessment free through 20 November 2026. The Career Guidebook is ₹99 during the launch offer; from 21 November, the assessment is ₹99 and the Guidebook is ₹150 (₹249 total).",
     hero_guidance: "Guidance recommendations only.",
     hero_start_btn: "Start Free Test",
     hero_login_btn: "Already Registered? Login",
@@ -96,13 +96,13 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     pricing_guide_note: "Included in Full Assessment flow or unlock separately",
 
     refer_title: "Refer & Earn Program",
-    refer_sub: "Unique 6-character referral code. Earn ₹9 per paid referral. Withdraw to UPI at 10 referrals.",
-    refer_card_1_title: "Instant Code at Signup",
-    refer_card_1_desc: "Clean alphanumeric code generated automatically.",
-    refer_card_2_title: "₹9 Reward per Friend",
-    refer_card_2_desc: "Signup = pending. Paid assessment = ₹9 added to your wallet.",
-    refer_card_3_title: "Instant UPI Withdrawal",
-    refer_card_3_desc: "10 paid referrals + ₹90 wallet balance unlocks direct UPI payout button.",
+    refer_sub: "Complete the assessment and view your result to unlock a referral code. Earn ₹9 only after a referred friend completes a verified paid Career Guidebook purchase. Withdraw at 10 paid purchases (₹90).",
+    refer_card_1_title: "Code After Your Result",
+    refer_card_1_desc: "Complete your test and view the result. A review is welcome but optional.",
+    refer_card_2_title: "₹9 per Paid Guidebook",
+    refer_card_2_desc: "Your ₹9 reward is credited only after your referred friend’s Guidebook payment is verified.",
+    refer_card_3_title: "UPI Withdrawal at ₹90",
+    refer_card_3_desc: "Reach 10 verified paid Guidebook purchases to request a ₹90 UPI payout.",
 
     feedback_title: "What Students & Parents Say",
     quote_1_text: "Cleared my PCM vs Commerce confusion for ₹39 (was ₹139). The guide PDF showed exact target subjects!",
@@ -161,7 +161,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI से पहचानें अपनी क्षमता।",
     hero_h1_part2: "चुनें अपना सुनहरा भविष्य।",
     hero_desc:
-      "Brainorax कक्षा 9-10 को सही स्ट्रीम और 11-12 को करियर विकल्प चुनने में मदद करता है। 10 मुफ़्त सवाल हल करें — पूरी रिपोर्ट अनलॉक करें सिर्फ ₹39 में।",
+      "20 नवंबर 2026 तक पूरा करियर असेसमेंट मुफ़्त है। लॉन्च ऑफर में Career Guidebook ₹99 की है; 21 नवंबर से टेस्ट ₹99 और Guidebook ₹150 (कुल ₹249) की होगी।",
     hero_guidance: "केवल मार्गदर्शन सिफारिशें।",
     hero_start_btn: "मुफ़्त टेस्ट शुरू करें",
     hero_login_btn: "पहले से अकाउंट है? लॉगिन",
@@ -208,13 +208,13 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     pricing_guide_note: "पूरे टेस्ट में शामिल है या अलग से अनलॉक करें",
 
     refer_title: "रेफर करें और कमाएं",
-    refer_sub: "अपना 6-अक्षरों का कोड शेयर करें। हर पेड रेफरल पर ₹9 कमाएं। 10 रेफरल पर यूपीआई विड्रॉल।",
-    refer_card_1_title: "साइनअप पर तुरंत कोड",
-    refer_card_1_desc: "मुफ़्त साइनअप करते ही अपने आप कोड मिल जाता है।",
-    refer_card_2_title: "हर दोस्त पर ₹9 का इनाम",
-    refer_card_2_desc: "दोस्त द्वारा ₹39 का टेस्ट पूरा करते ही वॉलेट में ₹9 जुड़ जाते हैं।",
+    refer_sub: "टेस्ट पूरा करके रिज़ल्ट देखने के बाद रेफ़रल कोड मिलेगा। दोस्त के Career Guidebook का भुगतान सफलतापूर्वक verify होने पर ही ₹9 मिलेंगे। 10 paid purchases (₹90) पर UPI withdrawal माँगें।",
+    refer_card_1_title: "रिज़ल्ट के बाद रेफ़रल कोड",
+    refer_card_1_desc: "टेस्ट पूरा करके रिज़ल्ट देखें। Review देना अच्छा है, लेकिन ज़रूरी नहीं।",
+    refer_card_2_title: "हर Paid Guidebook पर ₹9",
+    refer_card_2_desc: "दोस्त के Guidebook का payment verify होने के बाद ही ₹9 wallet में जुड़ेंगे।",
     refer_card_3_title: "सीधा यूपीआई विड्रॉल",
-    refer_card_3_desc: "10 रेफरल (₹90) होते ही सीधे बैंक या GPay/PhonePe पर ट्रांसफर।",
+    refer_card_3_desc: "10 verified Guidebook purchases (₹90) पर UPI withdrawal माँगें।",
 
     feedback_title: "छात्रों और अभिभावकों की राय",
     quote_1_text: "₹39 में मेरी PCM बनाम कॉमर्स की उलझन सुलझ गई। गाइड पीडीएफ ने सटीक विषय बताए!",
@@ -273,7 +273,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI Se Apni Strengths Jaano.",
     hero_h1_part2: "Choose Your Future.",
     hero_desc:
-      "Brainorax Class 9–10 ko right stream aur Class 11–12 ko top careers chunne mein help karta hai. 10 free questions try karein — full report unlock karein sirf ₹39 mein.",
+      "Complete career assessment 20 November 2026 tak free hai. Launch offer mein Career Guidebook ₹99 ki hai; 21 November se test ₹99 aur Guidebook ₹150 (total ₹249) ki hogi.",
     hero_guidance: "Guidance recommendations only.",
     hero_start_btn: "Start Free Test",
     hero_login_btn: "Already registered? Login",
@@ -320,13 +320,13 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     pricing_guide_note: "Full Test mein included hai ya alag se unlock karein",
 
     refer_title: "Refer & Earn Program",
-    refer_sub: "Apna 6-digit referral code share karein. Har paid referral pe ₹9 paayein. 10 hone par UPI withdraw.",
-    refer_card_1_title: "Signup Pe Instant Code",
-    refer_card_1_desc: "Free signup karte hi code generate hota hai.",
-    refer_card_2_title: "₹9 Reward Har Dost Pe",
-    refer_card_2_desc: "Dost ke ₹39 pay karte hi wallet mein ₹9 add ho jate hain.",
+    refer_sub: "Test complete karke result dekhne ke baad referral code unlock hoga. Dost ke Career Guidebook ka payment verify hone par hi ₹9 reward milega. 10 paid book purchases (₹90) par UPI withdrawal request karein.",
+    refer_card_1_title: "Result Ke Baad Referral Code",
+    refer_card_1_desc: "Test complete karke result dekhein. Review dena appreciated hai, par optional hai.",
+    refer_card_2_title: "Har Paid Guidebook Par ₹9",
+    refer_card_2_desc: "Dost ke Guidebook ka payment verify hone ke baad hi ₹9 wallet mein aayenge.",
     refer_card_3_title: "Instant UPI Withdrawal",
-    refer_card_3_desc: "10 referrals (₹90) hote hi GPay/PhonePe par direct payout.",
+    refer_card_3_desc: "10 verified paid Guidebook purchases (₹90) par UPI withdrawal request karein.",
 
     feedback_title: "Students Aur Parents Ka Feedback",
     quote_1_text: "₹39 mein meri PCM vs Commerce confusion clear ho gayi. Guide PDF ne exact subjects bata diye!",
@@ -385,7 +385,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI सह ओळखा तुमची क्षमता.",
     hero_h1_part2: "निवडा तुमचे भविष्य.",
     hero_desc:
-      "Brainorax इयत्ता 9-10 ला योग्य शाखा आणि 11-12 ला करिअर मार्ग निवडण्यात मदत करते. 10 मोफत प्रश्न — संपूर्ण रिपोर्ट अनलॉक करा फक्त ₹39 मध्ये.",
+      "20 नोव्हेंबर 2026 पर्यंत संपूर्ण करिअर असेसमेंट मोफत आहे. लॉन्च ऑफरमध्ये Career Guidebook ₹99; 21 नोव्हेंबरपासून टेस्ट ₹99 आणि Guidebook ₹150 (एकूण ₹249) असेल.",
     hero_guidance: "केवळ मार्गदर्शनासाठी शिफारसी.",
     hero_start_btn: "मोफत चाचणी सुरू करा",
     hero_login_btn: "आधीच नोंदणी केली आहे? लॉगिन",
@@ -433,10 +433,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "रेफर करा आणि कमवा",
     refer_sub: "तुमचा कोड शेअर करा. प्रत्येक पेड रेफरलवर ₹9 कमवा. 10 पूर्ण झाल्यावर थेट UPI ट्रान्सफर.",
-    refer_card_1_title: "नोंदणीवर तात्काळ कोड",
-    refer_card_1_desc: "मोफत साइनअप करताच कोड तयार होतो.",
+    refer_card_1_title: "निकालानंतर रेफरल कोड",
+    refer_card_1_desc: "चाचणी पूर्ण करून निकाल पाहा. अभिप्राय/रिव्ह्यू ऐच्छिक आहे.",
     refer_card_2_title: "प्रत्येक मित्रावर ₹9 बक्षीस",
-    refer_card_2_desc: "मित्राने ₹39 भरल्यावर वॉलेटमध्ये ₹9 जमा.",
+    refer_card_2_desc: "मित्राने Career Guidebook चे पैसे भरल्यानंतर आणि payment verify झाल्यावरच ₹9 मिळतील.",
     refer_card_3_title: "थेट UPI विड्रॉल",
     refer_card_3_desc: "10 रेफरल पूर्ण होताच GPay/PhonePe वर पैसे.",
 
@@ -496,7 +496,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI વડે શોધો તમારી ક્ષમતા.",
     hero_h1_part2: "પસંદ કરો તમારું ભવિષ્ય.",
     hero_desc:
-      "Brainorax ધોરણ 9-10 ને યોગ્ય સ્ટ્રીમ અને 11-12 ને શ્રેષ્ઠ કારકિર્દી પસંદ કરવામાં મદદ કરે છે. 10 મફત પ્રશ્નો — માત્ર ₹39 માં રિપોર્ટ અનલોક કરો.",
+      "20 નવેમ્બર 2026 સુધી સંપૂર્ણ કારકિર્દી મૂલ્યાંકન મફત છે. લોન્ચ ઓફરમાં Career Guidebook ₹99 છે; 21 નવેમ્બરથી ટેસ્ટ ₹99 અને Guidebook ₹150 (કુલ ₹249) થશે.",
     hero_guidance: "માત્ર માર્ગદર્શન ભલામણો.",
     hero_start_btn: "મફત ટેસ્ટ શરૂ કરો",
     hero_login_btn: "પહેલેથી ખાતું છે? લૉગિન",
@@ -544,10 +544,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "રેફર કરો અને કમાઓ",
     refer_sub: "તમારો કોડ શેર કરો. દરેક પેઇડ રેફરલ પર ₹9 મેળવો. 10 પૂર્ણ થવા પર સીધા UPI ટ્રાન્સફર.",
-    refer_card_1_title: "સાઇનઅપ પર ત્વરિત કોડ",
-    refer_card_1_desc: "મફત સાઇનઅપ કરતા જ કોડ મળી જાય છે.",
+    refer_card_1_title: "પરિણામ પછી રેફરલ કોડ",
+    refer_card_1_desc: "ટેસ્ટ પૂરો કરીને પરિણામ જુઓ. Review આપવો વૈકલ્પિક છે.",
     refer_card_2_title: "દરેક મિત્ર પર ₹9 નું ઇનામ",
-    refer_card_2_desc: "મિત્ર ₹39 ચૂકવે એટલે વૉલેટમાં ₹9 જમા.",
+    refer_card_2_desc: "મિત્રના Career Guidebookનું payment verify થયા પછી જ ₹9 મળશે.",
     refer_card_3_title: "સીધું UPI ઉપાડ",
     refer_card_3_desc: "10 રેફરલ પૂરા થતાં જ GPay/PhonePe પર પૈસા.",
 
@@ -607,7 +607,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI দিয়ে আবিষ্কার করুন প্রতিভা।",
     hero_h1_part2: "বেছে নিন আপনার ভবিষ্যৎ।",
     hero_desc:
-      "Brainorax ক্লাস ৯-১০ কে সঠিক স্ট্রিম এবং ১১-১২ কে সেরা ক্যারিয়ার বাছতে সাহায্য করে। ১০টি ফ্রি প্রশ্ন — মাত্র ₹২৯ এ রিপোর্ট আনলক করুন।",
+      "20 নভেম্বর 2026 পর্যন্ত সম্পূর্ণ ক্যারিয়ার অ্যাসেসমেন্ট বিনামূল্যে। লঞ্চ অফারে Career Guidebook ₹99; 21 নভেম্বর থেকে টেস্ট ₹99 এবং Guidebook ₹150 (মোট ₹249)।",
     hero_guidance: "কেবলমাত্র নির্দেশিকা সুপারিশ।",
     hero_start_btn: "বিনামূল্যে টেস্ট শুরু করুন",
     hero_login_btn: "ইতিমধ্যে নিবন্ধিত? লগইন",
@@ -655,10 +655,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "রেফার করুন এবং উপার্জন করুন",
     refer_sub: "আপনার কোড শেয়ার করুন। প্রতি সফল রেফারেলে ₹৯ পান। ১০টি পূর্ণ হলে সরাসরি UPI উত্তোলন।",
-    refer_card_1_title: "সাইনআপে তাৎক্ষণিক কোড",
-    refer_card_1_desc: "ফ্রি সাইনআপ করলেই কোড পাওয়া যায়।",
+    refer_card_1_title: "ফলাফলের পরে রেফারেল কোড",
+    refer_card_1_desc: "টেস্ট শেষ করে ফলাফল দেখুন। Review দেওয়া ঐচ্ছিক।",
     refer_card_2_title: "প্রতি বন্ধুরে ₹৯ পুরস্কার",
-    refer_card_2_desc: "বন্ধু ₹২৯ দিলে ওয়ালেটে ₹৯ যোগ হবে।",
+    refer_card_2_desc: "বন্ধুর Career Guidebook-এর পেমেন্ট যাচাই হওয়ার পরেই ₹৯ যোগ হবে।",
     refer_card_3_title: "সরাসরি UPI উত্তোলন",
     refer_card_3_desc: "১০ জন পূর্ণ হতেই GPay/PhonePe-তে টাকা।",
 
@@ -718,7 +718,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI மூலம் திறமையை கண்டறியுங்கள்.",
     hero_h1_part2: "எதிர்காலத்தை தேர்ந்தெடுங்கள்.",
     hero_desc:
-      "Brainorax 9-10க்கு சரியான துறை மற்றும் 11-12க்கு சிறந்த தொழில் வழிகாட்டுகிறது. 10 இலவச கேள்விகள் — வெறும் ₹39ல் முழு அறிக்கை.",
+      "20 நவம்பர் 2026 வரை முழு தொழில் மதிப்பீடு இலவசம். அறிமுகச் சலுகையில் Career Guidebook ₹99; நவம்பர் 21 முதல் தேர்வு ₹99 மற்றும் Guidebook ₹150 (மொத்தம் ₹249).",
     hero_guidance: "வழிகாட்டுதல் பரிந்துரைகள் மட்டுமே.",
     hero_start_btn: "இலவச சோதனை தொடங்குக",
     hero_login_btn: "ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்",
@@ -766,10 +766,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "பரிந்துரைத்து சம்பாதிக்கவும்",
     refer_sub: "உங்கள் குறியீட்டை பகிரவும். ஒவ்வொரு கட்டண பரிந்துரைக்கும் ₹9 பெறவும். 10 முடிந்ததும் நேரடி UPI பரிமாற்றம்.",
-    refer_card_1_title: "பதிவில் உடனடி குறியீடு",
-    refer_card_1_desc: "இலவச பதிவு செய்யும்போதே குறியீடு உருவாகும்.",
+    refer_card_1_title: "முடிவுக்குப் பிறகு Referral Code",
+    refer_card_1_desc: "தேர்வை முடித்து முடிவைப் பார்க்கவும். Review விருப்பமானது.",
     refer_card_2_title: "நண்பருக்கு ₹9 வெகுமதி",
-    refer_card_2_desc: "நண்பர் ₹39 செலுத்தியதும் வாலட்டில் ₹9 வரவு.",
+    refer_card_2_desc: "நண்பரின் Career Guidebook கட்டணம் சரிபார்க்கப்பட்ட பிறகே ₹9 கிடைக்கும்.",
     refer_card_3_title: "நேரடி UPI பணம் எடுத்தல்",
     refer_card_3_desc: "10 பேர் முடிந்ததும் GPay/PhonePe மூலம் பணம்.",
 
@@ -829,7 +829,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI తో ప్రతిభను గుర్తించండి.",
     hero_h1_part2: "మీ భవిష్యత్తును ఎంచుకోండి.",
     hero_desc:
-      "Brainorax 9-10కి సరైన గ్రూప్ మరియు 11-12కి ఉత్తమ కెరీర్ ఎంపికలో సహాయపడుతుంది. 10 ఉచిత ప్రశ్నలు — కేవలం ₹39కే పూర్తి నివేదిక.",
+      "20 నవంబర్ 2026 వరకు పూర్తి కెరీర్ అసెస్‌మెంట్ ఉచితం. లాంచ్ ఆఫర్‌లో Career Guidebook ₹99; నవంబర్ 21 నుంచి పరీక్ష ₹99, Guidebook ₹150 (మొత్తం ₹249).",
     hero_guidance: "మార్గదర్శక సిఫార్సులు మాత్రమే.",
     hero_start_btn: "ఉచిత పరీక్ష ప్రారంభించండి",
     hero_login_btn: "ఇప్పటికే ఖాతా ఉందా? లాగిన్",
@@ -877,10 +877,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "రిఫర్ చేయండి & సంపాదించండి",
     refer_sub: "మీ కోడ్‌ను పంచుకోండి. ప్రతి చెల్లింపుపై ₹9 పొందండి. 10 పూర్తయితే నేరుగా UPI బదిలీ.",
-    refer_card_1_title: "రిజిస్ట్రేషన్‌పై తక్షణ కోడ్",
-    refer_card_1_desc: "ఉచిత సైన్అప్ చేసిన వెంటనే కోడ్ లభిస్తుంది.",
+    refer_card_1_title: "ఫలితం తర్వాత Referral Code",
+    refer_card_1_desc: "పరీక్ష పూర్తి చేసి ఫలితాన్ని చూడండి. Review ఇవ్వడం ఐచ్ఛికం.",
     refer_card_2_title: "ప్రతి స్నేహితుడిపై ₹9 రివార్డ్",
-    refer_card_2_desc: "స్నేహితుడు ₹39 చెల్లించగానే వాలెట్‌లో ₹9 జమ.",
+    refer_card_2_desc: "స్నేహితుడి Career Guidebook చెల్లింపు verify అయిన తర్వాతే ₹9 జమ అవుతుంది.",
     refer_card_3_title: "నేరుగా UPI ఉపసంహరణ",
     refer_card_3_desc: "10 పూర్తవగానే GPay/PhonePe ద్వారా నగదు.",
 
@@ -940,7 +940,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI ಮೂಲಕ ಸಾಮರ್ಥ್ಯ ತಿಳಿಯಿರಿ.",
     hero_h1_part2: "ನಿಮ್ಮ ಭವಿಷ್ಯ ಆಯ್ಕೆ ಮಾಡಿ.",
     hero_desc:
-      "Brainorax 9-10ಕ್ಕೆ ಸರಿಯಾದ ಸ್ಟ್ರೀಮ್ ಮತ್ತು 11-12ಕ್ಕೆ ಉತ್ತಮ ವೃತ್ತಿ ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗುತ್ತದೆ. 10 ಉಚಿತ ಪ್ರಶ್ನೆಗಳು — ಕೇವಲ ₹39ಕ್ಕೆ ಪೂರ್ಣ ವರದಿ.",
+      "20 ನವೆಂಬರ್ 2026ರವರೆಗೆ ಪೂರ್ಣ ವೃತ್ತಿ ಮೌಲ್ಯಮಾಪನ ಉಚಿತ. ಲಾಂಚ್ ಆಫರ್‌ನಲ್ಲಿ Career Guidebook ₹99; ನವೆಂಬರ್ 21ರಿಂದ ಪರೀಕ್ಷೆ ₹99 ಮತ್ತು Guidebook ₹150 (ಒಟ್ಟು ₹249).",
     hero_guidance: "ಮಾರ್ಗದರ್ಶನ ಶಿಫಾರಸುಗಳು ಮಾತ್ರ.",
     hero_start_btn: "ಉಚಿತ ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭಿಸಿ",
     hero_login_btn: "ಈಗಾಗಲೇ ಖಾತೆ ಹೊಂದಿದ್ದೀರಾ? ಲಾಗಿನ್",
@@ -988,10 +988,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "ರೆಫರ್ ಮಾಡಿ ಮತ್ತು ಗಳಿಸಿ",
     refer_sub: "ನಿಮ್ಮ ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ. ಪ್ರತಿ ರೆಫರಲ್‌ಗೆ ₹9 ಗಳಿಸಿ. 10 ಪೂರ್ಣಗೊಂಡ ನಂತರ ನೇರ UPI ವರ್ಗಾವಣೆ.",
-    refer_card_1_title: "ನೋಂದಣಿಯಲ್ಲಿ ತಕ್ಷಣದ ಕೋಡ್",
-    refer_card_1_desc: "ಉಚಿತ ಸೈನ್ ಅಪ್ ಮಾಡಿದ ತಕ್ಷಣ ಕೋಡ್ ಲಭ್ಯವಿದೆ.",
+    refer_card_1_title: "ಫಲಿತಾಂಶದ ನಂತರ Referral Code",
+    refer_card_1_desc: "ಪರೀಕ್ಷೆ ಮುಗಿಸಿ ಫಲಿತಾಂಶ ನೋಡಿ. Review ನೀಡುವುದು ಐಚ್ಛಿಕ.",
     refer_card_2_title: "ಪ್ರತಿ ಸ್ನೇಹಿತನಿಗೆ ₹9 ಬಹುಮಾನ",
-    refer_card_2_desc: "ಸ್ನೇಹಿತ ₹39 ಪಾವತಿಸಿದ ತಕ್ಷಣ ವಾಲೆಟ್‌ಗೆ ₹9 ಸೇರ್ಪಡೆ.",
+    refer_card_2_desc: "ಸ್ನೇಹಿತನ Career Guidebook ಪಾವತಿ verify ಆದ ಬಳಿಕವೇ ₹9 ಸೇರುತ್ತದೆ.",
     refer_card_3_title: "ನೇರ UPI ಹಿಂಪಡೆಯುವಿಕೆ",
     refer_card_3_desc: "10 ಪೂರ್ಣಗೊಂಡ ತಕ್ಷಣ GPay/PhonePe ಮೂಲಕ ಹಣ.",
 
@@ -1051,7 +1051,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI سے اپنی صلاحیت پہچانیں۔",
     hero_h1_part2: "اپنا مستقبل خود منتخب کریں۔",
     hero_desc:
-      "Brainorax نویں دسویں کو صحیح شعبہ اور گیارہویں بارہویں کو بہترین کیریئر منتخب کرنے میں مدد کرتا ہے۔ 10 مفت سوالات — صرف ₹39 میں مکمل رپورٹ۔",
+      "20 نومبر 2026 تک مکمل کیریئر اسیسمنٹ مفت ہے۔ لانچ آفر میں Career Guidebook ₹99 کی ہے؛ 21 نومبر سے ٹیسٹ ₹99 اور Guidebook ₹150 (کل ₹249) کی ہوگی۔",
     hero_guidance: "صرف رہنمائی کی سفارشات۔",
     hero_start_btn: "مفت ٹیسٹ شروع کریں",
     hero_login_btn: "پہلے سے رجسٹرڈ ہیں؟ لاگ ان",
@@ -1099,10 +1099,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
 
     refer_title: "ریفر کریں اور کمائیں",
     refer_sub: "اپنا کوڈ شیئر کریں۔ ہر ادا شدہ ریفرل پر ₹9 کمائیں۔ 10 مکمل ہونے پر براہ راست UPI ٹرانسفر۔",
-    refer_card_1_title: "رجسٹریشن پر فوری کوڈ",
-    refer_card_1_desc: "مفت سائن اپ کرتے ہی کوڈ مل جاتا ہے۔",
+    refer_card_1_title: "نتیجے کے بعد Referral Code",
+    refer_card_1_desc: "ٹیسٹ مکمل کرکے نتیجہ دیکھیں۔ Review دینا اختیاری ہے۔",
     refer_card_2_title: "ہر دوست پر ₹9 انعام",
-    refer_card_2_desc: "دوست کے ₹39 ادا کرتے ہی والیٹ میں ₹9 جمع۔",
+    refer_card_2_desc: "دوست کی Career Guidebook ادائیگی verify ہونے کے بعد ہی ₹9 ملیں گے۔",
     refer_card_3_title: "براہ راست UPI رقم نکالنا",
     refer_card_3_desc: "10 ریفرل مکمل ہوتے ہی GPay/PhonePe پر رقم۔",
 

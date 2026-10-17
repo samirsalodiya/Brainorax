@@ -90,11 +90,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       }}
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       title={isDark ? "Light Mode" : "Dark Mode"}
-      className={`glass-pill w-9 h-9 min-w-[36px] min-h-[36px] rounded-full border border-indigo-200/60 dark:border-indigo-500/40 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-cyan-400 active:scale-90 transition-all flex items-center justify-center cursor-pointer shadow-sm shrink-0 select-none touch-manipulation z-20 ${className}`}
+      className={`glass-pill h-9 min-w-[52px] px-2 rounded-full border border-indigo-200/60 dark:border-indigo-500/40 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-cyan-400 active:scale-90 transition-all flex items-center justify-center cursor-pointer shadow-sm shrink-0 select-none touch-manipulation z-20 ${className}`}
     >
-      <span className="text-base select-none leading-none pointer-events-none transition-transform duration-200">
-        {isDark ? "☀️" : "🌙"}
-      </span>
+      <span className="select-none leading-none pointer-events-none">{isDark ? "Light" : "Dark"}</span>
     </button>
   );
 }

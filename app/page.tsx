@@ -3,16 +3,20 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Logo } from "@/components/logo";
 import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
+import { ASSESSMENT_REGULAR_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
-
-// Paste YouTube embed (https://www.youtube.com/embed/ID) or Loom embed (https://www.loom.com/embed/ID) URL here
+// Paste YouTube embed or Loom embed URL here when available.
 const GUIDE_VIDEO_URL = "";
+
 export default function Home() {
   const { t } = useLanguage();
+  const launchOfferActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
+  const comboPrice = getComboPrice();
 
   const steps = [
     { n: "01", tKey: "step_1_title", dKey: "step_1_desc" },
@@ -36,50 +40,53 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col aptora-grid">
-      <SiteNav />
+      <SiteNav overlay />
 
-      {/* Hero heading — above carousel */}
-      <header className="mx-auto w-full max-w-6xl px-4 pt-5 md:pt-7 text-center">
-        <p className="text-xs sm:text-sm md:text-base font-bold text-slate-700 dark:text-slate-200">
+      <CategoryCarouselSection />
+
+      {/* Brand promise stays just below the full-height category carousel. */}
+      <header className="mx-auto w-full max-w-6xl px-4 pt-2 text-center md:pt-4">
+        <p className="text-xs font-bold text-slate-700 dark:text-slate-200 sm:text-sm md:text-base">
           {t("hero_badge")}
         </p>
-        <h1 className="mt-1.5 text-2xl sm:text-3xl md:text-[2.5rem] font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white font-heading">
-          {t("hero_h1_part1")} <span className="gradient-text">{t("hero_h1_part2")}</span>
+
+        <h1 className="mt-1.5 font-heading text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-[2.5rem]">
+          {t("hero_h1_part1")}{" "}
+          <span className="gradient-text">{t("hero_h1_part2")}</span>
         </h1>
       </header>
 
-      {/* Category Image Carousel + Buttons Section */}
-      <CategoryCarouselSection />
-
-      {/* Hero description + CTAs — below carousel */}
+      {/* Hero description and actions */}
       <section className="mx-auto w-full max-w-4xl px-4 pb-8 text-center">
-        <p className="text-sm md:text-lg font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
+        <p className="text-sm font-semibold leading-relaxed text-slate-700 dark:text-slate-200 md:text-lg">
           {t("hero_desc")}
         </p>
+
         <p className="mt-1 text-xs italic text-slate-500 dark:text-slate-400 md:text-right">
           *{t("hero_guidance")}*
         </p>
+
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link
             href="/signup"
-            className="btn-primary px-6 py-2.5 md:py-3 text-sm md:text-base shadow-indigo-500/25 cursor-pointer font-bold"
+            className="btn-primary cursor-pointer px-6 py-2.5 text-sm font-bold shadow-indigo-500/25 md:py-3 md:text-base"
           >
             {t("hero_start_btn")}
           </Link>
+
           <Link
             href="/login"
-            className="glass rounded-full px-6 py-2.5 md:py-3 text-sm md:text-base font-semibold text-slate-800 hover:bg-white/90 dark:text-white dark:hover:bg-slate-800/80 transition-all cursor-pointer"
+            className="glass cursor-pointer rounded-full px-6 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-white/90 dark:text-white dark:hover:bg-slate-800/80 md:py-3 md:text-base"
           >
             {t("hero_login_btn")}
           </Link>
         </div>
       </section>
 
-      {/* How-it-works guide video — hidden until GUIDE_VIDEO_URL is set */}
-      {GUIDE_VIDEO_URL && (
-      <section id="guide-video" className="w-full px-[10px] md:px-[20px] pb-10">
-        <div className="relative w-full aspect-video overflow-hidden rounded-3xl glass shadow-2xl">
-          {GUIDE_VIDEO_URL ? (
+      {/* Optional guide video */}
+      {GUIDE_VIDEO_URL ? (
+        <section id="guide-video" className="w-full px-[10px] pb-10 md:px-[20px]">
+          <div className="glass relative aspect-video w-full overflow-hidden rounded-3xl shadow-2xl">
             <iframe
               src={GUIDE_VIDEO_URL}
               title="How Brainorax works"
@@ -87,259 +94,269 @@ export default function Home() {
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
             />
-          ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-indigo-600/15 via-purple-600/10 to-cyan-500/15 text-center px-4">
-              <div className="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-cyan-500 text-white text-2xl md:text-3xl shadow-xl animate-pulse">▶</div>
-              <p className="text-lg md:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">How Brainorax Works</p>
-              <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300">Guide video coming soon</p>
-            </div>
-          )}
-        </div>
-      </section>
-      )}
+          </div>
+        </section>
+      ) : null}
 
-      {/* 4 Simple Steps Section */}
+      {/* Four simple steps */}
       <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-3xl font-extrabold font-heading text-slate-900 dark:text-white">
+        <h2 className="font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
           {t("how_title")}
         </h2>
+
         <div className="mt-6 grid gap-4 md:grid-cols-4">
-          {steps.map((s) => (
-            <div key={s.n} className="glass rounded-3xl p-6 transition-all hover:-translate-y-1">
-              <p className="text-sm font-black text-cyan-600 dark:text-cyan-400 font-heading">{s.n}</p>
-              <p className="mt-2 font-bold text-slate-900 dark:text-white text-lg font-heading">
-                {t(s.tKey)}
+          {steps.map((step) => (
+            <div
+              key={step.n}
+              className="glass rounded-3xl p-6 transition-all hover:-translate-y-1"
+            >
+              <p className="font-heading text-sm font-black text-cyan-600 dark:text-cyan-400">
+                {step.n}
               </p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t(s.dKey)}
+
+              <p className="mt-2 font-heading text-lg font-bold text-slate-900 dark:text-white">
+                {t(step.tKey)}
+              </p>
+
+              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t(step.dKey)}
               </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Two Dedicated Labs Section */}
+      {/* Two dedicated assessment labs */}
       <section className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-3xl font-extrabold font-heading text-slate-900 dark:text-white">
+        <h2 className="font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
           {t("dept_title")}
         </h2>
+
         <div className="mt-6 grid gap-4 md:grid-cols-4">
-          {features.map((f, i) => (
-            <div key={i} className="glass rounded-3xl p-6 transition-all hover:border-indigo-400/30">
-              <p className="font-bold text-indigo-600 dark:text-cyan-400 text-lg font-heading">
-                {t(f.tKey)}
+          {features.map((feature, index) => (
+            <div
+              key={index}
+              className="glass rounded-3xl p-6 transition-all hover:border-indigo-400/30"
+            >
+              <p className="font-heading text-lg font-bold text-indigo-600 dark:text-cyan-400">
+                {t(feature.tKey)}
               </p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t(f.dKey)}
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t(feature.dKey)}
               </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Pricing Section (3 Comprehensive Packages) */}
-      <section id="pricing" className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-cyan-400 border border-indigo-500/20">
-            <span>🎉</span> Festive Season Transparent Pricing
+      {/* Pricing section */}
+      <section
+        id="pricing"
+        className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16"
+      >
+        <div className="mx-auto mb-10 max-w-3xl space-y-3 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+            <span>🎓</span>
+            {launchOfferActive ? "Launch Offer · Valid Until 20 November 2026" : "Regular Pricing · From 21 November 2026"}
           </div>
-          <h2 className="text-3xl md:text-5xl font-black font-heading text-slate-900 dark:text-white">
-            Simple, Transparent Career Clarity
+
+          <h2 className="font-heading text-3xl font-black text-slate-900 dark:text-white md:text-5xl">
+            {launchOfferActive ? "Complete Career Assessment — FREE" : `Complete Career Assessment — ₹${assessmentPrice}`}
           </h2>
-          <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Start with 10 free trial questions with zero commitment. Upgrade anytime to full diagnostic scores, get the career guidance handbook, or grab the complete all-in-one combo.
+
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
+            {launchOfferActive
+              ? "Take the complete 100-question assessment and receive your personalized 3-page result report absolutely free. No payment is required for the test."
+              : `Take the complete 100-question assessment and receive your personalized 3-page result report for ₹${assessmentPrice}.`}
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-          {/* Box 1: Assessment Test Only */}
-          <div className="glass rounded-[32px] p-6 md:p-8 shadow-sm flex flex-col justify-between border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 transition-all">
+        <div className="grid items-stretch gap-6 lg:grid-cols-2">
+                  {/* Free assessment card */}
+          <div className="glass flex flex-col justify-between rounded-[32px] border border-emerald-500/30 p-6 shadow-sm transition-all hover:border-emerald-500/60 md:p-8">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
-                  Assessment Lab
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-heading text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                  Complete Assessment
                 </p>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wider shadow-sm">
-                  🎉 72% OFF
+
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  {launchOfferActive ? "100% FREE" : `₹${assessmentPrice}`}
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-2.5 mt-2">
-                <h3 className="text-4xl md:text-5xl font-black font-heading text-slate-900 dark:text-white">₹39</h3>
-                <span className="text-xl line-through text-slate-400 font-bold">₹139</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                  Save ₹100
-                </span>
+              <div className="mt-2 flex items-baseline gap-2.5">
+                <h3 className="font-heading text-4xl font-black text-emerald-600 dark:text-emerald-400 md:text-5xl">
+                  {launchOfferActive ? "FREE" : `₹${assessmentPrice}`}
+                </h3>
+
+                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹{ASSESSMENT_REGULAR_PRICE}</span>}
               </div>
 
-              <p className="mt-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                10 Free Trial Questions, then ₹39 (was ₹139) to unlock all 100 questions + graph scores + personalized report.
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
+                Complete all 100 questions and get your personalized 3-page
+                career or stream discovery result report without any payment.
               </p>
 
               <div className="mt-5 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <p className="flex items-start gap-2">
-                  <span className="text-emerald-500 font-black">✓</span>
-                  <span><b>10 Free Questions First:</b> Instant access with zero upfront fees</span>
+                  <span className="font-black text-emerald-500">✓</span>
+                  <span>
+                    <b>100-Question Assessment:</b> Class 9–10 Stream Lab or
+                    Class 11–12 Career Lab
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-emerald-500 font-black">✓</span>
-                  <span><b>Complete 100-Question Test:</b> Class 9–10 Stream or Class 11–12 Career Lab</span>
+                  <span className="font-black text-emerald-500">✓</span>
+                  <span>
+                    <b>Personalized 3-Page Report:</b> Career direction,
+                    strengths and recommendations
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-emerald-500 font-black">✓</span>
-                  <span><b>RIASEC Aptitude Scores:</b> Personality & Multiple Intelligence radar</span>
+                  <span className="font-black text-emerald-500">✓</span>
+                  <span>
+                    <b>RIASEC and Aptitude Scores:</b> Personality and
+                    multiple-intelligence insights
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-emerald-500 font-black">✓</span>
-                  <span><b>Stream Match Index:</b> PCM/PCB, Commerce, Arts & Tech suitability</span>
+                  <span className="font-black text-emerald-500">✓</span>
+                  <span>
+                    <b>{launchOfferActive ? "No Payment Required:" : "Assessment Price:"}</b>{" "}
+                    {launchOfferActive ? "Start the complete assessment with zero upfront fees" : `Full assessment for ₹${assessmentPrice}`}
+                  </span>
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
               <Link
                 href="/signup"
-                className="btn-primary w-full py-3 text-center text-xs md:text-sm font-extrabold shadow-md block"
+                className="btn-primary block w-full py-3 text-center text-xs font-extrabold shadow-md md:text-sm"
               >
-                Start Free Test (10 Q) →
+                {launchOfferActive ? "Start Free Assessment →" : `Start Assessment · ₹${assessmentPrice} →`}
               </Link>
             </div>
           </div>
 
-          {/* Box 2: Full Career Guide Booklet PDF (Detailed & Importance) */}
-          <div className="glass rounded-[32px] p-6 md:p-8 shadow-sm flex flex-col justify-between border border-cyan-500/30 dark:border-cyan-500/30 hover:border-cyan-500/60 transition-all">
+          {/* Career guidebook card */}
+          <div className="glass flex flex-col justify-between rounded-[32px] border border-cyan-500/40 p-6 shadow-sm transition-all hover:border-cyan-500/70 md:p-8">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <p className="text-xs font-black uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-heading">
-                  Full Career Guide Book
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-heading text-xs font-black uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+                  15-Page Career Guidebook
                 </p>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 uppercase tracking-wider">
-                  📚 50% OFF
+
+                <span className="rounded-full border border-cyan-500/40 bg-cyan-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+                  {launchOfferActive ? "34% OFF" : "Regular Price"}
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-2.5 mt-2">
-                <h3 className="text-4xl md:text-5xl font-black font-heading text-slate-900 dark:text-white">₹30</h3>
-                <span className="text-xl line-through text-slate-400 font-bold">₹60</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                  Save ₹30
+              <div className="mt-2 flex items-baseline gap-2.5">
+                <h3 className="font-heading text-4xl font-black text-slate-900 dark:text-white md:text-5xl">
+                  ₹{guidePrice}
+                </h3>
+
+                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹150</span>}
+
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  {launchOfferActive ? "Save ₹51" : "Guidebook"}
                 </span>
               </div>
 
-              <p className="mt-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                Personalized 4-year degree roadmap, entrance exam targets, and post-graduation career blueprint.
+              <p className="mt-2.5 text-xs font-semibold leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
+                Get a practical 15-page career roadmap with subject choices,
+                degree options, entrance exams, skills and future planning.
               </p>
 
-              {/* What is inside the book (Detailed Breakdown) */}
               <div className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <p className="flex items-start gap-2">
-                  <span className="text-cyan-500 font-black">📘</span>
-                  <span><b>4-Year College Curriculum:</b> Subject combos, electives & degree specializations (B.Tech, MBBS, CA, Law, Design)</span>
+                  <span className="font-black text-cyan-500">📘</span>
+                  <span>
+                    <b>Subject and Course Roadmap:</b> Subject combinations,
+                    degree options and specializations
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-cyan-500 font-black">🎯</span>
-                  <span><b>Top National Entrance Exams:</b> Target scores & rank cutoffs (JEE Main/Adv, NEET, CUET, CLAT, NIFT, CA CPT)</span>
+                  <span className="font-black text-cyan-500">🎯</span>
+                  <span>
+                    <b>Entrance Exam Guidance:</b> JEE, NEET, CUET, CLAT,
+                    NIFT, CA and other relevant pathways
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-cyan-500 font-black">💼</span>
-                  <span><b>High-Salary Job Profiles:</b> In-demand roles & realistic ₹5 LPA – ₹18 LPA starting salary benchmarks</span>
+                  <span className="font-black text-cyan-500">💼</span>
+                  <span>
+                    <b>Career and Job Profiles:</b> Career options, skills and
+                    realistic salary benchmarks
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-cyan-500 font-black">🛠️</span>
-                  <span><b>Industry Skill Roadmap:</b> Practical toolkits (AI, coding, finance, public speaking) needed to excel</span>
+                  <span className="font-black text-cyan-500">🛠️</span>
+                  <span>
+                    <b>Skill Development Roadmap:</b> Practical skills such as
+                    coding, finance, communication and AI
+                  </span>
                 </p>
+
                 <p className="flex items-start gap-2">
-                  <span className="text-cyan-500 font-black">📥</span>
-                  <span><b>Lifetime Printable PDF:</b> Comprehensive color handbook to keep with parents for future admissions</span>
+                  <span className="font-black text-cyan-500">📥</span>
+                  <span>
+                    <b>Lifetime PDF Access:</b> Download, save or print the
+                    guidebook for future planning
+                  </span>
                 </p>
               </div>
 
-              {/* Why This Book Is Crucial Callout Box */}
-              <div className="mt-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
-                <span className="font-bold">💡 Why this Book is Essential:</span> Assessment test shows your ideal career direction, but this Guide Book gives the exact step-by-step masterplan to reach it — preventing costly wrong stream choices and wasted college years!
-              </div>
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 text-center">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Included in Combo below or unlock separately
-              </span>
-            </div>
-          </div>
-
-          {/* Box 3: Super Saver All-In-One Combo (69 Rs - Most Popular) */}
-          <div className="rounded-[32px] bg-gradient-to-br from-indigo-700 via-purple-800 to-indigo-950 p-6 md:p-8 text-white shadow-2xl shadow-indigo-600/30 relative overflow-hidden border-2 border-cyan-400/60 flex flex-col justify-between">
-            <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-cyan-400 text-slate-950 shadow-md">
-                  🔥 BEST VALUE COMBO
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wider">
-                  SAVE ₹130 (65% OFF)
-                </span>
-              </div>
-
-              <div className="flex items-baseline gap-2.5 mt-2">
-                <h3 className="text-4xl md:text-5xl font-black font-heading text-white">₹69</h3>
-                <span className="text-xl line-through text-indigo-300/70 font-bold">₹199</span>
-                <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 shadow-sm">
-                  Save ₹130
-                </span>
-              </div>
-
-              <p className="mt-1 text-[11px] font-mono text-cyan-300 font-bold">
-                ₹39 Test + ₹30 Book = ₹69 Combo (Regular: ₹139 + ₹60 = ₹199)
-              </p>
-
-              <p className="mt-2 text-xs md:text-sm text-indigo-100 leading-relaxed font-semibold">
-                Complete Career Discovery Lab + 4-Year Execution Blueprint in a single 1-click package!
-              </p>
-
-              <div className="mt-4 space-y-2 text-xs text-indigo-100">
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-300 font-black">⭐</span>
-                  <span><b>Everything in Assessment Test:</b> 100 Questions, RIASEC analysis, Stream fitment report (₹139 value)</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-300 font-black">⭐</span>
-                  <span><b>Everything in Career Guide Book:</b> 4-Year degree subjects, college roadmap, entrance cutoffs (₹60 value)</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-300 font-black">⭐</span>
-                  <span><b>Exams & Jobs Playbook:</b> JEE/NEET/CUET targets + ₹5L–₹18L salary benchmarks</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-300 font-black">⭐</span>
-                  <span><b>Lifetime Offline PDF:</b> Download, save on phone, or print at home</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-300 font-black">⭐</span>
-                  <span><b>Complete Peace of Mind:</b> Zero confusion for both student and parents</span>
-                </p>
+              <div className="mt-4 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+                <span className="font-bold">💡 Why this guide matters:</span>{" "}
+                Your assessment shows the direction. The Career Guidebook gives
+                you a practical roadmap to move forward with confidence.
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-indigo-500/40">
+            <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
               <Link
-                href="/signup"
-                className="w-full py-3.5 text-center font-black text-xs md:text-sm bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 rounded-full shadow-lg hover:brightness-110 transition-all block cursor-pointer"
+                href="/pay?kind=guide"
+                className="block w-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 py-3.5 text-center text-xs font-black text-slate-950 shadow-lg transition-all hover:brightness-110 md:text-sm"
               >
-                Get Complete Combo @ ₹69 →
+                Get Guidebook for ₹{guidePrice} →
               </Link>
+
+              <p className="mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
+                {launchOfferActive ? "Launch price valid until 20 November 2026" : "Regular pricing from 21 November 2026"} · Secure payment via Razorpay
+              </p>
             </div>
           </div>
         </div>
+
+        <p className="mt-5 text-center text-sm font-bold text-slate-700 dark:text-slate-200">
+          Assessment + Career Guidebook: ₹{comboPrice} total
+        </p>
+
+        <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-semibold text-indigo-700 dark:text-cyan-300">
+          🎁 Refer a student who completes the free assessment and purchases
+          the Guidebook. Earn ₹9 after each referred Guidebook purchase is successfully paid and verified.
+        </div>
       </section>
 
-      {/* Refer & Earn Section */}
+      {/* Refer and earn */}
       <section id="refer" className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-3xl font-extrabold font-heading text-slate-900 dark:text-white">
+        <h2 className="font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
           {t("refer_title")}
         </h2>
-        <p className="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">
-          {t("refer_sub")}
+
+        <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">
+          Refer students to Brainorax. Your referral reward is released only
+          after the referred student purchases the paid Career Guidebook.
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -347,42 +364,45 @@ export default function Home() {
             ["refer_card_1_title", "refer_card_1_desc"],
             ["refer_card_2_title", "refer_card_2_desc"],
             ["refer_card_3_title", "refer_card_3_desc"],
-          ].map(([tKey, dKey], i) => (
-            <div key={i} className="glass rounded-3xl p-6">
-              <p className="font-bold text-slate-900 dark:text-white text-lg font-heading">
-                {t(tKey)}
+          ].map(([titleKey, descriptionKey], index) => (
+            <div key={index} className="glass rounded-3xl p-6">
+              <p className="font-heading text-lg font-bold text-slate-900 dark:text-white">
+                {t(titleKey)}
               </p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t(dKey)}
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t(descriptionKey)}
               </p>
             </div>
           ))}
         </div>
       </section>
-
-      {/* Feedback & Testimonials */}
+            {/* Feedback and testimonials */}
       <section className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-3xl font-extrabold font-heading text-slate-900 dark:text-white">
+        <h2 className="font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
           {t("feedback_title")}
         </h2>
+
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {quotes.map((q, idx) => (
-            <blockquote key={idx} className="glass rounded-3xl p-6 flex flex-col justify-between">
-              <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
-                “{t(q.qKey)}”
+          {quotes.map((quote, index) => (
+            <blockquote
+              key={index}
+              className="glass flex flex-col justify-between rounded-3xl p-6"
+            >
+              <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                “{t(quote.qKey)}”
               </p>
-              <footer className="mt-4 text-xs font-bold text-indigo-600 dark:text-cyan-400 uppercase tracking-wider font-heading">
-                {t(q.nKey)}
+
+              <footer className="mt-4 font-heading text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+                {t(quote.nKey)}
               </footer>
             </blockquote>
           ))}
         </div>
       </section>
 
-      {/* Interactive FAQ Accordion */}
       <FaqSection />
 
-      {/* Global Site Footer */}
       <SiteFooter />
     </div>
   );

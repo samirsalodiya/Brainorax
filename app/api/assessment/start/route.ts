@@ -29,12 +29,13 @@ export async function POST(req: NextRequest) {
           p.userId === user.id &&
           p.status === "success" &&
           !p.consumed &&
-          (p.kind === "assessment" || p.kind === "retest")
+            (p.kind === "assessment" || p.kind === "retest" || p.kind === "combo")
       );
 
     if (latest?.status === "in_progress" && !forceNew) {
       if (unusedPay && !latest.paymentId) {
         latest.paymentId = unusedPay.id;
+        if (unusedPay.kind === "combo") latest.guideUnlocked = true;
         unusedPay.consumed = true;
         unusedPay.assessmentId = latest.id;
       }
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
       status: "in_progress" as const,
       currentIndex: 0,
       paymentId: unusedPay ? unusedPay.id : undefined,
-      guideUnlocked: false,
+      guideUnlocked: unusedPay?.kind === "combo",
       createdAt: iso(),
     };
     if (unusedPay) {

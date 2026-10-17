@@ -1,35 +1,100 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
-import { WITHDRAW_MIN_REFERRALS, WITHDRAW_MIN_WALLET, generateReferralCode, trackFromClass } from "@/lib/referral";
+import {
+  WITHDRAW_MIN_REFERRALS,
+  WITHDRAW_MIN_WALLET,
+  generateReferralCode,
+  trackFromClass,
+} from "@/lib/referral";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user) return NextResponse.json({ user: null });
-  const extra = await withDb((db) => {
-    const dbUser = db.users.find((u) => u.id === user.id) || user;
-    const assessment = [...db.assessments].reverse().find((a) => a.userId === user.id);
-    const isCompleted = assessment?.status === "completed";
 
-    if (isCompleted && (!dbUser.referralCode || dbUser.referralCode === "")) {
-      const existingCodes = new Set(db.users.map((u) => u.referralCode).filter(Boolean));
-      dbUser.referralCode = generateReferralCode(dbUser.name, existingCodes);
+  if (!user) {
+    return NextResponse.json({ user: null });
+  }
+
+  const extra = await withDb((db) => {
+    const dbUser = db.users.find((item) => item.id === user.id) || user;
+
+    const assessment = [...db.assessments]
+      .reverse()
+      .find((item) => item.userId === user.id);
+
+    const payments = db.payments.filter((payment) => payment.userId === user.id);
+
+    const hasCompletedAssessment = db.assessments.some(
+      (item) => item.userId === user.id && item.status === "completed" && Boolean(item.report),
+    );
+
+    /*
+     * Referral code is generated after the user completes an assessment
+     * and receives a report. A review or guidebook purchase is not required.
+     */
+    if (
+      hasCompletedAssessment &&
+      (!dbUser.referralCode || dbUser.referralCode === "")
+    ) {
+      const existingCodes = new Set(
+        db.users
+          .map((item) => item.referralCode)
+          .filter((code): code is string => Boolean(code)),
+      );
+
+      dbUser.referralCode = generateReferralCode(
+        dbUser.name,
+        existingCodes,
+      );
     }
 
     const safeUser = {
       ...dbUser,
-      referralCode: isCompleted ? dbUser.referralCode : "",
+      referralCode: hasCompletedAssessment ? dbUser.referralCode : "",
     };
 
-    const referrals = db.referrals.filter((r) => r.referrerUserId === user.id);
-    const payments = db.payments.filter((p) => p.userId === user.id);
-    const payouts = db.payouts.filter((p) => p.userId === user.id);
-    const referrer = dbUser.referredByCode
-      ? db.users.find((u) => u.referralCode === dbUser.referredByCode)
-      : null;
-    const unusedCredit = payments.some(
-      (p) => p.status === "success" && !p.consumed && (p.kind === "assessment" || p.kind === "retest")
+    const referrals = db.referrals.filter(
+      (referral) => referral.referrerUserId === user.id,
+    ).map((referral) => {
+      const referredUser = db.users.find((item) => item.id === referral.referredUserId);
+      const testCompleted = db.assessments.some(
+        (item) => item.userId === referral.referredUserId && item.status === "completed" && Boolean(item.report),
+      );
+      const guidePayment = db.payments.find(
+        (payment) =>
+          payment.userId === referral.referredUserId &&
+          payment.status === "success" &&
+          payment.amount > 0 &&
+          (payment.kind === "guide" || payment.kind === "combo"),
+      );
+
+      return {
+        ...referral,
+        referredUserName: referredUser?.name || "Student",
+        referredUserPhoneLast4: referredUser?.phone.slice(-4) || "",
+        testCompleted,
+        bookPurchased: Boolean(guidePayment),
+        bookPurchasedAt: guidePayment?.createdAt,
+      };
+    });
+
+    const payouts = db.payouts.filter(
+      (payout) => payout.userId === user.id,
     );
+
+    const referrer = dbUser.referredByCode
+      ? db.users.find((item) => item.referralCode === dbUser.referredByCode)
+      : null;
+
+    const unusedCredit = payments.some(
+      (payment) =>
+        payment.status === "success" &&
+        !payment.consumed &&
+        (payment.kind === "assessment" ||
+          payment.kind === "retest" ||
+          payment.kind === "combo"),
+    );
+
     return {
       user: safeUser,
       assessment,
@@ -38,11 +103,19 @@ export async function GET() {
       payouts,
       referrerName: referrer?.name,
       unusedCredit,
+      hasCompletedAssessment,
       track: trackFromClass(dbUser.classGrade),
     };
   });
-  const u = extra.user;
+
+  const currentUser = extra.user;
+
   const canWithdraw =
-    u.referralCount >= WITHDRAW_MIN_REFERRALS && u.walletBalance >= WITHDRAW_MIN_WALLET;
-  return NextResponse.json({ ...extra, canWithdraw });
+    currentUser.referralCount >= WITHDRAW_MIN_REFERRALS &&
+    currentUser.walletBalance >= WITHDRAW_MIN_WALLET;
+
+  return NextResponse.json({
+    ...extra,
+    canWithdraw,
+  });
 }

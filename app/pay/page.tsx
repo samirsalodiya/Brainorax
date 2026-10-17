@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import {
-  ASSESSMENT_PRICE, GUIDE_PRICE, COMBO_PRICE, RETEST_PRICE,
-  ASSESSMENT_REGULAR_PRICE, GUIDE_REGULAR_PRICE, COMBO_REGULAR_PRICE,
+  ASSESSMENT_REGULAR_PRICE, COMBO_REGULAR_PRICE, GUIDE_REGULAR_PRICE,
+  getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
 } from "@/lib/referral";
 import type { Assessment, PaymentKind, Track, User } from "@/lib/types";
 
@@ -48,21 +48,24 @@ function PayInner() {
   const [error, setError] = useState("");
 
   const price =
-    kind === "combo" ? COMBO_PRICE :
-    kind === "guide" ? GUIDE_PRICE :
-    kind === "retest" ? RETEST_PRICE : ASSESSMENT_PRICE;
+    kind === "combo" ? getComboPrice() :
+    kind === "guide" ? getGuidePrice() :
+    getAssessmentPrice();
   const regularPrice =
     kind === "combo" ? COMBO_REGULAR_PRICE :
     kind === "guide" ? GUIDE_REGULAR_PRICE : ASSESSMENT_REGULAR_PRICE;
-  const discountPercent =
-    kind === "combo" ? "65% OFF" : kind === "guide" ? "50% OFF" : "72% OFF";
   const savings = regularPrice - price;
+  const discountPercent = savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
   const title =
     kind === "combo" ? "🔥 Super Saver Combo: Full Assessment + Career Guide Book" :
     kind === "guide" ? "Career Guidance Booklet PDF" :
     kind === "retest" ? "Retest Unlock" : "Full Assessment & Stream Report";
 
   useEffect(() => {
+    if ((kind === "assessment" || kind === "retest") && getAssessmentPrice() === 0) {
+      router.push(kind === "retest" ? "/assessment?new=1" : "/assessment");
+      return;
+    }
     api<Me>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
       if (kind !== "guide" && kind !== "retest" && d.unusedCredit)
@@ -160,7 +163,7 @@ function PayInner() {
             🔒 Secure Checkout via Razorpay
           </p>
           <span className="px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wider shadow-sm">
-            🎉 FESTIVE {discountPercent}
+            {isLaunchOfferActive() && savings > 0 ? `🎉 LAUNCH OFFER · ${discountPercent}` : discountPercent}
           </span>
         </div>
 
@@ -171,10 +174,12 @@ function PayInner() {
         {/* Price Row */}
         <div className="mt-3 flex items-baseline gap-3">
           <span className="text-4xl font-black text-indigo-600 dark:text-cyan-400 font-heading">₹{price}</span>
-          <span className="text-2xl line-through text-slate-400 font-bold">₹{regularPrice}</span>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            Save ₹{savings}
-          </span>
+          {savings > 0 && <>
+            <span className="text-2xl line-through text-slate-400 font-bold">₹{regularPrice}</span>
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              Save ₹{savings}
+            </span>
+          </>}
         </div>
 
         <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">
@@ -208,7 +213,7 @@ function PayInner() {
                 Opening Razorpay...
               </>
             ) : (
-              <>💳 Pay ₹{price} — Save ₹{savings}</>
+              <>💳 Pay ₹{price}{savings > 0 ? ` — Save ₹${savings}` : ""}</>
             )}
           </button>
         </div>

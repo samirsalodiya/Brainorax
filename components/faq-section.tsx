@@ -31,7 +31,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "Refer & Earn se paise kaise milte hain aur UPI withdrawal kaise hoga?",
-    a: "Aap apne doston ke sath apna unique referral link share karein. Jab bhi koi friend aapke link se paid test ya combo leta hai, aapke Brainorax Wallet me turant ₹9 credit hote hain. 10 referrals (₹90) complete hote hi aap Wallet tab se apna UPI ID (Google Pay, PhonePe, Paytm) daalkar direct bank transfer le sakte hain.",
+    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Friend ke aapke code se signup karne ke baad, Career Guidebook ka successful paid purchase verify hote hi ₹9 wallet mein credit honge. 10 verified paid book purchases (₹90) par aap Wallet tab se UPI payout request kar sakte hain.",
     tag: "Referral & UPI",
   },
   {

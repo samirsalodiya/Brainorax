@@ -161,6 +161,21 @@ h1, h2, h3, h4, .font-heading {
   animation: pop 0.35s ease;
 }
 
+@keyframes category-copy-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-category-copy {
+  animation: category-copy-in 0.55s ease-out both;
+}
+
 @media print {
   nav,
   .no-print,

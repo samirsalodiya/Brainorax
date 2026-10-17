@@ -8,6 +8,7 @@ import { ShareBar } from "@/components/share-bar";
 import { RetestModal } from "@/components/retest-modal";
 import { useLanguage } from "@/components/language-context";
 import { api } from "@/lib/auth-client";
+import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
 
 type Me = {
@@ -18,11 +19,14 @@ type Me = {
   canWithdraw?: boolean;
   unusedCredit?: boolean;
   track?: Track;
+  hasCompletedAssessment?: boolean;
 };
 
 export default function DashboardPage() {
   const router = useRouter();
   const { t } = useLanguage();
+  const guidePrice = getGuidePrice();
+  const launchOfferActive = isLaunchOfferActive();
   const [me, setMe] = useState<Me | null>(null);
   const [retestOpen, setRetestOpen] = useState(false);
 
@@ -70,7 +74,7 @@ export default function DashboardPage() {
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_wallet")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">Rs {u.walletBalance}</p>
-            <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} paid referrals</p>
+            <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} verified paid Guidebook purchases</p>
           </div>
 
           {/* Referral Lock Card */}
@@ -115,7 +119,7 @@ export default function DashboardPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 font-bold">3.</span>
-                <span>Top 3 roadmap free. Full guide PDF ₹30 (Festive 50% OFF).</span>
+                <span>Top 3 roadmap free. Full guide PDF ₹{guidePrice}{launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.</span>
               </li>
             </ul>
             {done ? (
@@ -123,7 +127,7 @@ export default function DashboardPage() {
                 href="/guide"
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
-                Unlock full guide @ ₹30 →
+                Unlock full guide @ ₹{guidePrice} →
               </Link>
             ) : (
               <Link
@@ -135,6 +139,52 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+
+        <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Test completion and paid Career Guidebook purchases are tracked separately. ₹9 is credited only after a successful paid book purchase.
+              </p>
+            </div>
+            <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>
+          </div>
+
+          {me.referrals?.length ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 dark:border-slate-700">
+                    <th className="py-3 pr-3">Referred student</th>
+                    <th className="py-3 pr-3">Test + result</th>
+                    <th className="py-3 pr-3">Guidebook</th>
+                    <th className="py-3">Referral reward</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {me.referrals.map((referral) => (
+                    <tr key={referral.id} className="border-b border-slate-100 text-slate-700 last:border-0 dark:border-slate-800 dark:text-slate-200">
+                      <td className="py-3 pr-3 font-semibold">
+                        {referral.referredUserName || "Student"}
+                        {referral.referredUserPhoneLast4 ? <span className="ml-1 text-slate-400">· ••••{referral.referredUserPhoneLast4}</span> : null}
+                      </td>
+                      <td className="py-3 pr-3">{referral.testCompleted ? "✓ Completed" : "Not completed"}</td>
+                      <td className="py-3 pr-3">{referral.bookPurchased ? "✓ Purchased" : "Not purchased"}</td>
+                      <td className="py-3 font-bold">
+                        {referral.status === "paid" ? "₹9 credited" : referral.bookPurchased ? "Checking payment" : "₹9 after purchase"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+              {me.hasCompletedAssessment ? "No students have joined through your code yet. Share it to start tracking referrals." : "Complete the assessment and view your result to unlock your referral code. Sharing a review is welcome but optional."}
+            </p>
+          )}
+        </section>
 
         <RetestModal
           open={retestOpen}

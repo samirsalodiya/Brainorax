@@ -9,6 +9,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 import Link from "next/link";
 import { SECTION_META } from "@/lib/questions";
 import type { Assessment, Question, User } from "@/lib/types";
@@ -269,7 +270,11 @@ function AssessmentInner() {
   const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
   const trackLabel = assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
 
-  const isTrialFinished = idx >= 10 && !assessment?.paymentId;
+  const launchOfferActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
+  const comboPrice = getComboPrice();
+  const isTrialFinished = !launchOfferActive && idx >= 10 && !assessment?.paymentId;
 
   const sectionProgress = useMemo(() => {
     if (!assessment) return [];
@@ -352,7 +357,7 @@ function AssessmentInner() {
   async function handleNext() {
     if (!assessment || !q || !selectedOption || saving) return;
 
-    if (idx >= 10 && !assessment.paymentId) {
+    if (idx >= 10 && !assessment.paymentId && !isLaunchOfferActive()) {
       setPayModalOpen(true);
       return;
     }
@@ -824,14 +829,14 @@ function AssessmentInner() {
               </button>
             </div>
 
-            {/* Natural Promotion for ₹30 Career Guide Book */}
+            {/* Natural Promotion for Career Guide Book */}
             <div className="rounded-3xl p-5 bg-gradient-to-br from-indigo-900 via-purple-950 to-slate-900 text-white border-2 border-amber-400/80 shadow-2xl text-left space-y-3 relative overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-heading">
                   💡 NEXT STEP AFTER AI REPORT
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white uppercase tracking-wider">
-                  Festive 50% OFF
+                  {launchOfferActive ? "Launch Offer · ₹99" : "Regular Price"}
                 </span>
               </div>
 
@@ -850,8 +855,8 @@ function AssessmentInner() {
                   <p className="text-[11px] text-slate-300">Har stream ke 4-year degree roadmaps, cutoffs & direct job directory</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-2xl font-black text-white font-heading">₹30</span>
-                  <span className="text-xs line-through text-slate-400 ml-1 font-bold">₹60</span>
+                  <span className="text-2xl font-black text-white font-heading">₹{guidePrice}</span>
+                  {launchOfferActive && <span className="text-xs line-through text-slate-400 ml-1 font-bold">₹{150}</span>}
                 </div>
               </div>
 
@@ -864,7 +869,7 @@ function AssessmentInner() {
                   href="/pay?kind=guide"
                   className="w-full py-3 text-center text-xs md:text-sm font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 rounded-xl shadow-lg hover:brightness-110 transition-all block cursor-pointer"
                 >
-                  📚 Get Career Guide Book PDF @ Sirf ₹30 →
+                  📚 Get Career Guide Book PDF @ Sirf ₹{guidePrice} →
                 </Link>
               )}
             </div>
@@ -907,24 +912,23 @@ function AssessmentInner() {
 
             {/* Plans */}
             <div className="mt-4 sm:mt-6 space-y-3">
-              {/* Option 1: Combo @ ₹69 */}
+              {/* Option 1: Assessment + Career Guide Book */}
               <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-indigo-700 via-purple-800 to-indigo-950 text-white border-2 border-cyan-400/70 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-400 text-slate-950">
                     🔥 BEST VALUE
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase">
-                    SAVE ₹130 (65% OFF)
+                    TEST + GUIDE
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <h3 className="text-base sm:text-xl font-black font-heading text-white">Full Assessment + Career Guide Book</h3>
-                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">₹39 Test + ₹30 Book = ₹69 (Was ₹199)</p>
+                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">₹{assessmentPrice} Test + ₹{guidePrice} Book = ₹{comboPrice}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-2xl sm:text-3xl font-black text-white">₹69</span>
-                    <span className="text-xs line-through text-indigo-300/80 ml-1">₹199</span>
+                    <span className="text-2xl sm:text-3xl font-black text-white">₹{comboPrice}</span>
                   </div>
                 </div>
                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
@@ -939,30 +943,29 @@ function AssessmentInner() {
                 >
                   {payLoading ? (
                     <><span className="animate-spin inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full" /> Opening Razorpay...</>
-                  ) : "💳 Pay ₹69 via UPI / Card / NetBanking →"}
+                  ) : `💳 Pay ₹${comboPrice} via UPI / Card / NetBanking →`}
                 </button>
               </div>
 
-              {/* Option 2: Assessment Only @ ₹39 */}
+              {/* Option 2: Assessment Only */}
               <div className="rounded-2xl p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-slate-900 dark:text-white">Assessment Only</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">72% OFF</span>
+                    {!launchOfferActive && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">FULL TEST</span>}
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">100 Questions + AI Report (No Book)</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                   <div className="text-right shrink-0">
-                    <span className="text-lg font-black text-slate-900 dark:text-white">₹39</span>
-                    <span className="text-xs line-through text-slate-400 ml-1">₹139</span>
+                    <span className="text-lg font-black text-slate-900 dark:text-white">₹{assessmentPrice}</span>
                   </div>
                   <button
                     onClick={() => handlePayUnlock("assessment")}
                     disabled={payLoading}
                     className="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white cursor-pointer disabled:opacity-50"
                   >
-                    Pay ₹39
+                    Pay ₹{assessmentPrice}
                   </button>
                 </div>
               </div>

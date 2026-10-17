@@ -4,12 +4,14 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme";
 import { LanguageSelector } from "./language-selector";
-import { useLanguage } from "./language-context";
 import { useEffect, useState } from "react";
+import { getAssessmentPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
-export function SiteNav({ ctaHref = "/signup" }: { ctaHref?: string }) {
-  const { t } = useLanguage();
+export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: string; overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const launchOfferActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 80);
@@ -19,30 +21,47 @@ export function SiteNav({ ctaHref = "/signup" }: { ctaHref?: string }) {
 
   // Transparent when at very top of page
   const atTop = !scrolled;
+  const navText = overlay
+    ? "text-black dark:text-white"
+    : atTop
+      ? "text-white/90"
+      : "text-slate-700 dark:text-slate-200";
+  const navHover = overlay
+    ? "hover:bg-white/35 dark:hover:bg-white/15 hover:backdrop-blur-xl hover:shadow-[0_8px_24px_rgba(255,255,255,0.12)]"
+    : atTop
+      ? "hover:text-cyan-300"
+      : "hover:text-indigo-600 dark:hover:text-cyan-400";
+  const navSurface = overlay
+    ? "bg-white/45 shadow-sm backdrop-blur-md dark:bg-slate-950/45"
+    : "";
 
   return (
-    <header className="sticky top-0 z-50 transition-all duration-300">
-      {/* Marquee Banner Strip — always dark */}
-      <div className="bg-[#05070c] text-white border-b border-white/10 overflow-hidden py-1 text-xs font-semibold select-none shadow-inner">
+    <header
+      translate="no"
+      className={`notranslate z-50 transition-all duration-300 ${
+        overlay
+          ? scrolled
+            ? "fixed left-0 right-0 top-0"
+            : "absolute left-0 right-0 top-0"
+          : "sticky top-0"
+      }`}
+    >
+      {/* Short offer strip keeps the hero header light and easy to scan. */}
+      <div className="overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner">
         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
           <div className="flex items-center gap-8 px-6">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>🎉</span><span>Festive Mega Deal: Full AI Report @ ₹39 <s className="text-slate-400 font-normal">₹139</s> (72% OFF)</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-cyan-300 font-bold tracking-wide"><span>📚</span><span>Career Booklet PDF @ ₹30 <s className="text-slate-400 font-normal">₹60</s> (50% OFF)</span></span>
+            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-rose-300 font-bold tracking-wide"><span>🔥</span><span>Super Saver Combo @ ₹69 <s className="text-slate-400 font-normal">₹199</s> (Save ₹130)</span></span>
-            <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-300 font-bold tracking-wide"><span>🎁</span><span>Refer Friends: Earn ₹9 per paid referral · Direct UPI at 10 referrals</span></span>
-            <span className="text-cyan-400/50">•</span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For students in Classes 9–12</span></span>
           </div>
           <div className="flex items-center gap-8 px-6" aria-hidden="true">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>🎉</span><span>Festive Mega Deal: Full AI Report @ ₹39 <s className="text-slate-400 font-normal">₹139</s> (72% OFF)</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-cyan-300 font-bold tracking-wide"><span>📚</span><span>Career Booklet PDF @ ₹30 <s className="text-slate-400 font-normal">₹60</s> (50% OFF)</span></span>
+            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-rose-300 font-bold tracking-wide"><span>🔥</span><span>Super Saver Combo @ ₹69 <s className="text-slate-400 font-normal">₹199</s> (Save ₹130)</span></span>
-            <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-300 font-bold tracking-wide"><span>🎁</span><span>Refer Friends: Earn ₹9 per paid referral · Direct UPI at 10 referrals</span></span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For students in Classes 9–12</span></span>
             <span className="text-cyan-400/50">•</span>
           </div>
         </div>
@@ -50,8 +69,14 @@ export function SiteNav({ ctaHref = "/signup" }: { ctaHref?: string }) {
 
       {/* Main Navbar — transparent at top, glass blur on scroll */}
       <nav
-        className="transition-all duration-300"
-        style={atTop ? {
+        className={`transition-all duration-300 ${
+          overlay
+            ? scrolled
+              ? "bg-white/15 backdrop-blur-2xl dark:bg-slate-950/25"
+              : "bg-transparent"
+            : ""
+        }`}
+        style={overlay ? undefined : atTop ? {
           background: "linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 100%)",
           backdropFilter: "none",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
@@ -65,23 +90,23 @@ export function SiteNav({ ctaHref = "/signup" }: { ctaHref?: string }) {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2.5">
           <Logo size="responsive" />
           {/* Desktop links */}
-          <div className={`hidden items-center gap-7 text-sm font-semibold md:flex transition-colors duration-300 ${atTop ? "text-white/90" : "text-slate-600 dark:text-slate-200"}`}>
-            <Link href="/#how" className={`transition-colors ${atTop ? "hover:text-cyan-300" : "hover:text-indigo-600 dark:hover:text-cyan-400"}`}>{t("nav_how")}</Link>
-            <Link href="/#pricing" className={`transition-colors ${atTop ? "hover:text-cyan-300" : "hover:text-indigo-600 dark:hover:text-cyan-400"}`}>{t("nav_pricing")}</Link>
-            <Link href="/blog" className={`transition-colors flex items-center gap-1 ${atTop ? "hover:text-cyan-300" : "hover:text-indigo-600 dark:hover:text-cyan-400"}`}><span>📖</span><span>Blog</span></Link>
-            <Link href="/#refer" className={`transition-colors ${atTop ? "hover:text-cyan-300" : "hover:text-indigo-600 dark:hover:text-cyan-400"}`}>{t("nav_refer")}</Link>
-            <Link href="/reviews" className={`transition-colors flex items-center gap-1 font-bold ${atTop ? "hover:text-cyan-300" : "hover:text-indigo-600 dark:hover:text-cyan-400"}`}><span>⭐</span><span>User Reviews</span></Link>
+          <div className={`hidden items-center gap-1 text-sm font-semibold md:flex ${navText}`}>
+            <Link href="/#how" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>How it Works</Link>
+            <Link href="/#pricing" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Pricing</Link>
+            <Link href="/blog" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Blog</Link>
+            <Link href="/#refer" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
+            <Link href="/reviews" className={`rounded-full px-3 py-2 font-bold transition-all duration-200 ${navSurface} ${navHover}`}>User Reviews</Link>
           </div>
           {/* Right side controls */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             <div className="hidden sm:block"><LanguageSelector /></div>
             <div className="sm:hidden"><LanguageSelector compact /></div>
             <ThemeToggle />
-            <Link href="/login" className={`hidden sm:inline-flex rounded-full px-2.5 py-1 text-xs md:text-sm font-bold transition-colors ${atTop ? "text-white/90 hover:text-cyan-300" : "text-slate-700 hover:text-indigo-600 dark:text-slate-200 dark:hover:text-cyan-400"}`}>
-              {t("nav_login")}
+            <Link href="/login" className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
+              Login
             </Link>
-            <Link href={ctaHref} className="btn-primary px-2.5 sm:px-4 py-1.5 sm:py-2 text-[10.5px] sm:text-xs md:text-sm font-extrabold shadow-md whitespace-nowrap">
-              {t("nav_signup")}
+            <Link href={ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
+              {launchOfferActive ? "Start Free" : `Start @ ₹${assessmentPrice}`}
             </Link>
           </div>
         </div>

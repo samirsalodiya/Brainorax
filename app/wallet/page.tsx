@@ -15,6 +15,7 @@ type Me = {
   referrals?: Referral[];
   payouts?: Payout[];
   canWithdraw?: boolean;
+  hasCompletedAssessment?: boolean;
 };
 
 export default function WalletPage() {
@@ -150,7 +151,7 @@ export default function WalletPage() {
               Brainorax Referral Wallet
             </h1>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Share Brainorax with your classmates and school friends. For every friend who unlocks their full 100-question assessment test (@ ₹39), you receive <strong className="text-indigo-600 dark:text-cyan-400">₹9 Real Cash</strong> added to your wallet. Once you reach 10 referrals (₹90), withdraw directly to your bank account via UPI!
+              Complete your assessment and view your result to unlock a referral code. When a friend joins with your code and successfully purchases the Career Guidebook, <strong className="text-indigo-600 dark:text-cyan-400">₹9</strong> is credited to your wallet. Test completion and Guidebook purchase status are shown separately in your dashboard. Withdraw at 10 paid book referrals (₹90) via UPI.
             </p>
 
             {/* Live Balance Preview Card */}
@@ -164,7 +165,7 @@ export default function WalletPage() {
                     ₹0.00
                   </p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Sign in to unlock your active wallet balance and personal 6-character referral code.
+                    Sign in to access your wallet. Complete the assessment and view your result to unlock a referral code.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 shrink-0">
@@ -172,7 +173,7 @@ export default function WalletPage() {
                     href="/signup?redirect=/wallet"
                     className="btn-primary px-6 py-3 text-xs sm:text-sm font-extrabold text-center shadow-lg shadow-indigo-500/25"
                   >
-                    ✨ Create Free Account & Get Referral Link
+                    ✨ Create Free Account & Start Assessment
                   </Link>
                   <Link
                     href="/login?redirect=/wallet"
@@ -231,17 +232,17 @@ export default function WalletPage() {
                   1. Share Your Link
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Sign up free to get your unique 6-character referral code and share directly via WhatsApp to your friends.
+                  Complete the assessment and view your result to unlock your referral code. Sharing a review is appreciated but optional.
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/70 dark:bg-slate-800/70 p-5 border border-slate-100 dark:border-slate-800">
                 <span className="text-2xl">💰</span>
                 <p className="mt-2 text-sm font-bold text-slate-900 dark:text-white font-heading">
-                  2. Friend Takes Test
+                  2. Friend Buys Guidebook
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  When your friend completes the ₹39 assessment test, ₹9 is instantly credited to your wallet balance.
+                  Your friend can take the test for free. The ₹9 reward is credited only after their Career Guidebook purchase payment is successfully verified.
                 </p>
               </div>
 
@@ -251,7 +252,7 @@ export default function WalletPage() {
                   3. Direct UPI Payout
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Once you reach 10 referrals (₹90), enter your UPI ID (PhonePe/GPay) and receive payout within 12 hours.
+                  Once 10 Guidebook purchases are paid and verified (₹90 total), enter your UPI ID (PhonePe/GPay) to request a payout.
                 </p>
               </div>
             </div>
@@ -317,7 +318,7 @@ export default function WalletPage() {
               Rs {u.walletBalance}
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Rs 9 earned per paid referral
+              Rs 9 earned per verified paid Guidebook purchase
             </p>
           </div>
 
@@ -329,7 +330,7 @@ export default function WalletPage() {
               {u.referralCount} / {u.pendingReferrals}
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {u.referralCount} successful paid referrals
+              {u.referralCount} verified paid Guidebook purchases
             </p>
           </div>
 
@@ -388,15 +389,21 @@ export default function WalletPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-800/50 text-indigo-600 dark:text-cyan-400 font-extrabold text-xs uppercase tracking-wider">
-                <th className="p-4">Referred User ID</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Reward Amount</th>
+                <th className="p-4">Referred Student</th>
+                <th className="p-4">Test + Result</th>
+                <th className="p-4">Guidebook</th>
+                <th className="p-4">Reward</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {(me.referrals || []).map((r) => (
                 <tr key={r.id} className="text-slate-800 dark:text-slate-200 font-semibold">
-                  <td className="p-4 font-mono text-xs text-slate-600 dark:text-slate-400">{r.referredUserId.slice(0, 8)}…</td>
+                  <td className="p-4">
+                    {r.referredUserName || "Student"}
+                    {r.referredUserPhoneLast4 ? <span className="ml-1 text-slate-400">· ••••{r.referredUserPhoneLast4}</span> : null}
+                  </td>
+                  <td className="p-4">{r.testCompleted ? "✓ Completed" : "Not completed"}</td>
+                  <td className="p-4">{r.bookPurchased ? "✓ Purchased" : "Not purchased"}</td>
                   <td className="p-4">
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
@@ -405,16 +412,15 @@ export default function WalletPage() {
                           : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
                       }`}
                     >
-                      {r.status}
+                      {r.status === "paid" ? "₹9 credited" : r.bookPurchased ? "Payment checking" : "₹9 after purchase"}
                     </span>
                   </td>
-                  <td className="p-4 font-black text-indigo-600 dark:text-cyan-400">Rs {r.amount}</td>
                 </tr>
               ))}
               {!me.referrals?.length ? (
                 <tr>
-                  <td colSpan={3} className="p-6 text-center text-xs font-bold text-slate-500 dark:text-slate-400">
-                    No referrals recorded yet. Complete your test & share your referral link!
+                  <td colSpan={4} className="p-6 text-center text-xs font-bold text-slate-500 dark:text-slate-400">
+                    {me.hasCompletedAssessment ? "No students have joined through your code yet. Share it to start tracking referrals." : "Complete your test and view the result to unlock your referral code."}
                   </td>
                 </tr>
               ) : null}

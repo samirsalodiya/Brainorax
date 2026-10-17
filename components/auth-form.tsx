@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
@@ -78,8 +79,25 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10 aptora-grid">
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-10 aptora-grid">
       <div className="w-full max-w-md pop-in glass rounded-[32px] p-8 shadow-2xl relative overflow-hidden">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:text-cyan-300"
+          >
+            <span aria-hidden="true">←</span> Back to home
+          </Link>
+          <Link
+            href="/"
+            aria-label="Close and return to homepage"
+            title="Close and return to homepage"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/70 text-lg font-bold text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900/70 dark:hover:bg-rose-950/40"
+          >
+            ×
+          </Link>
+        </div>
+
         <div className="flex items-center justify-between">
           <Logo />
           <ThemeToggle />

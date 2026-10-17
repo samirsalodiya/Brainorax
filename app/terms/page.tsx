@@ -88,14 +88,14 @@ export default function TermsPage() {
               4. Referral Program &amp; Anti-Fraud Policy
             </h2>
             <p>
-              Students who create an account receive a unique alphanumeric referral code. When a friend signs up using your code and completes a paid assessment:
+              After a student completes the assessment and receives their result, a unique alphanumeric referral code is generated. Leaving a review is appreciated but is not required. A referral reward is earned only when a referred student makes a successful, verified paid purchase of the Career Guidebook (including a paid combo that contains the Guidebook):
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Reward Rate:</strong> The referring student earns ₹9 per valid, paid referral.
+                <strong>Reward Rate:</strong> The referring student earns ₹9 after the referred student's Guidebook payment is captured and verified by Razorpay. Free-code redemptions and unpaid/failed transactions do not qualify.
               </li>
               <li>
-                <strong>Withdrawal Threshold:</strong> A minimum of 10 paid referrals and a ₹90 wallet balance is required to initiate an instant payout to your verified UPI ID.
+                <strong>Withdrawal Threshold:</strong> 10 verified paid Guidebook purchases (₹90 in referral rewards) are required to request a payout to your verified UPI ID.
               </li>
               <li>
                 <strong>Prohibited Fraud Activities:</strong> Self-referral, device cloning, simulated GPS/IP proxy manipulations, or fake phone numbers will trigger our automated Fraud Radar. Any fraudulent balance will be forfeited and the associated account suspended immediately.

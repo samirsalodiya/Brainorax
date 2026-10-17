@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { Logo } from "./logo";
+import { getAssessmentPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function SiteFooter() {
+  const launchOfferActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
   return (
-    <footer className="mt-auto border-t border-indigo-100 dark:border-indigo-900/40 bg-white/80 dark:bg-[#070b14]/90 backdrop-blur-xl text-slate-700 dark:text-slate-300 transition-colors">
+    <footer translate="no" className="notranslate mt-auto border-t border-indigo-100 dark:border-indigo-900/40 bg-white/80 dark:bg-[#070b14]/90 backdrop-blur-xl text-slate-700 dark:text-slate-300 transition-colors">
       <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand Info & Mission Statement (Span 2 cols) */}
@@ -61,7 +65,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/#pricing" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  Festive Special @ ₹39
+                  {launchOfferActive ? `Launch Offer · Test FREE · Guide ₹${guidePrice}` : `Test ₹${assessmentPrice} · Guide ₹${guidePrice}`}
                 </Link>
               </li>
               <li>

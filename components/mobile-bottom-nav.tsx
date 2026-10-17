@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getGuidePrice } from "@/lib/referral";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -60,7 +61,7 @@ export function MobileBottomNav() {
       id: "book",
       label: "Booklet",
       href: "/guide",
-      badge: "₹30",
+      badge: `₹${getGuidePrice()}`,
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"

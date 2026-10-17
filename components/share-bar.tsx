@@ -15,12 +15,12 @@ export function ShareBar({ code }: { code?: string }) {
           <span className="text-base">🔒</span> REFERRAL CODE LOCKED
         </div>
         <p className="mt-2 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          100-question assessment test poora karne ke baad aapka unique 8-character Referral Code (jaise: <span className="font-mono font-bold text-indigo-600 dark:text-cyan-400">SAWRE842</span>) automatic generate hoga.
+          100-question assessment complete karke result milne ke baad aapka referral code unlock hoga. Review dena optional hai; code ke liye zaroori nahi.
         </p>
         <div className="mt-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 flex items-center gap-2.5">
           <span className="text-base">🎁</span>
           <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
-            Referral code will generate automatically after test complete!
+            Complete the test and get your result to unlock your referral code.
           </p>
         </div>
         <Link
@@ -51,7 +51,7 @@ export function ShareBar({ code }: { code?: string }) {
       </div>
       <p className="mt-2 font-mono text-3xl md:text-4xl font-black tracking-[0.25em] gradient-text">{code}</p>
       <p className="mt-2 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        🎉 Referral code generated after test complete! Har paid referral = Rs 9 wallet credit. 10 referrals complete hone par withdraw active.
+        🎉 Test result ke baad code unlock hua. Friend ke successful paid Career Guidebook purchase ke baad hi ₹9 reward wallet mein aayega. Review dena optional hai.
       </p>
       <div className="mt-5 flex flex-wrap gap-2.5">
         <a href={wa} target="_blank" rel="noreferrer" className="btn-primary px-5 py-2.5 text-xs md:text-sm font-extrabold shadow-md">

@@ -125,6 +125,11 @@ export interface Referral {
   amount: number;
   createdAt: string;
   paidAt?: string;
+  referredUserName?: string;
+  referredUserPhoneLast4?: string;
+  testCompleted?: boolean;
+  bookPurchased?: boolean;
+  bookPurchasedAt?: string;
 }
 
 export interface Payment {

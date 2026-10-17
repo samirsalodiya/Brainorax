@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/session";
 import { withDb, iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
-import { generateReferralCode } from "@/lib/referral";
+import { generateReferralCode, getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 
     const idx = a.questionIds.indexOf(questionId);
 
-    if (idx >= 10 && !a.paymentId) {
+    if (idx >= 10 && !a.paymentId && !isLaunchOfferActive()) {
       const unusedPay = [...db.payments]
         .reverse()
         .find(
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         unusedPay.consumed = true;
         unusedPay.assessmentId = a.id;
       } else {
-        return { error: "Pay Rs 39 to unlock questions 11-100 & report", needPay: true, status: 402 };
+        return { error: `Pay Rs ${getAssessmentPrice()} to unlock questions 11-100 & report`, needPay: true, status: 402 };
       }
     }
 
