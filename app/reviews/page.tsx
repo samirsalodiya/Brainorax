@@ -99,6 +99,9 @@ export default function ReviewsPage() {
     }
     return true;
   });
+  const averageRating = reviews.length
+    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
+    : null;
 
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
@@ -109,7 +112,7 @@ export default function ReviewsPage() {
         {/* Hero Banner Section */}
         <section className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider bg-amber-400/10 text-amber-600 dark:text-amber-400 border border-amber-400/25">
-            <span>⭐</span> Verified Student & Parent Feedback
+            <span>⭐</span> Community Feedback
           </div>
 
           <h1 className="text-3xl font-black md:text-5xl font-heading tracking-tight text-slate-900 dark:text-white">
@@ -117,20 +120,20 @@ export default function ReviewsPage() {
           </h1>
 
           <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Read authentic feedback from Class 9–12 students, parents, and educators across India who discovered their optimal stream and career roadmap with Brainorax AI.
+            Reviews are submitted by users and displayed after moderation. They are not identity-verified endorsements.
           </p>
 
           {/* Social Proof & Rating Summary Strip */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs md:text-sm font-semibold">
             <div className="flex items-center gap-2 px-4 py-2 rounded-2xl glass bg-white/90 dark:bg-slate-900/90 shadow-sm border border-slate-200 dark:border-slate-800">
-              <span className="text-xl font-black text-amber-500 font-heading">4.9 / 5.0</span>
-              <div className="flex text-amber-400 text-sm">★★★★★</div>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">Average Rating</span>
+              <span className="text-xl font-black text-amber-500 font-heading">{averageRating ?? "—"}{averageRating ? " / 5" : ""}</span>
+              {averageRating && <div className="flex text-amber-400 text-sm">★★★★★</div>}
+              <span className="text-slate-500 dark:text-slate-400 font-normal">{reviews.length} published {reviews.length === 1 ? "review" : "reviews"}</span>
             </div>
 
             <div className="flex items-center gap-2 px-4 py-2 rounded-2xl glass bg-white/90 dark:bg-slate-900/90 shadow-sm border border-slate-200 dark:border-slate-800">
-              <span className="text-xl font-black text-indigo-600 dark:text-cyan-400 font-heading">100%</span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">Moderated & Verified</span>
+              <span className="text-xl font-black text-indigo-600 dark:text-cyan-400 font-heading">✦</span>
+              <span className="text-slate-500 dark:text-slate-400 font-normal">Reviewed before publication</span>
             </div>
 
             <button
@@ -181,7 +184,7 @@ export default function ReviewsPage() {
           {loading ? (
             <div className="p-16 text-center">
               <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
-              <p className="mt-3 text-sm font-semibold text-slate-500">Loading verified student reviews…</p>
+              <p className="mt-3 text-sm font-semibold text-slate-500">Loading published reviews…</p>
             </div>
           ) : filteredReviews.length === 0 ? (
             <div className="p-12 text-center glass rounded-3xl border border-slate-200 dark:border-slate-800">
@@ -243,7 +246,7 @@ export default function ReviewsPage() {
                       <span>🕒</span> {formatDateTime(r.createdAt)}
                     </span>
                     <span className="text-emerald-500 font-semibold flex items-center gap-1">
-                      <span>✓</span> Verified Student
+                      <span>✓</span> Published after moderation
                     </span>
                   </div>
                 </div>

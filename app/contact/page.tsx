@@ -40,10 +40,10 @@ export default function ContactPage() {
                   <div>
                     <p className="font-bold text-slate-900 dark:text-white">Email Support</p>
                     <a
-                      href="mailto:support@brainorax.in"
+                      href="mailto:support@brainorax.com"
                       className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline"
                     >
-                      support@brainorax.in
+                      support@brainorax.com
                     </a>
                     <p className="text-[11px] text-slate-400 mt-0.5">Average response time: 2–4 hours</p>
                   </div>
@@ -120,8 +120,8 @@ export default function ContactPage() {
               <p className="text-[11px] text-slate-500">
                 For complaints under Consumer Protection (E-Commerce) Rules, 2020. Response within 30 days.
               </p>
-              <a href="mailto:support@brainorax.in" className="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline block">
-                support@brainorax.in
+              <a href="mailto:support@brainorax.com" className="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline block">
+                support@brainorax.com
               </a>
             </div>
           </div>

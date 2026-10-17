@@ -23,8 +23,10 @@ export function syncGoogleTranslate(targetCode: string, force = false) {
     window.clearInterval(pendingTranslationInterval);
     pendingTranslationInterval = null;
   }
-  // Hinglish uses the English page copy and the assessment's Romanized strings.
-  const target = targetCode === "hinglish" ? "en" : targetCode;
+  // Hinglish was previously mapped to English, leaving English-only UI blocks untranslated.
+  // Use Google's Hindi translation for the rest of the page; assessment prompts keep their
+  // authored Romanized Hinglish copy through their own language-aware rendering.
+  const target = targetCode === "hinglish" ? "hi" : targetCode;
   const cookieVal = `/en/${target}`;
 
   try {
@@ -61,6 +63,10 @@ export function syncGoogleTranslate(targetCode: string, force = false) {
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<LanguageCode>("en");
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "hinglish" ? "hi" : lang;
+  }, [lang]);
 
   useEffect(() => {
     try {

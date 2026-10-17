@@ -108,26 +108,35 @@ export function CategoryCarouselSection() {
         <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/75 via-slate-950/40 to-slate-950/5" />
         <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/30 via-transparent to-transparent" />
 
-        <div className="absolute inset-0 z-[2] flex items-center px-8 sm:px-14 md:px-20 lg:px-[9vw]">
-          <div className="max-w-[min(620px,76vw)] pb-5 text-white">
-            <p className="mb-4 text-[14.4px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[16.8px]">
-              {SLIDES[current].label}
-            </p>
-            <h1
-              key={SLIDES[current].label}
-              className="animate-category-copy max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
-              style={{ fontSize: "clamp(26px, 3vw, 42px)" }}
-            >
-              {SLIDES[current].punchline}
-            </h1>
-            <Link
-              href={SLIDES[current].href}
-              className="mt-3.5 inline-flex min-h-5 min-w-20 items-center justify-center rounded-full bg-amber-100 px-2.5 py-1 text-[10.5px] font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xs"
-            >
-              {SLIDES[current].cta}
-            </Link>
+        {SLIDES.map((slide, index) => (
+          <div
+            key={`${slide.label}-copy`}
+            className={`absolute inset-0 z-[2] flex items-center px-8 transition-opacity duration-700 ease-in-out sm:px-14 md:px-20 lg:px-[9vw] ${
+              current === index ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
+            translate="yes"
+            aria-hidden={current !== index}
+          >
+            <div className="max-w-[min(620px,76vw)] pb-5 text-white">
+              <p className="mb-4 text-[14.4px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[16.8px]">
+                {slide.label}
+              </p>
+              <h1
+                className="animate-category-copy max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
+                style={{ fontSize: "clamp(26px, 3vw, 42px)" }}
+              >
+                {slide.punchline}
+              </h1>
+              <Link
+                href={slide.href}
+                tabIndex={current === index ? 0 : -1}
+                className="mt-3.5 inline-flex min-h-5 min-w-20 items-center justify-center rounded-full bg-amber-100 px-2.5 py-1 text-[10.5px] font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xs"
+              >
+                {slide.cta}
+              </Link>
+            </div>
           </div>
-        </div>
+        ))}
       </div>
     </section>
   );

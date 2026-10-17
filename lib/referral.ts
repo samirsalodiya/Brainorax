@@ -49,7 +49,7 @@ export const ASSESSMENT_PRICE = 99;
 export const ASSESSMENT_REGULAR_PRICE = 99;
 export const RETEST_PRICE = 99;
 export const COMBO_PRICE = 99;
-export const COMBO_REGULAR_PRICE = 249;
+export const COMBO_REGULAR_PRICE = 248;
 
 export function getAssessmentPrice(now = new Date()): number {
   return isLaunchOfferActive(now) ? 0 : ASSESSMENT_REGULAR_PRICE;
@@ -62,10 +62,10 @@ export function getComboPrice(now = new Date()): number {
 /*
  * Career Guidebook pricing:
  * ₹99 until 20 November 2026.
- * ₹150 from 21 November 2026.
+ * ₹149 from 21 November 2026.
  */
 export const GUIDE_OFFER_PRICE = 99;
-export const GUIDE_REGULAR_PRICE = 150;
+export const GUIDE_REGULAR_PRICE = 149;
 
 export function getGuidePrice(now = new Date()): number {
   return isLaunchOfferActive(now) ? GUIDE_OFFER_PRICE : GUIDE_REGULAR_PRICE;

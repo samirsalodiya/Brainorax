@@ -19,10 +19,10 @@ export default function Home() {
   const comboPrice = getComboPrice();
 
   const steps = [
-    { n: "01", tKey: "step_1_title", dKey: "step_1_desc" },
-    { n: "02", tKey: "step_2_title", dKey: "step_2_desc" },
-    { n: "03", tKey: "step_3_title", dKey: "step_3_desc" },
-    { n: "04", tKey: "step_4_title", dKey: "step_4_desc" },
+    { n: "01", tKey: "step_1_title", dKey: "step_1_desc", dynamic: "signup" },
+    { n: "02", tKey: "step_2_title", dKey: "step_2_desc", dynamic: "questions" },
+    { n: "03", tKey: "step_3_title", dKey: "step_3_desc", dynamic: "assessment" },
+    { n: "04", tKey: "step_4_title", dKey: "step_4_desc", dynamic: "guide" },
   ];
 
   const features = [
@@ -30,12 +30,6 @@ export default function Home() {
     { tKey: "dept_2_title", dKey: "dept_2_desc" },
     { tKey: "dept_3_title", dKey: "dept_3_desc" },
     { tKey: "dept_4_title", dKey: "dept_4_desc" },
-  ];
-
-  const quotes = [
-    { nKey: "quote_1_author", qKey: "quote_1_text" },
-    { nKey: "quote_2_author", qKey: "quote_2_text" },
-    { nKey: "quote_3_author", qKey: "quote_3_text" },
   ];
 
   return (
@@ -115,11 +109,27 @@ export default function Home() {
               </p>
 
               <p className="mt-2 font-heading text-lg font-bold text-slate-900 dark:text-white">
-                {t(step.tKey)}
+                {step.dynamic === "signup"
+                  ? "Student Signup · Parent/Guardian Support"
+                  : step.dynamic === "questions"
+                    ? launchOfferActive ? "Solve all 100 questions free" : "Try 10 questions free"
+                    : step.dynamic === "assessment"
+                  ? launchOfferActive ? "Complete the 100-question assessment free" : `Complete the 100-question assessment · ₹${assessmentPrice}`
+                  : step.dynamic === "guide" ? `Explore the Career Guidebook · ₹${guidePrice}` : t(step.tKey)}
               </p>
 
               <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {t(step.dKey)}
+                {step.dynamic === "signup"
+                  ? "Enter the student's name, Class 9–12, school, city and WhatsApp number. A parent or guardian can help with signup."
+                  : step.dynamic === "questions"
+                    ? launchOfferActive
+                      ? "Complete the full assessment and get your result at no charge until 20 November 2026."
+                      : `Start with 10 free questions; the complete 100-question assessment and result cost ₹${assessmentPrice}.`
+                    : step.dynamic === "assessment"
+                      ? launchOfferActive
+                        ? "Answer all 100 questions and receive your result report free until 20 November 2026."
+                        : `Answer all 100 questions and view your result report for ₹${assessmentPrice}.`
+                      : step.dynamic === "guide" ? "Get the Guidebook separately, or combine it with the assessment for ₹" + comboPrice + "." : t(step.dKey)}
               </p>
             </div>
           ))}
@@ -139,11 +149,13 @@ export default function Home() {
               className="glass rounded-3xl p-6 transition-all hover:border-indigo-400/30"
             >
               <p className="font-heading text-lg font-bold text-indigo-600 dark:text-cyan-400">
-                {t(feature.tKey)}
+                {index === 3 ? `Career Guidebook · ₹${guidePrice}` : t(feature.tKey)}
               </p>
 
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {t(feature.dKey)}
+                {index === 2
+                  ? "Assessment results summarize your answers and are intended for exploration, not as a validated psychological diagnosis."
+                  : index === 3 ? "Explore study and career information in the Guidebook. It is available separately or with the assessment." : t(feature.dKey)}
               </p>
             </div>
           ))}
@@ -262,10 +274,10 @@ export default function Home() {
                   ₹{guidePrice}
                 </h3>
 
-                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹150</span>}
+                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹149</span>}
 
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                  {launchOfferActive ? "Save ₹51" : "Guidebook"}
+                  {launchOfferActive ? "Save ₹50" : "Guidebook"}
                 </span>
               </div>
 
@@ -377,30 +389,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-            {/* Feedback and testimonials */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
-          {t("feedback_title")}
-        </h2>
-
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {quotes.map((quote, index) => (
-            <blockquote
-              key={index}
-              className="glass flex flex-col justify-between rounded-3xl p-6"
-            >
-              <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                “{t(quote.qKey)}”
-              </p>
-
-              <footer className="mt-4 font-heading text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
-                {t(quote.nKey)}
-              </footer>
-            </blockquote>
-          ))}
-        </div>
-      </section>
-
       <FaqSection />
 
       <SiteFooter />

@@ -13,29 +13,6 @@ import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
 import type { Assessment, User } from "@/lib/types";
 
-// Mobile-safe PDF download using blob (works on iOS/Android)
-async function downloadPdf(url: string, filename: string) {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    if (isMobile) {
-      window.open(blobUrl, "_blank");
-    } else {
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
-
 function ReportInner() {
   const router = useRouter();
   const { lang } = useLanguage();
@@ -61,13 +38,55 @@ function ReportInner() {
   const handlePdfDownload = useCallback(async () => {
     if (!user) return;
     setPdfLoading(true);
-    const pdfLang = lang !== "en" ? lang : "en";
     const safeName = user.name.replace(/\s+/g, "_");
-    await downloadPdf(
-      `/api/pdf?kind=result&lang=${pdfLang}`,
-      `BrainOrax_Result_${safeName}.pdf`
-    );
-    setPdfLoading(false);
+    const filename = `BrainOrax_Result_${safeName}_${lang}.pdf`;
+
+    try {
+      // Capture the translated report that the student is currently viewing.
+      // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
+      await new Promise((resolve) => window.setTimeout(resolve, lang === "en" ? 0 : 1200));
+      const report = document.querySelector<HTMLElement>("[data-report-pdf]");
+      if (!report) throw new Error("Report content is unavailable");
+
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import("html2canvas-pro"),
+        import("jspdf"),
+      ]);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const canvas = await html2canvas(report, {
+        scale: isMobile ? 1.3 : 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        windowWidth: Math.max(900, report.scrollWidth),
+      });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const imageH = (canvas.height * pageW) / canvas.width;
+      const image = canvas.toDataURL("image/jpeg", 0.88);
+
+      for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
+        if (page > 0) pdf.addPage();
+        pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+      }
+
+      canvas.width = canvas.height = 0;
+      const blobUrl = URL.createObjectURL(pdf.output("blob"));
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+    } catch (error) {
+      console.error("Translated report PDF generation failed:", error);
+      // Print preview uses the same translated report DOM as the visible page.
+      window.print();
+    } finally {
+      setPdfLoading(false);
+    }
   }, [user, lang]);
 
   // Show guide screen when test not completed yet
@@ -92,8 +111,8 @@ function ReportInner() {
           <div className="space-y-3">
             {[
               { n: 1, icon: "✅", color: "from-emerald-500 to-teal-400", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20", time: "Done!", title: "Account Created", desc: "You are already logged in. Great start!" },
-              { n: 2, icon: "⚡", color: "from-indigo-600 to-cyan-500", badge: "bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border-indigo-500/20", time: "~20 min", title: "Complete the 100-Question Test", desc: "Answer our psychometric questions so our AI can analyze your unique brain profile." },
-              { n: 3, icon: "📥", color: "from-purple-600 to-pink-500", badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20", time: "Instant", title: "Download Your Career Report", desc: "Get your 15-page personalized career roadmap PDF immediately after the test." },
+              { n: 2, icon: "⚡", color: "from-indigo-600 to-cyan-500", badge: "bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border-indigo-500/20", time: "100 questions", title: "Complete the Assessment", desc: "Answer questions about your interests and preferences. Results are exploratory guidance, not a psychological diagnosis." },
+              { n: 3, icon: "📥", color: "from-purple-600 to-pink-500", badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20", time: "After completion", title: "View Your Result", desc: "Review your personalized result in your account and download the available result PDF." },
             ].map((s) => (
               <div key={s.n} className="flex items-start gap-3.5 rounded-2xl p-4 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${s.color} text-white flex items-center justify-center font-black text-base shrink-0 shadow-md`}>
@@ -172,20 +191,20 @@ function ReportInner() {
         </div>
       </div>
 
-      <article className="space-y-8 rounded-[36px] glass bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl p-6 md:p-10 shadow-2xl dark:border-slate-800 print:shadow-none print:bg-white print:text-black">
+      <article data-report-pdf className="space-y-8 rounded-[36px] glass bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl p-6 md:p-10 shadow-2xl dark:border-slate-800 print:shadow-none print:bg-white print:text-black">
         
         {/* Personalized Greeting Header */}
         <div className="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 p-6 text-white shadow-xl">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-mono font-bold uppercase tracking-wider mb-2">
-                BrainOrax Psychometric Assessment Verified ✓
+                Brainorax Assessment Result
               </span>
               <h2 className="text-2xl md:text-3xl font-black font-heading tracking-tight">
                 Namaste, {user.name}! 🙏
               </h2>
               <p className="mt-1 text-xs md:text-sm text-indigo-100 max-w-2xl leading-relaxed">
-                Here is your personalized Mindset, Aptitude & Career Discovery Snapshot based on your 100-question assessment response.
+                Here is your personalized career discovery snapshot based on your responses. Use it as one input alongside conversations with parents, teachers, and counselors.
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3 text-center shrink-0">
@@ -236,7 +255,7 @@ function ReportInner() {
             <span>💡 Score Meaning & Self-Discovery Note</span>
           </div>
           <p className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            Psychometric scores (e.g. Mindset 33/100 or Aptitude 30/100) are <strong>not marks or capacity limits</strong>. They represent your current response pattern, interest alignment, and learning habits. A lower score simply indicates an area where you have had less exposure or practice—it does not mean you lack intelligence or capability.
+            Scores (e.g. Mindset 33/100 or Aptitude 30/100) are <strong>not marks or capacity limits</strong>. They summarize responses in this assessment and are exploratory guidance, not a validated psychological measure or diagnosis. A lower score does not mean you lack intelligence or capability.
           </p>
           <div className="grid gap-2 sm:grid-cols-3 pt-1 text-xs">
             <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
@@ -245,7 +264,7 @@ function ReportInner() {
             </div>
             <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
               <strong className="block text-indigo-600 dark:text-indigo-400 mb-0.5">Limitation</strong>
-              Psychometric tests capture interest, not final exam or career success guarantee.
+              This assessment does not predict exam results or guarantee career success.
             </div>
             <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
               <strong className="block text-indigo-600 dark:text-indigo-400 mb-0.5">Actionable Step</strong>
@@ -262,7 +281,7 @@ function ReportInner() {
               🎯 Top 3 Personalized Category Recommendation
             </div>
             <h3 className="text-xl md:text-2xl font-black font-heading leading-tight text-white">
-              Aapke Psychometric Test ke basis par aapko in Top 3 Categories mein aage badhna chahiye!
+              Explore these three categories from your assessment results
             </h3>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed max-w-3xl">
               Kya aap jaan na chahte hain ki in 3 Categories ke liye Class 11-12 mein kon-kon se main subjects lene honge? College/Graduation ke 1st Year, 2nd Year aur 3rd Year mein kya-kya sikhaya jaata hai? Kaun-kaun se top colleges aur high-paying jobs milenge?
@@ -366,12 +385,12 @@ function ReportInner() {
           This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. The full subject-to-job guide is available separately for ₹{guidePrice}{launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}. University recommendations will be added when partner institutes join.
         </div>
 
-        {/* Official Report Verification Footer */}
+        {/* Report Footer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3.5 text-white shadow-md">
           <span className="text-xs font-black uppercase tracking-widest font-heading">
-            Official Talent & Career Report · BrainOrax
+            Career Guidance Report · Brainorax
           </span>
-          <span className="text-xs font-semibold">brainorax.com · Verified Guidance Record</span>
+          <span className="text-xs font-semibold">brainorax.com · Generated from your responses</span>
         </div>
       </article>
 

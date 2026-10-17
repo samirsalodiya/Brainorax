@@ -31,7 +31,7 @@ export function SiteFooter() {
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                <span>🛡️</span> NEP 2020 Aligned
+                <span>🛡️</span> Student Career Guidance
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/60">
                 <span>⚡</span> 10 Indian Languages
@@ -123,7 +123,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  Privacy Policy (DPDP 2023)
+                  Privacy Policy
                 </Link>
               </li>
               <li>
@@ -139,10 +139,10 @@ export function SiteFooter() {
               <li className="pt-2 text-[11px] text-slate-500 space-y-1">
                 <p>
                   <a
-                    href="mailto:support@brainorax.in"
+                    href="mailto:support@brainorax.com"
                     className="hover:underline text-indigo-600 dark:text-cyan-400 font-semibold"
                   >
-                    ✉️ support@brainorax.in
+                    ✉️ support@brainorax.com
                   </a>
                 </p>
               </li>
@@ -166,7 +166,7 @@ export function SiteFooter() {
             </p>
           </div>
           <p className="text-[11px] text-center md:text-right max-w-xl text-slate-400">
-            *Statutory Notice: All psychometric assessments are scientific guidance recommendations to support decision-making, not an irreversible academic or career verdict.
+            *Brainorax results are exploratory guidance, not a psychological diagnosis or a final academic or career decision.
           </p>
         </div>
       </div>

@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export default function AboutPage() {
+  const assessmentPrice = getAssessmentPrice();
+  const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -19,7 +22,7 @@ export default function AboutPage() {
             Democratizing Career Guidance for Every Student in India
           </h1>
           <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Brainorax AI was built to replace blind guesswork and peer pressure with scientific self-discovery, helping high school students pick the right stream and career with confidence.
+            Brainorax offers Class 9–10 stream guidance and Class 11–12 career guidance to help students explore possible next steps.
           </p>
         </section>
 
@@ -30,13 +33,13 @@ export default function AboutPage() {
               🏢 Legal Entity
             </span>
             <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              ✅ Govt. Registered MSME
+              Udyam details listed below
             </span>
           </div>
           <h2 className="text-xl md:text-2xl font-black font-heading text-slate-900 dark:text-white mb-4">
             About Our Business Entity
           </h2>
-          <div className="grid gap-4 md:grid-cols-2 text-sm text-slate-700 dark:text-slate-300">
+          <div className="grid gap-4 md:grid-cols-1 text-sm text-slate-700 dark:text-slate-300">
             <div className="space-y-2.5">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Parent Company</p>
@@ -50,60 +53,12 @@ export default function AboutPage() {
                 <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Enterprise Type</p>
                 <p className="font-semibold">Micro Enterprise · MSME Act, 2006</p>
               </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Nature of Business</p>
-                <p className="font-semibold">Digital Education Technology (EdTech) · Software & Psychometric Services</p>
-              </div>
-            </div>
-            <div className="space-y-2.5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Registered Office Address</p>
-                <p className="font-semibold leading-relaxed">
-                  Block 27, Nandanvan Society, Joshipara,<br />
-                  Junagadh, Gujarat — 362001, India
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Contact</p>
-                <p className="font-semibold">
-                  📱 <a href="tel:+919106848437" className="text-indigo-600 dark:text-cyan-400 hover:underline">+91 91068 48437</a>
-                </p>
-                <p className="font-semibold">
-                  ✉️ <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 hover:underline">support@brainorax.in</a>
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Brainorax — Our Flagship Product</p>
-                <p className="font-semibold">AI-Powered Career Assessment Platform for Class 9–12 Students</p>
-              </div>
             </div>
           </div>
           <div className="mt-5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
             🏅 Zodark Digital is registered under the Ministry of Micro, Small and Medium Enterprises (MSME), Government of India. Udyam Registration Certificate No. UDYAM-GJ-11-0061559. Date of Registration: 24 July 2026.
           </div>
         </section>
-
-        {/* 3 Impact Numbers Strip */}
-        <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            ["1,200+", "Students Guided", "Across 28 Indian States"],
-            ["₹39", "Ultra-Affordable", "Festive AI Special (Was ₹139)"],
-            ["10", "Indian Languages", "English, Hindi, Hinglish & 7 More"],
-            ["4.9 / 5.0", "Verified Rating", "From Students & Parents"],
-          ].map(([val, label, sub], i) => (
-            <div key={i} className="glass rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800/80 text-center shadow-sm">
-              <p className="text-3xl md:text-4xl font-black text-indigo-600 dark:text-cyan-400 font-heading">
-                {val}
-              </p>
-              <p className="mt-1 font-bold text-sm text-slate-800 dark:text-slate-200">
-                {label}
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                {sub}
-              </p>
-            </div>
-          ))}
-        </div>
 
         {/* The Problem & The Solution Grid */}
         <div className="mt-12 grid gap-8 md:grid-cols-2">
@@ -119,7 +74,7 @@ export default function AboutPage() {
               Every year, millions of Indian students finish Class 10 and face the daunting choice between Science (PCM/PCB), Commerce, Arts, or Technical Diplomas. Most make this choice based on parental anxiety, neighbor comparisons, or coaching marketing hype.
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Traditional psychometric counseling in metro cities costs ₹3,000 to ₹10,000 per consultation—shutting out 95% of middle-class, Tier-2, and Tier-3 families.
+              Students and families can use Brainorax to explore stream and career options online.
             </p>
           </div>
 
@@ -129,13 +84,13 @@ export default function AboutPage() {
               The Brainorax Solution
             </span>
             <h3 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white font-heading">
-              AI-Powered Scientific Discovery
+              How Brainorax Helps
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Brainorax packages proven psychological frameworks—the <strong>Holland RIASEC Occupational Interest Model</strong> and <strong>Howard Gardner Multiple Intelligences</strong>—into an accessible, 100-question digital test.
+              Brainorax provides a 100-question digital assessment for students in Classes 9–12. Its results are intended as exploratory guidance and should be considered alongside advice from parents, teachers, and counselors.
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              For just ₹39, students get 10 free trial questions, an instant objective score breakdown, top 3 career pathways, and a customized 30-day, 90-day, and 365-day action roadmap.
+              The first 10 questions are available as a free trial. {offerActive ? "The full assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`}
             </p>
           </div>
         </div>
@@ -183,9 +138,7 @@ export default function AboutPage() {
           </p>
           <div className="grid gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
             <p>👤 <span className="text-slate-900 dark:text-white font-extrabold">Samir Salodiya</span></p>
-            <p>🏢 <span className="text-slate-500 font-normal">Zodark Digital, Block 27, Nandanvan Society, Joshipara, Junagadh, Gujarat — 362001</span></p>
-            <p>📱 <a href="tel:+919106848437" className="text-indigo-600 dark:text-cyan-400 hover:underline">+91 91068 48437</a></p>
-            <p>✉️ <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 hover:underline">support@brainorax.in</a></p>
+            <p>✉️ <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 hover:underline">support@brainorax.com</a></p>
             <p className="text-xs text-slate-400 font-normal mt-1">Grievances will be addressed within 30 days of receipt as per applicable Indian law.</p>
           </div>
         </section>
@@ -196,7 +149,7 @@ export default function AboutPage() {
             Ready to Discover Your Ideal Future?
           </h2>
           <p className="text-indigo-100 text-sm md:text-base max-w-xl mx-auto">
-            Try 10 questions for free today. Unlock your full 100-question analytical report for just ₹39.
+            Try the first 10 questions for free. {offerActive ? "The full assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`}
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup" className="btn-primary px-8 py-3.5 text-sm md:text-base font-extrabold bg-white text-indigo-700 shadow-xl hover:bg-slate-50">

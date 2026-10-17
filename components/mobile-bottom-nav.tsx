@@ -84,7 +84,7 @@ export function MobileBottomNav() {
       id: "reviews",
       label: "Reviews",
       href: "/reviews",
-      badge: "4.9★",
+      badge: "Reviews",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"

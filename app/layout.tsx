@@ -22,10 +22,7 @@ const outfit = Outfit({
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
-  ],
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -36,7 +33,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Brainorax — Class 9-12 Stream & Career Discovery",
   description:
-    "Launch offer through 20 November 2026: complete career assessment free and Career Guidebook ₹99. From 21 November 2026, assessment ₹99 and Career Guidebook ₹150 (₹249 together). Guidance only — not a final decision.",
+    "Launch offer through 20 November 2026: complete career assessment and result free; Career Guidebook ₹99. From 21 November 2026, assessment ₹99 and Career Guidebook ₹149 (₹248 together). Guidance only — not a final decision.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -91,8 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `
               try {
                 var s = localStorage.getItem('aptora_theme');
-                var p = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (s === 'dark' || (!s && p)) {
+                if (s === 'dark') {
                   document.documentElement.classList.add('dark');
                   document.documentElement.setAttribute('data-theme', 'dark');
                 } else {
@@ -104,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
+      <body translate="yes" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
         <ThemeProvider>
           <LanguageProvider>
             <GoogleTranslate />

@@ -12,8 +12,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("aptora_theme") as Mode | null;
-      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const initial: Mode = saved === "dark" || saved === "light" ? saved : (systemDark ? "dark" : "light");
+      const initial: Mode = saved === "dark" || saved === "light" ? saved : "light";
 
       setMode(initial);
       applyTheme(initial);

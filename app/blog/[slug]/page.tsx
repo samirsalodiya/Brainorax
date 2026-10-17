@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
+import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
@@ -15,6 +16,8 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const assessmentPrice = getAssessmentPrice();
+  const offerActive = isLaunchOfferActive();
   const { slug } = await params;
   const post = BLOG_POSTS.find((p) => p.slug === slug);
 
@@ -148,13 +151,13 @@ export default async function BlogPostPage({
         {/* In-Article Call to Action Card */}
         <div className="rounded-3xl bg-gradient-to-r from-indigo-700 via-purple-700 to-cyan-600 p-8 text-white text-center shadow-xl space-y-4">
           <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 inline-block">
-            Scientific Stream Selection
+            Student Stream Guidance
           </span>
           <h3 className="text-xl md:text-2xl font-black font-heading">
-            Don&apos;t Guess Your Future Stream — Test It Scientifically
+            Explore Your Possible Next Steps
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-lg mx-auto">
-            Take our comprehensive 100-Question RIASEC & Gardner Assessment. Get instant career match probability, subject roadmap, and graduation job profiles for just ₹39.
+            Try the first 10 questions free. {offerActive ? "The full 100-question assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -167,7 +170,7 @@ export default async function BlogPostPage({
               href="/#pricing"
               className="rounded-full bg-indigo-900/40 border border-white/20 px-6 py-3 text-xs md:text-sm font-bold text-white hover:bg-indigo-900/60 transition-all"
             >
-              View Festive Offers (₹39 / ₹69)
+              View Current Pricing
             </Link>
           </div>
         </div>

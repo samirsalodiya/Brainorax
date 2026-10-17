@@ -134,7 +134,7 @@ function PayInner() {
             if (kind === "retest") router.push("/assessment?new=1");
             else router.push(result.redirect || "/assessment");
           } catch {
-            setError("Payment was received but verification failed. Please contact support@brainorax.in");
+            setError("Payment was received but verification failed. Please contact support@brainorax.com");
             setLoading(false);
           }
         },

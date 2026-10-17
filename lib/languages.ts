@@ -49,7 +49,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "Discover Your Strengths with AI.",
     hero_h1_part2: "Choose Your Future.",
     hero_desc:
-      "Take the complete career assessment free through 20 November 2026. The Career Guidebook is ₹99 during the launch offer; from 21 November, the assessment is ₹99 and the Guidebook is ₹150 (₹249 total).",
+      "Take the complete career assessment free through 20 November 2026. The Career Guidebook is ₹99 during the launch offer; from 21 November, the assessment is ₹99 and the Guidebook is ₹149 (₹248 total).",
     hero_guidance: "Guidance recommendations only.",
     hero_start_btn: "Start Free Test",
     hero_login_btn: "Already Registered? Login",
@@ -161,7 +161,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI से पहचानें अपनी क्षमता।",
     hero_h1_part2: "चुनें अपना सुनहरा भविष्य।",
     hero_desc:
-      "20 नवंबर 2026 तक पूरा करियर असेसमेंट मुफ़्त है। लॉन्च ऑफर में Career Guidebook ₹99 की है; 21 नवंबर से टेस्ट ₹99 और Guidebook ₹150 (कुल ₹249) की होगी।",
+      "20 नवंबर 2026 तक पूरा करियर असेसमेंट मुफ़्त है। लॉन्च ऑफर में Career Guidebook ₹99 की है; 21 नवंबर से टेस्ट ₹99 और Guidebook ₹149 (कुल ₹248) की होगी।",
     hero_guidance: "केवल मार्गदर्शन सिफारिशें।",
     hero_start_btn: "मुफ़्त टेस्ट शुरू करें",
     hero_login_btn: "पहले से अकाउंट है? लॉगिन",
@@ -273,7 +273,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI Se Apni Strengths Jaano.",
     hero_h1_part2: "Choose Your Future.",
     hero_desc:
-      "Complete career assessment 20 November 2026 tak free hai. Launch offer mein Career Guidebook ₹99 ki hai; 21 November se test ₹99 aur Guidebook ₹150 (total ₹249) ki hogi.",
+      "Complete career assessment 20 November 2026 tak free hai. Launch offer mein Career Guidebook ₹99 ki hai; 21 November se test ₹99 aur Guidebook ₹149 (total ₹248) ki hogi.",
     hero_guidance: "Guidance recommendations only.",
     hero_start_btn: "Start Free Test",
     hero_login_btn: "Already registered? Login",
@@ -385,7 +385,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI सह ओळखा तुमची क्षमता.",
     hero_h1_part2: "निवडा तुमचे भविष्य.",
     hero_desc:
-      "20 नोव्हेंबर 2026 पर्यंत संपूर्ण करिअर असेसमेंट मोफत आहे. लॉन्च ऑफरमध्ये Career Guidebook ₹99; 21 नोव्हेंबरपासून टेस्ट ₹99 आणि Guidebook ₹150 (एकूण ₹249) असेल.",
+      "20 नोव्हेंबर 2026 पर्यंत संपूर्ण करिअर असेसमेंट मोफत आहे. लॉन्च ऑफरमध्ये Career Guidebook ₹99; 21 नोव्हेंबरपासून टेस्ट ₹99 आणि Guidebook ₹149 (एकूण ₹248) असेल.",
     hero_guidance: "केवळ मार्गदर्शनासाठी शिफारसी.",
     hero_start_btn: "मोफत चाचणी सुरू करा",
     hero_login_btn: "आधीच नोंदणी केली आहे? लॉगिन",
@@ -496,7 +496,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI વડે શોધો તમારી ક્ષમતા.",
     hero_h1_part2: "પસંદ કરો તમારું ભવિષ્ય.",
     hero_desc:
-      "20 નવેમ્બર 2026 સુધી સંપૂર્ણ કારકિર્દી મૂલ્યાંકન મફત છે. લોન્ચ ઓફરમાં Career Guidebook ₹99 છે; 21 નવેમ્બરથી ટેસ્ટ ₹99 અને Guidebook ₹150 (કુલ ₹249) થશે.",
+      "20 નવેમ્બર 2026 સુધી સંપૂર્ણ કારકિર્દી મૂલ્યાંકન મફત છે. લોન્ચ ઓફરમાં Career Guidebook ₹99 છે; 21 નવેમ્બરથી ટેસ્ટ ₹99 અને Guidebook ₹149 (કુલ ₹248) થશે.",
     hero_guidance: "માત્ર માર્ગદર્શન ભલામણો.",
     hero_start_btn: "મફત ટેસ્ટ શરૂ કરો",
     hero_login_btn: "પહેલેથી ખાતું છે? લૉગિન",
@@ -607,7 +607,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI দিয়ে আবিষ্কার করুন প্রতিভা।",
     hero_h1_part2: "বেছে নিন আপনার ভবিষ্যৎ।",
     hero_desc:
-      "20 নভেম্বর 2026 পর্যন্ত সম্পূর্ণ ক্যারিয়ার অ্যাসেসমেন্ট বিনামূল্যে। লঞ্চ অফারে Career Guidebook ₹99; 21 নভেম্বর থেকে টেস্ট ₹99 এবং Guidebook ₹150 (মোট ₹249)।",
+      "20 নভেম্বর 2026 পর্যন্ত সম্পূর্ণ ক্যারিয়ার অ্যাসেসমেন্ট বিনামূল্যে। লঞ্চ অফারে Career Guidebook ₹99; 21 নভেম্বর থেকে টেস্ট ₹99 এবং Guidebook ₹149 (মোট ₹248)।",
     hero_guidance: "কেবলমাত্র নির্দেশিকা সুপারিশ।",
     hero_start_btn: "বিনামূল্যে টেস্ট শুরু করুন",
     hero_login_btn: "ইতিমধ্যে নিবন্ধিত? লগইন",
@@ -718,7 +718,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI மூலம் திறமையை கண்டறியுங்கள்.",
     hero_h1_part2: "எதிர்காலத்தை தேர்ந்தெடுங்கள்.",
     hero_desc:
-      "20 நவம்பர் 2026 வரை முழு தொழில் மதிப்பீடு இலவசம். அறிமுகச் சலுகையில் Career Guidebook ₹99; நவம்பர் 21 முதல் தேர்வு ₹99 மற்றும் Guidebook ₹150 (மொத்தம் ₹249).",
+      "20 நவம்பர் 2026 வரை முழு தொழில் மதிப்பீடு இலவசம். அறிமுகச் சலுகையில் Career Guidebook ₹99; நவம்பர் 21 முதல் தேர்வு ₹99 மற்றும் Guidebook ₹149 (மொத்தம் ₹248).",
     hero_guidance: "வழிகாட்டுதல் பரிந்துரைகள் மட்டுமே.",
     hero_start_btn: "இலவச சோதனை தொடங்குக",
     hero_login_btn: "ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்",
@@ -829,7 +829,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI తో ప్రతిభను గుర్తించండి.",
     hero_h1_part2: "మీ భవిష్యత్తును ఎంచుకోండి.",
     hero_desc:
-      "20 నవంబర్ 2026 వరకు పూర్తి కెరీర్ అసెస్‌మెంట్ ఉచితం. లాంచ్ ఆఫర్‌లో Career Guidebook ₹99; నవంబర్ 21 నుంచి పరీక్ష ₹99, Guidebook ₹150 (మొత్తం ₹249).",
+      "20 నవంబర్ 2026 వరకు పూర్తి కెరీర్ అసెస్‌మెంట్ ఉచితం. లాంచ్ ఆఫర్‌లో Career Guidebook ₹99; నవంబర్ 21 నుంచి పరీక్ష ₹99, Guidebook ₹149 (మొత్తం ₹248).",
     hero_guidance: "మార్గదర్శక సిఫార్సులు మాత్రమే.",
     hero_start_btn: "ఉచిత పరీక్ష ప్రారంభించండి",
     hero_login_btn: "ఇప్పటికే ఖాతా ఉందా? లాగిన్",
@@ -940,7 +940,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI ಮೂಲಕ ಸಾಮರ್ಥ್ಯ ತಿಳಿಯಿರಿ.",
     hero_h1_part2: "ನಿಮ್ಮ ಭವಿಷ್ಯ ಆಯ್ಕೆ ಮಾಡಿ.",
     hero_desc:
-      "20 ನವೆಂಬರ್ 2026ರವರೆಗೆ ಪೂರ್ಣ ವೃತ್ತಿ ಮೌಲ್ಯಮಾಪನ ಉಚಿತ. ಲಾಂಚ್ ಆಫರ್‌ನಲ್ಲಿ Career Guidebook ₹99; ನವೆಂಬರ್ 21ರಿಂದ ಪರೀಕ್ಷೆ ₹99 ಮತ್ತು Guidebook ₹150 (ಒಟ್ಟು ₹249).",
+      "20 ನವೆಂಬರ್ 2026ರವರೆಗೆ ಪೂರ್ಣ ವೃತ್ತಿ ಮೌಲ್ಯಮಾಪನ ಉಚಿತ. ಲಾಂಚ್ ಆಫರ್‌ನಲ್ಲಿ Career Guidebook ₹99; ನವೆಂಬರ್ 21ರಿಂದ ಪರೀಕ್ಷೆ ₹99 ಮತ್ತು Guidebook ₹149 (ಒಟ್ಟು ₹248).",
     hero_guidance: "ಮಾರ್ಗದರ್ಶನ ಶಿಫಾರಸುಗಳು ಮಾತ್ರ.",
     hero_start_btn: "ಉಚಿತ ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭಿಸಿ",
     hero_login_btn: "ಈಗಾಗಲೇ ಖಾತೆ ಹೊಂದಿದ್ದೀರಾ? ಲಾಗಿನ್",
@@ -1051,7 +1051,7 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     hero_h1_part1: "AI سے اپنی صلاحیت پہچانیں۔",
     hero_h1_part2: "اپنا مستقبل خود منتخب کریں۔",
     hero_desc:
-      "20 نومبر 2026 تک مکمل کیریئر اسیسمنٹ مفت ہے۔ لانچ آفر میں Career Guidebook ₹99 کی ہے؛ 21 نومبر سے ٹیسٹ ₹99 اور Guidebook ₹150 (کل ₹249) کی ہوگی۔",
+      "20 نومبر 2026 تک مکمل کیریئر اسیسمنٹ مفت ہے۔ لانچ آفر میں Career Guidebook ₹99 کی ہے؛ 21 نومبر سے ٹیسٹ ₹99 اور Guidebook ₹149 (کل ₹248) کی ہوگی۔",
     hero_guidance: "صرف رہنمائی کی سفارشات۔",
     hero_start_btn: "مفت ٹیسٹ شروع کریں",
     hero_login_btn: "پہلے سے رجسٹرڈ ہیں؟ لاگ ان",

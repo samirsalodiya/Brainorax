@@ -9,7 +9,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
-import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import { SECTION_META } from "@/lib/questions";
 import type { Assessment, Question, User } from "@/lib/types";
@@ -465,7 +465,7 @@ function AssessmentInner() {
             setPayModalOpen(false);
             if (q && selectedOption) await handleNext();
           } catch {
-            alert("Payment received but verification failed. Contact support@brainorax.in");
+            alert("Payment received but verification failed. Contact support@brainorax.com");
           } finally {
             setPayLoading(false);
           }
@@ -856,7 +856,7 @@ function AssessmentInner() {
                 </div>
                 <div className="text-right shrink-0">
                   <span className="text-2xl font-black text-white font-heading">₹{guidePrice}</span>
-                  {launchOfferActive && <span className="text-xs line-through text-slate-400 ml-1 font-bold">₹{150}</span>}
+                  {launchOfferActive && <span className="text-xs line-through text-slate-400 ml-1 font-bold">₹{GUIDE_REGULAR_PRICE}</span>}
                 </div>
               </div>
 
@@ -1089,7 +1089,8 @@ function AssessmentInner() {
                     }}
                   />
                   <h2
-                    className="relative z-10 text-xs sm:text-sm md:text-base lg:text-lg font-medium text-white leading-relaxed max-w-2xl select-text"
+                    translate={lang === "hinglish" ? "no" : "yes"}
+                    className={`relative z-10 text-xs sm:text-sm md:text-base lg:text-lg font-medium text-white leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
                     style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                   >
                     {displayQuestionText}
@@ -1177,7 +1178,8 @@ function AssessmentInner() {
                             {letter}:
                           </span>
                           <span
-                            className="font-normal text-xs sm:text-sm text-slate-100 leading-snug flex-1 select-text"
+                            translate={lang === "hinglish" ? "no" : "yes"}
+                            className={`font-normal text-xs sm:text-sm text-slate-100 leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
                             style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                           >
                             {displayOptionText}

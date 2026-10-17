@@ -163,6 +163,7 @@ async function downloadGuidePdf(lang: string, userName: string) {
 
   try {
     if (!pages.length) throw new Error("no pages");
+    if (lang !== "en") await new Promise((resolve) => window.setTimeout(resolve, 1200));
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
       import("jspdf"),
@@ -201,14 +202,8 @@ async function downloadGuidePdf(lang: string, userName: string) {
     console.error("Client PDF failed, falling back to server PDF", err);
   }
 
-  // Fallback: server-generated PDF (direct download, no popup)
-  try {
-    const res = await fetch(`/api/pdf?lang=${lang}`);
-    if (!res.ok) throw new Error("PDF fetch failed");
-    triggerBlobDownload(await res.blob(), filename);
-  } catch {
-    window.print();
-  }
+  // Print preview uses the same translated booklet DOM as the visible page.
+  window.print();
 }
 
 export default function GuidePage() {
@@ -785,7 +780,7 @@ export default function GuidePage() {
             {/* Assessment Highlights */}
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 font-heading">
-                100-Question Scientific Psychometric Assessment Snapshot
+                100-Question Assessment Snapshot
               </h3>
               <p className="text-xs text-slate-700 leading-relaxed font-medium bg-slate-50 p-4 rounded-xl border border-slate-200">
                 {r.summary || "Student displays strong natural curiosity, balanced analytical thinking, and high creative decision velocity. Well-aligned with modern multi-disciplinary careers combining technology, design, and strategic management."}
@@ -1950,31 +1945,30 @@ export default function GuidePage() {
             <div className="p-6 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="space-y-1.5 text-left text-xs">
                 <span className="font-mono text-[10px] font-black uppercase text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">
-                  DIGITAL RECORD AUTHENTICITY
+                  ASSESSMENT SUMMARY
                 </span>
-                <h4 className="text-sm font-black text-slate-900">Official Psychometric Certificate ID:</h4>
-                <p className="font-mono text-[11px] text-slate-600">HASH: BAX-{user.id.slice(0, 8).toUpperCase()}-2026-VAL</p>
+                <h4 className="text-sm font-black text-slate-900">Personalized guidance summary</h4>
                 <p className="text-[11px] text-slate-500">
-                  Issued to: <b>{user.name}</b> (Class {user.classGrade}) · Verified via Brainorax Engine
+                  Prepared for: <b>{user.name}</b> (Class {user.classGrade}) · Based on responses submitted on Brainorax
                 </p>
               </div>
 
               {/* Verified Badge Graphic */}
               <div className="w-24 h-24 rounded-2xl bg-white border-2 border-indigo-500 flex flex-col items-center justify-center text-center p-2 shadow-md shrink-0">
                 <span className="text-2xl">🛡️</span>
-                <span className="text-[9px] font-black text-indigo-900 uppercase font-mono mt-1">VERIFIED</span>
-                <span className="text-[8px] font-bold text-slate-500">NEP 2020</span>
+                <span className="text-[9px] font-black text-indigo-900 uppercase font-mono mt-1">BRAINORAX</span>
+                <span className="text-[8px] font-bold text-slate-500">GUIDANCE</span>
               </div>
             </div>
 
             {/* Statutory Disclaimer & Support */}
             <div className="space-y-2 text-[11px] text-slate-500 text-center leading-relaxed">
               <p>
-                <b>*Statutory Guidance Notice:</b> This booklet provides scientific and psychometric career recommendations based on RIASEC &amp; Multiple Intelligence models to assist decision-making. It is not an irreversible verdict. Salary figures and cutoff estimates are based on 2026 industry approximations.
+                <b>Guidance note:</b> This booklet contains exploratory career suggestions based on assessment responses. It is not a psychological diagnosis or final verdict. Check current salary and admission information with official sources, as figures and cutoffs can change.
               </p>
               <p>
                 Corporate Division: <b>Brainorax — A product by Zodark Digital</b> (<a href="https://www.zodark.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-indigo-600">www.zodark.in</a>).<br />
-                Support &amp; Student Inquiries: <span className="font-bold text-slate-700">support@brainorax.in</span>
+                Support &amp; Student Inquiries: <span className="font-bold text-slate-700">support@brainorax.com</span>
               </p>
             </div>
           </div>

@@ -322,10 +322,10 @@ export async function GET(request: Request) {
     pdf.setFontSize(7.5);
     pdf.setFont("helvetica", "mono");
     pdf.setTextColor(100, 116, 139);
-    pdf.text("Official Seal Verification: Text :: BRAINORAX-FREE-RESULT-2026", 14, ry);
+    pdf.text("BRAINORAX ASSESSMENT RESULT", 14, ry);
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(15, 23, 42);
-    pdf.text("Verified Free Assessment Result Record", 196, ry, { align: "right" });
+    pdf.text("Assessment Result Record", 196, ry, { align: "right" });
 
     const pdfArrayBuffer = pdf.output("arraybuffer");
     const safeName = cleanText(user.name).replace(/\s+/g, "_") || "Student";
@@ -890,7 +890,7 @@ export async function GET(request: Request) {
   pdf.text("Official Seal Verification: Text :: BRAINORAX-GUIDE-PDF-2026", 14, p3y);
   pdf.setFont("helvetica", "bold");
   pdf.setTextColor(15, 23, 42);
-  pdf.text("Verified Career Guidance Record", 196, p3y, { align: "right" });
+    pdf.text("Career Guidance Record", 196, p3y, { align: "right" });
 
   const guideSafeName = cleanText(user.name).replace(/\s+/g, "_") || "Student";
   const pdfArrayBuffer = pdf.output("arraybuffer");

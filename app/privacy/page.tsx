@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs md:text-sm text-slate-500 font-mono">
-            Last Updated: October 13, 2026 · Compliant with DPDP Act 2023 &amp; IT Act 2000
+            Last Updated: October 17, 2026
           </p>
           <p className="text-xs text-slate-500">
             This Privacy Policy is issued by <strong className="text-slate-700 dark:text-slate-300">Zodark Digital</strong> (Udyam Reg. No. UDYAM-GJ-11-0061559), a Micro Enterprise registered under the Ministry of MSME, Government of India — operator of the Brainorax AI platform at brainorax.in.
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
                 <strong>Profile &amp; Identity Details:</strong> Student name, mobile phone number, grade/class (e.g. Class 9, 10, 11, or 12), school name (optional), and city/state.
               </li>
               <li>
-                <strong>Assessment Responses:</strong> Answers provided to the 100 psychometric mindset, aptitude, and interest questions.
+                <strong>Assessment Responses:</strong> Answers provided to the 100 questions about mindset, aptitude, and interests.
               </li>
               <li>
                 <strong>Financial &amp; Payout Data:</strong> UPI Virtual Payment Address (VPA) for processing verified referral reward payouts. We do not store raw debit/credit card numbers or bank PINs on our servers. Payment transactions are securely processed by <strong>Razorpay Software Pvt. Ltd.</strong>, a PCI-DSS Level 1 certified RBI-authorized payment aggregator.
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
               5. Parental Consent for Minors
             </h2>
             <p>
-              In compliance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, any student under 18 years of age using Brainorax is deemed to have obtained verifiable consent from their parent or legal guardian. Parents have the full right to review the student&apos;s generated report or request account deletion at any time by contacting us at <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.in</a>.
+              Brainorax signup does not currently verify a parent or legal guardian&apos;s consent. Students under 18 should use the service with a parent or legal guardian&apos;s review and involvement. A parent or guardian can request access or deletion by contacting <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a>. We will update this process as applicable legal requirements take effect.
             </p>
           </section>
 
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Data Protection Officer / Grievance Officer</p>
                   <p className="font-semibold text-slate-700 dark:text-slate-300">Samir Salodiya — Zodark Digital</p>
-                  <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.in</a>
+                  <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a>
                 </div>
               </div>
               <div className="flex items-center gap-3">

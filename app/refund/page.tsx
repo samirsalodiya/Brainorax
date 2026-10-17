@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { getAssessmentPrice, getGuidePrice } from "@/lib/referral";
 
 export default function RefundPage() {
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -38,9 +41,9 @@ export default function RefundPage() {
               At <strong>Brainorax AI</strong>, we provide digital educational services, including:
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Instant unlocking of questions 11–100 and scoring computational algorithms (₹39 Festive Special).</li>
+              <li>Access to the remaining assessment questions and result report (current assessment price: ₹{assessmentPrice}).</li>
               <li>Instant generation and download of personalized PDF Career &amp; Stream Discovery Reports.</li>
-              <li>Instant delivery of the 3-page comprehensive Career Guidance Booklet PDF (₹30 Festive Special).</li>
+              <li>Access to the Career Guidebook (current price: ₹{guidePrice}).</li>
             </ul>
             <p className="pt-1">
               Because these digital services and analytical computations are unlocked and delivered electronically <strong>immediately upon payment confirmation</strong>, our refund policy is designed to be fair and transparent for both students and the platform.
@@ -56,7 +59,7 @@ export default function RefundPage() {
               ⚠️ Once a payment is processed and digital access is activated, <strong>cancellation is not possible</strong> as the service is instantly rendered. We offer 10 completely FREE trial questions so you can evaluate the platform before paying.
             </div>
             <p>
-              If you have been charged but have <strong>not yet started</strong> your assessment (i.e., access was not activated due to a technical error), you may write to us within <strong>48 hours</strong> of payment at <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.in</a> to request cancellation.
+              If you have been charged but have <strong>not yet started</strong> your assessment (i.e., access was not activated due to a technical error), you may write to us within <strong>48 hours</strong> of payment at <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a> to request cancellation.
             </p>
           </section>
 
@@ -106,7 +109,7 @@ export default function RefundPage() {
                 <strong>Completed Assessments:</strong> Once a student has completed the 100 questions and viewed or downloaded their personalized psychological career report, the service is considered fully rendered and consumed.
               </li>
               <li>
-                <strong>Change of Mind:</strong> We offer 10 free trial questions so students can experience the testing format before deciding to pay ₹39. Therefore, refunds cannot be granted simply due to a change of mind after unlocking.
+              <strong>Change of Mind:</strong> The first 10 questions are available as a free trial so students can review the format before purchasing any paid item. Please contact support for refund requests covered by this policy.
               </li>
               <li>
                 <strong>Partial Completion:</strong> If a student begins the assessment (answers at least 1 question after paying), the service is considered partially consumed and is non-refundable.
@@ -126,7 +129,7 @@ export default function RefundPage() {
               To request a refund under eligible circumstances:
             </p>
             <ol className="list-decimal pl-5 space-y-1.5">
-              <li>Send an email to <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.in</a> with subject line: <strong>&quot;Refund Request — [Your Mobile Number]&quot;</strong></li>
+              <li>Send an email to <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a> with subject line: <strong>&quot;Refund Request — [Your Mobile Number]&quot;</strong></li>
               <li>Include your registered mobile number, student name, transaction screenshot, and payment reference number (UTR / Razorpay Payment ID).</li>
               <li>Our billing team will verify the payment log within <strong>2 business days</strong>.</li>
               <li>Approved refunds will be notified to you via email or WhatsApp.</li>
@@ -148,7 +151,7 @@ export default function RefundPage() {
                 <span className="text-2xl">✉️</span>
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Email (Primary)</p>
-                  <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">support@brainorax.in</a>
+                  <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">support@brainorax.com</a>
                 </div>
               </div>
               <div className="flex items-center gap-3">

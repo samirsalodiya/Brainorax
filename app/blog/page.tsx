@@ -224,7 +224,7 @@ export default function BlogHubPage() {
             Not Sure Which Stream Fits Your Child?
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
-            Take our 10-Question Free Psychometric Trial and discover scientifically verified stream recommendations aligned with NEP 2020.
+            Try the first 10 questions free and explore stream options using your assessment results.
           </p>
           <div className="pt-2">
             <Link

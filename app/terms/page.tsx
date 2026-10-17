@@ -3,8 +3,13 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export default function TermsPage() {
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
+  const comboPrice = getComboPrice();
+  const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -38,7 +43,7 @@ export default function TermsPage() {
               By accessing or using the <strong>Brainorax AI Platform</strong> (&ldquo;Brainorax&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) via website, mobile interface, or associated APIs, you agree to comply with and be bound by these Terms and Conditions.
             </p>
             <p>
-              Our platform provides psychometric assessments and career guidance specifically tailored for Class 9–10 (Stream Lab) and Class 11–12 (Career Lab) students. If the student is under 18 years of age, these terms must be reviewed and accepted by a parent or legal guardian.
+              Our platform provides exploratory assessments and career guidance specifically tailored for Class 9–10 (Stream Lab) and Class 11–12 (Career Lab) students. Students under 18 should use the service with a parent or legal guardian&apos;s review and involvement. Signup does not currently verify guardian consent.
             </p>
             <p>
               Brainorax is a digital product of <strong>Zodark Digital</strong>, a Micro Enterprise registered under the Ministry of Micro, Small &amp; Medium Enterprises (MSME), Government of India, with Udyam Registration Number <strong>UDYAM-GJ-11-0061559</strong>, having its registered office at Block 27, Nandanvan Society, Joshipara, Junagadh, Gujarat — 362001, India.
@@ -51,7 +56,7 @@ export default function TermsPage() {
               2. Nature of Guidance Services (Non-Binding Disclaimer)
             </h2>
             <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs md:text-sm font-medium">
-              <strong>Statutory Guidance Notice:</strong> Brainorax assessments, RIASEC interest scores, aptitude calculations, and recommended streams/careers are objective, data-driven recommendations intended solely for educational guidance and self-discovery.
+              <strong>Guidance notice:</strong> Brainorax provides exploratory educational and career guidance based on assessment responses. It is not a clinical or validated psychological diagnosis, and recommendations are not a final decision.
             </div>
             <p>
               Brainorax does not guarantee admission into any school, college, or university, nor does it guarantee specific academic scores or employment opportunities. Final academic decisions should always be made in consultation with teachers, parents, and certified school counselors.
@@ -65,20 +70,20 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Free Trial Questions:</strong> The first 10 questions of both the Stream and Career labs are provided completely free of charge without requiring upfront payment.
+                <strong>Free trial:</strong> The first 10 questions are available without upfront payment. {offerActive ? "Until 20 November 2026, the full assessment and report are also free." : `The full assessment and report cost ₹${assessmentPrice}.`}
               </li>
               <li>
-                <strong>Full Assessment Fee:</strong> To unlock questions 11–100, the complete 100-question scoring matrix, Gardner multiple intelligences graph, and personalized downloadable PDF report, a one-time fee of <strong>₹39</strong> (Festive Offer, regular ₹139) is charged.
+                <strong>Full assessment:</strong> The assessment contains 100 questions and provides a downloadable result report. Current price: <strong>₹{assessmentPrice}</strong>.
               </li>
               <li>
-                <strong>Career Guidance Booklet:</strong> The full comprehensive 3-page syllabus, entrance cutoff, and job options PDF booklet is available for <strong>₹30</strong> (Festive Offer, regular ₹60).
+                <strong>Career Guidebook:</strong> Available for <strong>₹{guidePrice}</strong>.
               </li>
               <li>
-                <strong>Super Saver Combo:</strong> Assessment + Booklet together available for <strong>₹69</strong> (Festive Offer, regular ₹199).
+                <strong>Assessment + Guidebook:</strong> Together available for <strong>₹{comboPrice}</strong>.
               </li>
             </ul>
             <p className="text-xs text-slate-500">
-              All prices are inclusive of applicable taxes. Payments are processed securely via Razorpay, a PCI-DSS Level 1 certified payment gateway.
+              {offerActive ? "Launch pricing is valid through 20 November 2026." : "Regular pricing applies from 21 November 2026."} Payments are processed via Razorpay.
             </p>
           </section>
 
@@ -138,7 +143,7 @@ export default function TermsPage() {
               These Terms shall be governed by and construed in accordance with the laws of the Republic of India and the Information Technology Act, 2000. Any legal proceedings or disputes arising under these terms shall be subject to the exclusive jurisdiction of the competent courts in <strong>Junagadh, Gujarat, India</strong>.
             </p>
             <div className="pt-2 text-xs text-slate-500">
-              For legal inquiries or grievances, contact us at <a href="mailto:support@brainorax.in" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.in</a> or call <a href="tel:+919106848437" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">+91 91068 48437</a>.
+              For legal inquiries or grievances, contact us at <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a> or call <a href="tel:+919106848437" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">+91 91068 48437</a>.
             </div>
           </section>
 
@@ -153,7 +158,7 @@ export default function TermsPage() {
               <p><strong className="text-slate-900 dark:text-white">MSME / Udyam Reg. No.:</strong> UDYAM-GJ-11-0061559</p>
               <p><strong className="text-slate-900 dark:text-white">Enterprise Type:</strong> Micro Enterprise · Government of India</p>
               <p><strong className="text-slate-900 dark:text-white">Registered Address:</strong> Block 27, Nandanvan Society, Joshipara, Junagadh, Gujarat — 362001, India</p>
-              <p><strong className="text-slate-900 dark:text-white">Contact:</strong> +91 91068 48437 | support@brainorax.in</p>
+              <p><strong className="text-slate-900 dark:text-white">Contact:</strong> +91 91068 48437 | support@brainorax.com</p>
               <p><strong className="text-slate-900 dark:text-white">Nature of Activity:</strong> Digital Education Technology (EdTech) — AI-Powered Career Assessment &amp; Guidance</p>
             </div>
           </section>

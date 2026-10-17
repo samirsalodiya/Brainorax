@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 interface FAQItem {
   q: string;
@@ -11,17 +12,17 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: "Kya pehle 10 questions sach me 100% bilkul free hain?",
-    a: "Haan, bilkul! Bina kisi registration fee ya payment ke aap pehle 10 questions de sakte hain. Aap pehle hamare scientific assessment ka standard aur interface dekhein, uske baad hi full report ya combo unlock karne ka faisla lein.",
+    a: "Haan. Pehle 10 questions free trial hain. Launch offer 20 November 2026 tak poora 100-question assessment aur report free hai; uske baad assessment ₹99 ka hoga.",
     tag: "Free Trial",
   },
   {
     q: "Assessment complete karne me kitna samay lagta hai?",
-    a: "Assessment me total 100 scientifically crafted questions hote hain jo practical daily life scenarios par based hain (koi hard rote-learning ya numerical calculation nahi). Average student isse 15 se 20 minutes me aaram se complete kar leta hai.",
+    a: "Assessment mein 100 questions hain. Isse complete karne ka samay har student ke liye alag ho sakta hai; apni pace par jawab dein.",
     tag: "Duration",
   },
   {
     q: "AI Report aur Career Guide Booklet mujhe kaise milegi?",
-    a: "Assessment submit karte hi aapki detailed AI Psychometric Analysis screen par instant generate ho jaati hai, jise aap PDF format me 1-click download kar sakte hain. Agar aapne ₹30 Career Guide ya ₹69 Super Saver Combo liya hai, to 100+ pages ki Complete Stream Booklet turant download ke liye unlock ho jaati hai.",
+    a: "Assessment submit karne ke baad aapka result report account mein dikhaya jata hai. Career Guidebook alag se milti hai. Current prices isi FAQ ke pricing summary mein diye gaye hain.",
     tag: "Delivery & PDF",
   },
   {
@@ -43,6 +44,13 @@ const FAQS: FAQItem[] = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
+  const comboPrice = getComboPrice();
+  const offerActive = isLaunchOfferActive();
+  const faqs = FAQS.map((item, index) => index === 0
+    ? { ...item, a: `Pehle 10 questions free trial hain. ${offerActive ? "20 November 2026 tak poora 100-question assessment aur report free hai." : `Poora 100-question assessment aur report ₹${assessmentPrice} mein hai.`} Career Guidebook ₹${guidePrice} ki hai; assessment + guidebook total ₹${comboPrice}.` }
+    : item);
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -63,7 +71,7 @@ export function FaqSection() {
       </div>
 
       <div className="max-w-3xl mx-auto space-y-3.5">
-        {FAQS.map((item, idx) => {
+        {faqs.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
             <div
@@ -111,10 +119,10 @@ export function FaqSection() {
       <div className="mt-10 max-w-xl mx-auto text-center glass rounded-2xl p-5 border border-indigo-200/60 dark:border-indigo-900/40 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-left">
           <p className="text-xs font-bold text-slate-900 dark:text-white">Koi aur sawal hai jo yahan nahi mila?</p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">Hamari team se direct baat karein: support@brainorax.in</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Hamari team se direct baat karein: support@brainorax.com</p>
         </div>
         <a
-          href="mailto:support@brainorax.in?subject=Question%20about%20Brainorax"
+          href="mailto:support@brainorax.com?subject=Question%20about%20Brainorax"
           className="btn-primary px-4 py-2 text-xs font-extrabold shadow-sm whitespace-nowrap"
         >
           Email Support →

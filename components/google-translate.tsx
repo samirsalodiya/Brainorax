@@ -3,7 +3,62 @@
 import { useCallback, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { syncGoogleTranslate } from "@/components/language-context";
+import { syncGoogleTranslate, useLanguage } from "@/components/language-context";
+
+const DEVANAGARI_CONSONANTS: Record<string, string> = {
+  क: "k", ख: "kh", ग: "g", घ: "gh", ङ: "ng",
+  च: "ch", छ: "chh", ज: "j", झ: "jh", ञ: "ny",
+  ट: "t", ठ: "th", ड: "d", ढ: "dh", ण: "n",
+  त: "t", थ: "th", द: "d", ध: "dh", न: "n",
+  प: "p", फ: "ph", ब: "b", भ: "bh", म: "m",
+  य: "y", र: "r", ल: "l", व: "v", श: "sh",
+  ष: "sh", स: "s", ह: "h",
+};
+
+const DEVANAGARI_VOWELS: Record<string, string> = {
+  अ: "a", आ: "aa", इ: "i", ई: "ee", उ: "u", ऊ: "oo",
+  ऋ: "ri", ए: "e", ऐ: "ai", ओ: "o", औ: "au",
+};
+
+const DEVANAGARI_MATRAS: Record<string, string> = {
+  "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo",
+  "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
+};
+
+function transliterateHinglish(text: string): string {
+  let result = "";
+  let hasPendingConsonant = false;
+
+  for (const character of text) {
+    if (DEVANAGARI_CONSONANTS[character]) {
+      result += DEVANAGARI_CONSONANTS[character] + "a";
+      hasPendingConsonant = true;
+    } else if (DEVANAGARI_VOWELS[character]) {
+      result += DEVANAGARI_VOWELS[character];
+      hasPendingConsonant = false;
+    } else if (DEVANAGARI_MATRAS[character]) {
+      if (hasPendingConsonant) result = result.slice(0, -1);
+      result += DEVANAGARI_MATRAS[character];
+      hasPendingConsonant = false;
+    } else if (character === "्") {
+      if (hasPendingConsonant) result = result.slice(0, -1);
+      hasPendingConsonant = false;
+    } else if (character === "ं" || character === "ँ") {
+      result += "n";
+      hasPendingConsonant = false;
+    } else if (character === "ः") {
+      result += "h";
+      hasPendingConsonant = false;
+    } else if (character === "़" || character === "‍" || character === "‌") {
+      // These marks modify pronunciation or layout but have no standalone Latin form.
+    } else {
+      result += character;
+      hasPendingConsonant = false;
+    }
+  }
+
+  return result;
+}
 
 declare global {
   interface Window {
@@ -13,6 +68,7 @@ declare global {
 
 export function GoogleTranslate() {
   const pathname = usePathname();
+  const { lang } = useLanguage();
   const initializeGoogleTranslate = useCallback(() => {
     try {
       const translateElement = window.google?.translate?.TranslateElement;
@@ -45,6 +101,35 @@ export function GoogleTranslate() {
     const timer = window.setTimeout(() => syncGoogleTranslate(language, true), 400);
     return () => window.clearTimeout(timer);
   }, [pathname]);
+
+  useEffect(() => {
+    if (lang !== "hinglish") return;
+
+    const translateNode = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest("header, footer, nav, [translate='no'], .notranslate, #google_translate_element")) return;
+        const text = node.textContent || "";
+        if (/[\u0900-\u097F]/.test(text)) node.textContent = transliterateHinglish(text);
+        return;
+      }
+
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      let textNode: Node | null;
+      while ((textNode = walker.nextNode())) translateNode(textNode);
+    };
+
+    translateNode(document.body);
+    const observer = new MutationObserver((records) => {
+      if (lang !== "hinglish") return;
+      records.forEach((record) => {
+        if (record.type === "characterData") translateNode(record.target);
+        else record.addedNodes.forEach(translateNode);
+      });
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [pathname, lang]);
 
   return (
     <>
