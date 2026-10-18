@@ -12,7 +12,7 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: "Kya pehle 10 questions sach me 100% bilkul free hain?",
-    a: "Haan. Pehle 10 questions free trial hain. Launch offer 20 November 2026 tak poora 100-question assessment aur report free hai; uske baad assessment ₹99 ka hoga.",
+    a: "Haan. Poora 100-question assessment aur result report 20 November 2026 tak free hain. Career Guidebook alag se launch offer mein ₹99 ki hai. 21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi.",
     tag: "Free Trial",
   },
   {
@@ -22,7 +22,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "AI Report aur Career Guide Booklet mujhe kaise milegi?",
-    a: "Assessment submit karne ke baad aapka result report account mein dikhaya jata hai. Career Guidebook alag se milti hai. Current prices isi FAQ ke pricing summary mein diye gaye hain.",
+    a: "Assessment submit karte hi aapki result report account mein free milti hai. Career Guidebook PDF alag se download kar sakte hain: 20 November 2026 tak ₹99, aur 21 November se ₹149. Us date ke baad assessment ₹99 hoga; assessment aur Guidebook saath lene par total ₹248 hoga.",
     tag: "Delivery & PDF",
   },
   {
@@ -48,9 +48,23 @@ export function FaqSection() {
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
   const offerActive = isLaunchOfferActive();
-  const faqs = FAQS.map((item, index) => index === 0
-    ? { ...item, a: `Pehle 10 questions free trial hain. ${offerActive ? "20 November 2026 tak poora 100-question assessment aur report free hai." : `Poora 100-question assessment aur report ₹${assessmentPrice} mein hai.`} Career Guidebook ₹${guidePrice} ki hai; assessment + guidebook total ₹${comboPrice}.` }
-    : item);
+  const faqs = FAQS.map((item, index) => {
+    if (index === 0) {
+      return {
+        ...item,
+        a: `${offerActive ? "Poora 100-question assessment aur result report 20 November 2026 tak free hain." : `Poora 100-question assessment aur result report ₹${assessmentPrice} mein hain.`} Career Guidebook alag se ₹${guidePrice} ki hai${offerActive ? "" : `; assessment aur Guidebook saath lene par total ₹${comboPrice} hoga`}.`,
+      };
+    }
+
+    if (index === 2) {
+      return {
+        ...item,
+        a: `Assessment submit karte hi aapki result report account mein free milti hai. Career Guidebook PDF alag se download kar sakte hain: ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${guidePrice}. ${offerActive ? "21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi." : `Assessment aur Guidebook saath lene par total ₹${comboPrice} hoga.`}`,
+      };
+    }
+
+    return item;
+  });
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
