@@ -5,10 +5,15 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme";
 import { LanguageSelector } from "./language-selector";
 import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { api } from "@/lib/auth-client";
 import { getAssessmentPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: string; overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const [accountDestination, setAccountDestination] = useState("");
+  const pathname = usePathname();
+  const router = useRouter();
   const launchOfferActive = isLaunchOfferActive();
   const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
@@ -18,6 +23,19 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    api<{ user: { role: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => {
+        if (!active || !user) return;
+        const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
+        setAccountDestination(destination);
+        if (pathname === "/") router.replace(destination);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [pathname, router]);
 
   // Transparent when at very top of page
   const atTop = !scrolled;
@@ -88,7 +106,7 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
         }}
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2.5">
-          <Logo size="responsive" />
+          <Logo size="responsive" href={accountDestination || "/"} />
           {/* Desktop links */}
           <div className={`hidden items-center gap-1 text-sm font-semibold md:flex ${navText}`}>
             <Link href="/#how" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>How it Works</Link>
@@ -102,11 +120,11 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
             <div className="hidden sm:block"><LanguageSelector /></div>
             <div className="sm:hidden"><LanguageSelector compact /></div>
             <ThemeToggle />
-            <Link href="/login" className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
-              Login
+            <Link href={accountDestination || "/login"} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
+              {accountDestination ? "Dashboard" : "Login"}
             </Link>
-            <Link href={ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
-              {launchOfferActive ? "Start Free" : `Start @ ₹${assessmentPrice}`}
+            <Link href={accountDestination || ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
+              {accountDestination ? "Dashboard" : launchOfferActive ? "Start Free" : `Start @ ₹${assessmentPrice}`}
             </Link>
           </div>
         </div>

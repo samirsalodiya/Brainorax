@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { withDb } from "./db";
+import { supabase } from "./supabase";
 import type { User } from "./types";
 
 const COOKIE = "aptora_session";
@@ -10,7 +10,9 @@ export async function setSession(userId: string) {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    secure: process.env.NODE_ENV === "production",
+    // Keep the user signed in across browser restarts until they explicitly log out.
+    maxAge: 60 * 60 * 24 * 365,
   });
 }
 
@@ -23,7 +25,30 @@ export async function getSessionUser(): Promise<User | null> {
   const jar = await cookies();
   const id = jar.get(COOKIE)?.value;
   if (!id) return null;
-  return withDb((db) => db.users.find((u) => u.id === id) || null);
+  const { data, error } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    phone: data.phone,
+    whatsapp: data.whatsapp ?? undefined,
+    classGrade: data.class_grade,
+    email: data.email ?? undefined,
+    schoolName: data.school_name ?? undefined,
+    city: data.city ?? undefined,
+    role: data.role,
+    pin: data.pin ?? undefined,
+    referralCode: data.referral_code ?? "",
+    referredByCode: data.referred_by_code ?? undefined,
+    walletBalance: Number(data.wallet_balance ?? 0),
+    referralCount: Number(data.referral_count ?? 0),
+    pendingReferrals: Number(data.pending_referrals ?? 0),
+    deviceId: data.device_id ?? undefined,
+    trustedDevices: data.trusted_devices ?? [],
+    ip: data.ip ?? undefined,
+    schoolId: data.school_id ?? undefined,
+    createdAt: data.created_at,
+  };
 }
 
 export async function requireUser() {

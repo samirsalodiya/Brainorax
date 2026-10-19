@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
-import { withDb } from "@/lib/db";
+import { supabase } from "@/lib/supabase";
+import type { Assessment, Payment, Payout, Referral, User } from "@/lib/types";
 import {
   WITHDRAW_MIN_REFERRALS,
   WITHDRAW_MIN_WALLET,
@@ -8,114 +9,125 @@ import {
   trackFromClass,
 } from "@/lib/referral";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const user = await getSessionUser();
 
   if (!user) {
     return NextResponse.json({ user: null });
   }
 
-  const extra = await withDb((db) => {
-    const dbUser = db.users.find((item) => item.id === user.id) || user;
+  if (request.nextUrl.searchParams.get("view") === "identity") {
+    return NextResponse.json({ user });
+  }
 
-    const assessment = [...db.assessments]
-      .reverse()
-      .find((item) => item.userId === user.id);
+  // The guide page needs only the signed-in profile and latest result. Avoid
+  // loading wallet, referral, and payment history just to display the booklet.
+  if (request.nextUrl.searchParams.get("view") === "guide") {
+    const { data, error } = await supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
+    return NextResponse.json({ user, assessment: data ? mapAssessment(data) : undefined });
+  }
 
-    const payments = db.payments.filter((payment) => payment.userId === user.id);
+  // Keep this endpoint scoped to the current account. The old withDb path read
+  // every table (including every student's assessment answers) for each visit.
+  const [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult] = await Promise.all([
+    supabase.from("users").select("*").eq("id", user.id).maybeSingle(),
+    supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+    supabase.from("payments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+    supabase.from("referrals").select("*").eq("referrer_user_id", user.id).order("created_at", { ascending: false }),
+    supabase.from("payouts").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+  ]);
 
-    const hasCompletedAssessment = db.assessments.some(
-      (item) => item.userId === user.id && item.status === "completed" && Boolean(item.report),
-    );
+  const firstError = [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult].find((result) => result.error)?.error;
+  if (firstError) return NextResponse.json({ error: "Could not load your account. Please try again." }, { status: 503 });
 
-    /*
-     * Referral code is generated after the user completes an assessment
-     * and receives a report. A review or guidebook purchase is not required.
-     */
-    if (
-      hasCompletedAssessment &&
-      (!dbUser.referralCode || dbUser.referralCode === "")
-    ) {
-      const existingCodes = new Set(
-        db.users
-          .map((item) => item.referralCode)
-          .filter((code): code is string => Boolean(code)),
-      );
+  const row = userResult.data;
+  const dbUser: User = row ? {
+    ...user,
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    whatsapp: row.whatsapp ?? undefined,
+    classGrade: row.class_grade,
+    email: row.email ?? undefined,
+    schoolName: row.school_name ?? undefined,
+    city: row.city ?? undefined,
+    role: row.role,
+    referralCode: row.referral_code ?? "",
+    referredByCode: row.referred_by_code ?? undefined,
+    walletBalance: Number(row.wallet_balance ?? 0),
+    referralCount: Number(row.referral_count ?? 0),
+    pendingReferrals: Number(row.pending_referrals ?? 0),
+    deviceId: row.device_id ?? undefined,
+    schoolId: row.school_id ?? undefined,
+    createdAt: row.created_at,
+  } : user;
+  const assessments = (assessmentsResult.data ?? []).map(mapAssessment);
+  const payments = (paymentsResult.data ?? []).map((item): Payment => ({
+    id: item.id, userId: item.user_id, assessmentId: item.assessment_id ?? "", amount: Number(item.amount),
+    status: item.status, kind: item.kind ?? "assessment", razorpayId: item.razorpay_id ?? undefined,
+    upiId: item.upi_id ?? undefined, consumed: Boolean(item.consumed), createdAt: item.created_at,
+  }));
+  const referrals = (referralsResult.data ?? []).map((item): Referral => ({
+    id: item.id, referrerUserId: item.referrer_user_id, referredUserId: item.referred_user_id,
+    status: item.status, amount: Number(item.amount ?? 9), createdAt: item.created_at, paidAt: item.paid_at ?? undefined,
+  }));
+  const payouts = (payoutsResult.data ?? []).map((item): Payout => ({
+    id: item.id, userId: item.user_id, amount: Number(item.amount), upiId: item.upi_id,
+    status: item.status, requestAt: item.request_at ?? item.created_at, payBeforeAt: item.pay_before_at ?? item.created_at,
+  }));
+  const assessment = assessments[0];
+  const hasCompletedAssessment = assessments.some((item) => item.status === "completed" && Boolean(item.report));
 
-      dbUser.referralCode = generateReferralCode(
-        dbUser.name,
-        existingCodes,
-      );
-    }
+  // Keep legacy referral-code creation behavior, while fetching only this small column.
+  if (hasCompletedAssessment && !dbUser.referralCode) {
+    const { data: codeRows } = await supabase.from("users").select("referral_code").not("referral_code", "is", null);
+    const existingCodes = new Set((codeRows ?? []).map((item) => item.referral_code).filter(Boolean));
+    dbUser.referralCode = generateReferralCode(dbUser.name, existingCodes);
+    await supabase.from("users").update({ referral_code: dbUser.referralCode }).eq("id", user.id);
+  }
 
-    const safeUser = {
-      ...dbUser,
-      referralCode: hasCompletedAssessment ? dbUser.referralCode : "",
-    };
-
-    const referrals = db.referrals.filter(
-      (referral) => referral.referrerUserId === user.id,
-    ).map((referral) => {
-      const referredUser = db.users.find((item) => item.id === referral.referredUserId);
-      const testCompleted = db.assessments.some(
-        (item) => item.userId === referral.referredUserId && item.status === "completed" && Boolean(item.report),
-      );
-      const guidePayment = db.payments.find(
-        (payment) =>
-          payment.userId === referral.referredUserId &&
-          payment.status === "success" &&
-          payment.amount > 0 &&
-          (payment.kind === "guide" || payment.kind === "combo"),
-      );
-
-      return {
-        ...referral,
-        referredUserName: referredUser?.name || "Student",
-        referredUserPhoneLast4: referredUser?.phone.slice(-4) || "",
-        testCompleted,
-        bookPurchased: Boolean(guidePayment),
-        bookPurchasedAt: guidePayment?.createdAt,
-      };
-    });
-
-    const payouts = db.payouts.filter(
-      (payout) => payout.userId === user.id,
-    );
-
-    const referrer = dbUser.referredByCode
-      ? db.users.find((item) => item.referralCode === dbUser.referredByCode)
-      : null;
-
-    const unusedCredit = payments.some(
-      (payment) =>
-        payment.status === "success" &&
-        !payment.consumed &&
-        (payment.kind === "assessment" ||
-          payment.kind === "retest" ||
-          payment.kind === "combo"),
-    );
-
+  const referredIds = [...new Set(referrals.map((item) => item.referredUserId))];
+  const [referredUsersResult, referredAssessmentsResult, referredPaymentsResult] = referredIds.length ? await Promise.all([
+    supabase.from("users").select("id,name,phone").in("id", referredIds),
+    supabase.from("assessments").select("user_id,status,report").in("user_id", referredIds),
+    supabase.from("payments").select("user_id,amount,status,kind,created_at").in("user_id", referredIds),
+  ]) : [{ data: [] }, { data: [] }, { data: [] }];
+  const referredUsers = new Map((referredUsersResult.data ?? []).map((item) => [item.id, item]));
+  const referredAssessments = referredAssessmentsResult.data ?? [];
+  const referredPayments = referredPaymentsResult.data ?? [];
+  const enrichedReferrals = referrals.map((referral) => {
+    const referredUser = referredUsers.get(referral.referredUserId);
+    const guidePayment = referredPayments.find((payment) => payment.user_id === referral.referredUserId && payment.status === "success" && Number(payment.amount) > 0 && (payment.kind === "guide" || payment.kind === "combo"));
     return {
-      user: safeUser,
-      assessment,
-      referrals,
-      payments,
-      payouts,
-      referrerName: referrer?.name,
-      unusedCredit,
-      hasCompletedAssessment,
-      track: trackFromClass(dbUser.classGrade),
+      ...referral,
+      referredUserName: referredUser?.name || "Student",
+      referredUserPhoneLast4: referredUser?.phone?.slice(-4) || "",
+      testCompleted: referredAssessments.some((item) => item.user_id === referral.referredUserId && item.status === "completed" && Boolean(item.report)),
+      bookPurchased: Boolean(guidePayment),
+      bookPurchasedAt: guidePayment?.created_at,
     };
   });
-
-  const currentUser = extra.user;
-
-  const canWithdraw =
-    currentUser.referralCount >= WITHDRAW_MIN_REFERRALS &&
-    currentUser.walletBalance >= WITHDRAW_MIN_WALLET;
+  const referrerResult = dbUser.referredByCode
+    ? await supabase.from("users").select("name").eq("referral_code", dbUser.referredByCode).maybeSingle()
+    : { data: null };
+  const safeUser = { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
+  const unusedCredit = payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
+  const canWithdraw = dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
 
   return NextResponse.json({
-    ...extra,
-    canWithdraw,
+    user: safeUser, assessment, referrals: enrichedReferrals, payments, payouts,
+    referrerName: referrerResult.data?.name, unusedCredit, hasCompletedAssessment,
+    track: trackFromClass(dbUser.classGrade), canWithdraw,
   });
+}
+
+function mapAssessment(item: Record<string, any>): Assessment {
+  return {
+    id: item.id, userId: item.user_id, track: item.track ?? "junior", status: item.status ?? "in_progress",
+    questionIds: item.question_ids ?? [], answers: item.answers ?? {}, scoresJson: item.scores_json ?? {},
+    currentIndex: item.current_index ?? 0, paymentId: item.payment_id ?? undefined,
+    guideUnlocked: Boolean(item.guide_unlocked), report: item.report ?? undefined,
+    createdAt: item.created_at, completedAt: item.completed_at ?? undefined,
+  };
 }

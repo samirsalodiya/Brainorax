@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -23,6 +23,22 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [ref, setRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api<{ user: { role: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => {
+        if (!active || !user) return;
+        const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
+        const requestedNext = params.get("next");
+        const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")
+          ? requestedNext
+          : destination;
+        router.replace(user.role === "student" ? safeNext : destination);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [params, router]);
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
@@ -67,6 +83,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       }
 
       if (res.user) {
+        window.dispatchEvent(new Event("brainorax:authenticated"));
         if (res.user.role === "admin") router.push("/admin");
         else if (res.user.role === "school") router.push("/school/dashboard");
         else {
