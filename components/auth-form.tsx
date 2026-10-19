@@ -30,15 +30,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       .then(({ user }) => {
         if (!active || !user) return;
         const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
-        const requestedNext = params.get("next");
-        const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")
+        const requestedNext = mode === "login" ? params.get("next") : null;
+        const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
           ? requestedNext
           : destination;
         router.replace(user.role === "student" ? safeNext : destination);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [params, router]);
+  }, [mode, params, router]);
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
@@ -87,11 +87,11 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         if (res.user.role === "admin") router.push("/admin");
         else if (res.user.role === "school") router.push("/school/dashboard");
         else {
-          const requestedNext = params.get("next");
-          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")
+          const requestedNext = mode === "login" ? params.get("next") : null;
+          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
             ? requestedNext
             : "/dashboard";
-          router.push(safeNext);
+          router.replace(safeNext);
         }
       }
     } catch (err) {
