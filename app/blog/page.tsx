@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
@@ -46,7 +47,7 @@ export default function BlogHubPage() {
         </h1>
 
         <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-          Expert articles, entrance exam timelines, NEP 2020 updates, and scientific stream selection guides curated by senior education psychologists.
+          Practical guides for students and parents exploring subject choices, study options, and career pathways—with sources for important information.
         </p>
 
         {/* Search & Filter Controls */}
@@ -124,10 +125,15 @@ export default function BlogHubPage() {
               </div>
 
               <div className="lg:col-span-4 flex items-center justify-center">
-                <div className="w-full aspect-video lg:aspect-square rounded-3xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 flex flex-col items-center justify-center p-6 text-white text-center shadow-lg relative overflow-hidden">
-                  <span className="text-6xl mb-2 animate-bounce">{featuredPost.coverEmoji}</span>
-                  <p className="text-xs uppercase font-extrabold tracking-widest text-cyan-200">Class 10 Decision Matrix</p>
-                  <p className="text-base font-black mt-1">Science vs Commerce vs Arts</p>
+                <div className="relative w-full aspect-video lg:aspect-square rounded-3xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 shadow-lg overflow-hidden">
+                  {featuredPost.coverImage ? (
+                    <Image src={featuredPost.coverImage.src} alt={featuredPost.coverImage.alt} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />
+                  ) : (
+                    <div className="h-full flex flex-col items-center justify-center p-6 text-white text-center">
+                      <span className="text-6xl mb-2">{featuredPost.coverEmoji}</span>
+                      <p className="text-xs uppercase font-extrabold tracking-widest text-cyan-200">Career insight guide</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -140,7 +146,7 @@ export default function BlogHubPage() {
             <h3 className="text-xl md:text-2xl font-black font-heading text-slate-900 dark:text-white">
               Latest Articles & Analysis ({filteredPosts.length})
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400">Updated weekly</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Student and parent guides</span>
           </div>
 
           {filteredPosts.length === 0 ? (
@@ -176,9 +182,13 @@ export default function BlogHubPage() {
                       </span>
                     </div>
 
-                    {/* Emoji Banner */}
-                    <div className="h-28 rounded-2xl bg-gradient-to-tr from-slate-100 to-indigo-50 dark:from-slate-800 dark:to-indigo-950/60 flex items-center justify-center text-4xl border border-slate-200/40 dark:border-slate-700/40 group-hover:scale-[1.02] transition-transform">
-                      <span>{post.coverEmoji}</span>
+                    {/* Article Cover */}
+                    <div className="relative h-36 rounded-2xl bg-gradient-to-tr from-slate-100 to-indigo-50 dark:from-slate-800 dark:to-indigo-950/60 overflow-hidden border border-slate-200/40 dark:border-slate-700/40 group-hover:scale-[1.02] transition-transform">
+                      {post.coverImage ? (
+                        <Image src={post.coverImage.src} alt={post.coverImage.alt} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
+                      ) : (
+                        <div className="h-full flex items-center justify-center text-4xl"><span>{post.coverEmoji}</span></div>
+                      )}
                     </div>
 
                     {/* Title */}
@@ -218,20 +228,20 @@ export default function BlogHubPage() {
         {/* Bottom CTA Banner */}
         <section className="rounded-3xl bg-gradient-to-r from-indigo-700 via-purple-700 to-cyan-600 p-8 md:p-10 text-white text-center shadow-xl space-y-4">
           <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 inline-block">
-            Take Scientific Action Today
+            Explore Your Options
           </span>
           <h3 className="text-2xl md:text-3xl font-black font-heading">
             Not Sure Which Stream Fits Your Child?
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
-            Try the first 10 questions free and explore stream options using your assessment results.
+            Complete the full assessment and receive your result for free through 20 November 2026.
           </p>
           <div className="pt-2">
             <Link
               href="/signup"
               className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-xs md:text-sm font-black text-indigo-700 shadow-xl hover:bg-cyan-50 transition-all cursor-pointer"
             >
-              <span>🚀</span> Start Free 10-Question Test
+              <span>🚀</span> Start Free Assessment
             </Link>
           </div>
         </section>

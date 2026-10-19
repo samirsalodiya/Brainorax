@@ -1,9 +1,82 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Image from "next/image";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
 import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
+
+function renderInlineLinks(text: string) {
+  const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = linkPattern.exec(text)) !== null) {
+    if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
+    parts.push(
+      <a
+        key={`${match.index}-${match[1]}`}
+        href={match[2]}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-800 dark:text-cyan-400 dark:decoration-cyan-700 dark:hover:text-cyan-300"
+      >
+        {match[1]}
+      </a>,
+    );
+    lastIndex = linkPattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+  return parts;
+}
+
+function ArticleImage({
+  src,
+  alt,
+  caption,
+}: {
+  src: string;
+  alt: string;
+  caption?: string;
+}) {
+  return (
+    <figure className="my-5 space-y-2">
+      <div className="relative aspect-video overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+        <Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+      </div>
+      {caption && <figcaption className="text-xs text-slate-500 dark:text-slate-400">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = BLOG_POSTS.find((item) => item.slug === slug);
+
+  if (!post) return { title: "Blog | Brainorax" };
+
+  return {
+    metadataBase: new URL("https://www.brainorax.com"),
+    title: post.metaTitle || post.title,
+    description: post.metaDescription || post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.metaTitle || post.title,
+      description: post.metaDescription || post.excerpt,
+      type: "article",
+      publishedTime: new Date(post.date).toISOString(),
+      images: post.coverImage ? [{ url: post.coverImage.src, alt: post.coverImage.alt }] : undefined,
+    },
+  };
+}
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
@@ -75,13 +148,17 @@ export default async function BlogPostPage({
         </div>
 
         {/* Hero Visual Card */}
-        <div className={`w-full rounded-3xl bg-gradient-to-tr ${post.gradient} p-8 md:p-12 text-white text-center shadow-xl flex flex-col items-center justify-center relative overflow-hidden`}>
-          <div className="absolute inset-0 bg-black/15 pointer-events-none" />
-          <span className="text-7xl mb-3 relative z-10">{post.coverEmoji}</span>
-          <span className="relative z-10 text-xs font-black uppercase tracking-widest text-cyan-200 bg-white/10 px-3.5 py-1 rounded-full border border-white/20">
-            Brainorax Career Insight Guide
-          </span>
-        </div>
+        {post.coverImage ? (
+          <ArticleImage src={post.coverImage.src} alt={post.coverImage.alt} />
+        ) : (
+          <div className={`w-full rounded-3xl bg-gradient-to-tr ${post.gradient} p-8 md:p-12 text-white text-center shadow-xl flex flex-col items-center justify-center relative overflow-hidden`}>
+            <div className="absolute inset-0 bg-black/15 pointer-events-none" />
+            <span className="text-7xl mb-3 relative z-10">{post.coverEmoji}</span>
+            <span className="relative z-10 text-xs font-black uppercase tracking-widest text-cyan-200 bg-white/10 px-3.5 py-1 rounded-full border border-white/20">
+              Brainorax Career Insight Guide
+            </span>
+          </div>
+        )}
 
         {/* Key Takeaways Box */}
         <section className="glass rounded-3xl p-6 md:p-8 border-2 border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-3.5 shadow-md">
@@ -111,13 +188,44 @@ export default async function BlogPostPage({
 
               <div className="space-y-3 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                 {section.body.map((p, pIdx) => (
-                  <p key={pIdx}>{p}</p>
+                  <p key={pIdx}>{renderInlineLinks(p)}</p>
                 ))}
               </div>
 
               {section.highlight && (
                 <div className="p-4 md:p-5 rounded-2xl bg-amber-500/10 border-l-4 border-amber-500 text-slate-800 dark:text-amber-200 text-sm md:text-base font-semibold my-4">
                   💬 &ldquo;{section.highlight}&rdquo;
+                </div>
+              )}
+
+              {section.image && <ArticleImage {...section.image} />}
+
+              {section.subsections?.map((subsection, subIdx) => (
+                <div key={subIdx} className="space-y-3 pt-3">
+                  <h3 className="text-lg md:text-xl font-extrabold font-heading text-slate-900 dark:text-white">
+                    {subsection.heading}
+                  </h3>
+                  <div className="space-y-3 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {subsection.body.map((p, pIdx) => <p key={pIdx}>{renderInlineLinks(p)}</p>)}
+                  </div>
+                  {subsection.image && <ArticleImage {...subsection.image} />}
+                </div>
+              ))}
+
+              {section.table && (
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <table className="w-full min-w-[700px] border-collapse text-left text-sm">
+                    <thead className="bg-indigo-50 dark:bg-slate-800/80">
+                      <tr>{section.table.headers.map((header) => <th key={header} className="p-3 font-bold text-slate-900 dark:text-white">{header}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row, rowIdx) => (
+                        <tr key={rowIdx} className="border-t border-slate-200 dark:border-slate-800">
+                          {row.map((cell, cellIdx) => <td key={cellIdx} className="p-3 align-top text-slate-700 dark:text-slate-300">{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
 
@@ -134,6 +242,22 @@ export default async function BlogPostPage({
             </section>
           ))}
         </div>
+
+        {post.sources && post.sources.length > 0 && (
+          <section className="space-y-3 border-t border-slate-200 pt-6 dark:border-slate-800">
+            <h2 className="text-lg font-black font-heading text-slate-900 dark:text-white">Sources and further reading</h2>
+            <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+              {post.sources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 underline underline-offset-2 dark:text-cyan-400">
+                    {source.title}
+                  </a>
+                  {source.note && <span> — {source.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Tags */}
         <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
@@ -157,14 +281,14 @@ export default async function BlogPostPage({
             Explore Your Possible Next Steps
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-lg mx-auto">
-            Try the first 10 questions free. {offerActive ? "The full 100-question assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
+            {offerActive ? "Complete all 100 questions and receive your result for free through 20 November 2026." : `The assessment currently costs ₹${assessmentPrice}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/signup"
               className="rounded-full bg-white px-6 py-3 text-xs md:text-sm font-black text-indigo-700 shadow-xl hover:bg-cyan-50 transition-all cursor-pointer"
             >
-              <span>🚀</span> Start Free 10 Questions
+              <span>🚀</span> Start Career Assessment
             </Link>
             <Link
               href="/#pricing"

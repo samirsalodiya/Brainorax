@@ -2,6 +2,8 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
+  metaTitle?: string;
+  metaDescription?: string;
   category: "Stream Selection" | "Future Careers" | "Entrance Exams" | "Parent Guidance" | "NEP 2020";
   readTime: string;
   date: string;
@@ -12,79 +14,170 @@ export interface BlogPost {
   };
   tags: string[];
   coverEmoji: string;
+  coverImage?: { src: string; alt: string };
   gradient: string;
   keyTakeaways: string[];
+  sources?: { title: string; url: string; note?: string }[];
   sections: {
     heading: string;
     body: string[];
     subpoints?: string[];
     highlight?: string;
+    image?: { src: string; alt: string; caption?: string };
+    subsections?: {
+      heading: string;
+      body: string[];
+      image?: { src: string; alt: string; caption?: string };
+    }[];
+    table?: { headers: string[]; rows: string[][] };
   }[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "pcm-vs-pcb-vs-commerce-vs-arts-stream-selection-guide",
-    title: "PCM, PCB, Commerce ya Arts? Class 10 ke baad sahi Stream kaise chune: Complete Decision Guide 2026",
-    excerpt: "Class 10 ke baad galat stream chunna Indian students ki sabse badi galti hoti hai. Janiye apne natural aptitude aur RIASEC interest ke hisaab se sahi stream chunne ka step-by-step formula.",
+    title: "How to Choose a Stream After Class 10: PCM vs PCB vs Commerce",
+    metaTitle: "How to Choose a Stream After Class 10: PCM vs PCB vs Commerce",
+    metaDescription: "Compare PCM, PCB and Commerce subjects, explore study paths, and use a practical checklist to choose a Class 11 combination that fits your interests.",
+    excerpt: "A practical guide for students and parents comparing PCM, PCB and Commerce subjects, school options, interests, and future course requirements after Class 10.",
     category: "Stream Selection",
-    readTime: "7 min read",
-    date: "Oct 11, 2026",
-    author: {
-      name: "Brainorax Psychology Team",
-      role: "Student Guidance & Cognitive Assessment Cell",
-      avatar: "🧠",
-    },
-    tags: ["Class 10", "Stream Selection", "PCM", "PCB", "Commerce", "Arts", "NEP 2020"],
+    readTime: "9 min read",
+    date: "Oct 19, 2026",
+    author: { name: "Brainorax Editorial Team", role: "Student and Parent Guides", avatar: "📚" },
+    tags: ["Class 10", "Stream Selection", "PCM", "PCB", "Commerce", "Subject Choices"],
     coverEmoji: "🎯",
+    coverImage: { src: "/images/blog/blog1/stream-choice-discussion-compressed.webp", alt: "Class 10 student comparing subject choices with parents." },
     gradient: "from-indigo-600 via-purple-600 to-cyan-500",
     keyTakeaways: [
-      "Peer pressure ya doston ki dekha-dekhi stream choose karna aage chalkar failure ka sabse bada kaaran banta hai.",
-      "PCM sirf engineering ke liye nahi hai — data science, architecture, aviation aur AI me bhi huge scope hai.",
-      "Commerce without Maths vs Commerce with Maths ka farq samjhein aage chalkar CA ya MBA ke liye.",
-      "NEP 2020 ke baad rigid boundaries khatam ho chuki hain — flexible combinations available hain.",
-      "100-Question Scientific RIASEC Assessment aapke subconscious talent ko objectively reveal karta hai.",
+      "Compare the actual subjects, not only the stream label.",
+      "Check the subject combinations your own school offers.",
+      "Explore course requirements from official university and exam sources before choosing.",
+      "Interests and marks can inform the decision, but neither predicts a student's entire future.",
+    ],
+    sources: [
+      { title: "CBSE Curriculum 2026–27", url: "https://cbseacademic.nic.in/curriculum_2027.html", note: "Current curriculum and subject listings; confirm school-level availability." },
+      { title: "CBSE guidance for parents on subject combinations", url: "https://www.cbse.gov.in/cbsenew/documents/lettertoparents.pdf", note: "A 2019 parent letter; use as context and verify current rules separately." },
+      { title: "National Education Policy 2020", url: "https://www.education.gov.in/sites/upload_files/mhrd/files/NEP_Final_English_0.pdf", note: "Policy context for flexibility; it does not guarantee that every school offers every combination." },
+      { title: "CBSE student circulars", url: "https://www.cbse.gov.in/cbsenew/list-of-circulars-related-to-student.html", note: "Check current subject-combination information before relying on a specific rule." },
     ],
     sections: [
       {
-        heading: "1. The Class 10 Crossroads Dilemma in India",
+        heading: "What Changes When You Choose Subjects After Class 10?",
         body: [
-          "India me har saal lagbhag 2.5 crore students Class 10 Board exams dete hain. Inme se 68% students stream selection ke dauran ya to apne doston ko copy karte hain ya parents ke traditional expectations (Engineering/MBBS) ke dabav me faisla lete hain.",
-          "Natija yeh hota hai ki Class 11 ke pehle 6 mahine me hi 30% se zyada students burnout aur severe anxiety ka shikaar hote hain kyunki unka natural cognitive wiring us stream ke subjects se match nahi karta.",
+          "Choosing subjects after Class 10 can feel like choosing an entire future in one afternoon. Students may hear that Science keeps every door open or that Commerce is only for business. A good decision needs more than pressure or a marksheet: it needs a clear view of the subjects, the student's interests, the school's actual options, and later course requirements.",
+          "Imagine a student who likes practical problems, biology, and learning how businesses work. They do not need to decide their whole career today. They can compare Class 11–12 subjects, check what their school offers, and explore possible further-study paths.",
+          "In Classes 11 and 12, subjects usually become more detailed and specialised. The choice can affect preparation for some university courses and entrance tests, so it matters—but it does not predict a student's entire career.",
+          "The words Science, Commerce, and Arts are often used as convenient labels for groups of subjects. They are not identical across every board or school. CBSE's [2026–27 curriculum](https://cbseacademic.nic.in/curriculum_2027.html) lists academic and skill subjects, while its [parent guidance on subject combinations](https://www.cbse.gov.in/cbsenew/documents/lettertoparents.pdf) notes that combinations depend on what a school offers. Students in State Board, CISCE, NIOS, and other systems should check their own board's rules and school list. Ask for the exact combination, not just the stream name.",
         ],
-        highlight: "Stream chunna sirf agle 2 saal ka faisla nahi hai, yeh aapke aage ke 40 saal ke career ki buniyad hai.",
       },
       {
-        heading: "2. Breaking Down the 4 Major Academic Streams",
-        body: [
-          "Har stream ke apne core strengths aur unique career pathways hote hain. Chaliye har stream ke practical scope ko realistic tareeqe se samjhein:",
+        heading: "PCM, PCB and Commerce: What Do You Study?",
+        body: ["These labels describe common subject groups, but the exact syllabus and options vary. Check your board's current curriculum and your school's written list."],
+        subsections: [
+          {
+            heading: "PCM: Physics, Chemistry and Mathematics",
+            body: [
+              "PCM commonly refers to Physics, Chemistry, and Mathematics. Students use mathematical models to study physical systems, chemical substances and reactions, and areas of mathematics such as algebra, functions, calculus, or statistics, depending on the syllabus.",
+              "It may suit students willing to practise multi-step problems and mathematical reasoning. It can support later study in areas such as engineering, architecture, physical sciences, computing, or economics, but eligibility varies. Universities and entrance exams may specify subjects, marks, or tests, so verify requirements rather than assuming PCM qualifies a student for every option.",
+            ],
+            image: { src: "/images/blog/blog1/pcm-physics-maths-study-compressed.webp", alt: "Student studying Physics and Mathematics as part of a PCM subject combination." },
+          },
+          {
+            heading: "PCB: Physics, Chemistry and Biology",
+            body: [
+              "PCB commonly refers to Physics, Chemistry, and Biology. Biology covers living systems, while Chemistry and Physics remain part of the combination. Additional subjects depend on the curriculum and school.",
+              "Students interested in life sciences, health, animals, the environment, or laboratory research may explore PCB. Later study could include medicine and allied health, biotechnology, biological sciences, veterinary pathways, or environmental subjects. These are possibilities, not admission promises; regulated courses have specific criteria that should be checked with the official authority.",
+            ],
+            image: { src: "/images/blog/blog1/pcb-biology-learning-compressed.webp", alt: "Student exploring Biology with a microscope in a school science class." },
+          },
+          {
+            heading: "Commerce: Accountancy, Business Studies and Economics",
+            body: [
+              "Commerce commonly includes Accountancy, Business Studies, and Economics, with a language and electives such as Mathematics, Applied Mathematics, Informatics Practices, or Entrepreneurship where offered. Combinations vary by school and board.",
+              "Students curious about money, organisations, markets, and decisions may explore these subjects. Later study areas can include accounting, finance, economics, management, business, law, and analytics. Mathematics is required or useful for some courses, but requirements differ. Check each course instead of assuming one combination opens or closes every door.",
+            ],
+            image: { src: "/images/blog/blog1/commerce-business-learning-compressed.webp", alt: "Student reviewing a business case study and basic financial notes." },
+          },
         ],
+      },
+      {
+        heading: "PCM vs PCB vs Commerce: A Quick Comparison",
+        body: ["Use this as a starting point, not a ranking. Each combination involves demanding work and can lead to different paths. Confirm changing eligibility rules with the relevant university, board, regulator, or entrance authority."],
+        table: {
+          headers: ["Consideration", "PCM", "PCB", "Commerce"],
+          rows: [
+            ["Common core subjects", "Physics, Chemistry, Mathematics", "Physics, Chemistry, Biology", "Accountancy, Business Studies, Economics"],
+            ["Ask yourself", "Do I enjoy mathematical problem-solving and physical systems?", "Am I curious about living systems and detailed study?", "Do markets, money, organisations, or business decisions interest me?"],
+            ["Examples of later study areas", "Engineering, architecture, computing, physical sciences", "Health-related courses, biological sciences, biotechnology", "Accounting, finance, economics, management, law"],
+            ["Important check", "Required subjects and entrance criteria for each course", "Entrance and subject eligibility for regulated programmes", "Whether Mathematics is required by a target course"],
+          ],
+        },
+      },
+      {
+        heading: "How to Choose a Stream Based on Your Interests and Strengths",
+        body: ["There is no single score or quiz that should decide a student's subjects. Use several kinds of information and discuss uncertainties with trusted adults."],
+        subsections: [
+          { heading: "Notice what makes you curious", body: ["Look beyond one high score. Which topics make you ask follow-up questions? Do you like patterns in numbers, living systems, social issues, writing arguments, or organising projects? Interest does not make every chapter easy, but it may help a student stay engaged when learning becomes challenging."] },
+          { heading: "Think about the kind of work you enjoy", body: ["Compare activities, not only labels. Do you enjoy solving a problem, investigating evidence, explaining an idea, designing something, or tracking resources? These preferences can suggest subjects to explore; they do not diagnose a personality or dictate a career."] },
+          { heading: "Review your experience honestly", body: ["Marks show some of what a student has understood, but they are only part of the picture. Consider practice time, teaching style, health, language, exam pressure, and support. A difficult subject may reflect low interest, a weak foundation, or a need for better help; those call for different responses."] },
+          { heading: "Check future-study requirements", body: ["List three to five courses or fields to explore. For each, note required Class 12 subjects, entrance exams, minimum marks, and the information date. If unsure, compare several possibilities rather than treating one dream course as fixed."] },
+          { heading: "Confirm what the school actually offers", body: ["Ask for the school's written subject list, combinations, timetable constraints, and prerequisites. Confirm optional or skill subjects and any change process or deadline. Do not assume another school or board has the same options."] },
+        ],
+      },
+      {
+        heading: "Career Paths Each Stream Can Support",
+        body: [
+          "PCM, PCB, and Commerce are starting combinations for further study, not direct job guarantees. A student with PCM might explore engineering, architecture, computer science, statistics, or physics. A student with PCB might investigate medicine, nursing and allied health, biological research, biotechnology, agriculture, or environmental science. A Commerce student might explore accounting, economics, finance, business, management, or law.",
+          "There can also be overlap: interdisciplinary courses in data, design, public policy, or business technology may accept different backgrounds, but entry rules vary. Check each institution's official page for subjects, qualifications, costs, location, and support. A popular job title alone is not enough reason to choose a combination.",
+        ],
+      },
+      {
+        heading: "Common Stream-Selection Mistakes to Avoid",
+        body: ["Avoid making a decision from a label or one person's opinion. Compare the student's interests, school options, and actual requirements."],
         subpoints: [
-          "🔬 Science PCM (Physics, Chem, Math): Best suited for students with high logical, quantitative, and spatial aptitude. Opens gates to Engineering, Pure Sciences, Architecture, Defense (NDA), Commercial Pilot, and Fintech Data Science.",
-          "🧬 Science PCB (Physics, Chem, Biology): Best for students passionate about life sciences, medicine, research, and diagnostic curiosity. Opens MBBS, BDS, BAMS, Veterinary, Biotechnology, Genetics, and Clinical Psychology.",
-          "📊 Commerce (With / Without Math): Best for analytical minds interested in economics, financial markets, business dynamics, and corporate law. Leads to CA, CFA, Investment Banking, Corporate Law, and IIM Integrated IPMAT.",
-          "🎨 Humanities & Arts: Ideal for creative thinkers, verbal reasoning experts, and policy enthusiasts. Leads to Law (CLAT NLUs), Civil Services (UPSC), Journalism, International Relations, UI/UX Design, and Public Policy.",
+          "Choosing because friends are choosing it. Friends can share information, but compare each student's interests and goals separately.",
+          "Treating high marks as an instruction to take Science. Strong marks are an achievement, not an obligation. Consider interest, effort, and future requirements too.",
+          "Assuming one stream has no future. Options exist across broad subject groups, while outcomes depend on later study, skills, opportunities, and circumstances. No stream is automatically high-paying or safe.",
+          "Skipping eligibility checks. A course may require specific subjects. Check current criteria before finalising choices.",
+          "Relying on social-media claims. Videos may leave out entry rules, costs, or daily course work. Confirm important details with official sources and the school.",
         ],
       },
       {
-        heading: "3. Common Myths You Must Avoid",
+        heading: "How to Discuss the Choice With Parents",
         body: [
-          "Myth 1: 'Achhe marks aaye hain to Science hi lena padega.' — Yeh sabse dangerous soch hai. Ek high-scoring student jo Commerce ya Law me natural genius hai, science me average reh jaata hai.",
-          "Myth 2: 'Arts lene walon ka koi future nahi hota.' — Aaj corporate lawyers, design leaders, aur policy analysts corporate engineers se zyada salary packages earn kar rahe hain.",
-          "Myth 3: 'Maths lene se sab doors open rehte hain.' — Agar student ka basic arithmetic weak hai, to unnecessary Math lene se Board aggregate drop ho sakta hai.",
+          "Students can bring a short comparison: subjects they enjoy or find challenging, three courses they explored, and unanswered questions. Parents can ask what appeals to the student and what support they may need. The goal is to understand the choice together.",
+          "Parents can help check school access, costs, travel, and official course requirements. Leave room for the student's voice and uncertainty; it is reasonable not to know a final career at 15 or 16. A school counsellor or qualified career professional can help compare options without promising an outcome.",
+        ],
+        image: { src: "/images/blog/blog1/stream-choice-checklist-compressed.webp", alt: "Student and parent comparing subject options before choosing a Class 11 combination." },
+      },
+      {
+        heading: "A Simple Checklist Before Making Your Decision",
+        body: ["Before submitting subject choices, the student and parent can confirm:"],
+        subpoints: [
+          "I know the actual subjects included in the combination.",
+          "I have thought about the topics and activities I enjoy, not only marks or social pressure.",
+          "I have checked requirements for courses I may want to explore.",
+          "I have confirmed the school offers the combination and the subjects fit its timetable.",
+          "I know whom to ask if I need academic support or more information.",
+          "I understand that this choice matters, but it does not decide my entire life.",
         ],
       },
       {
-        heading: "4. The 3-Step Scientific Decision Framework",
-        body: [
-          "Step 1: Apne marks par nahi, apne 'Flow State' par dhyan dein. Kaunsa subject padhte waqt aapko thakan nahi hoti?",
-          "Step 2: Competitive entrance requirements ko advance me dekhein. Agar aapka sapna IIT ya AIIMS hai, to 2 saal ki high-intensity preparation ke liye psychological resilience chahiye.",
-          "Step 3: Unbiased Psychometric Test dein. Brainorax AI ka 100-Question assessment aapke Multiple Intelligence (Gardner Model) aur Interest Vectors (RIASEC) ko transparent graph me dikhata hai.",
+        heading: "Frequently Asked Questions",
+        body: [],
+        subsections: [
+          { heading: "Is one stream better than the others?", body: ["No stream is best for everyone. Compare available subjects, interests, and course prerequisites."] },
+          { heading: "Can I change my stream after Class 11 begins?", body: ["It depends on the board, school, subject availability, and current deadlines. Ask the school before enrolling and do not treat old circulars or another student's experience as a guarantee."] },
+          { heading: "Can Commerce students choose careers in technology?", body: ["Some technology courses may accept different subject combinations; others require specific subjects or Mathematics. Check the institution's current entry requirements."] },
+          { heading: "Do I need to decide my whole career before choosing a stream?", body: ["No. Explore possible directions and check subject requirements, but remember new interests can emerge. The aim is an informed next step, not predicting every later choice."] },
         ],
+      },
+      {
+        heading: "Make the Next Decision With Good Information",
+        body: ["Replace pressure with specific questions: What will I study? What interests me? Which courses require particular subjects? What does my school offer? Use official board and institution pages for eligibility, and recheck them when applying. A stream is a starting point, not a verdict on a student's ability. Choose an option the student understands, can access, and is willing to work at, with supportive adults helping them plan."],
       },
     ],
-  },
-  {
+  },  {
     slug: "top-10-high-paying-careers-in-india-2026-future-jobs",
     title: "Top 10 High-Paying Emerging Careers in India (2026–2030): Beyond Traditional Engineering & MBBS",
     excerpt: "AI revolution aur new digital economy me kaunse careers me sabse tez salary growth aur job security mil rahi hai? Dekhiye emerging high-impact career pathways.",
