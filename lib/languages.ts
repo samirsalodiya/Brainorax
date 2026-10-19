@@ -141,6 +141,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "Mostly Yes",
     opt_c: "Sometimes",
     opt_d: "Almost Never",
+    dash_whatsapp_label: "Official WhatsApp Community",
+    dash_whatsapp_title: "Get Brainorax updates",
+    dash_whatsapp_desc: "Join our WhatsApp community for important announcements, assessment updates and new career guidance.",
+    dash_whatsapp_cta: "Join the WhatsApp community",
   },
 
   hi: {
@@ -253,6 +257,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "ज़्यादातर हाँ",
     opt_c: "कभी-कभी",
     opt_d: "लगभग कभी नहीं",
+    dash_whatsapp_label: "आधिकारिक WhatsApp समुदाय",
+    dash_whatsapp_title: "Brainorax के अपडेट पाते रहें",
+    dash_whatsapp_desc: "महत्वपूर्ण घोषणाओं, असेसमेंट अपडेट और नए करियर मार्गदर्शन के लिए हमारे WhatsApp समुदाय से जुड़ें।",
+    dash_whatsapp_cta: "WhatsApp समुदाय से जुड़ें",
   },
 
   hinglish: {
@@ -365,6 +373,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "Mostly yes",
     opt_c: "Kabhi-kabhi",
     opt_d: "Almost never",
+    dash_whatsapp_label: "Official WhatsApp Community",
+    dash_whatsapp_title: "Brainorax ke updates paate rahein",
+    dash_whatsapp_desc: "Important announcements, assessment updates aur naye career guidance ke liye hamari WhatsApp community join karein.",
+    dash_whatsapp_cta: "WhatsApp Community Join Karein",
   },
 
   mr: {
@@ -476,6 +488,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "बहुतेक होय",
     opt_c: "कधीकधी",
     opt_d: "कदाचित कधीच नाही",
+    dash_whatsapp_label: "अधिकृत WhatsApp समुदाय",
+    dash_whatsapp_title: "Brainorax चे अपडेट मिळवत राहा",
+    dash_whatsapp_desc: "महत्त्वाच्या घोषणा, असेसमेंट अपडेट आणि नवीन करिअर मार्गदर्शनासाठी आमच्या WhatsApp समुदायात सामील व्हा.",
+    dash_whatsapp_cta: "WhatsApp समुदायात सामील व्हा",
   },
 
   gu: {
@@ -587,6 +603,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "મોટે ભાગે હા",
     opt_c: "ક્યારેક",
     opt_d: "લગભગ ક્યારેય નહીં",
+    dash_whatsapp_label: "સત્તાવાર WhatsApp સમુદાય",
+    dash_whatsapp_title: "Brainorax ના અપડેટ્સ મેળવતા રહો",
+    dash_whatsapp_desc: "મહત્વપૂર્ણ જાહેરાતો, એસેસમેન્ટ અપડેટ્સ અને નવી કારકિર્દી માર્ગદર્શન માટે અમારા WhatsApp સમુદાયમાં જોડાઓ.",
+    dash_whatsapp_cta: "WhatsApp સમુદાયમાં જોડાઓ",
   },
 
   bn: {
@@ -698,6 +718,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "বেশিরভাগ সময় হ্যাঁ",
     opt_c: "মাঝে মাঝে",
     opt_d: "প্রায় কখনোই না",
+    dash_whatsapp_label: "অফিশিয়াল WhatsApp কমিউনিটি",
+    dash_whatsapp_title: "Brainorax-এর আপডেট পেতে থাকুন",
+    dash_whatsapp_desc: "গুরুত্বপূর্ণ ঘোষণা, অ্যাসেসমেন্ট আপডেট এবং নতুন কেরিয়ার নির্দেশনার জন্য আমাদের WhatsApp কমিউনিটিতে যোগ দিন।",
+    dash_whatsapp_cta: "WhatsApp কমিউনিটিতে যোগ দিন",
   },
 
   ta: {
@@ -809,6 +833,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "பெரும்பாலும் ஆம்",
     opt_c: "சில நேரங்களில்",
     opt_d: "ஒருபோதும் இல்லை",
+    dash_whatsapp_label: "அதிகாரப்பூர்வ WhatsApp சமூகம்",
+    dash_whatsapp_title: "Brainorax புதுப்பிப்புகளைப் பெறுங்கள்",
+    dash_whatsapp_desc: "முக்கிய அறிவிப்புகள், மதிப்பீட்டு புதுப்பிப்புகள் மற்றும் புதிய தொழில் வழிகாட்டுதல்களுக்கு எங்கள் WhatsApp சமூகத்தில் சேருங்கள்.",
+    dash_whatsapp_cta: "WhatsApp சமூகத்தில் சேருங்கள்",
   },
 
   te: {
@@ -920,6 +948,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "ఎక్కువగా అవును",
     opt_c: "కొన్నిసార్లు",
     opt_d: "దాదాపు ఎప్పుడూ లేదు",
+    dash_whatsapp_label: "అధికారిక WhatsApp కమ్యూనిటీ",
+    dash_whatsapp_title: "Brainorax అప్‌డేట్‌లను పొందండి",
+    dash_whatsapp_desc: "ముఖ్యమైన ప్రకటనలు, అసెస్‌మెంట్ అప్‌డేట్‌లు మరియు కొత్త కెరీర్ మార్గదర్శకం కోసం మా WhatsApp కమ్యూనిటీలో చేరండి.",
+    dash_whatsapp_cta: "WhatsApp కమ్యూనిటీలో చేరండి",
   },
 
   kn: {
@@ -1031,6 +1063,10 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "ಹೆಚ್ಚಾಗಿ ಹೌದು",
     opt_c: "ಕೆಲವೊಮ್ಮೆ",
     opt_d: "ಬಹುತೇಕ ಎಂದಿಗೂ ಇಲ್ಲ",
+    dash_whatsapp_label: "ಅಧಿಕೃತ WhatsApp ಸಮುದಾಯ",
+    dash_whatsapp_title: "Brainorax ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ",
+    dash_whatsapp_desc: "ಪ್ರಮುಖ ಪ್ರಕಟಣೆಗಳು, ಮೌಲ್ಯಮಾಪನ ಅಪ್‌ಡೇಟ್‌ಗಳು ಮತ್ತು ಹೊಸ ವೃತ್ತಿ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ನಮ್ಮ WhatsApp ಸಮುದಾಯಕ್ಕೆ ಸೇರಿ.",
+    dash_whatsapp_cta: "WhatsApp ಸಮುದಾಯಕ್ಕೆ ಸೇರಿ",
   },
 
   ur: {
@@ -1142,5 +1178,9 @@ export const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     opt_b: "زیادہ تر ہاں",
     opt_c: "کبھی کبھار",
     opt_d: "تقریباً کبھی نہیں",
+    dash_whatsapp_label: "سرکاری WhatsApp کمیونٹی",
+    dash_whatsapp_title: "Brainorax کی اپ ڈیٹس حاصل کریں",
+    dash_whatsapp_desc: "اہم اعلانات، اسیسمنٹ اپ ڈیٹس اور نئی کیریئر رہنمائی کے لیے ہماری WhatsApp کمیونٹی میں شامل ہوں۔",
+    dash_whatsapp_cta: "WhatsApp کمیونٹی میں شامل ہوں",
   },
 };
