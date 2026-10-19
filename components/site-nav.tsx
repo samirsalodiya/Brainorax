@@ -120,8 +120,8 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
             <div className="hidden sm:block"><LanguageSelector /></div>
             <div className="sm:hidden"><LanguageSelector compact /></div>
             <ThemeToggle />
-            <Link href={accountDestination || "/login"} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
-              {accountDestination ? "Dashboard" : "Login"}
+            <Link href={accountDestination || "/signup"} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
+              {accountDestination ? "Dashboard" : "Register"}
             </Link>
             <Link href={accountDestination || ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
               {accountDestination ? "Dashboard" : launchOfferActive ? "Start Free" : `Start @ ₹${assessmentPrice}`}
