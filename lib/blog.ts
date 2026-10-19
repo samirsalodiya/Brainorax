@@ -15,6 +15,10 @@ export interface BlogPost {
   tags: string[];
   coverEmoji: string;
   coverImage?: { src: string; alt: string };
+  bodyMarkdown?: string;
+  managed?: boolean;
+  status?: "draft" | "scheduled" | "published";
+  scheduledAt?: string;
   gradient: string;
   keyTakeaways: string[];
   sources?: { title: string; url: string; note?: string }[];

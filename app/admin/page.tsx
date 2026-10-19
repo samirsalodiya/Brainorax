@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
+import { AdminBlogManager } from "@/components/admin-blog-manager";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, User } from "@/lib/types";
 
 
@@ -42,7 +43,8 @@ type ActiveModule =
   | "fraud"
   | "schools"
   | "reviews"
-  | "freecodes";
+  | "freecodes"
+  | "blogs";
 
 
 export default function AdminPage() {
@@ -345,6 +347,7 @@ export default function AdminPage() {
                   badge: pendingReviewsCount > 0 ? `${pendingReviewsCount} New` : null,
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
+                { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
               ].map((m) => {
                 const active = activeTab === m.id;
                 return (
@@ -1625,6 +1628,8 @@ export default function AdminPage() {
               })()}
             </div>
           )}
+
+          {activeTab === "blogs" && <AdminBlogManager />}
         </div>
       </main>
 

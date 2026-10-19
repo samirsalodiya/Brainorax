@@ -5,8 +5,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
+import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/blog-cms";
+import { BlogMarkdown } from "@/components/blog-markdown";
+import { BlogComments } from "@/components/blog-comments";
 import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
+
+export const dynamic = "force-dynamic";
 
 function renderInlineLinks(text: string) {
   const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
@@ -59,7 +64,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = BLOG_POSTS.find((item) => item.slug === slug);
+  const post = await getPublicBlogPost(slug);
 
   if (!post) return { title: "Blog | Brainorax" };
 
@@ -72,16 +77,10 @@ export async function generateMetadata({
       title: post.metaTitle || post.title,
       description: post.metaDescription || post.excerpt,
       type: "article",
-      publishedTime: new Date(post.date).toISOString(),
+      publishedTime: Number.isNaN(new Date(post.date).getTime()) ? undefined : new Date(post.date).toISOString(),
       images: post.coverImage ? [{ url: post.coverImage.src, alt: post.coverImage.alt }] : undefined,
     },
   };
-}
-
-export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({
-    slug: post.slug,
-  }));
 }
 
 export default async function BlogPostPage({
@@ -92,14 +91,14 @@ export default async function BlogPostPage({
   const assessmentPrice = getAssessmentPrice();
   const offerActive = isLaunchOfferActive();
   const { slug } = await params;
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  const [post, allPosts] = await Promise.all([getPublicBlogPost(slug), getPublicBlogPosts()]);
 
   if (!post) {
     notFound();
   }
 
   // Find other posts for recommendations
-  const otherPosts = BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 3);
+  const otherPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
 
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
@@ -161,7 +160,7 @@ export default async function BlogPostPage({
         )}
 
         {/* Key Takeaways Box */}
-        <section className="glass rounded-3xl p-6 md:p-8 border-2 border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-3.5 shadow-md">
+        {post.keyTakeaways.length > 0 && <section className="glass rounded-3xl p-6 md:p-8 border-2 border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-3.5 shadow-md">
           <div className="flex items-center gap-2">
             <span className="text-xl">💡</span>
             <h3 className="text-base font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-200 font-heading">
@@ -176,11 +175,11 @@ export default async function BlogPostPage({
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
 
         {/* Article Body Content */}
         <div className="space-y-8 pt-4">
-          {post.sections.map((section, idx) => (
+          {post.bodyMarkdown ? <BlogMarkdown content={post.bodyMarkdown} /> : post.sections.map((section, idx) => (
             <section key={idx} className="space-y-4">
               <h2 className="text-xl md:text-2xl font-black font-heading text-slate-900 dark:text-white">
                 {section.heading}
@@ -258,6 +257,8 @@ export default async function BlogPostPage({
             </ul>
           </section>
         )}
+
+        <BlogComments slug={post.slug} />
 
         {/* Tags */}
         <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">

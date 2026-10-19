@@ -69,7 +69,13 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       if (res.user) {
         if (res.user.role === "admin") router.push("/admin");
         else if (res.user.role === "school") router.push("/school/dashboard");
-        else router.push("/dashboard");
+        else {
+          const requestedNext = params.get("next");
+          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")
+            ? requestedNext
+            : "/dashboard";
+          router.push(safeNext);
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
