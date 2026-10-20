@@ -5,9 +5,11 @@ import type {
   NamedScore,
   Question,
   Track,
+  WorkingProfessionalProfile,
 } from "./types";
 import { GRADUATE_MODULE_META } from "./graduate-question-bank";
 import { JOB_SEEKER_MODULE_META } from "./jobseeker-question-bank";
+import { WORKING_PROFESSIONAL_MODULE_META, WORKING_PROFESSIONAL_THEME_LABELS } from "./working-professional-question-bank";
 
 const CAREERS: Array<{
   title: string;
@@ -252,6 +254,52 @@ export function computeReport(
   assessment: Assessment,
   questions: Question[]
 ): CareerReport {
+  if (assessment.track === "workingprofessional") {
+    const professionalQuestions = questions.filter((question) => question.track === "workingprofessional");
+    const modules: WorkingProfessionalProfile["modules"] = WORKING_PROFESSIONAL_MODULE_META.map((module) => {
+      const moduleQuestions = professionalQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.number}:`));
+      const counts: Record<string, number> = {};
+      const observations: WorkingProfessionalProfile["modules"][number]["observations"] = [];
+      for (const question of moduleQuestions) {
+        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
+        if (!selected) continue;
+        const themes = Object.keys(selected.scores)
+          .filter((key) => key.startsWith(`wp_m${module.number}_`))
+          .map((key) => key.slice(`wp_m${module.number}_`.length))
+          .map((key) => key.startsWith("dimension_")
+            ? key.slice("dimension_".length).replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+            : WORKING_PROFESSIONAL_THEME_LABELS[key] || key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()));
+        for (const theme of themes) counts[theme] = (counts[theme] || 0) + 1;
+        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes });
+      }
+      const themes = Object.entries(counts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+      return { id: module.id, title: module.title, answered: observations.length, themes, observations };
+    });
+    const priorityCounts: Record<string, number> = {};
+    for (const module of modules) for (const theme of module.themes) priorityCounts[theme.label] = (priorityCounts[theme.label] || 0) + theme.count;
+    const priorities = Object.entries(priorityCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, 5);
+    const lastAnswers = professionalQuestions
+      .filter((question) => /_Q20$/.test(question.id))
+      .map((question) => ({ question, selected: question.options.find((option) => option.id === assessment.answers[question.id]) }))
+      .filter((item): item is { question: Question; selected: NonNullable<typeof item.selected> } => Boolean(item.selected))
+      .slice(0, 3)
+      .map(({ question, selected }) => `${question.categoryGroup?.replace(/^Module \d+:\s*/, "")}: ${selected.text}`);
+    const nextActions = lastAnswers.length ? lastAnswers : [
+      "Choose one current work priority and define a small action you can complete this week.",
+      "Review the themes in your responses and discuss one relevant goal with a trusted mentor or colleague.",
+    ];
+    const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
+    const disclaimer = "This is a descriptive reflection of your selected answers, not a validated psychometric score, performance review, business or employment evaluation, diagnosis, or prediction. Use the themes as prompts for reflection and discussion.";
+    return {
+      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
+      streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
+      summary: `Working Professionals reflection: ${answeredCount} of ${professionalQuestions.length} questions answered. Review the response themes and choose practical next steps that fit your situation.`,
+      summaryHi: `Working Professionals reflection: ${answeredCount} mein se ${professionalQuestions.length} questions answered. Response themes dekhein aur apni situation ke hisaab se next steps chunein.`,
+      disclaimer, disclaimerHi: disclaimer,
+      workingProfessionalProfile: { modules, priorities, nextActions, disclaimer },
+    };
+  }
+
   if (assessment.track === "jobseeker") {
     const resourceLabels: Record<string, string> = {
       G01: "Role direction and decision worksheet",

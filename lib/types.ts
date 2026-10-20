@@ -4,7 +4,7 @@ export type ReferralStatus = "pending" | "paid";
 export type PaymentStatus = "created" | "success" | "failed";
 export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
 export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
-export type Track = "junior" | "senior" | "graduate" | "jobseeker";
+export type Track = "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional";
 export type FreeCodeKind = "assessment" | "combo" | "guide";
 
 export type QuestionCategory =
@@ -92,6 +92,20 @@ export interface CareerReport {
   disclaimerHi: string;
   graduateProfile?: GraduateProfile;
   jobSeekerProfile?: JobSeekerProfile;
+  workingProfessionalProfile?: WorkingProfessionalProfile;
+}
+
+export interface WorkingProfessionalProfile {
+  modules: Array<{
+    id: string;
+    title: string;
+    answered: number;
+    themes: Array<{ label: string; count: number }>;
+    observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themes: string[] }>;
+  }>;
+  priorities: Array<{ label: string; count: number }>;
+  nextActions: string[];
+  disclaimer: string;
 }
 
 export interface JobSeekerProfile {

@@ -75,6 +75,13 @@ export async function POST(req: NextRequest) {
               module.themes.map((theme) => [`graduate:${module.id}:${theme.label}`, theme.count]),
             )),
           }
+        : a.report.workingProfessionalProfile
+        ? {
+            workingProfessionalAnswered: a.report.workingProfessionalProfile.modules.reduce((sum, module) => sum + module.answered, 0),
+            ...Object.fromEntries(a.report.workingProfessionalProfile.modules.flatMap((module) =>
+              module.themes.map((theme) => [`workingprofessional:${module.id}:${theme.label}`, theme.count]),
+            )),
+          }
         : {
             mindset: a.report.mindsetScore,
             aptitude: a.report.aptitudeScore,

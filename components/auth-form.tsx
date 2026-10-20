@@ -29,6 +29,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     const classByQuery: Record<string, string> = {
       "9": "9", "10": "10", "11": "11", "12": "12",
       graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
+      workingprofessional: "Working Professionals",
     };
     if (requestedClass && classByQuery[requestedClass.toLowerCase()]) {
       setClassGrade(classByQuery[requestedClass.toLowerCase()]);
@@ -144,7 +145,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           {mode === "login"
             ? "Direct 1-Click login for your saved device."
-            : "Enter details to create your student account and access test."}
+            : "Enter your details to create an account and open the assessment for your category."}
         </p>
 
         {error ? (
@@ -183,9 +184,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   onChange={(e) => setClassGrade(e.target.value)}
                   className={inputClass + " cursor-pointer"}
                 >
-                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery"].map((c) => (
+                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      {["After Graduate", "Job Seeker Career Discovery"].includes(c) ? c : `Class ${c}`}
+                      {["After Graduate", "Job Seeker Career Discovery", "Working Professionals"].includes(c) ? c : `Class ${c}`}
                     </option>
                   ))}
                 </select>
@@ -193,7 +194,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
               {/* School / college name */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                {["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
+                {classGrade === "Working Professionals" ? "Company / Organization Name" : ["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
                 <input
                   type="text"
                   value={schoolName}

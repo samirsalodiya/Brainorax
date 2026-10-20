@@ -2,6 +2,7 @@ import type { Question, QuestionCategory, QuestionOption, Track } from "./types"
 import { SCORING_MATRIX } from "./scoring_matrix";
 import { GRADUATE_QUESTIONS } from "./graduate-question-bank";
 import { JOB_SEEKER_QUESTIONS } from "./jobseeker-question-bank";
+import { WORKING_PROFESSIONAL_QUESTIONS } from "./working-professional-question-bank";
 
 function opt(
   id: string,
@@ -2108,7 +2109,7 @@ export const JUNIOR_QUESTIONS: Question[] = [
   ),
 ];
 
-export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS];
+export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS, ...WORKING_PROFESSIONAL_QUESTIONS];
 
 export const SECTION_META: Record<
   QuestionCategory,
