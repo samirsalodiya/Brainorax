@@ -1,0 +1,812 @@
+{
+  "module_id": "PA4",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA4_Q01_A",
+      "question_id": "PA4_Q01",
+      "option_id": "A",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use encourage karenge ki koshish kiye bina apni ability ka faisla na kare.",
+      "reflection_prompt": "Aapne ‘Use encourage karenge ki koshish kiye bina apni ability ka faisla na kare.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q01_B",
+      "question_id": "PA4_Q01",
+      "option_id": "B",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Pehle poochhenge ki use kis baat ka darr ya hesitation hai.",
+      "reflection_prompt": "Aapne ‘Pehle poochhenge ki use kis baat ka darr ya hesitation hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q01_C",
+      "question_id": "PA4_Q01",
+      "option_id": "C",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use chhote step se shuru karne ka option denge.",
+      "reflection_prompt": "Aapne ‘Use chhote step se shuru karne ka option denge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q01_D",
+      "question_id": "PA4_Q01",
+      "option_id": "D",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Agar woh abhi ready nahi hai, toh uske decision ko samajhkar baad mein dobara baat karenge.",
+      "reflection_prompt": "Aapne ‘Agar woh abhi ready nahi hai, toh uske decision ko samajhkar baad mein dobara baat karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q01_E",
+      "question_id": "PA4_Q01",
+      "option_id": "E",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Uske saath milkar dekhenge ki use practice, guidance ya kisi aur support ki zaroorat hai.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar dekhenge ki use practice, guidance ya kisi aur support ki zaroorat hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q02_A",
+      "question_id": "PA4_Q02",
+      "option_id": "A",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use samjhayenge ki har insaan ki apni individuality hoti hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki har insaan ki apni individuality hoti hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q02_B",
+      "question_id": "PA4_Q02",
+      "option_id": "B",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Pehle uski baat sunenge aur samjhenge ki comparison uske liye kyun important ho gaya hai.",
+      "reflection_prompt": "Aapne ‘Pehle uski baat sunenge aur samjhenge ki comparison uske liye kyun important ho gaya hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q02_C",
+      "question_id": "PA4_Q02",
+      "option_id": "C",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Uski qualities, interests aur achievements par baat karenge, bina appearance ko centre banaye.",
+      "reflection_prompt": "Aapne ‘Uski qualities, interests aur achievements par baat karenge, bina appearance ko centre banaye.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q02_D",
+      "question_id": "PA4_Q02",
+      "option_id": "D",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Poochhenge ki kya school, friends ya kisi aur situation mein koi baat use hurt kar rahi hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kya school, friends ya kisi aur situation mein koi baat use hurt kar rahi hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q02_E",
+      "question_id": "PA4_Q02",
+      "option_id": "E",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Agar yeh concern lagataar uski daily life ko affect kare, toh suitable support explore karenge.",
+      "reflection_prompt": "Aapne ‘Agar yeh concern lagataar uski daily life ko affect kare, toh suitable support explore karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q03_A",
+      "question_id": "PA4_Q03",
+      "option_id": "A",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use samjhayenge ki galti kisi ek kaam ka result hai, uski poori identity nahi.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki galti kisi ek kaam ka result hai, uski poori identity nahi.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q03_B",
+      "question_id": "PA4_Q03",
+      "option_id": "B",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Poochhenge ki usne apne baare mein itna sakht conclusion kyun nikala.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki usne apne baare mein itna sakht conclusion kyun nikala.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q03_C",
+      "question_id": "PA4_Q03",
+      "option_id": "C",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Uske saath galti se seekhne ke practical steps identify karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath galti se seekhne ke practical steps identify karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q03_D",
+      "question_id": "PA4_Q03",
+      "option_id": "D",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Apni taraf se uski effort aur improvement ke specific examples share karenge.",
+      "reflection_prompt": "Aapne ‘Apni taraf se uski effort aur improvement ke specific examples share karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q03_E",
+      "question_id": "PA4_Q03",
+      "option_id": "E",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use pehle apni feelings express karne denge aur jab woh ready ho tab solution par baat karenge.",
+      "reflection_prompt": "Aapne ‘Use pehle apni feelings express karne denge aur jab woh ready ho tab solution par baat karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q04_A",
+      "question_id": "PA4_Q04",
+      "option_id": "A",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use doosron se comparison kam karne ke liye encourage karenge.",
+      "reflection_prompt": "Aapne ‘Use doosron se comparison kam karne ke liye encourage karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q04_B",
+      "question_id": "PA4_Q04",
+      "option_id": "B",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Poochhenge ki uske liye success ka kya matlab hai aur woh apni progress kaise dekhta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki uske liye success ka kya matlab hai aur woh apni progress kaise dekhta hai.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q04_C",
+      "question_id": "PA4_Q04",
+      "option_id": "C",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Uske saath uski interests aur seekhi hui skills par reflect karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath uski interests aur seekhi hui skills par reflect karenge.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q04_D",
+      "question_id": "PA4_Q04",
+      "option_id": "D",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Use apni progress track karne ka aisa tareeka suggest karenge jo doosron ki ranking par depend na ho.",
+      "reflection_prompt": "Aapne ‘Use apni progress track karne ka aisa tareeka suggest karenge jo doosron ki ranking par depend na ho.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q04_E",
+      "question_id": "PA4_Q04",
+      "option_id": "E",
+      "theme_id": "confidence_self_image",
+      "selected_response": "Samajhne ki koshish karenge ki use encouragement chahiye, practical feedback chahiye ya dono.",
+      "reflection_prompt": "Aapne ‘Samajhne ki koshish karenge ki use encouragement chahiye, practical feedback chahiye ya dono.’ response chuna. How do you support your child when they doubt their abilities or compare themselves with others? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q05_A",
+      "question_id": "PA4_Q05",
+      "option_id": "A",
+      "theme_id": "emotional_listening",
+      "selected_response": "Use thoda waqt denge aur baad mein dobara baat karne ka mauka rakhenge.",
+      "reflection_prompt": "Aapne ‘Use thoda waqt denge aur baad mein dobara baat karne ka mauka rakhenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q05_B",
+      "question_id": "PA4_Q05",
+      "option_id": "B",
+      "theme_id": "emotional_listening",
+      "selected_response": "Use batayenge ki jab woh ready ho, aap uski baat sunne ke liye available hain.",
+      "reflection_prompt": "Aapne ‘Use batayenge ki jab woh ready ho, aap uski baat sunne ke liye available hain.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q05_C",
+      "question_id": "PA4_Q05",
+      "option_id": "C",
+      "theme_id": "emotional_listening",
+      "selected_response": "Poochhenge ki kya woh advice chahta hai ya filhaal sirf chahta hai ki koi uski baat sune.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kya woh advice chahta hai ya filhaal sirf chahta hai ki koi uski baat sune.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q05_D",
+      "question_id": "PA4_Q05",
+      "option_id": "D",
+      "theme_id": "emotional_listening",
+      "selected_response": "Agar uska behaviour lagataar badla hua rahe, toh gently uski well-being ke baare mein poochhenge.",
+      "reflection_prompt": "Aapne ‘Agar uska behaviour lagataar badla hua rahe, toh gently uski well-being ke baare mein poochhenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q05_E",
+      "question_id": "PA4_Q05",
+      "option_id": "E",
+      "theme_id": "emotional_listening",
+      "selected_response": "Uske liye comfortable setting create karenge, jaise saath walk karna ya bina pressure ke baithna.",
+      "reflection_prompt": "Aapne ‘Uske liye comfortable setting create karenge, jaise saath walk karna ya bina pressure ke baithna.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q06_A",
+      "question_id": "PA4_Q06",
+      "option_id": "A",
+      "theme_id": "emotional_listening",
+      "selected_response": "Pehle uski poori baat sunenge, phir apna point rakhenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski poori baat sunenge, phir apna point rakhenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q06_B",
+      "question_id": "PA4_Q06",
+      "option_id": "B",
+      "theme_id": "emotional_listening",
+      "selected_response": "Turant samjhayenge ki us situation mein use kya karna chahiye tha.",
+      "reflection_prompt": "Aapne ‘Turant samjhayenge ki us situation mein use kya karna chahiye tha.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q06_C",
+      "question_id": "PA4_Q06",
+      "option_id": "C",
+      "theme_id": "emotional_listening",
+      "selected_response": "Poochhenge ki us waqt uske paas kaunse options the aur usne kya socha.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki us waqt uske paas kaunse options the aur usne kya socha.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q06_D",
+      "question_id": "PA4_Q06",
+      "option_id": "D",
+      "theme_id": "emotional_listening",
+      "selected_response": "Apni concern share karenge, lekin uski perspective samajhne ke liye questions bhi poochhenge.",
+      "reflection_prompt": "Aapne ‘Apni concern share karenge, lekin uski perspective samajhne ke liye questions bhi poochhenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q06_E",
+      "question_id": "PA4_Q06",
+      "option_id": "E",
+      "theme_id": "emotional_listening",
+      "selected_response": "Agar immediate safety ka issue nahi hai, toh conversation ko aage badhane se pehle dono ko calm hone ka waqt denge.",
+      "reflection_prompt": "Aapne ‘Agar immediate safety ka issue nahi hai, toh conversation ko aage badhane se pehle dono ko calm hone ka waqt denge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q07_A",
+      "question_id": "PA4_Q07",
+      "option_id": "A",
+      "theme_id": "emotional_listening",
+      "selected_response": "Poochhenge ki woh kis tarah ka response chahta hai jab woh apni problem share karta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh kis tarah ka response chahta hai jab woh apni problem share karta hai.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q07_B",
+      "question_id": "PA4_Q07",
+      "option_id": "B",
+      "theme_id": "emotional_listening",
+      "selected_response": "Use samjhayenge ki aap advice uski bhalai ke liye dete hain.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki aap advice uski bhalai ke liye dete hain.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q07_C",
+      "question_id": "PA4_Q07",
+      "option_id": "C",
+      "theme_id": "emotional_listening",
+      "selected_response": "Agli conversation mein pehle uski baat sunne aur phir advice dene ki permission poochhne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Agli conversation mein pehle uski baat sunne aur phir advice dene ki permission poochhne ki koshish karenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q07_D",
+      "question_id": "PA4_Q07",
+      "option_id": "D",
+      "theme_id": "emotional_listening",
+      "selected_response": "Usse koi recent example share karne ko kahenge jahan use misunderstood feel hua.",
+      "reflection_prompt": "Aapne ‘Usse koi recent example share karne ko kahenge jahan use misunderstood feel hua.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q07_E",
+      "question_id": "PA4_Q07",
+      "option_id": "E",
+      "theme_id": "emotional_listening",
+      "selected_response": "Apni communication style ko review karenge aur uske feedback ke hisaab se changes try karenge.",
+      "reflection_prompt": "Aapne ‘Apni communication style ko review karenge aur uske feedback ke hisaab se changes try karenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q08_A",
+      "question_id": "PA4_Q08",
+      "option_id": "A",
+      "theme_id": "emotional_listening",
+      "selected_response": "Use samjhayenge ki har chhoti baat par itna upset hone ki zaroorat nahi.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki har chhoti baat par itna upset hone ki zaroorat nahi.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q08_B",
+      "question_id": "PA4_Q08",
+      "option_id": "B",
+      "theme_id": "emotional_listening",
+      "selected_response": "Pehle jaanne ki koshish karenge ki us situation ka uske liye kya matlab hai.",
+      "reflection_prompt": "Aapne ‘Pehle jaanne ki koshish karenge ki us situation ka uske liye kya matlab hai.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q08_C",
+      "question_id": "PA4_Q08",
+      "option_id": "C",
+      "theme_id": "emotional_listening",
+      "selected_response": "Uski feeling ko acknowledge karenge, bhale hi aap situation ko alag tarah se dekhte hon.",
+      "reflection_prompt": "Aapne ‘Uski feeling ko acknowledge karenge, bhale hi aap situation ko alag tarah se dekhte hon.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q08_D",
+      "question_id": "PA4_Q08",
+      "option_id": "D",
+      "theme_id": "emotional_listening",
+      "selected_response": "Poochhenge ki use comfort, practical help ya thoda space chahiye.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki use comfort, practical help ya thoda space chahiye.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q08_E",
+      "question_id": "PA4_Q08",
+      "option_id": "E",
+      "theme_id": "emotional_listening",
+      "selected_response": "Agar aise intense reactions baar-baar aate hain, toh triggers aur possible support needs ko samajhne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Agar aise intense reactions baar-baar aate hain, toh triggers aur possible support needs ko samajhne ki koshish karenge.’ response chuna. Which conversations may benefit from more listening before advice? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q09_A",
+      "question_id": "PA4_Q09",
+      "option_id": "A",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use samjhayenge ki sirf group mein fit hone ke liye apni boundaries todna zaroori nahi.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki sirf group mein fit hone ke liye apni boundaries todna zaroori nahi.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q09_B",
+      "question_id": "PA4_Q09",
+      "option_id": "B",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Poochhenge ki agar woh mana karega toh use kis reaction ka darr hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki agar woh mana karega toh use kis reaction ka darr hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q09_C",
+      "question_id": "PA4_Q09",
+      "option_id": "C",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Uske saath respectful tareeke se “no” kehne ke possible sentences practice karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath respectful tareeke se “no” kehne ke possible sentences practice karenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q09_D",
+      "question_id": "PA4_Q09",
+      "option_id": "D",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use situation ke options khud evaluate karne denge aur zaroorat par guidance denge.",
+      "reflection_prompt": "Aapne ‘Use situation ke options khud evaluate karne denge aur zaroorat par guidance denge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q09_E",
+      "question_id": "PA4_Q09",
+      "option_id": "E",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Agar activity unsafe ya harmful ho, toh clear safety boundary set karenge aur uske saath alternatives discuss karenge.",
+      "reflection_prompt": "Aapne ‘Agar activity unsafe ya harmful ho, toh clear safety boundary set karenge aur uske saath alternatives discuss karenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q10_A",
+      "question_id": "PA4_Q10",
+      "option_id": "A",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use samjhayenge ki healthy friendship mein apni baat rakhna bhi important hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki healthy friendship mein apni baat rakhna bhi important hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q10_B",
+      "question_id": "PA4_Q10",
+      "option_id": "B",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Poochhenge ki woh apni preference batane mein kis cheez se hesitate karta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh apni preference batane mein kis cheez se hesitate karta hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q10_C",
+      "question_id": "PA4_Q10",
+      "option_id": "C",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Uske saath aise examples discuss karenge jahan compromise aur personal boundaries ke beech balance zaroori hota hai.",
+      "reflection_prompt": "Aapne ‘Uske saath aise examples discuss karenge jahan compromise aur personal boundaries ke beech balance zaroori hota hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q10_D",
+      "question_id": "PA4_Q10",
+      "option_id": "D",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use apni chhoti preferences khulkar express karne ke opportunities denge.",
+      "reflection_prompt": "Aapne ‘Use apni chhoti preferences khulkar express karne ke opportunities denge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q10_E",
+      "question_id": "PA4_Q10",
+      "option_id": "E",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Usse poochhenge ki uske liye supportive friendship kaisi hoti hai aur woh apni friendships mein kya experience karta hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki uske liye supportive friendship kaisi hoti hai aur woh apni friendships mein kya experience karta hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q11_A",
+      "question_id": "PA4_Q11",
+      "option_id": "A",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use samjhayenge ki ek difficult friendship experience se har relationship ka faisla nahi karna chahiye.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki ek difficult friendship experience se har relationship ka faisla nahi karna chahiye.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q11_B",
+      "question_id": "PA4_Q11",
+      "option_id": "B",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Pehle uski disappointment aur hurt ko sunenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski disappointment aur hurt ko sunenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q11_C",
+      "question_id": "PA4_Q11",
+      "option_id": "C",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Poochhenge ki conflict mein kya hua aur uske hisaab se kya cheez unfair thi.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki conflict mein kya hua aur uske hisaab se kya cheez unfair thi.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q11_D",
+      "question_id": "PA4_Q11",
+      "option_id": "D",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Uske saath trust rebuild karne, distance rakhne ya boundary set karne jaise options explore karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath trust rebuild karne, distance rakhne ya boundary set karne jaise options explore karenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q11_E",
+      "question_id": "PA4_Q11",
+      "option_id": "E",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use decision lene ka waqt denge aur friendship ko turant theek karne ka pressure nahi daalenge.",
+      "reflection_prompt": "Aapne ‘Use decision lene ka waqt denge aur friendship ko turant theek karne ka pressure nahi daalenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q12_A",
+      "question_id": "PA4_Q12",
+      "option_id": "A",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Use kahenge ki aise friends ko ignore karke aage badhe.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki aise friends ko ignore karke aage badhe.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q12_B",
+      "question_id": "PA4_Q12",
+      "option_id": "B",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Uski baat sunenge aur samjhenge ki yeh ek baar hua hai ya baar-baar ho raha hai.",
+      "reflection_prompt": "Aapne ‘Uski baat sunenge aur samjhenge ki yeh ek baar hua hai ya baar-baar ho raha hai.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q12_C",
+      "question_id": "PA4_Q12",
+      "option_id": "C",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Uske saath safe responses aur trusted adult se help lene ke options discuss karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath safe responses aur trusted adult se help lene ke options discuss karenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q12_D",
+      "question_id": "PA4_Q12",
+      "option_id": "D",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Agar school mein repeated bullying ka concern ho, toh school ke relevant staff se baat karne par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Agar school mein repeated bullying ka concern ho, toh school ke relevant staff se baat karne par vichar karenge.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q12_E",
+      "question_id": "PA4_Q12",
+      "option_id": "E",
+      "theme_id": "friendship_peer_pressure",
+      "selected_response": "Usse poochhenge ki abhi use kis tarah ki support sabse helpful lagegi.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki abhi use kis tarah ki support sabse helpful lagegi.’ response chuna. How can you help your child think through friendship choices and boundaries? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q13_A",
+      "question_id": "PA4_Q13",
+      "option_id": "A",
+      "theme_id": "independence_resilience",
+      "selected_response": "Use apni reasoning explain karne ka mauka denge.",
+      "reflection_prompt": "Aapne ‘Use apni reasoning explain karne ka mauka denge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q13_B",
+      "question_id": "PA4_Q13",
+      "option_id": "B",
+      "theme_id": "independence_resilience",
+      "selected_response": "Apni concerns share karenge aur dono viewpoints compare karenge.",
+      "reflection_prompt": "Aapne ‘Apni concerns share karenge aur dono viewpoints compare karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q13_C",
+      "question_id": "PA4_Q13",
+      "option_id": "C",
+      "theme_id": "independence_resilience",
+      "selected_response": "Agar decision age-appropriate aur safe hai, toh use khud decide karne ka space denge.",
+      "reflection_prompt": "Aapne ‘Agar decision age-appropriate aur safe hai, toh use khud decide karne ka space denge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q13_D",
+      "question_id": "PA4_Q13",
+      "option_id": "D",
+      "theme_id": "independence_resilience",
+      "selected_response": "Use samjhayenge ki family decisions mein doosron ki baat sunna bhi zaroori hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki family decisions mein doosron ki baat sunna bhi zaroori hai.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q13_E",
+      "question_id": "PA4_Q13",
+      "option_id": "E",
+      "theme_id": "independence_resilience",
+      "selected_response": "Agar disagreement rahe, toh facts, possible consequences aur available options ke basis par baat aage badhayenge.",
+      "reflection_prompt": "Aapne ‘Agar disagreement rahe, toh facts, possible consequences aur available options ke basis par baat aage badhayenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q14_A",
+      "question_id": "PA4_Q14",
+      "option_id": "A",
+      "theme_id": "independence_resilience",
+      "selected_response": "Use turant dobara try karne ke liye encourage karenge.",
+      "reflection_prompt": "Aapne ‘Use turant dobara try karne ke liye encourage karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q14_B",
+      "question_id": "PA4_Q14",
+      "option_id": "B",
+      "theme_id": "independence_resilience",
+      "selected_response": "Poochhenge ki woh activity ab bhi uske liye meaningful hai ya nahi.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh activity ab bhi uske liye meaningful hai ya nahi.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q14_C",
+      "question_id": "PA4_Q14",
+      "option_id": "C",
+      "theme_id": "independence_resilience",
+      "selected_response": "Pehle disappointment process karne ka waqt denge, phir options explore karenge.",
+      "reflection_prompt": "Aapne ‘Pehle disappointment process karne ka waqt denge, phir options explore karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q14_D",
+      "question_id": "PA4_Q14",
+      "option_id": "D",
+      "theme_id": "independence_resilience",
+      "selected_response": "Uske saath dekhenge ki experience se kya seekha ja sakta hai aur kya badla ja sakta hai.",
+      "reflection_prompt": "Aapne ‘Uske saath dekhenge ki experience se kya seekha ja sakta hai aur kya badla ja sakta hai.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q14_E",
+      "question_id": "PA4_Q14",
+      "option_id": "E",
+      "theme_id": "independence_resilience",
+      "selected_response": "Agar woh activity chhodna chahta hai, toh uski wajah samajhkar alternative interests par bhi baat karenge.",
+      "reflection_prompt": "Aapne ‘Agar woh activity chhodna chahta hai, toh uski wajah samajhkar alternative interests par bhi baat karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q15_A",
+      "question_id": "PA4_Q15",
+      "option_id": "A",
+      "theme_id": "independence_resilience",
+      "selected_response": "Use apni responsibility khud lene ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use apni responsibility khud lene ko kahenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q15_B",
+      "question_id": "PA4_Q15",
+      "option_id": "B",
+      "theme_id": "independence_resilience",
+      "selected_response": "Pehle poochhenge ki usne ab tak kaunse options sochhe hain.",
+      "reflection_prompt": "Aapne ‘Pehle poochhenge ki usne ab tak kaunse options sochhe hain.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q15_C",
+      "question_id": "PA4_Q15",
+      "option_id": "C",
+      "theme_id": "independence_resilience",
+      "selected_response": "Uske saath options aur consequences discuss karenge, lekin final decision use lene dene ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath options aur consequences discuss karenge, lekin final decision use lene dene ki koshish karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q15_D",
+      "question_id": "PA4_Q15",
+      "option_id": "D",
+      "theme_id": "independence_resilience",
+      "selected_response": "Situation ke risk aur complexity ke hisaab se jitni help zaroori ho utni denge.",
+      "reflection_prompt": "Aapne ‘Situation ke risk aur complexity ke hisaab se jitni help zaroori ho utni denge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q15_E",
+      "question_id": "PA4_Q15",
+      "option_id": "E",
+      "theme_id": "independence_resilience",
+      "selected_response": "Dheere-dheere usko age-appropriate decisions practice karne ke mauke denge aur baad mein experience review karenge.",
+      "reflection_prompt": "Aapne ‘Dheere-dheere usko age-appropriate decisions practice karne ke mauke denge aur baad mein experience review karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q16_A",
+      "question_id": "PA4_Q16",
+      "option_id": "A",
+      "theme_id": "independence_resilience",
+      "selected_response": "Use samjhayenge ki galti batana aur uski responsibility lena important hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki galti batana aur uski responsibility lena important hai.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q16_B",
+      "question_id": "PA4_Q16",
+      "option_id": "B",
+      "theme_id": "independence_resilience",
+      "selected_response": "Poochhenge ki use sach batane mein sabse zyada kis reaction ka darr tha.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki use sach batane mein sabse zyada kis reaction ka darr tha.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q16_C",
+      "question_id": "PA4_Q16",
+      "option_id": "C",
+      "theme_id": "independence_resilience",
+      "selected_response": "Apni reaction ko calm rakhne ki koshish karenge aur problem solve karne par focus karenge.",
+      "reflection_prompt": "Aapne ‘Apni reaction ko calm rakhne ki koshish karenge aur problem solve karne par focus karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q16_D",
+      "question_id": "PA4_Q16",
+      "option_id": "D",
+      "theme_id": "independence_resilience",
+      "selected_response": "Galti ke consequences clear rakhenge, lekin bachche ko situation sudharne ka mauka bhi denge.",
+      "reflection_prompt": "Aapne ‘Galti ke consequences clear rakhenge, lekin bachche ko situation sudharne ka mauka bhi denge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q16_E",
+      "question_id": "PA4_Q16",
+      "option_id": "E",
+      "theme_id": "independence_resilience",
+      "selected_response": "Apne past responses par reflect karenge aur trust build karne ke tareeke explore karenge.",
+      "reflection_prompt": "Aapne ‘Apne past responses par reflect karenge aur trust build karne ke tareeke explore karenge.’ response chuna. Where can your child safely practise making age-appropriate decisions? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q17_A",
+      "question_id": "PA4_Q17",
+      "option_id": "A",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Use apni routine aur activities dobara shuru karne ke liye encourage karenge.",
+      "reflection_prompt": "Aapne ‘Use apni routine aur activities dobara shuru karne ke liye encourage karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q17_B",
+      "question_id": "PA4_Q17",
+      "option_id": "B",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Shaant tareeke se poochhenge ki uske din kaise chal rahe hain aur kya kuch badla hai.",
+      "reflection_prompt": "Aapne ‘Shaant tareeke se poochhenge ki uske din kaise chal rahe hain aur kya kuch badla hai.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q17_C",
+      "question_id": "PA4_Q17",
+      "option_id": "C",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Use bina pressure ke apni feelings share karne ka space denge.",
+      "reflection_prompt": "Aapne ‘Use bina pressure ke apni feelings share karne ka space denge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q17_D",
+      "question_id": "PA4_Q17",
+      "option_id": "D",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Agar changes continue hon ya daily life par asar pade, toh suitable professional guidance lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Agar changes continue hon ya daily life par asar pade, toh suitable professional guidance lene par vichar karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q17_E",
+      "question_id": "PA4_Q17",
+      "option_id": "E",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Sleep, school, friendships aur family routine mein recent changes ko samajhne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Sleep, school, friendships aur family routine mein recent changes ko samajhne ki koshish karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q18_A",
+      "question_id": "PA4_Q18",
+      "option_id": "A",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Use samjhayenge ki parent hone ke naate aapko bhi sab kuch pata hona chahiye.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki parent hone ke naate aapko bhi sab kuch pata hona chahiye.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q18_B",
+      "question_id": "PA4_Q18",
+      "option_id": "B",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Uske trusted support system ko respect karenge aur poochhenge ki kya woh chahta hai aap bhi kisi tarah help karein.",
+      "reflection_prompt": "Aapne ‘Uske trusted support system ko respect karenge aur poochhenge ki kya woh chahta hai aap bhi kisi tarah help karein.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q18_C",
+      "question_id": "PA4_Q18",
+      "option_id": "C",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Usse batayenge ki woh aapse bhi baat kar sakta hai, lekin use force nahi karenge.",
+      "reflection_prompt": "Aapne ‘Usse batayenge ki woh aapse bhi baat kar sakta hai, lekin use force nahi karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q18_D",
+      "question_id": "PA4_Q18",
+      "option_id": "D",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Agar safety ka serious concern ho, toh zaroori adults ke saath appropriate steps lene par focus karenge.",
+      "reflection_prompt": "Aapne ‘Agar safety ka serious concern ho, toh zaroori adults ke saath appropriate steps lene par focus karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q18_E",
+      "question_id": "PA4_Q18",
+      "option_id": "E",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Reflect karenge ki family mein aisa environment kaise banaya ja sakta hai jahan help maangna comfortable ho.",
+      "reflection_prompt": "Aapne ‘Reflect karenge ki family mein aisa environment kaise banaya ja sakta hai jahan help maangna comfortable ho.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q19_A",
+      "question_id": "PA4_Q19",
+      "option_id": "A",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Use samjhayenge ki har problem ka solution hota hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki har problem ka solution hota hai.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q19_B",
+      "question_id": "PA4_Q19",
+      "option_id": "B",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Pehle uski baat ko bina turant solution diye sunenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski baat ko bina turant solution diye sunenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q19_C",
+      "question_id": "PA4_Q19",
+      "option_id": "C",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Poochhenge ki kya kisi recent experience ne use aisa feel karaya hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kya kisi recent experience ne use aisa feel karaya hai.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q19_D",
+      "question_id": "PA4_Q19",
+      "option_id": "D",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Usse poochhenge ki kis vyakti ya kis tarah ki support ke saath woh comfortable ho sakta hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki kis vyakti ya kis tarah ki support ke saath woh comfortable ho sakta hai.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q19_E",
+      "question_id": "PA4_Q19",
+      "option_id": "E",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Agar yeh feelings persistent hon, daily life ko affect karein ya safety concern ho, toh suitable professional help explore karenge.",
+      "reflection_prompt": "Aapne ‘Agar yeh feelings persistent hon, daily life ko affect karein ya safety concern ho, toh suitable professional help explore karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q20_A",
+      "question_id": "PA4_Q20",
+      "option_id": "A",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Use samjhayenge ki problems ko chhupane ke bajaye discuss karna chahiye.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki problems ko chhupane ke bajaye discuss karna chahiye.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q20_B",
+      "question_id": "PA4_Q20",
+      "option_id": "B",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Apne listening style aur reactions ko review karenge.",
+      "reflection_prompt": "Aapne ‘Apne listening style aur reactions ko review karenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q20_C",
+      "question_id": "PA4_Q20",
+      "option_id": "C",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Regular, low-pressure conversations ke liye time nikaalenge.",
+      "reflection_prompt": "Aapne ‘Regular, low-pressure conversations ke liye time nikaalenge.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q20_D",
+      "question_id": "PA4_Q20",
+      "option_id": "D",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Poochhenge ki woh chahta hai aap uski help kis tarah karein.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh chahta hai aap uski help kis tarah karein.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA4_Q20_E",
+      "question_id": "PA4_Q20",
+      "option_id": "E",
+      "theme_id": "support_help_seeking",
+      "selected_response": "Uske saath milkar trusted people aur support options identify karenge, taaki use pata ho ki zaroorat par kahan jaana hai.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar trusted people aur support options identify karenge, taaki use pata ho ki zaroorat par kahan jaana hai.’ response chuna. What trusted support options can your family make easier to access? Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

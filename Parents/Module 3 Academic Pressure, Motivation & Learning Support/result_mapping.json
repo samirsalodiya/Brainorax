@@ -1,0 +1,64 @@
+{
+  "module_id": "PA3",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "PA3_T1",
+      "title": "Marks and parental expectations",
+      "question_ids": [
+        "PA3_Q01",
+        "PA3_Q02",
+        "PA3_Q03",
+        "PA3_Q04"
+      ],
+      "reflection_prompt": "Is topic par family ke current approach ko dekhne ke liye kya observe karenge?"
+    },
+    {
+      "theme_id": "PA3_T2",
+      "title": "Motivation and learning habits",
+      "question_ids": [
+        "PA3_Q05",
+        "PA3_Q06",
+        "PA3_Q07",
+        "PA3_Q08"
+      ],
+      "reflection_prompt": "Is topic par family ke current approach ko dekhne ke liye kya observe karenge?"
+    },
+    {
+      "theme_id": "PA3_T3",
+      "title": "Learning difficulties and confidence",
+      "question_ids": [
+        "PA3_Q09",
+        "PA3_Q10",
+        "PA3_Q11",
+        "PA3_Q12"
+      ],
+      "reflection_prompt": "Is topic par family ke current approach ko dekhne ke liye kya observe karenge?"
+    },
+    {
+      "theme_id": "PA3_T4",
+      "title": "Workload and balanced development",
+      "question_ids": [
+        "PA3_Q13",
+        "PA3_Q14",
+        "PA3_Q15",
+        "PA3_Q16"
+      ],
+      "reflection_prompt": "Is topic par family ke current approach ko dekhne ke liye kya observe karenge?"
+    },
+    {
+      "theme_id": "PA3_T5",
+      "title": "Failure, feedback and support",
+      "question_ids": [
+        "PA3_Q17",
+        "PA3_Q18",
+        "PA3_Q19",
+        "PA3_Q20"
+      ],
+      "reflection_prompt": "Is topic par family ke current approach ko dekhne ke liye kya observe karenge?"
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}

@@ -2,6 +2,8 @@ import type {
   Assessment,
   CareerRec,
   CareerReport,
+  BusinessOwnerProfile,
+  ParentsProfile,
   NamedScore,
   Question,
   Track,
@@ -10,6 +12,8 @@ import type {
 import { GRADUATE_MODULE_META } from "./graduate-question-bank";
 import { JOB_SEEKER_MODULE_META } from "./jobseeker-question-bank";
 import { WORKING_PROFESSIONAL_MODULE_META, WORKING_PROFESSIONAL_THEME_LABELS } from "./working-professional-question-bank";
+import { BUSINESS_OWNER_MODULES } from "./business-owner-question-bank";
+import { PARENTS_MODULE_META } from "./parents-question-bank";
 
 const CAREERS: Array<{
   title: string;
@@ -254,6 +258,74 @@ export function computeReport(
   assessment: Assessment,
   questions: Question[]
 ): CareerReport {
+  if (assessment.track === "businessowner") {
+    const ownerQuestions = questions.filter((question) => question.track === "businessowner");
+    const modules: BusinessOwnerProfile["modules"] = BUSINESS_OWNER_MODULES.map((module) => {
+      const moduleQuestions = ownerQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.order}:`));
+      const themeCounts = new Map(module.themes.map((theme) => [theme.id, 0]));
+      const observations: BusinessOwnerProfile["modules"][number]["observations"] = [];
+      for (const question of moduleQuestions) {
+        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
+        if (!selected) continue;
+        const themeIds = selected.mappedThemes || [];
+        for (const themeId of themeIds) themeCounts.set(themeId, (themeCounts.get(themeId) || 0) + 1);
+        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes: themeIds });
+      }
+      const themes = module.themes.map((theme) => ({
+        id: theme.id, label: theme.title, reflectionPrompt: theme.reflectionPrompt, answered: themeCounts.get(theme.id) || 0,
+      })).filter((theme) => theme.answered > 0);
+      return { id: module.id, title: module.title, answered: observations.length, themes, observations };
+    });
+    const nextActions = BUSINESS_OWNER_MODULES.flatMap((module) => {
+      const finalQuestion = module.questions.find((question) => question.order === 20);
+      const appQuestion = ownerQuestions.find((question) => question.id === finalQuestion?.id);
+      const selected = appQuestion?.options.find((option) => option.id === assessment.answers[appQuestion.id]);
+      return selected ? [`${module.title}: ${selected.text}`] : [];
+    });
+    const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
+    const disclaimer = "Yeh report aapke chune hue answers aur un questions ke topics ka reflection hai. Option-to-theme tags sirf question ka context batate hain; yeh stronger/weaker traits ya koi score nahi dikhate. Yeh validated psychometric score, clinical assessment, business-performance evaluation ya prediction nahi hai.";
+    return {
+      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
+      streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
+      summary: `Business Owners reflection: ${answeredCount} of ${ownerQuestions.length} questions answered across six modules. Review your selected responses and the related reflection topics.`,
+      summaryHi: `Business Owners reflection: ${answeredCount}/${ownerQuestions.length} questions ke selected responses aur reflection topics dekhein.`,
+      disclaimer, disclaimerHi: disclaimer,
+      businessOwnerProfile: { modules, nextActions, disclaimer },
+    };
+  }
+
+  if (assessment.track === "parents") {
+    const parentQuestions = questions.filter((question) => question.track === "parents");
+    const modules: ParentsProfile["modules"] = PARENTS_MODULE_META.map((module) => {
+      const moduleQuestions = parentQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.number}:`));
+      const counts = new Map<string, number>();
+      const observations: ParentsProfile["modules"][number]["observations"] = [];
+      for (const question of moduleQuestions) {
+        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
+        if (!selected) continue;
+        const themeId = selected.mappedThemes?.[0] || "reflection";
+        counts.set(themeId, (counts.get(themeId) || 0) + 1);
+        const theme = module.themes.find((item) => item.theme_id === themeId);
+        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themeId, themeLabel: theme?.title || themeId, reflectionPrompt: selected.reflectionPrompt || theme?.reflection_prompt || "What would you like to notice or try in your family context?" });
+      }
+      const themes = module.themes.map((theme) => ({ id: theme.theme_id, label: theme.title, reflectionPrompt: theme.reflection_prompt, answered: counts.get(theme.theme_id) || 0 })).filter((theme) => theme.answered > 0);
+      return { id: module.id, title: module.title, answered: observations.length, themes, observations };
+    });
+    const nextActions = [
+      "Choose one answer that reflects a family strength and name a specific moment when you noticed it.",
+      "Ask your child what kind of support would feel useful this week; listen before offering a solution.",
+      "Pick one small family action around learning, online safety, wellbeing or career exploration and review it together in seven days.",
+    ];
+    const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
+    const disclaimer = "This is a descriptive family reflection based on the selected answers. It is not a validated parenting assessment, child diagnosis, school-performance measure, or prediction. Answers do not rate parents as good or bad; discuss them in the context of your family's needs.";
+    return {
+      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [], streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
+      summary: `Parents reflection: ${answeredCount} of ${parentQuestions.length} responses recorded across six family-support modules. Use the selected responses and prompts as conversation starters.`,
+      summaryHi: `Parents reflection: ${answeredCount}/${parentQuestions.length} responses across six modules. Selected answers ko family conversation starters ke roop mein dekhein.`,
+      disclaimer, disclaimerHi: disclaimer, parentsProfile: { modules, nextActions, disclaimer },
+    };
+  }
+
   if (assessment.track === "workingprofessional") {
     const professionalQuestions = questions.filter((question) => question.track === "workingprofessional");
     const modules: WorkingProfessionalProfile["modules"] = WORKING_PROFESSIONAL_MODULE_META.map((module) => {

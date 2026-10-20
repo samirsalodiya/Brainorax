@@ -30,6 +30,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       "9": "9", "10": "10", "11": "11", "12": "12",
       graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
       workingprofessional: "Working Professionals",
+      businessowner: "Business Owners",
+      parents: "Parents",
     };
     if (requestedClass && classByQuery[requestedClass.toLowerCase()]) {
       setClassGrade(classByQuery[requestedClass.toLowerCase()]);
@@ -103,7 +105,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
             ? requestedNext
             : "/dashboard";
-          router.replace(safeNext);
+          router.replace(mode === "signup" && ["Business Owners", "Parents"].includes(classGrade) ? "/assessment" : safeNext);
         }
       }
     } catch (err) {
@@ -184,9 +186,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   onChange={(e) => setClassGrade(e.target.value)}
                   className={inputClass + " cursor-pointer"}
                 >
-                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals"].map((c) => (
+                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      {["After Graduate", "Job Seeker Career Discovery", "Working Professionals"].includes(c) ? c : `Class ${c}`}
+                      {["After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].includes(c) ? c : `Class ${c}`}
                     </option>
                   ))}
                 </select>
@@ -194,7 +196,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
               {/* School / college name */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                {classGrade === "Working Professionals" ? "Company / Organization Name" : ["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
+                {["Working Professionals", "Business Owners"].includes(classGrade) ? "Company / Organization Name" : ["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
                 <input
                   type="text"
                   value={schoolName}

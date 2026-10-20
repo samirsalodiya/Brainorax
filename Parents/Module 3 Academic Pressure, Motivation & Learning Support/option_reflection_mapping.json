@@ -1,0 +1,812 @@
+{
+  "module_id": "PA3",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA3_Q01_A",
+      "question_id": "PA3_Q01",
+      "option_id": "A",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use samjhayenge ki agli baar zyada mehnat karni hogi.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki agli baar zyada mehnat karni hogi.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q01_B",
+      "question_id": "PA3_Q01",
+      "option_id": "B",
+      "theme_id": "PA3_T1",
+      "selected_response": "Pehle uski mehnat aur disappointment ko samjhenge, phir improvement par baat karenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski mehnat aur disappointment ko samjhenge, phir improvement par baat karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q01_C",
+      "question_id": "PA3_Q01",
+      "option_id": "C",
+      "theme_id": "PA3_T1",
+      "selected_response": "Teacher se baat karke samajhne ki koshish karenge ki marks kam kyun aaye.",
+      "reflection_prompt": "Aapne ‘Teacher se baat karke samajhne ki koshish karenge ki marks kam kyun aaye.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q01_D",
+      "question_id": "PA3_Q01",
+      "option_id": "D",
+      "theme_id": "PA3_T1",
+      "selected_response": "Bachche ke saath milkar agle exam ke liye practical study plan banayenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath milkar agle exam ke liye practical study plan banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q01_E",
+      "question_id": "PA3_Q01",
+      "option_id": "E",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use kuch samay denge taaki woh result ko samajh sake, phir aage ki planning karenge.",
+      "reflection_prompt": "Aapne ‘Use kuch samay denge taaki woh result ko samajh sake, phir aage ki planning karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q02_A",
+      "question_id": "PA3_Q02",
+      "option_id": "A",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use kahenge ki aisi negative baatein sochna band kare.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki aisi negative baatein sochna band kare.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q02_B",
+      "question_id": "PA3_Q02",
+      "option_id": "B",
+      "theme_id": "PA3_T1",
+      "selected_response": "Uski baat sunenge aur jaanne ki koshish karenge ki use kis jagah sabse zyada dikkat hoti hai.",
+      "reflection_prompt": "Aapne ‘Uski baat sunenge aur jaanne ki koshish karenge ki use kis jagah sabse zyada dikkat hoti hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q02_C",
+      "question_id": "PA3_Q02",
+      "option_id": "C",
+      "theme_id": "PA3_T1",
+      "selected_response": "Uske purane efforts aur chhoti improvements ki taraf dhyan dilayenge.",
+      "reflection_prompt": "Aapne ‘Uske purane efforts aur chhoti improvements ki taraf dhyan dilayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q02_D",
+      "question_id": "PA3_Q02",
+      "option_id": "D",
+      "theme_id": "PA3_T1",
+      "selected_response": "Uske liye extra tuition ya additional academic support arrange karne par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Uske liye extra tuition ya additional academic support arrange karne par vichar karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q02_E",
+      "question_id": "PA3_Q02",
+      "option_id": "E",
+      "theme_id": "PA3_T1",
+      "selected_response": "Uske saath milkar ek chhota learning goal tay karenge, jise woh dheere-dheere achieve kar sake.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar ek chhota learning goal tay karenge, jise woh dheere-dheere achieve kar sake.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q03_A",
+      "question_id": "PA3_Q03",
+      "option_id": "A",
+      "theme_id": "PA3_T1",
+      "selected_response": "Bachche ko sabke saamne apni performance improve karne ke liye kahenge.",
+      "reflection_prompt": "Aapne ‘Bachche ko sabke saamne apni performance improve karne ke liye kahenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q03_B",
+      "question_id": "PA3_Q03",
+      "option_id": "B",
+      "theme_id": "PA3_T1",
+      "selected_response": "Comparison ko rok kar bachche ki individual progress ko importance denge.",
+      "reflection_prompt": "Aapne ‘Comparison ko rok kar bachche ki individual progress ko importance denge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q03_C",
+      "question_id": "PA3_Q03",
+      "option_id": "C",
+      "theme_id": "PA3_T1",
+      "selected_response": "Relative ko samjhayenge ki har bachche ki learning journey alag hoti hai.",
+      "reflection_prompt": "Aapne ‘Relative ko samjhayenge ki har bachche ki learning journey alag hoti hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q03_D",
+      "question_id": "PA3_Q03",
+      "option_id": "D",
+      "theme_id": "PA3_T1",
+      "selected_response": "Us waqt baat ko badhane ke bajaye baad mein bachche se uski feelings ke baare mein baat karenge.",
+      "reflection_prompt": "Aapne ‘Us waqt baat ko badhane ke bajaye baad mein bachche se uski feelings ke baare mein baat karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q03_E",
+      "question_id": "PA3_Q03",
+      "option_id": "E",
+      "theme_id": "PA3_T1",
+      "selected_response": "Bachche se poochhenge ki use apni padhai mein kis tarah ki help ki zaroorat hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki use apni padhai mein kis tarah ki help ki zaroorat hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q04_A",
+      "question_id": "PA3_Q04",
+      "option_id": "A",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use bharosa dilayenge ki aapke liye uski well-being sirf marks se zyada important hai.",
+      "reflection_prompt": "Aapne ‘Use bharosa dilayenge ki aapke liye uski well-being sirf marks se zyada important hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q04_B",
+      "question_id": "PA3_Q04",
+      "option_id": "B",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use samjhayenge ki achhe results ke liye consistency zaroori hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki achhe results ke liye consistency zaroori hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q04_C",
+      "question_id": "PA3_Q04",
+      "option_id": "C",
+      "theme_id": "PA3_T1",
+      "selected_response": "Usse poochhenge ki aapki kaunsi baat ya reaction use pressure jaisa mehsoos karata hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki aapki kaunsi baat ya reaction use pressure jaisa mehsoos karata hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q04_D",
+      "question_id": "PA3_Q04",
+      "option_id": "D",
+      "theme_id": "PA3_T1",
+      "selected_response": "Ghar mein results ke saath effort, learning aur improvement par bhi baat karne ka routine banayenge.",
+      "reflection_prompt": "Aapne ‘Ghar mein results ke saath effort, learning aur improvement par bhi baat karne ka routine banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q04_E",
+      "question_id": "PA3_Q04",
+      "option_id": "E",
+      "theme_id": "PA3_T1",
+      "selected_response": "Use apni baat samjhane ka waqt denge aur apni expectations par dobara vichar karenge.",
+      "reflection_prompt": "Aapne ‘Use apni baat samjhane ka waqt denge aur apni expectations par dobara vichar karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q05_A",
+      "question_id": "PA3_Q05",
+      "option_id": "A",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use ek fixed timetable dekar uska regular follow-up karenge.",
+      "reflection_prompt": "Aapne ‘Use ek fixed timetable dekar uska regular follow-up karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q05_B",
+      "question_id": "PA3_Q05",
+      "option_id": "B",
+      "theme_id": "PA3_T2",
+      "selected_response": "Usse poochhenge ki bina reminder ke padhai shuru karna uske liye mushkil kyun hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki bina reminder ke padhai shuru karna uske liye mushkil kyun hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q05_C",
+      "question_id": "PA3_Q05",
+      "option_id": "C",
+      "theme_id": "PA3_T2",
+      "selected_response": "Uske saath milkar chhote study goals aur breaks wala routine banayenge.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar chhote study goals aur breaks wala routine banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q05_D",
+      "question_id": "PA3_Q05",
+      "option_id": "D",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use apna schedule khud manage karne ka mauka denge aur baad mein progress discuss karenge.",
+      "reflection_prompt": "Aapne ‘Use apna schedule khud manage karne ka mauka denge aur baad mein progress discuss karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q05_E",
+      "question_id": "PA3_Q05",
+      "option_id": "E",
+      "theme_id": "PA3_T2",
+      "selected_response": "Pehle check karenge ki workload, subject ki difficulty ya thakan uski motivation ko affect toh nahi kar rahi.",
+      "reflection_prompt": "Aapne ‘Pehle check karenge ki workload, subject ki difficulty ya thakan uski motivation ko affect toh nahi kar rahi.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q06_A",
+      "question_id": "PA3_Q06",
+      "option_id": "A",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use samjhayenge ki school ka syllabus complete karna zaroori hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki school ka syllabus complete karna zaroori hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q06_B",
+      "question_id": "PA3_Q06",
+      "option_id": "B",
+      "theme_id": "PA3_T2",
+      "selected_response": "Us subject ko real-life examples aur practical applications se connect karne mein madad karenge.",
+      "reflection_prompt": "Aapne ‘Us subject ko real-life examples aur practical applications se connect karne mein madad karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q06_C",
+      "question_id": "PA3_Q06",
+      "option_id": "C",
+      "theme_id": "PA3_T2",
+      "selected_response": "Usse poochhenge ki kaunse topics use interesting lagte hain aur kyun.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki kaunse topics use interesting lagte hain aur kyun.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q06_D",
+      "question_id": "PA3_Q06",
+      "option_id": "D",
+      "theme_id": "PA3_T2",
+      "selected_response": "Teacher se baat karke subject ko samajhne ke doosre tareekon ke baare mein poochhenge.",
+      "reflection_prompt": "Aapne ‘Teacher se baat karke subject ko samajhne ke doosre tareekon ke baare mein poochhenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q06_E",
+      "question_id": "PA3_Q06",
+      "option_id": "E",
+      "theme_id": "PA3_T2",
+      "selected_response": "Uski baat sunenge aur samjhenge ki problem interest ki hai, difficulty ki hai ya purpose samajh na aane ki.",
+      "reflection_prompt": "Aapne ‘Uski baat sunenge aur samjhenge ki problem interest ki hai, difficulty ki hai ya purpose samajh na aane ki.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q07_A",
+      "question_id": "PA3_Q07",
+      "option_id": "A",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use kahenge ki mushkil topics se bachne ke bajaye un par zyada time de.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki mushkil topics se bachne ke bajaye un par zyada time de.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q07_B",
+      "question_id": "PA3_Q07",
+      "option_id": "B",
+      "theme_id": "PA3_T2",
+      "selected_response": "Difficult topic ko chhote steps mein divide karke saath mein shuru karenge.",
+      "reflection_prompt": "Aapne ‘Difficult topic ko chhote steps mein divide karke saath mein shuru karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q07_C",
+      "question_id": "PA3_Q07",
+      "option_id": "C",
+      "theme_id": "PA3_T2",
+      "selected_response": "Usse poochhenge ki use topic samajhne mein dikkat hai ya galti hone ka darr lagta hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki use topic samajhne mein dikkat hai ya galti hone ka darr lagta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q07_D",
+      "question_id": "PA3_Q07",
+      "option_id": "D",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use pehle apni taraf se try karne denge aur phir zaroorat par help offer karenge.",
+      "reflection_prompt": "Aapne ‘Use pehle apni taraf se try karne denge aur phir zaroorat par help offer karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q07_E",
+      "question_id": "PA3_Q07",
+      "option_id": "E",
+      "theme_id": "PA3_T2",
+      "selected_response": "Teacher ya tutor se alternative explanation aur suitable learning support lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Teacher ya tutor se alternative explanation aur suitable learning support lene par vichar karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q08_A",
+      "question_id": "PA3_Q08",
+      "option_id": "A",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use samjhayenge ki har kaam mein perfection zaroori nahi hoti.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki har kaam mein perfection zaroori nahi hoti.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q08_B",
+      "question_id": "PA3_Q08",
+      "option_id": "B",
+      "theme_id": "PA3_T2",
+      "selected_response": "Uske saath milkar decide karenge ki assignment kab complete maana ja sakta hai.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar decide karenge ki assignment kab complete maana ja sakta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q08_C",
+      "question_id": "PA3_Q08",
+      "option_id": "C",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use pehle rough draft complete karne aur baad mein improve karne ka tareeka suggest karenge.",
+      "reflection_prompt": "Aapne ‘Use pehle rough draft complete karne aur baad mein improve karne ka tareeka suggest karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q08_D",
+      "question_id": "PA3_Q08",
+      "option_id": "D",
+      "theme_id": "PA3_T2",
+      "selected_response": "Usse poochhenge ki use kis baat ka darr hai agar kaam perfect nahi hua.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki use kis baat ka darr hai agar kaam perfect nahi hua.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q08_E",
+      "question_id": "PA3_Q08",
+      "option_id": "E",
+      "theme_id": "PA3_T2",
+      "selected_response": "Use apne tareeke se kaam karne denge, phir deadline aur workload par milkar review karenge.",
+      "reflection_prompt": "Aapne ‘Use apne tareeke se kaam karne denge, phir deadline aur workload par milkar review karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q09_A",
+      "question_id": "PA3_Q09",
+      "option_id": "A",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use dobara chapter padhne aur practice karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use dobara chapter padhne aur practice karne ko kahenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q09_B",
+      "question_id": "PA3_Q09",
+      "option_id": "B",
+      "theme_id": "PA3_T3",
+      "selected_response": "Usse kahenge ki woh aapko bataye ki question ke kis step par confusion hota hai.",
+      "reflection_prompt": "Aapne ‘Usse kahenge ki woh aapko bataye ki question ke kis step par confusion hota hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q09_C",
+      "question_id": "PA3_Q09",
+      "option_id": "C",
+      "theme_id": "PA3_T3",
+      "selected_response": "Teacher se feedback lekar samajhne ki koshish karenge ki class mein uski learning kaisi chal rahi hai.",
+      "reflection_prompt": "Aapne ‘Teacher se feedback lekar samajhne ki koshish karenge ki class mein uski learning kaisi chal rahi hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q09_D",
+      "question_id": "PA3_Q09",
+      "option_id": "D",
+      "theme_id": "PA3_T3",
+      "selected_response": "Different examples ya learning methods try karne mein uski madad karenge.",
+      "reflection_prompt": "Aapne ‘Different examples ya learning methods try karne mein uski madad karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q09_E",
+      "question_id": "PA3_Q09",
+      "option_id": "E",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use bina sharminda kiye galtiyan dikhane aur questions poochhne ke liye comfortable feel karayenge.",
+      "reflection_prompt": "Aapne ‘Use bina sharminda kiye galtiyan dikhane aur questions poochhne ke liye comfortable feel karayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q10_A",
+      "question_id": "PA3_Q10",
+      "option_id": "A",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use kahenge ki padhai mein sharmane se kaam nahi chalega.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki padhai mein sharmane se kaam nahi chalega.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q10_B",
+      "question_id": "PA3_Q10",
+      "option_id": "B",
+      "theme_id": "PA3_T3",
+      "selected_response": "Uski feeling samajhkar discuss karenge ki use kis tarah support mil sakta hai.",
+      "reflection_prompt": "Aapne ‘Uski feeling samajhkar discuss karenge ki use kis tarah support mil sakta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q10_C",
+      "question_id": "PA3_Q10",
+      "option_id": "C",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use pehle teacher se privately doubt poochhne ka option suggest karenge.",
+      "reflection_prompt": "Aapne ‘Use pehle teacher se privately doubt poochhne ka option suggest karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q10_D",
+      "question_id": "PA3_Q10",
+      "option_id": "D",
+      "theme_id": "PA3_T3",
+      "selected_response": "Usse examples denge ki sawaal poochhna learning ka normal hissa hai.",
+      "reflection_prompt": "Aapne ‘Usse examples denge ki sawaal poochhna learning ka normal hissa hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q10_E",
+      "question_id": "PA3_Q10",
+      "option_id": "E",
+      "theme_id": "PA3_T3",
+      "selected_response": "Agar yeh darr lagataar uski learning ko affect kare, toh teacher ke saath supportive plan banayenge.",
+      "reflection_prompt": "Aapne ‘Agar yeh darr lagataar uski learning ko affect kare, toh teacher ke saath supportive plan banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q11_A",
+      "question_id": "PA3_Q11",
+      "option_id": "A",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use aur practice karne ke liye motivate karenge.",
+      "reflection_prompt": "Aapne ‘Use aur practice karne ke liye motivate karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q11_B",
+      "question_id": "PA3_Q11",
+      "option_id": "B",
+      "theme_id": "PA3_T3",
+      "selected_response": "Uski individual progress ko track karenge, doosron se compare nahi karenge.",
+      "reflection_prompt": "Aapne ‘Uski individual progress ko track karenge, doosron se compare nahi karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q11_C",
+      "question_id": "PA3_Q11",
+      "option_id": "C",
+      "theme_id": "PA3_T3",
+      "selected_response": "Jaanne ki koshish karenge ki use extra explanation, time ya kisi aur tarah ki help chahiye.",
+      "reflection_prompt": "Aapne ‘Jaanne ki koshish karenge ki use extra explanation, time ya kisi aur tarah ki help chahiye.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q11_D",
+      "question_id": "PA3_Q11",
+      "option_id": "D",
+      "theme_id": "PA3_T3",
+      "selected_response": "Teacher se discuss karenge ki uske liye kaunsa learning approach suitable ho sakta hai.",
+      "reflection_prompt": "Aapne ‘Teacher se discuss karenge ki uske liye kaunsa learning approach suitable ho sakta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q11_E",
+      "question_id": "PA3_Q11",
+      "option_id": "E",
+      "theme_id": "PA3_T3",
+      "selected_response": "Usse poochhenge ki abhi tak seekhne mein kya help kar raha hai aur kya mushkil lag raha hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki abhi tak seekhne mein kya help kar raha hai aur kya mushkil lag raha hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q12_A",
+      "question_id": "PA3_Q12",
+      "option_id": "A",
+      "theme_id": "PA3_T3",
+      "selected_response": "Use kahenge ki itni tension lene ki zaroorat nahi hai.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki itni tension lene ki zaroorat nahi hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q12_B",
+      "question_id": "PA3_Q12",
+      "option_id": "B",
+      "theme_id": "PA3_T3",
+      "selected_response": "Uski anxiety ko seriously lekar shaant hone aur preparation ko manageable steps mein divide karne mein help karenge.",
+      "reflection_prompt": "Aapne ‘Uski anxiety ko seriously lekar shaant hone aur preparation ko manageable steps mein divide karne mein help karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q12_C",
+      "question_id": "PA3_Q12",
+      "option_id": "C",
+      "theme_id": "PA3_T3",
+      "selected_response": "Uske saath practice questions solve karke uski preparation ka realistic review karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath practice questions solve karke uski preparation ka realistic review karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q12_D",
+      "question_id": "PA3_Q12",
+      "option_id": "D",
+      "theme_id": "PA3_T3",
+      "selected_response": "Exam se pehle rest, sleep aur revision ke liye balanced routine banayenge.",
+      "reflection_prompt": "Aapne ‘Exam se pehle rest, sleep aur revision ke liye balanced routine banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q12_E",
+      "question_id": "PA3_Q12",
+      "option_id": "E",
+      "theme_id": "PA3_T3",
+      "selected_response": "Agar yeh darr baar-baar bahut intense ho aur daily life ko affect kare, toh suitable professional support lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Agar yeh darr baar-baar bahut intense ho aur daily life ko affect kare, toh suitable professional support lene par vichar karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q13_A",
+      "question_id": "PA3_Q13",
+      "option_id": "A",
+      "theme_id": "PA3_T4",
+      "selected_response": "Filhaal academics ko priority denge, kyunki school ke years important hain.",
+      "reflection_prompt": "Aapne ‘Filhaal academics ko priority denge, kyunki school ke years important hain.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q13_B",
+      "question_id": "PA3_Q13",
+      "option_id": "B",
+      "theme_id": "PA3_T4",
+      "selected_response": "Uske poore weekly schedule ko review karke overload kam karne ke options dekhenge.",
+      "reflection_prompt": "Aapne ‘Uske poore weekly schedule ko review karke overload kam karne ke options dekhenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q13_C",
+      "question_id": "PA3_Q13",
+      "option_id": "C",
+      "theme_id": "PA3_T4",
+      "selected_response": "Bachche se poochhenge ki kaunsi activities uske liye meaningful hain aur kaunsi classes use sach mein help kar rahi hain.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki kaunsi activities uske liye meaningful hain aur kaunsi classes use sach mein help kar rahi hain.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q13_D",
+      "question_id": "PA3_Q13",
+      "option_id": "D",
+      "theme_id": "PA3_T4",
+      "selected_response": "Teachers ya tutors se discuss karenge ki workload ko kaise manageable banaya ja sakta hai.",
+      "reflection_prompt": "Aapne ‘Teachers ya tutors se discuss karenge ki workload ko kaise manageable banaya ja sakta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q13_E",
+      "question_id": "PA3_Q13",
+      "option_id": "E",
+      "theme_id": "PA3_T4",
+      "selected_response": "Padhai, rest, physical activity aur hobbies ke beech practical balance banane ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Padhai, rest, physical activity aur hobbies ke beech practical balance banane ki koshish karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q14_A",
+      "question_id": "PA3_Q14",
+      "option_id": "A",
+      "theme_id": "PA3_T4",
+      "selected_response": "Use har subject ke liye daily time allocate karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use har subject ke liye daily time allocate karne ko kahenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q14_B",
+      "question_id": "PA3_Q14",
+      "option_id": "B",
+      "theme_id": "PA3_T4",
+      "selected_response": "Uske saath milkar pehle sabse urgent ya difficult areas identify karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar pehle sabse urgent ya difficult areas identify karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q14_C",
+      "question_id": "PA3_Q14",
+      "option_id": "C",
+      "theme_id": "PA3_T4",
+      "selected_response": "Chhote weekly goals banayenge aur progress ke hisaab se plan adjust karenge.",
+      "reflection_prompt": "Aapne ‘Chhote weekly goals banayenge aur progress ke hisaab se plan adjust karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q14_D",
+      "question_id": "PA3_Q14",
+      "option_id": "D",
+      "theme_id": "PA3_T4",
+      "selected_response": "Use khud priorities decide karne denge aur zaroorat par guidance denge.",
+      "reflection_prompt": "Aapne ‘Use khud priorities decide karne denge aur zaroorat par guidance denge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q14_E",
+      "question_id": "PA3_Q14",
+      "option_id": "E",
+      "theme_id": "PA3_T4",
+      "selected_response": "Pehle samjhenge ki confusion workload ki wajah se hai, planning ki wajah se ya confidence ki kami se.",
+      "reflection_prompt": "Aapne ‘Pehle samjhenge ki confusion workload ki wajah se hai, planning ki wajah se ya confidence ki kami se.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q15_A",
+      "question_id": "PA3_Q15",
+      "option_id": "A",
+      "theme_id": "PA3_T4",
+      "selected_response": "Use timetable ko aur disciplined tareeke se follow karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use timetable ko aur disciplined tareeke se follow karne ko kahenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q15_B",
+      "question_id": "PA3_Q15",
+      "option_id": "B",
+      "theme_id": "PA3_T4",
+      "selected_response": "Sleep aur rest ko preparation ka important hissa maankar routine adjust karenge.",
+      "reflection_prompt": "Aapne ‘Sleep aur rest ko preparation ka important hissa maankar routine adjust karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q15_C",
+      "question_id": "PA3_Q15",
+      "option_id": "C",
+      "theme_id": "PA3_T4",
+      "selected_response": "Uske saath milkar identify karenge ki kaunsa workload ya study method unnecessary time le raha hai.",
+      "reflection_prompt": "Aapne ‘Uske saath milkar identify karenge ki kaunsa workload ya study method unnecessary time le raha hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q15_D",
+      "question_id": "PA3_Q15",
+      "option_id": "D",
+      "theme_id": "PA3_T4",
+      "selected_response": "Zaroorat par teachers se workload aur exam preparation ke baare mein baat karenge.",
+      "reflection_prompt": "Aapne ‘Zaroorat par teachers se workload aur exam preparation ke baare mein baat karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q15_E",
+      "question_id": "PA3_Q15",
+      "option_id": "E",
+      "theme_id": "PA3_T4",
+      "selected_response": "Uski physical aur emotional condition dekhkar decide karenge ki extra support ki zaroorat hai ya nahi.",
+      "reflection_prompt": "Aapne ‘Uski physical aur emotional condition dekhkar decide karenge ki extra support ki zaroorat hai ya nahi.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q16_A",
+      "question_id": "PA3_Q16",
+      "option_id": "A",
+      "theme_id": "PA3_T4",
+      "selected_response": "Pehle academics stable rakhne ko kahenge, phir activity ka time decide karenge.",
+      "reflection_prompt": "Aapne ‘Pehle academics stable rakhne ko kahenge, phir activity ka time decide karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q16_B",
+      "question_id": "PA3_Q16",
+      "option_id": "B",
+      "theme_id": "PA3_T4",
+      "selected_response": "Us activity ki importance aur time commitment samajhkar balanced schedule banayenge.",
+      "reflection_prompt": "Aapne ‘Us activity ki importance aur time commitment samajhkar balanced schedule banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q16_C",
+      "question_id": "PA3_Q16",
+      "option_id": "C",
+      "theme_id": "PA3_T4",
+      "selected_response": "Bachche se poochhenge ki woh is activity se kya seekhna ya achieve karna chahta hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki woh is activity se kya seekhna ya achieve karna chahta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q16_D",
+      "question_id": "PA3_Q16",
+      "option_id": "D",
+      "theme_id": "PA3_T4",
+      "selected_response": "Limited period ke liye activity try karne denge aur phir routine ka review karenge.",
+      "reflection_prompt": "Aapne ‘Limited period ke liye activity try karne denge aur phir routine ka review karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q16_E",
+      "question_id": "PA3_Q16",
+      "option_id": "E",
+      "theme_id": "PA3_T4",
+      "selected_response": "Uski interest ko learning aur personal development ka hissa maankar practical balance explore karenge.",
+      "reflection_prompt": "Aapne ‘Uski interest ko learning aur personal development ka hissa maankar practical balance explore karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q17_A",
+      "question_id": "PA3_Q17",
+      "option_id": "A",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use yaad dilayenge ki ek hi galti baar-baar nahi dohrani chahiye.",
+      "reflection_prompt": "Aapne ‘Use yaad dilayenge ki ek hi galti baar-baar nahi dohrani chahiye.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q17_B",
+      "question_id": "PA3_Q17",
+      "option_id": "B",
+      "theme_id": "PA3_T5",
+      "selected_response": "Uske saath galti ka pattern samjhenge aur poochhenge ki woh kahan confuse hua.",
+      "reflection_prompt": "Aapne ‘Uske saath galti ka pattern samjhenge aur poochhenge ki woh kahan confuse hua.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q17_C",
+      "question_id": "PA3_Q17",
+      "option_id": "C",
+      "theme_id": "PA3_T5",
+      "selected_response": "Usse similar questions practice karne ka plan banayenge.",
+      "reflection_prompt": "Aapne ‘Usse similar questions practice karne ka plan banayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q17_D",
+      "question_id": "PA3_Q17",
+      "option_id": "D",
+      "theme_id": "PA3_T5",
+      "selected_response": "Teacher se feedback lekar uski understanding aur practice needs jaanenge.",
+      "reflection_prompt": "Aapne ‘Teacher se feedback lekar uski understanding aur practice needs jaanenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q17_E",
+      "question_id": "PA3_Q17",
+      "option_id": "E",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use pehle khud apni galti identify karne denge, phir zaroorat par guidance denge.",
+      "reflection_prompt": "Aapne ‘Use pehle khud apni galti identify karne denge, phir zaroorat par guidance denge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q18_A",
+      "question_id": "PA3_Q18",
+      "option_id": "A",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use saaf bata denge ki result chhupana theek nahi hai.",
+      "reflection_prompt": "Aapne ‘Use saaf bata denge ki result chhupana theek nahi hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q18_B",
+      "question_id": "PA3_Q18",
+      "option_id": "B",
+      "theme_id": "PA3_T5",
+      "selected_response": "Shaant tareeke se poochhenge ki paper dikhane mein use kis baat ka darr lag raha hai.",
+      "reflection_prompt": "Aapne ‘Shaant tareeke se poochhenge ki paper dikhane mein use kis baat ka darr lag raha hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q18_C",
+      "question_id": "PA3_Q18",
+      "option_id": "C",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use bharosa dilayenge ki result discuss karne ka maksad uski help karna hai, use neecha dikhana nahi.",
+      "reflection_prompt": "Aapne ‘Use bharosa dilayenge ki result discuss karne ka maksad uski help karna hai, use neecha dikhana nahi.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q18_D",
+      "question_id": "PA3_Q18",
+      "option_id": "D",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use thoda samay denge aur baad mein paper review karne ka mauka rakhenge.",
+      "reflection_prompt": "Aapne ‘Use thoda samay denge aur baad mein paper review karne ka mauka rakhenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q18_E",
+      "question_id": "PA3_Q18",
+      "option_id": "E",
+      "theme_id": "PA3_T5",
+      "selected_response": "Apne past reactions par bhi vichar karenge aur dekhenge ki bachcha feedback ko kaise experience karta hai.",
+      "reflection_prompt": "Aapne ‘Apne past reactions par bhi vichar karenge aur dekhenge ki bachcha feedback ko kaise experience karta hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q19_A",
+      "question_id": "PA3_Q19",
+      "option_id": "A",
+      "theme_id": "PA3_T5",
+      "selected_response": "Use clear deadlines aur consequences samjhayenge.",
+      "reflection_prompt": "Aapne ‘Use clear deadlines aur consequences samjhayenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q19_B",
+      "question_id": "PA3_Q19",
+      "option_id": "B",
+      "theme_id": "PA3_T5",
+      "selected_response": "Uske saath baat karke samjhenge ki task shuru karne ya complete karne mein kya dikkat aati hai.",
+      "reflection_prompt": "Aapne ‘Uske saath baat karke samjhenge ki task shuru karne ya complete karne mein kya dikkat aati hai.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q19_C",
+      "question_id": "PA3_Q19",
+      "option_id": "C",
+      "theme_id": "PA3_T5",
+      "selected_response": "Assignments ko chhote steps aur checkpoints mein divide karne mein help karenge.",
+      "reflection_prompt": "Aapne ‘Assignments ko chhote steps aur checkpoints mein divide karne mein help karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q19_D",
+      "question_id": "PA3_Q19",
+      "option_id": "D",
+      "theme_id": "PA3_T5",
+      "selected_response": "Teacher ke saath milkar progress monitor karne ka practical tareeka tay karenge.",
+      "reflection_prompt": "Aapne ‘Teacher ke saath milkar progress monitor karne ka practical tareeka tay karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q19_E",
+      "question_id": "PA3_Q19",
+      "option_id": "E",
+      "theme_id": "PA3_T5",
+      "selected_response": "Uski responsibility badhane ke saath zaroorat ke mutabik reminders aur support dheere-dheere kam karenge.",
+      "reflection_prompt": "Aapne ‘Uski responsibility badhane ke saath zaroorat ke mutabik reminders aur support dheere-dheere kam karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q20_A",
+      "question_id": "PA3_Q20",
+      "option_id": "A",
+      "theme_id": "PA3_T5",
+      "selected_response": "Padhai ko lekar discipline aur expectations clear rakhenge.",
+      "reflection_prompt": "Aapne ‘Padhai ko lekar discipline aur expectations clear rakhenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q20_B",
+      "question_id": "PA3_Q20",
+      "option_id": "B",
+      "theme_id": "PA3_T5",
+      "selected_response": "Usse poochhenge ki padhai ke baare mein hamari conversations use kaisi feel karati hain.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki padhai ke baare mein hamari conversations use kaisi feel karati hain.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q20_C",
+      "question_id": "PA3_Q20",
+      "option_id": "C",
+      "theme_id": "PA3_T5",
+      "selected_response": "Kuch samay ke liye marks se hatkar uski daily learning, interests aur feelings par baat karenge.",
+      "reflection_prompt": "Aapne ‘Kuch samay ke liye marks se hatkar uski daily learning, interests aur feelings par baat karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q20_D",
+      "question_id": "PA3_Q20",
+      "option_id": "D",
+      "theme_id": "PA3_T5",
+      "selected_response": "Apne communication style aur expectations ko review karke changes try karenge.",
+      "reflection_prompt": "Aapne ‘Apne communication style aur expectations ko review karke changes try karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA3_Q20_E",
+      "question_id": "PA3_Q20",
+      "option_id": "E",
+      "theme_id": "PA3_T5",
+      "selected_response": "Agar stress lagataar rahe ya uski well-being affect ho, toh teacher ya suitable professional se guidance lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Agar stress lagataar rahe ya uski well-being affect ho, toh teacher ya suitable professional se guidance lene par vichar karenge.’ response chuna. Is topic par family ke current approach ko dekhne ke liye kya observe karenge? Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

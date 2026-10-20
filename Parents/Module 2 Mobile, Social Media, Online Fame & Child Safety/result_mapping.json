@@ -1,0 +1,71 @@
+{
+  "module_id": "PA2",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "PA2_THEME_1",
+      "title": "Mobile Boundaries & Daily Routines",
+      "question_ids": [
+        "PA2_Q01",
+        "PA2_Q02",
+        "PA2_Q03",
+        "PA2_Q13"
+      ],
+      "reflection_prompt": "Reflect on how mobile access, screen-time and family routines are handled."
+    },
+    {
+      "theme_id": "PA2_THEME_2",
+      "title": "Online Fame, Motivation & Career Expectations",
+      "question_ids": [
+        "PA2_Q04",
+        "PA2_Q06",
+        "PA2_Q19"
+      ],
+      "reflection_prompt": "Reflect on how online ambitions can be explored alongside learning, effort and future options."
+    },
+    {
+      "theme_id": "PA2_THEME_3",
+      "title": "Likes, Confidence & Social Comparison",
+      "question_ids": [
+        "PA2_Q05",
+        "PA2_Q12"
+      ],
+      "reflection_prompt": "Reflect on how online feedback and comparison may affect a child’s self-view."
+    },
+    {
+      "theme_id": "PA2_THEME_4",
+      "title": "Privacy, Safety & Consent",
+      "question_ids": [
+        "PA2_Q07",
+        "PA2_Q08",
+        "PA2_Q10",
+        "PA2_Q11",
+        "PA2_Q16",
+        "PA2_Q17",
+        "PA2_Q18"
+      ],
+      "reflection_prompt": "Reflect on privacy, online risks, consent and practical safety responses."
+    },
+    {
+      "theme_id": "PA2_THEME_5",
+      "title": "Trust, Connection & Parent Role-Modelling",
+      "question_ids": [
+        "PA2_Q09",
+        "PA2_Q14",
+        "PA2_Q15"
+      ],
+      "reflection_prompt": "Reflect on trust, listening, family connection and adults’ own digital habits."
+    },
+    {
+      "theme_id": "PA2_THEME_6",
+      "title": "Family Action & Support Planning",
+      "question_ids": [
+        "PA2_Q20"
+      ],
+      "reflection_prompt": "Reflect on practical next steps and seeking additional support when concerns persist."
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}

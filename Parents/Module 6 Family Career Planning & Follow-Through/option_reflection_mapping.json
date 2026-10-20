@@ -1,0 +1,812 @@
+{
+  "module_id": "PA6",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA6_Q01_A",
+      "question_id": "PA6_Q01",
+      "option_id": "A",
+      "theme_id": "PA6_T01",
+      "selected_response": "Bachche se poochhenge ki abhi uske liye sabse important goal kya hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki abhi uske liye sabse important goal kya hai.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q01_B",
+      "question_id": "PA6_Q01",
+      "option_id": "B",
+      "theme_id": "PA6_T01",
+      "selected_response": "Deadlines aur zaroori requirements ke hisaab se pehli priority chunenge.",
+      "reflection_prompt": "Aapne ‘Deadlines aur zaroori requirements ke hisaab se pehli priority chunenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q01_C",
+      "question_id": "PA6_Q01",
+      "option_id": "C",
+      "theme_id": "PA6_T01",
+      "selected_response": "Family ke time aur budget ko dekhkar ek manageable goal set karenge.",
+      "reflection_prompt": "Aapne ‘Family ke time aur budget ko dekhkar ek manageable goal set karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q01_D",
+      "question_id": "PA6_Q01",
+      "option_id": "D",
+      "theme_id": "PA6_T01",
+      "selected_response": "Har goal ka expected effort likhkar bachche ke saath compare karenge.",
+      "reflection_prompt": "Aapne ‘Har goal ka expected effort likhkar bachche ke saath compare karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q01_E",
+      "question_id": "PA6_Q01",
+      "option_id": "E",
+      "theme_id": "PA6_T01",
+      "selected_response": "Ek goal ko trial ke roop mein chunenge aur review date rakhenge.",
+      "reflection_prompt": "Aapne ‘Ek goal ko trial ke roop mein chunenge aur review date rakhenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q02_A",
+      "question_id": "PA6_Q02",
+      "option_id": "A",
+      "theme_id": "PA6_T01",
+      "selected_response": "Goal ko chhote tasks mein todkar pehla task likhenge.",
+      "reflection_prompt": "Aapne ‘Goal ko chhote tasks mein todkar pehla task likhenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q02_B",
+      "question_id": "PA6_Q02",
+      "option_id": "B",
+      "theme_id": "PA6_T01",
+      "selected_response": "Bachche se poochhenge ki use kaunsa step khud lena hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki use kaunsa step khud lena hai.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q02_C",
+      "question_id": "PA6_Q02",
+      "option_id": "C",
+      "theme_id": "PA6_T01",
+      "selected_response": "Zaroori information ya documents ki checklist banayenge.",
+      "reflection_prompt": "Aapne ‘Zaroori information ya documents ki checklist banayenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q02_D",
+      "question_id": "PA6_Q02",
+      "option_id": "D",
+      "theme_id": "PA6_T01",
+      "selected_response": "Ek teacher ya counsellor se specific guidance lene ka task rakhenge.",
+      "reflection_prompt": "Aapne ‘Ek teacher ya counsellor se specific guidance lene ka task rakhenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q02_E",
+      "question_id": "PA6_Q02",
+      "option_id": "E",
+      "theme_id": "PA6_T01",
+      "selected_response": "Pehle ek low-effort step try karke uske baad plan refine karenge.",
+      "reflection_prompt": "Aapne ‘Pehle ek low-effort step try karke uske baad plan refine karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q03_A",
+      "question_id": "PA6_Q03",
+      "option_id": "A",
+      "theme_id": "PA6_T01",
+      "selected_response": "Har task ke liye ek zimmedar vyakti aur due date decide karenge.",
+      "reflection_prompt": "Aapne ‘Har task ke liye ek zimmedar vyakti aur due date decide karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q03_B",
+      "question_id": "PA6_Q03",
+      "option_id": "B",
+      "theme_id": "PA6_T01",
+      "selected_response": "Bachche se poochhenge ki woh kaunsa hissa own kar sakta hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki woh kaunsa hissa own kar sakta hai.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q03_C",
+      "question_id": "PA6_Q03",
+      "option_id": "C",
+      "theme_id": "PA6_T01",
+      "selected_response": "Tasks ko family ke available time ke hisaab se redistribute karenge.",
+      "reflection_prompt": "Aapne ‘Tasks ko family ke available time ke hisaab se redistribute karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q03_D",
+      "question_id": "PA6_Q03",
+      "option_id": "D",
+      "theme_id": "PA6_T01",
+      "selected_response": "Unclear tasks ke liye pehle required information collect karenge.",
+      "reflection_prompt": "Aapne ‘Unclear tasks ke liye pehle required information collect karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q03_E",
+      "question_id": "PA6_Q03",
+      "option_id": "E",
+      "theme_id": "PA6_T01",
+      "selected_response": "Plan ko simplify karke sirf agreed tasks rakhenge.",
+      "reflection_prompt": "Aapne ‘Plan ko simplify karke sirf agreed tasks rakhenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q04_A",
+      "question_id": "PA6_Q04",
+      "option_id": "A",
+      "theme_id": "PA6_T01",
+      "selected_response": "Dono ke schedule se ek realistic short time slot choose karenge.",
+      "reflection_prompt": "Aapne ‘Dono ke schedule se ek realistic short time slot choose karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q04_B",
+      "question_id": "PA6_Q04",
+      "option_id": "B",
+      "theme_id": "PA6_T01",
+      "selected_response": "Calendar reminder aur next discussion ka topic pehle se set karenge.",
+      "reflection_prompt": "Aapne ‘Calendar reminder aur next discussion ka topic pehle se set karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q04_C",
+      "question_id": "PA6_Q04",
+      "option_id": "C",
+      "theme_id": "PA6_T01",
+      "selected_response": "Weekly meeting ke bajaye workable review frequency agree karenge.",
+      "reflection_prompt": "Aapne ‘Weekly meeting ke bajaye workable review frequency agree karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q04_D",
+      "question_id": "PA6_Q04",
+      "option_id": "D",
+      "theme_id": "PA6_T01",
+      "selected_response": "Missed discussion ke baad blame ke bina naya time fix karenge.",
+      "reflection_prompt": "Aapne ‘Missed discussion ke baad blame ke bina naya time fix karenge.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q04_E",
+      "question_id": "PA6_Q04",
+      "option_id": "E",
+      "theme_id": "PA6_T01",
+      "selected_response": "Bachche se poochhenge ki use conversation ke liye kaunsa format aasaan lagta hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki use conversation ke liye kaunsa format aasaan lagta hai.’ response chuna. Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q05_A",
+      "question_id": "PA6_Q05",
+      "option_id": "A",
+      "theme_id": "PA6_T02",
+      "selected_response": "Completed tasks aur pending tasks ko checklist se review karenge.",
+      "reflection_prompt": "Aapne ‘Completed tasks aur pending tasks ko checklist se review karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q05_B",
+      "question_id": "PA6_Q05",
+      "option_id": "B",
+      "theme_id": "PA6_T02",
+      "selected_response": "Bachche se poochhenge ki kaunsa step helpful ya difficult raha.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki kaunsa step helpful ya difficult raha.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q05_C",
+      "question_id": "PA6_Q05",
+      "option_id": "C",
+      "theme_id": "PA6_T02",
+      "selected_response": "Plan ka time aur cost family ki capacity se compare karenge.",
+      "reflection_prompt": "Aapne ‘Plan ka time aur cost family ki capacity se compare karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q05_D",
+      "question_id": "PA6_Q05",
+      "option_id": "D",
+      "theme_id": "PA6_T02",
+      "selected_response": "Naye information ke hisaab se goal ya steps revise karenge.",
+      "reflection_prompt": "Aapne ‘Naye information ke hisaab se goal ya steps revise karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q05_E",
+      "question_id": "PA6_Q05",
+      "option_id": "E",
+      "theme_id": "PA6_T02",
+      "selected_response": "Agla action, zimmedar vyakti aur review date likhkar agree karenge.",
+      "reflection_prompt": "Aapne ‘Agla action, zimmedar vyakti aur review date likhkar agree karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q06_A",
+      "question_id": "PA6_Q06",
+      "option_id": "A",
+      "theme_id": "PA6_T02",
+      "selected_response": "Calendar mein fixed time schedule karenge.",
+      "reflection_prompt": "Aapne ‘Calendar mein fixed time schedule karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q06_B",
+      "question_id": "PA6_Q06",
+      "option_id": "B",
+      "theme_id": "PA6_T02",
+      "selected_response": "Chhoti aur manageable conversation se shuru karenge.",
+      "reflection_prompt": "Aapne ‘Chhoti aur manageable conversation se shuru karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q06_C",
+      "question_id": "PA6_Q06",
+      "option_id": "C",
+      "theme_id": "PA6_T02",
+      "selected_response": "Bachche se poochhenge ki uske liye kaunsa time comfortable hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki uske liye kaunsa time comfortable hai.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q06_D",
+      "question_id": "PA6_Q06",
+      "option_id": "D",
+      "theme_id": "PA6_T02",
+      "selected_response": "Har conversation ke liye ek simple topic ya question decide karenge.",
+      "reflection_prompt": "Aapne ‘Har conversation ke liye ek simple topic ya question decide karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q06_E",
+      "question_id": "PA6_Q06",
+      "option_id": "E",
+      "theme_id": "PA6_T02",
+      "selected_response": "Kuch hafton baad review karenge ki routine useful hai ya usmein changes chahiye.",
+      "reflection_prompt": "Aapne ‘Kuch hafton baad review karenge ki routine useful hai ya usmein changes chahiye.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q07_A",
+      "question_id": "PA6_Q07",
+      "option_id": "A",
+      "theme_id": "PA6_T02",
+      "selected_response": "Jo problem sabse urgent lagti hai, us par pehle action lenge.",
+      "reflection_prompt": "Aapne ‘Jo problem sabse urgent lagti hai, us par pehle action lenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q07_B",
+      "question_id": "PA6_Q07",
+      "option_id": "B",
+      "theme_id": "PA6_T02",
+      "selected_response": "Bachche se poochhenge ki uske liye is waqt sabse important concern kya hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki uske liye is waqt sabse important concern kya hai.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q07_C",
+      "question_id": "PA6_Q07",
+      "option_id": "C",
+      "theme_id": "PA6_T02",
+      "selected_response": "Education, emotional support aur future planning ko alag-alag discuss karenge.",
+      "reflection_prompt": "Aapne ‘Education, emotional support aur future planning ko alag-alag discuss karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q07_D",
+      "question_id": "PA6_Q07",
+      "option_id": "D",
+      "theme_id": "PA6_T02",
+      "selected_response": "Ek priority choose karke uske liye practical next steps tay karenge.",
+      "reflection_prompt": "Aapne ‘Ek priority choose karke uske liye practical next steps tay karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q07_E",
+      "question_id": "PA6_Q07",
+      "option_id": "E",
+      "theme_id": "PA6_T02",
+      "selected_response": "Zaroorat ke mutabik teacher, counsellor ya relevant expert se guidance lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Zaroorat ke mutabik teacher, counsellor ya relevant expert se guidance lene par vichar karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q08_A",
+      "question_id": "PA6_Q08",
+      "option_id": "A",
+      "theme_id": "PA6_T02",
+      "selected_response": "Use apne pehle decision par bharosa rakhne ke liye encourage karenge.",
+      "reflection_prompt": "Aapne ‘Use apne pehle decision par bharosa rakhne ke liye encourage karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q08_B",
+      "question_id": "PA6_Q08",
+      "option_id": "B",
+      "theme_id": "PA6_T02",
+      "selected_response": "Poochhenge ki abhi kaunsa sawaal ya uncertainty use sabse zyada pareshan kar rahi hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki abhi kaunsa sawaal ya uncertainty use sabse zyada pareshan kar rahi hai.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q08_C",
+      "question_id": "PA6_Q08",
+      "option_id": "C",
+      "theme_id": "PA6_T02",
+      "selected_response": "Available information aur unanswered questions ko saath mein review karenge.",
+      "reflection_prompt": "Aapne ‘Available information aur unanswered questions ko saath mein review karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q08_D",
+      "question_id": "PA6_Q08",
+      "option_id": "D",
+      "theme_id": "PA6_T02",
+      "selected_response": "Decision ko chhote steps mein divide karke ek-ek uncertainty clear karenge.",
+      "reflection_prompt": "Aapne ‘Decision ko chhote steps mein divide karke ek-ek uncertainty clear karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q08_E",
+      "question_id": "PA6_Q08",
+      "option_id": "E",
+      "theme_id": "PA6_T02",
+      "selected_response": "Agar decision complex ho, toh relevant qualified adviser se additional guidance lene ka option explore karenge.",
+      "reflection_prompt": "Aapne ‘Agar decision complex ho, toh relevant qualified adviser se additional guidance lene ka option explore karenge.’ response chuna. Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q09_A",
+      "question_id": "PA6_Q09",
+      "option_id": "A",
+      "theme_id": "PA6_T03",
+      "selected_response": "Apne experience ko primary guidance ke roop mein use karenge.",
+      "reflection_prompt": "Aapne ‘Apne experience ko primary guidance ke roop mein use karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q09_B",
+      "question_id": "PA6_Q09",
+      "option_id": "B",
+      "theme_id": "PA6_T03",
+      "selected_response": "Official aur current sources se information verify karenge.",
+      "reflection_prompt": "Aapne ‘Official aur current sources se information verify karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q09_C",
+      "question_id": "PA6_Q09",
+      "option_id": "C",
+      "theme_id": "PA6_T03",
+      "selected_response": "Bachche ke saath milkar updated options research karenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath milkar updated options research karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q09_D",
+      "question_id": "PA6_Q09",
+      "option_id": "D",
+      "theme_id": "PA6_T03",
+      "selected_response": "Apni knowledge ki limitations openly accept karke relevant expert ki advice lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Apni knowledge ki limitations openly accept karke relevant expert ki advice lene par vichar karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q09_E",
+      "question_id": "PA6_Q09",
+      "option_id": "E",
+      "theme_id": "PA6_T03",
+      "selected_response": "Future decisions ke liye information verify karne ka common family process banayenge.",
+      "reflection_prompt": "Aapne ‘Future decisions ke liye information verify karne ka common family process banayenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q10_A",
+      "question_id": "PA6_Q10",
+      "option_id": "A",
+      "theme_id": "PA6_T03",
+      "selected_response": "Sabse urgent task ko priority dekar baaki baad mein karenge.",
+      "reflection_prompt": "Aapne ‘Sabse urgent task ko priority dekar baaki baad mein karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q10_B",
+      "question_id": "PA6_Q10",
+      "option_id": "B",
+      "theme_id": "PA6_T03",
+      "selected_response": "Bachche ke saath milkar important needs aur available resources ki list banayenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath milkar important needs aur available resources ki list banayenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q10_C",
+      "question_id": "PA6_Q10",
+      "option_id": "C",
+      "theme_id": "PA6_T03",
+      "selected_response": "Ek manageable weekly goal choose karenge.",
+      "reflection_prompt": "Aapne ‘Ek manageable weekly goal choose karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q10_D",
+      "question_id": "PA6_Q10",
+      "option_id": "D",
+      "theme_id": "PA6_T03",
+      "selected_response": "Free ya affordable resources aur suitable support options explore karenge.",
+      "reflection_prompt": "Aapne ‘Free ya affordable resources aur suitable support options explore karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q10_E",
+      "question_id": "PA6_Q10",
+      "option_id": "E",
+      "theme_id": "PA6_T03",
+      "selected_response": "Ek practical 30-day plan banayenge, jisme responsibilities aur review date bhi ho.",
+      "reflection_prompt": "Aapne ‘Ek practical 30-day plan banayenge, jisme responsibilities aur review date bhi ho.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q11_A",
+      "question_id": "PA6_Q11",
+      "option_id": "A",
+      "theme_id": "PA6_T03",
+      "selected_response": "Agli conversation mein dobara topic uthayenge.",
+      "reflection_prompt": "Aapne ‘Agli conversation mein dobara topic uthayenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q11_B",
+      "question_id": "PA6_Q11",
+      "option_id": "B",
+      "theme_id": "PA6_T03",
+      "selected_response": "Conversation ke end par ek chhota action point decide karenge.",
+      "reflection_prompt": "Aapne ‘Conversation ke end par ek chhota action point decide karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q11_C",
+      "question_id": "PA6_Q11",
+      "option_id": "C",
+      "theme_id": "PA6_T03",
+      "selected_response": "Bachche se poochhenge ki uske hisaab se next step kya hona chahiye.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki uske hisaab se next step kya hona chahiye.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q11_D",
+      "question_id": "PA6_Q11",
+      "option_id": "D",
+      "theme_id": "PA6_T03",
+      "selected_response": "Action, responsibility aur timeline ko milkar clearly define karenge.",
+      "reflection_prompt": "Aapne ‘Action, responsibility aur timeline ko milkar clearly define karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q11_E",
+      "question_id": "PA6_Q11",
+      "option_id": "E",
+      "theme_id": "PA6_T03",
+      "selected_response": "Ek review date set karenge taaki dekha ja sake ki action helpful raha ya nahi.",
+      "reflection_prompt": "Aapne ‘Ek review date set karenge taaki dekha ja sake ki action helpful raha ya nahi.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q12_A",
+      "question_id": "PA6_Q12",
+      "option_id": "A",
+      "theme_id": "PA6_T03",
+      "selected_response": "Official course aur career information ko carefully verify karenge.",
+      "reflection_prompt": "Aapne ‘Official course aur career information ko carefully verify karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q12_B",
+      "question_id": "PA6_Q12",
+      "option_id": "B",
+      "theme_id": "PA6_T03",
+      "selected_response": "Relevant professionals, teachers ya career counsellors se baat karne ka option explore karenge.",
+      "reflection_prompt": "Aapne ‘Relevant professionals, teachers ya career counsellors se baat karne ka option explore karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q12_C",
+      "question_id": "PA6_Q12",
+      "option_id": "C",
+      "theme_id": "PA6_T03",
+      "selected_response": "Bachche ke liye practical projects, workshops ya exposure opportunities identify karenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke liye practical projects, workshops ya exposure opportunities identify karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q12_D",
+      "question_id": "PA6_Q12",
+      "option_id": "D",
+      "theme_id": "PA6_T03",
+      "selected_response": "Information ko bachche ke interests, eligibility aur family circumstances ke saath compare karenge.",
+      "reflection_prompt": "Aapne ‘Information ko bachche ke interests, eligibility aur family circumstances ke saath compare karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q12_E",
+      "question_id": "PA6_Q12",
+      "option_id": "E",
+      "theme_id": "PA6_T03",
+      "selected_response": "Ek final choice par jaldi pahunchne ke bajaye evidence aur experience ke basis par options narrow karenge.",
+      "reflection_prompt": "Aapne ‘Ek final choice par jaldi pahunchne ke bajaye evidence aur experience ke basis par options narrow karenge.’ response chuna. Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q13_A",
+      "question_id": "PA6_Q13",
+      "option_id": "A",
+      "theme_id": "PA6_T04",
+      "selected_response": "Uske favourite subjects aur school performance review karenge.",
+      "reflection_prompt": "Aapne ‘Uske favourite subjects aur school performance review karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q13_B",
+      "question_id": "PA6_Q13",
+      "option_id": "B",
+      "theme_id": "PA6_T04",
+      "selected_response": "Uski hobbies, projects aur daily activities ke examples par baat karenge.",
+      "reflection_prompt": "Aapne ‘Uski hobbies, projects aur daily activities ke examples par baat karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q13_C",
+      "question_id": "PA6_Q13",
+      "option_id": "C",
+      "theme_id": "PA6_T04",
+      "selected_response": "Poochhenge ki kaunse tasks use interesting aur meaningful lagte hain.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kaunse tasks use interesting aur meaningful lagte hain.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q13_D",
+      "question_id": "PA6_Q13",
+      "option_id": "D",
+      "theme_id": "PA6_T04",
+      "selected_response": "Usse alag activities explore karne ke opportunities denge.",
+      "reflection_prompt": "Aapne ‘Usse alag activities explore karne ke opportunities denge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q13_E",
+      "question_id": "PA6_Q13",
+      "option_id": "E",
+      "theme_id": "PA6_T04",
+      "selected_response": "Uski self-reflection ko ek starting point maanenge aur final conclusions ke bajaye observations ko time ke saath review karenge.",
+      "reflection_prompt": "Aapne ‘Uski self-reflection ko ek starting point maanenge aur final conclusions ke bajaye observations ko time ke saath review karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q14_A",
+      "question_id": "PA6_Q14",
+      "option_id": "A",
+      "theme_id": "PA6_T04",
+      "selected_response": "Topic ko tabhi discuss karenge jab dono calm hon.",
+      "reflection_prompt": "Aapne ‘Topic ko tabhi discuss karenge jab dono calm hon.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q14_B",
+      "question_id": "PA6_Q14",
+      "option_id": "B",
+      "theme_id": "PA6_T04",
+      "selected_response": "Conversation ke liye kuch basic rules tay karenge, jaise beech mein baat na kaatna.",
+      "reflection_prompt": "Aapne ‘Conversation ke liye kuch basic rules tay karenge, jaise beech mein baat na kaatna.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q14_C",
+      "question_id": "PA6_Q14",
+      "option_id": "C",
+      "theme_id": "PA6_T04",
+      "selected_response": "Pehle ek topic choose karenge aur ek hi conversation mein sab kuch solve karne ki koshish nahi karenge.",
+      "reflection_prompt": "Aapne ‘Pehle ek topic choose karenge aur ek hi conversation mein sab kuch solve karne ki koshish nahi karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q14_D",
+      "question_id": "PA6_Q14",
+      "option_id": "D",
+      "theme_id": "PA6_T04",
+      "selected_response": "Dono apni concerns aur expectations likhkar share karenge.",
+      "reflection_prompt": "Aapne ‘Dono apni concerns aur expectations likhkar share karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q14_E",
+      "question_id": "PA6_Q14",
+      "option_id": "E",
+      "theme_id": "PA6_T04",
+      "selected_response": "Agar disagreement solve karna mushkil rahe, toh suitable neutral guidance lene ka option explore karenge.",
+      "reflection_prompt": "Aapne ‘Agar disagreement solve karna mushkil rahe, toh suitable neutral guidance lene ka option explore karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q15_A",
+      "question_id": "PA6_Q15",
+      "option_id": "A",
+      "theme_id": "PA6_T04",
+      "selected_response": "Bachche ke saath regular conversations badhayenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath regular conversations badhayenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q15_B",
+      "question_id": "PA6_Q15",
+      "option_id": "B",
+      "theme_id": "PA6_T04",
+      "selected_response": "Ek specific area choose karenge, jaise listening, career research ya study support.",
+      "reflection_prompt": "Aapne ‘Ek specific area choose karenge, jaise listening, career research ya study support.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q15_C",
+      "question_id": "PA6_Q15",
+      "option_id": "C",
+      "theme_id": "PA6_T04",
+      "selected_response": "Ek measurable aur realistic goal tay karenge.",
+      "reflection_prompt": "Aapne ‘Ek measurable aur realistic goal tay karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q15_D",
+      "question_id": "PA6_Q15",
+      "option_id": "D",
+      "theme_id": "PA6_T04",
+      "selected_response": "Action plan ke saath review date aur responsibilities decide karenge.",
+      "reflection_prompt": "Aapne ‘Action plan ke saath review date aur responsibilities decide karenge.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q15_E",
+      "question_id": "PA6_Q15",
+      "option_id": "E",
+      "theme_id": "PA6_T04",
+      "selected_response": "Bachche se feedback lekar dekhenge ki kaunsa change uske liye genuinely useful raha.",
+      "reflection_prompt": "Aapne ‘Bachche se feedback lekar dekhenge ki kaunsa change uske liye genuinely useful raha.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q16_A",
+      "question_id": "PA6_Q16",
+      "option_id": "A",
+      "theme_id": "PA6_T04",
+      "selected_response": "Bachche se sahi sawaal poochhne aur uski baat samajhne ke prompts.",
+      "reflection_prompt": "Aapne ‘Bachche se sahi sawaal poochhne aur uski baat samajhne ke prompts.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q16_B",
+      "question_id": "PA6_Q16",
+      "option_id": "B",
+      "theme_id": "PA6_T04",
+      "selected_response": "Course, stream aur career options compare karne ki checklist.",
+      "reflection_prompt": "Aapne ‘Course, stream aur career options compare karne ki checklist.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q16_C",
+      "question_id": "PA6_Q16",
+      "option_id": "C",
+      "theme_id": "PA6_T04",
+      "selected_response": "Family disagreements ko calmly handle karne ke example dialogues.",
+      "reflection_prompt": "Aapne ‘Family disagreements ko calmly handle karne ke example dialogues.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q16_D",
+      "question_id": "PA6_Q16",
+      "option_id": "D",
+      "theme_id": "PA6_T04",
+      "selected_response": "Clear next steps, responsibilities aur review date wala action plan.",
+      "reflection_prompt": "Aapne ‘Clear next steps, responsibilities aur review date wala action plan.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q16_E",
+      "question_id": "PA6_Q16",
+      "option_id": "E",
+      "theme_id": "PA6_T04",
+      "selected_response": "In sabhi resources ka ek organised guide, jise zaroorat ke waqt dobara use kiya ja sake.",
+      "reflection_prompt": "Aapne ‘In sabhi resources ka ek organised guide, jise zaroorat ke waqt dobara use kiya ja sake.’ response chuna. Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q17_A",
+      "question_id": "PA6_Q17",
+      "option_id": "A",
+      "theme_id": "PA6_T05",
+      "selected_response": "Kuch simple open-ended questions, jo bachche ki interests aur priorities explore karne mein help karein.",
+      "reflection_prompt": "Aapne ‘Kuch simple open-ended questions, jo bachche ki interests aur priorities explore karne mein help karein.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q17_B",
+      "question_id": "PA6_Q17",
+      "option_id": "B",
+      "theme_id": "PA6_T05",
+      "selected_response": "Parent–student conversation workbook, jisme discussion ke steps diye hon.",
+      "reflection_prompt": "Aapne ‘Parent–student conversation workbook, jisme discussion ke steps diye hon.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q17_C",
+      "question_id": "PA6_Q17",
+      "option_id": "C",
+      "theme_id": "PA6_T05",
+      "selected_response": "Career options explore karne ke liye practical activities aur reflection exercises.",
+      "reflection_prompt": "Aapne ‘Career options explore karne ke liye practical activities aur reflection exercises.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q17_D",
+      "question_id": "PA6_Q17",
+      "option_id": "D",
+      "theme_id": "PA6_T05",
+      "selected_response": "Example dialogues, jinse difficult topics par baat karne ka tareeka samajh aaye.",
+      "reflection_prompt": "Aapne ‘Example dialogues, jinse difficult topics par baat karne ka tareeka samajh aaye.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q17_E",
+      "question_id": "PA6_Q17",
+      "option_id": "E",
+      "theme_id": "PA6_T05",
+      "selected_response": "Aisa structured resource jisme questions, activities aur follow-up planning ek saath ho.",
+      "reflection_prompt": "Aapne ‘Aisa structured resource jisme questions, activities aur follow-up planning ek saath ho.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q18_A",
+      "question_id": "PA6_Q18",
+      "option_id": "A",
+      "theme_id": "PA6_T05",
+      "selected_response": "Dono options ko compare karne ki evidence-based checklist.",
+      "reflection_prompt": "Aapne ‘Dono options ko compare karne ki evidence-based checklist.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q18_B",
+      "question_id": "PA6_Q18",
+      "option_id": "B",
+      "theme_id": "PA6_T05",
+      "selected_response": "Bachche ki interests aur strengths par baat karne wali activities.",
+      "reflection_prompt": "Aapne ‘Bachche ki interests aur strengths par baat karne wali activities.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q18_C",
+      "question_id": "PA6_Q18",
+      "option_id": "C",
+      "theme_id": "PA6_T05",
+      "selected_response": "Disagreement ko respectfully handle karne ke example conversations.",
+      "reflection_prompt": "Aapne ‘Disagreement ko respectfully handle karne ke example conversations.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q18_D",
+      "question_id": "PA6_Q18",
+      "option_id": "D",
+      "theme_id": "PA6_T05",
+      "selected_response": "Course eligibility, fees, training aur official information verify karne ki checklist.",
+      "reflection_prompt": "Aapne ‘Course eligibility, fees, training aur official information verify karne ki checklist.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q18_E",
+      "question_id": "PA6_Q18",
+      "option_id": "E",
+      "theme_id": "PA6_T05",
+      "selected_response": "Ek guidebook jo discussion, research aur family action plan ko step-by-step organise kare.",
+      "reflection_prompt": "Aapne ‘Ek guidebook jo discussion, research aur family action plan ko step-by-step organise kare.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q19_A",
+      "question_id": "PA6_Q19",
+      "option_id": "A",
+      "theme_id": "PA6_T05",
+      "selected_response": "Weekly conversation prompts aur reflection questions.",
+      "reflection_prompt": "Aapne ‘Weekly conversation prompts aur reflection questions.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q19_B",
+      "question_id": "PA6_Q19",
+      "option_id": "B",
+      "theme_id": "PA6_T05",
+      "selected_response": "Stream aur career options explore karne ki checklist.",
+      "reflection_prompt": "Aapne ‘Stream aur career options explore karne ki checklist.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q19_C",
+      "question_id": "PA6_Q19",
+      "option_id": "C",
+      "theme_id": "PA6_T05",
+      "selected_response": "Strengths aur interests samajhne ki practical activities.",
+      "reflection_prompt": "Aapne ‘Strengths aur interests samajhne ki practical activities.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q19_D",
+      "question_id": "PA6_Q19",
+      "option_id": "D",
+      "theme_id": "PA6_T05",
+      "selected_response": "Tasks, responsibilities aur review dates wala family action plan.",
+      "reflection_prompt": "Aapne ‘Tasks, responsibilities aur review dates wala family action plan.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q19_E",
+      "question_id": "PA6_Q19",
+      "option_id": "E",
+      "theme_id": "PA6_T05",
+      "selected_response": "Workbook, checklists, activities aur action plan ko ek saath rakhne wala structured guide.",
+      "reflection_prompt": "Aapne ‘Workbook, checklists, activities aur action plan ko ek saath rakhne wala structured guide.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q20_A",
+      "question_id": "PA6_Q20",
+      "option_id": "A",
+      "theme_id": "PA6_T05",
+      "selected_response": "Sirf us waqt jab koi specific career-related problem aaye.",
+      "reflection_prompt": "Aapne ‘Sirf us waqt jab koi specific career-related problem aaye.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q20_B",
+      "question_id": "PA6_Q20",
+      "option_id": "B",
+      "theme_id": "PA6_T05",
+      "selected_response": "Bachche ke saath regular discussions ke liye step-by-step workbook ki tarah.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath regular discussions ke liye step-by-step workbook ki tarah.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q20_C",
+      "question_id": "PA6_Q20",
+      "option_id": "C",
+      "theme_id": "PA6_T05",
+      "selected_response": "Course aur career options research karte waqt reference guide ki tarah.",
+      "reflection_prompt": "Aapne ‘Course aur career options research karte waqt reference guide ki tarah.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q20_D",
+      "question_id": "PA6_Q20",
+      "option_id": "D",
+      "theme_id": "PA6_T05",
+      "selected_response": "Family ke saath monthly progress review aur next steps plan karne ke liye.",
+      "reflection_prompt": "Aapne ‘Family ke saath monthly progress review aur next steps plan karne ke liye.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA6_Q20_E",
+      "question_id": "PA6_Q20",
+      "option_id": "E",
+      "theme_id": "PA6_T05",
+      "selected_response": "In sabhi tareekon se, apni family ki current needs ke hisaab se.",
+      "reflection_prompt": "Aapne ‘In sabhi tareekon se, apni family ki current needs ke hisaab se.’ response chuna. Agle review tak kaunsa chhota commitment poora karna realistic hai? Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

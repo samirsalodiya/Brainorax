@@ -4,7 +4,7 @@ export type ReferralStatus = "pending" | "paid";
 export type PaymentStatus = "created" | "success" | "failed";
 export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
 export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
-export type Track = "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional";
+export type Track = "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional" | "businessowner" | "parents";
 export type FreeCodeKind = "assessment" | "combo" | "guide";
 
 export type QuestionCategory =
@@ -54,6 +54,9 @@ export interface QuestionOption {
   textHi: string;
   textHinglish?: string;
   scores: Record<string, number>;
+  mappedThemes?: string[];
+  mappingType?: "question_context_only" | "option_reflection_only";
+  reflectionPrompt?: string;
 }
 
 
@@ -93,6 +96,26 @@ export interface CareerReport {
   graduateProfile?: GraduateProfile;
   jobSeekerProfile?: JobSeekerProfile;
   workingProfessionalProfile?: WorkingProfessionalProfile;
+  businessOwnerProfile?: BusinessOwnerProfile;
+  parentsProfile?: ParentsProfile;
+}
+
+export interface ParentsProfile {
+  modules: Array<{ id: string; title: string; answered: number; themes: Array<{ id: string; label: string; reflectionPrompt: string; answered: number }>; observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themeId: string; themeLabel: string; reflectionPrompt: string }> }>;
+  nextActions: string[];
+  disclaimer: string;
+}
+
+export interface BusinessOwnerProfile {
+  modules: Array<{
+    id: string;
+    title: string;
+    answered: number;
+    themes: Array<{ id: string; label: string; reflectionPrompt: string; answered: number }>;
+    observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themes: string[] }>;
+  }>;
+  nextActions: string[];
+  disclaimer: string;
 }
 
 export interface WorkingProfessionalProfile {

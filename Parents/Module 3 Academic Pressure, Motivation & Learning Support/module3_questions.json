@@ -1,0 +1,625 @@
+{
+  "category": {
+    "category_id": "parents",
+    "name": "Parents — Parenting & Family Career Guidance",
+    "description": "Parent-focused reflection for family support and education/career conversations.",
+    "disclaimer": "Guidance and reflection only; not a clinically validated psychological test or diagnosis. Answers are not scored as good or bad parenting."
+  },
+  "module": {
+    "category_id": "parents",
+    "category_name": "Parents — Parenting & Family Career Guidance",
+    "module_id": "PA3",
+    "module_title": "Academic Pressure, Motivation & Learning Support",
+    "question_count": 20,
+    "option_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "response_instruction": "Har sawal ko apni family ki sthiti ke hisaab se padhein. A–E mein se woh response chunein jo aapke aam taur par ya sabse realistic approach ke sabse kareeb ho. Koi sahi/galat jawab nahi hai."
+  },
+  "questions": [
+    {
+      "question_id": "PA3_Q01",
+      "module_id": "PA3",
+      "prompt": "Aapke bachche ne exam mein mehnat ki, lekin uske marks ummeed se kam aaye. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki agli baar zyada mehnat karni hogi."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle uski mehnat aur disappointment ko samjhenge, phir improvement par baat karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Teacher se baat karke samajhne ki koshish karenge ki marks kam kyun aaye."
+        },
+        {
+          "option_id": "D",
+          "text": "Bachche ke saath milkar agle exam ke liye practical study plan banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use kuch samay denge taaki woh result ko samajh sake, phir aage ki planning karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q02",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha baar-baar kehta hai, “Mujhse achhe marks nahi aate, main padhai mein achha nahi hoon.”. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki aisi negative baatein sochna band kare."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski baat sunenge aur jaanne ki koshish karenge ki use kis jagah sabse zyada dikkat hoti hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske purane efforts aur chhoti improvements ki taraf dhyan dilayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Uske liye extra tuition ya additional academic support arrange karne par vichar karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uske saath milkar ek chhota learning goal tay karenge, jise woh dheere-dheere achieve kar sake."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q03",
+      "module_id": "PA3",
+      "prompt": "Family gathering mein koi relative aapke bachche ke kam marks ki doosre bachchon ke marks se comparison karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche ko sabke saamne apni performance improve karne ke liye kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Comparison ko rok kar bachche ki individual progress ko importance denge."
+        },
+        {
+          "option_id": "C",
+          "text": "Relative ko samjhayenge ki har bachche ki learning journey alag hoti hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Us waqt baat ko badhane ke bajaye baad mein bachche se uski feelings ke baare mein baat karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Bachche se poochhenge ki use apni padhai mein kis tarah ki help ki zaroorat hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q04",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha achhe marks laata hai, lekin kehta hai ki use darr lagta hai ki agli baar marks kam aaye toh aap naraaz ho jayenge. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use bharosa dilayenge ki aapke liye uski well-being sirf marks se zyada important hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Use samjhayenge ki achhe results ke liye consistency zaroori hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Usse poochhenge ki aapki kaunsi baat ya reaction use pressure jaisa mehsoos karata hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Ghar mein results ke saath effort, learning aur improvement par bhi baat karne ka routine banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use apni baat samjhane ka waqt denge aur apni expectations par dobara vichar karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q05",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha tabhi padhne baithta hai jab aap use baar-baar yaad dilate hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use ek fixed timetable dekar uska regular follow-up karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse poochhenge ki bina reminder ke padhai shuru karna uske liye mushkil kyun hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath milkar chhote study goals aur breaks wala routine banayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use apna schedule khud manage karne ka mauka denge aur baad mein progress discuss karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle check karenge ki workload, subject ki difficulty ya thakan uski motivation ko affect toh nahi kar rahi."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q06",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha kehta hai, “Mujhe samajh hi nahi aata ki main yeh subject kyun padh raha hoon.”. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki school ka syllabus complete karna zaroori hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Us subject ko real-life examples aur practical applications se connect karne mein madad karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Usse poochhenge ki kaunse topics use interesting lagte hain aur kyun."
+        },
+        {
+          "option_id": "D",
+          "text": "Teacher se baat karke subject ko samajhne ke doosre tareekon ke baare mein poochhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uski baat sunenge aur samjhenge ki problem interest ki hai, difficulty ki hai ya purpose samajh na aane ki."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q07",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha aasaan chapters jaldi complete kar leta hai, lekin difficult topics aate hi padhai chhod deta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki mushkil topics se bachne ke bajaye un par zyada time de."
+        },
+        {
+          "option_id": "B",
+          "text": "Difficult topic ko chhote steps mein divide karke saath mein shuru karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Usse poochhenge ki use topic samajhne mein dikkat hai ya galti hone ka darr lagta hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Use pehle apni taraf se try karne denge aur phir zaroorat par help offer karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Teacher ya tutor se alternative explanation aur suitable learning support lene par vichar karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q08",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha kisi assignment ko perfect banane ke chakkar mein use baar-baar badalta rehta hai aur samay par complete nahi kar pata. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki har kaam mein perfection zaroori nahi hoti."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath milkar decide karenge ki assignment kab complete maana ja sakta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Use pehle rough draft complete karne aur baad mein improve karne ka tareeka suggest karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse poochhenge ki use kis baat ka darr hai agar kaam perfect nahi hua."
+        },
+        {
+          "option_id": "E",
+          "text": "Use apne tareeke se kaam karne denge, phir deadline aur workload par milkar review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q09",
+      "module_id": "PA3",
+      "prompt": "Aap notice karte hain ki bachcha class mein topic samajhne ka daawa karta hai, lekin ghar par wahi question solve nahi kar pata. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use dobara chapter padhne aur practice karne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse kahenge ki woh aapko bataye ki question ke kis step par confusion hota hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Teacher se feedback lekar samajhne ki koshish karenge ki class mein uski learning kaisi chal rahi hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Different examples ya learning methods try karne mein uski madad karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use bina sharminda kiye galtiyan dikhane aur questions poochhne ke liye comfortable feel karayenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q10",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha kehta hai ki use class mein sawaal poochhne mein sharm aati hai, kyunki doosre students hans sakte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki padhai mein sharmane se kaam nahi chalega."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski feeling samajhkar discuss karenge ki use kis tarah support mil sakta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Use pehle teacher se privately doubt poochhne ka option suggest karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse examples denge ki sawaal poochhna learning ka normal hissa hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar yeh darr lagataar uski learning ko affect kare, toh teacher ke saath supportive plan banayenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q11",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha kisi topic mein doosre students se dheere progress karta hai, lekin woh seekhne ki koshish kar raha hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use aur practice karne ke liye motivate karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski individual progress ko track karenge, doosron se compare nahi karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Jaanne ki koshish karenge ki use extra explanation, time ya kisi aur tarah ki help chahiye."
+        },
+        {
+          "option_id": "D",
+          "text": "Teacher se discuss karenge ki uske liye kaunsa learning approach suitable ho sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki abhi tak seekhne mein kya help kar raha hai aur kya mushkil lag raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q12",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha exam ke pehle kehta hai ki use sab kuch bhool jaane ka darr lag raha hai, jabki usne preparation ki hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki itni tension lene ki zaroorat nahi hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski anxiety ko seriously lekar shaant hone aur preparation ko manageable steps mein divide karne mein help karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath practice questions solve karke uski preparation ka realistic review karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Exam se pehle rest, sleep aur revision ke liye balanced routine banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar yeh darr baar-baar bahut intense ho aur daily life ko affect kare, toh suitable professional support lene par vichar karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q13",
+      "module_id": "PA3",
+      "prompt": "Aapke bachche ke school ke baad tuition, homework aur extra classes itni ho gayi hain ki use apni pasand ki activities ke liye waqt nahi milta. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Filhaal academics ko priority denge, kyunki school ke years important hain."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske poore weekly schedule ko review karke overload kam karne ke options dekhenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche se poochhenge ki kaunsi activities uske liye meaningful hain aur kaunsi classes use sach mein help kar rahi hain."
+        },
+        {
+          "option_id": "D",
+          "text": "Teachers ya tutors se discuss karenge ki workload ko kaise manageable banaya ja sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Padhai, rest, physical activity aur hobbies ke beech practical balance banane ki koshish karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q14",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha ek saath kai subjects mein improvement chahta hai, lekin har cheez ek saath karne ki wajah se confused ho jaata hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use har subject ke liye daily time allocate karne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath milkar pehle sabse urgent ya difficult areas identify karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Chhote weekly goals banayenge aur progress ke hisaab se plan adjust karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use khud priorities decide karne denge aur zaroorat par guidance denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle samjhenge ki confusion workload ki wajah se hai, planning ki wajah se ya confidence ki kami se."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q15",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha exam ki taiyari mein itna busy hai ki uski neend kam ho rahi hai aur woh aksar thaka hua rehta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use timetable ko aur disciplined tareeke se follow karne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Sleep aur rest ko preparation ka important hissa maankar routine adjust karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath milkar identify karenge ki kaunsa workload ya study method unnecessary time le raha hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Zaroorat par teachers se workload aur exam preparation ke baare mein baat karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uski physical aur emotional condition dekhkar decide karenge ki extra support ki zaroorat hai ya nahi."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q16",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha school ke alawa kisi creative activity, sports ya practical skill mein interest dikhata hai, lekin aapko darr hai ki isse padhai affect hogi. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle academics stable rakhne ko kahenge, phir activity ka time decide karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Us activity ki importance aur time commitment samajhkar balanced schedule banayenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche se poochhenge ki woh is activity se kya seekhna ya achieve karna chahta hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Limited period ke liye activity try karne denge aur phir routine ka review karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uski interest ko learning aur personal development ka hissa maankar practical balance explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q17",
+      "module_id": "PA3",
+      "prompt": "Aapke bachche ko test mein aisi galti ke liye kam marks mile jo woh pehle bhi kar chuka hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use yaad dilayenge ki ek hi galti baar-baar nahi dohrani chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath galti ka pattern samjhenge aur poochhenge ki woh kahan confuse hua."
+        },
+        {
+          "option_id": "C",
+          "text": "Usse similar questions practice karne ka plan banayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Teacher se feedback lekar uski understanding aur practice needs jaanenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use pehle khud apni galti identify karne denge, phir zaroorat par guidance denge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q18",
+      "module_id": "PA3",
+      "prompt": "Aapka bachcha result aane ke baad apna paper aapko dikhane se bachne lagta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use saaf bata denge ki result chhupana theek nahi hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Shaant tareeke se poochhenge ki paper dikhane mein use kis baat ka darr lag raha hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Use bharosa dilayenge ki result discuss karne ka maksad uski help karna hai, use neecha dikhana nahi."
+        },
+        {
+          "option_id": "D",
+          "text": "Use thoda samay denge aur baad mein paper review karne ka mauka rakhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne past reactions par bhi vichar karenge aur dekhenge ki bachcha feedback ko kaise experience karta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q19",
+      "module_id": "PA3",
+      "prompt": "Teacher aapko batate hain ki aapka bachcha class mein achha perform kar sakta hai, lekin woh assignments adhure chhod deta hai aur deadlines miss karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use clear deadlines aur consequences samjhayenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath baat karke samjhenge ki task shuru karne ya complete karne mein kya dikkat aati hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Assignments ko chhote steps aur checkpoints mein divide karne mein help karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Teacher ke saath milkar progress monitor karne ka practical tareeka tay karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uski responsibility badhane ke saath zaroorat ke mutabik reminders aur support dheere-dheere kam karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA3_Q20",
+      "module_id": "PA3",
+      "prompt": "Agar aapko mehsoos ho ki ghar mein padhai ki baat hote hi bachcha tension mein aa jaata hai ya aapse door rehne lagta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Padhai ko lekar discipline aur expectations clear rakhenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse poochhenge ki padhai ke baare mein hamari conversations use kaisi feel karati hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Kuch samay ke liye marks se hatkar uski daily learning, interests aur feelings par baat karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Apne communication style aur expectations ko review karke changes try karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar stress lagataar rahe ya uski well-being affect ho, toh teacher ya suitable professional se guidance lene par vichar karenge."
+        }
+      ]
+    }
+  ]
+}

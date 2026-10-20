@@ -1,0 +1,17 @@
+{
+  "popup_id": "PA6_COMPLETION",
+  "title": "Module 6 complete · Family Career Planning & Follow-Through",
+  "message": "Aapne family career plan aur practical next steps par kaam kiya. Family ke samay aur zarooraton ke mutabik plan review aur adjust karein.",
+  "duration_ms": 8000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "View My Parenting Insights",
+    "action_id": "view_parenting_insights"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action_id": "review_answers"
+  },
+  "next_module_id": null
+}

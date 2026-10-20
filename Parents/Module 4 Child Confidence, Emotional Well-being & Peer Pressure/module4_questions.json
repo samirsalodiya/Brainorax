@@ -1,0 +1,625 @@
+{
+  "category": {
+    "category_id": "parents",
+    "name": "Parents — Parenting & Family Career Guidance",
+    "description": "Parent-focused reflection for family support and education/career conversations.",
+    "disclaimer": "Guidance and reflection only; not a clinically validated psychological test or diagnosis. Answers are not scored as good or bad parenting."
+  },
+  "module": {
+    "category_id": "parents",
+    "category_name": "Parents — Parenting & Family Career Guidance",
+    "module_id": "PA4",
+    "module_title": "Child Confidence, Emotional Well-being & Peer Pressure",
+    "question_count": 20,
+    "option_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "response_instruction": "Har sawal ko apni family ki sthiti ke hisaab se padhein. A–E mein se woh response chunein jo aapke aam taur par ya sabse realistic approach ke sabse kareeb ho. Koi sahi/galat jawab nahi hai."
+  },
+  "questions": [
+    {
+      "question_id": "PA4_Q01",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi competition ya activity mein participate karne se mana kar deta hai aur kehta hai, “Mujhse nahi hoga.”. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use encourage karenge ki koshish kiye bina apni ability ka faisla na kare."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle poochhenge ki use kis baat ka darr ya hesitation hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Use chhote step se shuru karne ka option denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar woh abhi ready nahi hai, toh uske decision ko samajhkar baad mein dobara baat karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uske saath milkar dekhenge ki use practice, guidance ya kisi aur support ki zaroorat hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q02",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha apni appearance, height, body ya personality ko lekar doosron se comparison karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki har insaan ki apni individuality hoti hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle uski baat sunenge aur samjhenge ki comparison uske liye kyun important ho gaya hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uski qualities, interests aur achievements par baat karenge, bina appearance ko centre banaye."
+        },
+        {
+          "option_id": "D",
+          "text": "Poochhenge ki kya school, friends ya kisi aur situation mein koi baat use hurt kar rahi hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar yeh concern lagataar uski daily life ko affect kare, toh suitable support explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q03",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi kaam mein galti hone par khud ko “bewakoof” ya “failure” kehne lagta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki galti kisi ek kaam ka result hai, uski poori identity nahi."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki usne apne baare mein itna sakht conclusion kyun nikala."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath galti se seekhne ke practical steps identify karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Apni taraf se uski effort aur improvement ke specific examples share karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use pehle apni feelings express karne denge aur jab woh ready ho tab solution par baat karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q04",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha apni achievements ko chhota samajhta hai aur kehta hai ki doosre log usse zyada talented hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use doosron se comparison kam karne ke liye encourage karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki uske liye success ka kya matlab hai aur woh apni progress kaise dekhta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath uski interests aur seekhi hui skills par reflect karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use apni progress track karne ka aisa tareeka suggest karenge jo doosron ki ranking par depend na ho."
+        },
+        {
+          "option_id": "E",
+          "text": "Samajhne ki koshish karenge ki use encouragement chahiye, practical feedback chahiye ya dono."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q05",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha school se aakar udaas ya gusse mein hai, lekin jab aap poochhte hain toh kehta hai, “Kuch nahi hua.”. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use thoda waqt denge aur baad mein dobara baat karne ka mauka rakhenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Use batayenge ki jab woh ready ho, aap uski baat sunne ke liye available hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Poochhenge ki kya woh advice chahta hai ya filhaal sirf chahta hai ki koi uski baat sune."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar uska behaviour lagataar badla hua rahe, toh gently uski well-being ke baare mein poochhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uske liye comfortable setting create karenge, jaise saath walk karna ya bina pressure ke baithna."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q06",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi problem ke baare mein batata hai, aur aapko turant lagta hai ki usne situation ko galat handle kiya. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle uski poori baat sunenge, phir apna point rakhenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Turant samjhayenge ki us situation mein use kya karna chahiye tha."
+        },
+        {
+          "option_id": "C",
+          "text": "Poochhenge ki us waqt uske paas kaunse options the aur usne kya socha."
+        },
+        {
+          "option_id": "D",
+          "text": "Apni concern share karenge, lekin uski perspective samajhne ke liye questions bhi poochhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar immediate safety ka issue nahi hai, toh conversation ko aage badhane se pehle dono ko calm hone ka waqt denge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q07",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kehta hai ki aap uski baat samajhte hi nahi aur har baar use advice dene lagte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki woh kis tarah ka response chahta hai jab woh apni problem share karta hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Use samjhayenge ki aap advice uski bhalai ke liye dete hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Agli conversation mein pehle uski baat sunne aur phir advice dene ki permission poochhne ki koshish karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse koi recent example share karne ko kahenge jahan use misunderstood feel hua."
+        },
+        {
+          "option_id": "E",
+          "text": "Apni communication style ko review karenge aur uske feedback ke hisaab se changes try karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q08",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi baat par bahut emotional ho jaata hai, jabki aapko woh problem chhoti lagti hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki har chhoti baat par itna upset hone ki zaroorat nahi."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle jaanne ki koshish karenge ki us situation ka uske liye kya matlab hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uski feeling ko acknowledge karenge, bhale hi aap situation ko alag tarah se dekhte hon."
+        },
+        {
+          "option_id": "D",
+          "text": "Poochhenge ki use comfort, practical help ya thoda space chahiye."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar aise intense reactions baar-baar aate hain, toh triggers aur possible support needs ko samajhne ki koshish karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q09",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha apne friends ke group mein fit hone ke liye aisi activity karna chahta hai jisme woh comfortable nahi hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki sirf group mein fit hone ke liye apni boundaries todna zaroori nahi."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki agar woh mana karega toh use kis reaction ka darr hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath respectful tareeke se “no” kehne ke possible sentences practice karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use situation ke options khud evaluate karne denge aur zaroorat par guidance denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar activity unsafe ya harmful ho, toh clear safety boundary set karenge aur uske saath alternatives discuss karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q10",
+      "module_id": "PA4",
+      "prompt": "Aapko pata chalta hai ki bachcha apne friends ko naraaz na karne ke liye aksar apni pasand aur plans badal deta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki healthy friendship mein apni baat rakhna bhi important hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki woh apni preference batane mein kis cheez se hesitate karta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath aise examples discuss karenge jahan compromise aur personal boundaries ke beech balance zaroori hota hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Use apni chhoti preferences khulkar express karne ke opportunities denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki uske liye supportive friendship kaisi hoti hai aur woh apni friendships mein kya experience karta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q11",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi friend se jhagda hone ke baad kehta hai ki ab woh kabhi kisi par bharosa nahi karega. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki ek difficult friendship experience se har relationship ka faisla nahi karna chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle uski disappointment aur hurt ko sunenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Poochhenge ki conflict mein kya hua aur uske hisaab se kya cheez unfair thi."
+        },
+        {
+          "option_id": "D",
+          "text": "Uske saath trust rebuild karne, distance rakhne ya boundary set karne jaise options explore karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use decision lene ka waqt denge aur friendship ko turant theek karne ka pressure nahi daalenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q12",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi group mein baar-baar exclude kiya ja raha hai ya uske baare mein hurtful jokes kiye ja rahe hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki aise friends ko ignore karke aage badhe."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski baat sunenge aur samjhenge ki yeh ek baar hua hai ya baar-baar ho raha hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath safe responses aur trusted adult se help lene ke options discuss karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar school mein repeated bullying ka concern ho, toh school ke relevant staff se baat karne par vichar karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki abhi use kis tarah ki support sabse helpful lagegi."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q13",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi important decision mein aapse alag opinion rakhta hai aur apni baat par confidence dikhata hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apni reasoning explain karne ka mauka denge."
+        },
+        {
+          "option_id": "B",
+          "text": "Apni concerns share karenge aur dono viewpoints compare karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Agar decision age-appropriate aur safe hai, toh use khud decide karne ka space denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use samjhayenge ki family decisions mein doosron ki baat sunna bhi zaroori hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar disagreement rahe, toh facts, possible consequences aur available options ke basis par baat aage badhayenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q14",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi rejection ya disappointment ke baad apni favourite activity chhodne ki baat karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use turant dobara try karne ke liye encourage karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki woh activity ab bhi uske liye meaningful hai ya nahi."
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle disappointment process karne ka waqt denge, phir options explore karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Uske saath dekhenge ki experience se kya seekha ja sakta hai aur kya badla ja sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar woh activity chhodna chahta hai, toh uski wajah samajhkar alternative interests par bhi baat karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q15",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi problem ka solution khud dhoondhne ke bajaye har baar aapse decision lene ko kehta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apni responsibility khud lene ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle poochhenge ki usne ab tak kaunse options sochhe hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath options aur consequences discuss karenge, lekin final decision use lene dene ki koshish karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Situation ke risk aur complexity ke hisaab se jitni help zaroori ho utni denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Dheere-dheere usko age-appropriate decisions practice karne ke mauke denge aur baad mein experience review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q16",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi mistake ko chhupata hai kyunki use lagta hai ki aap naraaz honge. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki galti batana aur uski responsibility lena important hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki use sach batane mein sabse zyada kis reaction ka darr tha."
+        },
+        {
+          "option_id": "C",
+          "text": "Apni reaction ko calm rakhne ki koshish karenge aur problem solve karne par focus karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Galti ke consequences clear rakhenge, lekin bachche ko situation sudharne ka mauka bhi denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne past responses par reflect karenge aur trust build karne ke tareeke explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q17",
+      "module_id": "PA4",
+      "prompt": "Aap notice karte hain ki bachcha pehle ki pasandida activities mein kam interest le raha hai aur family ke saath bhi kam baat karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apni routine aur activities dobara shuru karne ke liye encourage karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Shaant tareeke se poochhenge ki uske din kaise chal rahe hain aur kya kuch badla hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Use bina pressure ke apni feelings share karne ka space denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar changes continue hon ya daily life par asar pade, toh suitable professional guidance lene par vichar karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Sleep, school, friendships aur family routine mein recent changes ko samajhne ki koshish karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q18",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha kisi important problem ke baare mein aapse baat karne ke bajaye kisi trusted teacher, relative ya counsellor se baat karna pasand karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki parent hone ke naate aapko bhi sab kuch pata hona chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske trusted support system ko respect karenge aur poochhenge ki kya woh chahta hai aap bhi kisi tarah help karein."
+        },
+        {
+          "option_id": "C",
+          "text": "Usse batayenge ki woh aapse bhi baat kar sakta hai, lekin use force nahi karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar safety ka serious concern ho, toh zaroori adults ke saath appropriate steps lene par focus karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Reflect karenge ki family mein aisa environment kaise banaya ja sakta hai jahan help maangna comfortable ho."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q19",
+      "module_id": "PA4",
+      "prompt": "Aapka bachcha baar-baar kehta hai ki uski problems koi nahi samajh sakta aur use kisi se baat karne ka fayda nahi lagta. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki har problem ka solution hota hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle uski baat ko bina turant solution diye sunenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Poochhenge ki kya kisi recent experience ne use aisa feel karaya hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse poochhenge ki kis vyakti ya kis tarah ki support ke saath woh comfortable ho sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar yeh feelings persistent hon, daily life ko affect karein ya safety concern ho, toh suitable professional help explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA4_Q20",
+      "module_id": "PA4",
+      "prompt": "Agar aapko mehsoos ho ki aapka bachcha apni feelings, friendships aur confidence se judi problems aapse share karne mein hesitate karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki problems ko chhupane ke bajaye discuss karna chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Apne listening style aur reactions ko review karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Regular, low-pressure conversations ke liye time nikaalenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Poochhenge ki woh chahta hai aap uski help kis tarah karein."
+        },
+        {
+          "option_id": "E",
+          "text": "Uske saath milkar trusted people aur support options identify karenge, taaki use pata ho ki zaroorat par kahan jaana hai."
+        }
+      ]
+    }
+  ]
+}

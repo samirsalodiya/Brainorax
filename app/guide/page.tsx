@@ -7,6 +7,8 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { GraduateGuidebook } from "@/components/graduate-guidebook";
 import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
+import { ParentsGuidebook } from "@/components/parents-guidebook";
+import { ReflectionGuidebook } from "@/components/reflection-guidebook";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -161,7 +163,7 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 async function downloadGuidePdf(lang: string, userName: string) {
   const safeName = (userName || "Student").replace(/\s+/g, "_");
   const filename = `BrainOrax_Career_Guide_${safeName}_${lang}.pdf`;
-  const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page"));
+  const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page, .parents-guide-page"));
 
   try {
     if (!pages.length) throw new Error("no pages");
@@ -206,6 +208,10 @@ async function downloadGuidePdf(lang: string, userName: string) {
 
   // Print preview uses the same translated booklet DOM as the visible page.
   window.print();
+}
+
+function GuidebookUnlockPrompt({ name, role, category, description }: { name: string; role: User["role"]; category: string; description: string }) {
+  return <AppShell name={name} role={role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{category}</p><h1 className="mt-3 text-3xl font-black">Your category guidebook</h1><p className="mt-3 text-sm leading-6">{description}</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Content connected to the themes and selected answers in your completed assessment</li><li>Practical worksheets and next-step planning</li><li>Downloadable PDF in your selected website language</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
 }
 
 export default function GuidePage() {
@@ -380,7 +386,7 @@ export default function GuidePage() {
   }
 
   if (dbUser && assessment?.track === "graduate" && assessment.report?.graduateProfile) {
-    return (
+    if (assessment.guideUnlocked) return (
       <GraduateGuidebook
         user={dbUser}
         assessment={assessment}
@@ -389,6 +395,7 @@ export default function GuidePage() {
         downloading={downloading}
       />
     );
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="After Graduate" description="A role-research, practical-skills, work-evidence and application-planning workbook connected to your assessment themes." />;
   }
 
   if (dbUser && assessment?.track === "jobseeker" && assessment.report?.jobSeekerProfile) {
@@ -396,6 +403,21 @@ export default function GuidePage() {
       return <JobSeekerGuidebook user={dbUser} assessment={assessment} profile={assessment.report.jobSeekerProfile} lang={lang} onDownload={handlePrintOrPdf} downloading={downloading} />;
     }
     return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-3 text-3xl font-black">Your job-search guidebook</h1><p className="mt-3 text-sm leading-6">A practical companion to your free result, with worksheets for role research, skill practice, truthful resume examples, vacancy verification, application tracking and interview preparation.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Personalized priorities connected to your selected answers</li><li>Seven-day job-search starter plan</li><li>Downloadable PDF in your selected website language</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
+  }
+
+  if (dbUser && assessment?.track === "parents" && assessment.report?.parentsProfile) {
+    if (assessment.guideUnlocked) return <ParentsGuidebook name={dbUser.name} role={dbUser.role} profile={assessment.report.parentsProfile} onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents Family Guidance</p><h1 className="mt-3 text-3xl font-black">Your family conversation guidebook</h1><p className="mt-3 text-sm leading-6">A practical guide connected to your six-module reflection, with supportive conversation prompts, a four-week family plan, and a printable PDF in your selected website language.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Answer-based module themes and reflection prompts</li><li>Low-pressure family conversations about learning, wellbeing, online safety and career exploration</li><li>Downloadable guidebook PDF</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
+  }
+
+  if (dbUser && assessment?.track === "workingprofessional" && assessment.report?.workingProfessionalProfile) {
+    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.workingProfessionalProfile} category="workingprofessional" onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Working Professionals" description="A personalized reflection workbook for career satisfaction, workplace communication, skills growth, priorities and a practical 30-day experiment plan." />;
+  }
+
+  if (dbUser && assessment?.track === "businessowner" && assessment.report?.businessOwnerProfile) {
+    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.businessOwnerProfile} category="businessowner" onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Business Owners" description="A personalized workbook to turn your business-owner reflection themes into small, reviewable actions for leadership, operations, relationships and future planning." />;
   }
 
   // If logged-in user visits guide without completing test, show AppShell + steps

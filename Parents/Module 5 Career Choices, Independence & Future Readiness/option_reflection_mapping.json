@@ -1,0 +1,812 @@
+{
+  "module_id": "PA5",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA5_Q01_A",
+      "question_id": "PA5_Q01",
+      "option_id": "A",
+      "theme_id": "PA5_T01",
+      "selected_response": "Pehle usse poochhenge ki is option mein use kya pasand hai.",
+      "reflection_prompt": "Aapne ‘Pehle usse poochhenge ki is option mein use kya pasand hai.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q01_B",
+      "question_id": "PA5_Q01",
+      "option_id": "B",
+      "theme_id": "PA5_T01",
+      "selected_response": "Interest ke saath eligibility, course aur career information verify karenge.",
+      "reflection_prompt": "Aapne ‘Interest ke saath eligibility, course aur career information verify karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q01_C",
+      "question_id": "PA5_Q01",
+      "option_id": "C",
+      "theme_id": "PA5_T01",
+      "selected_response": "Apne concerns share karke uske reasons samajhne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Apne concerns share karke uske reasons samajhne ki koshish karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q01_D",
+      "question_id": "PA5_Q01",
+      "option_id": "D",
+      "theme_id": "PA5_T01",
+      "selected_response": "Use chhota exploration step lene ka mauka denge.",
+      "reflection_prompt": "Aapne ‘Use chhota exploration step lene ka mauka denge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q01_E",
+      "question_id": "PA5_Q01",
+      "option_id": "E",
+      "theme_id": "PA5_T01",
+      "selected_response": "Doosre options khule rakhenge aur baad mein milkar review karenge.",
+      "reflection_prompt": "Aapne ‘Doosre options khule rakhenge aur baad mein milkar review karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q02_A",
+      "question_id": "PA5_Q02",
+      "option_id": "A",
+      "theme_id": "PA5_T01",
+      "selected_response": "Use kuch samay aur options explore karne denge.",
+      "reflection_prompt": "Aapne ‘Use kuch samay aur options explore karne denge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q02_B",
+      "question_id": "PA5_Q02",
+      "option_id": "B",
+      "theme_id": "PA5_T01",
+      "selected_response": "Interests, strengths aur constraints par baat karke 2–3 options shortlist karenge.",
+      "reflection_prompt": "Aapne ‘Interests, strengths aur constraints par baat karke 2–3 options shortlist karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q02_C",
+      "question_id": "PA5_Q02",
+      "option_id": "C",
+      "theme_id": "PA5_T01",
+      "selected_response": "School counsellor ya trusted educator se information lene ka sujhav denge.",
+      "reflection_prompt": "Aapne ‘School counsellor ya trusted educator se information lene ka sujhav denge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q02_D",
+      "question_id": "PA5_Q02",
+      "option_id": "D",
+      "theme_id": "PA5_T01",
+      "selected_response": "Admission deadlines ke hisaab se practical choices pehle identify karenge.",
+      "reflection_prompt": "Aapne ‘Admission deadlines ke hisaab se practical choices pehle identify karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q02_E",
+      "question_id": "PA5_Q02",
+      "option_id": "E",
+      "theme_id": "PA5_T01",
+      "selected_response": "Apne experience se options batakar uski rai bhi samjhenge.",
+      "reflection_prompt": "Aapne ‘Apne experience se options batakar uski rai bhi samjhenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q03_A",
+      "question_id": "PA5_Q03",
+      "option_id": "A",
+      "theme_id": "PA5_T01",
+      "selected_response": "Use apni pasand aur concerns khulkar batane ke liye invite karenge.",
+      "reflection_prompt": "Aapne ‘Use apni pasand aur concerns khulkar batane ke liye invite karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q03_B",
+      "question_id": "PA5_Q03",
+      "option_id": "B",
+      "theme_id": "PA5_T01",
+      "selected_response": "Samjhayenge ki decision mein uski interest aur circumstances bhi zaroori hain.",
+      "reflection_prompt": "Aapne ‘Samjhayenge ki decision mein uski interest aur circumstances bhi zaroori hain.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q03_C",
+      "question_id": "PA5_Q03",
+      "option_id": "C",
+      "theme_id": "PA5_T01",
+      "selected_response": "Career ke study path aur daily work ko saath mein research karenge.",
+      "reflection_prompt": "Aapne ‘Career ke study path aur daily work ko saath mein research karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q03_D",
+      "question_id": "PA5_Q03",
+      "option_id": "D",
+      "theme_id": "PA5_T01",
+      "selected_response": "Neutral teacher ya counsellor ke saath discussion ka option dekhenge.",
+      "reflection_prompt": "Aapne ‘Neutral teacher ya counsellor ke saath discussion ka option dekhenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q03_E",
+      "question_id": "PA5_Q03",
+      "option_id": "E",
+      "theme_id": "PA5_T01",
+      "selected_response": "Decision final karne se pehle exploration ke liye review date rakhenge.",
+      "reflection_prompt": "Aapne ‘Decision final karne se pehle exploration ke liye review date rakhenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q04_A",
+      "question_id": "PA5_Q04",
+      "option_id": "A",
+      "theme_id": "PA5_T01",
+      "selected_response": "Usse poochhenge ki uske liye kaunse factors maayne rakhte hain.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki uske liye kaunse factors maayne rakhte hain.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q04_B",
+      "question_id": "PA5_Q04",
+      "option_id": "B",
+      "theme_id": "PA5_T01",
+      "selected_response": "Income, training cost, job conditions aur interest ko reliable sources se compare karenge.",
+      "reflection_prompt": "Aapne ‘Income, training cost, job conditions aur interest ko reliable sources se compare karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q04_C",
+      "question_id": "PA5_Q04",
+      "option_id": "C",
+      "theme_id": "PA5_T01",
+      "selected_response": "Apni financial concerns aur unki wajah clearly share karenge.",
+      "reflection_prompt": "Aapne ‘Apni financial concerns aur unki wajah clearly share karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q04_D",
+      "question_id": "PA5_Q04",
+      "option_id": "D",
+      "theme_id": "PA5_T01",
+      "selected_response": "Interest aur family constraints ko saath rakhne wale options explore karenge.",
+      "reflection_prompt": "Aapne ‘Interest aur family constraints ko saath rakhne wale options explore karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q04_E",
+      "question_id": "PA5_Q04",
+      "option_id": "E",
+      "theme_id": "PA5_T01",
+      "selected_response": "Final decision se pehle zaroori information collect karne par agree karenge.",
+      "reflection_prompt": "Aapne ‘Final decision se pehle zaroori information collect karne par agree karenge.’ response chuna. Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q05_A",
+      "question_id": "PA5_Q05",
+      "option_id": "A",
+      "theme_id": "PA5_T02",
+      "selected_response": "Poochhenge ki woh option use khud kyun suit karta lagta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh option use khud kyun suit karta lagta hai.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q05_B",
+      "question_id": "PA5_Q05",
+      "option_id": "B",
+      "theme_id": "PA5_T02",
+      "selected_response": "Subjects, interests aur eligibility ko course se compare karenge.",
+      "reflection_prompt": "Aapne ‘Subjects, interests aur eligibility ko course se compare karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q05_C",
+      "question_id": "PA5_Q05",
+      "option_id": "C",
+      "theme_id": "PA5_T02",
+      "selected_response": "Friends ke decisions aur uske apne decision ko alag rakhne par baat karenge.",
+      "reflection_prompt": "Aapne ‘Friends ke decisions aur uske apne decision ko alag rakhne par baat karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q05_D",
+      "question_id": "PA5_Q05",
+      "option_id": "D",
+      "theme_id": "PA5_T02",
+      "selected_response": "Course ke student ya professional se daily experience jaanenge.",
+      "reflection_prompt": "Aapne ‘Course ke student ya professional se daily experience jaanenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q05_E",
+      "question_id": "PA5_Q05",
+      "option_id": "E",
+      "theme_id": "PA5_T02",
+      "selected_response": "Doosre suitable options bhi explore karke choice review karenge.",
+      "reflection_prompt": "Aapne ‘Doosre suitable options bhi explore karke choice review karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q06_A",
+      "question_id": "PA5_Q06",
+      "option_id": "A",
+      "theme_id": "PA5_T02",
+      "selected_response": "Official exam information aur preparation requirements check karenge.",
+      "reflection_prompt": "Aapne ‘Official exam information aur preparation requirements check karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q06_B",
+      "question_id": "PA5_Q06",
+      "option_id": "B",
+      "theme_id": "PA5_T02",
+      "selected_response": "Poochhenge ki is exam ko choose karne ki uski wajah kya hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki is exam ko choose karne ki uski wajah kya hai.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q06_C",
+      "question_id": "PA5_Q06",
+      "option_id": "C",
+      "theme_id": "PA5_T02",
+      "selected_response": "Preparation time, fees aur backup options plan karenge.",
+      "reflection_prompt": "Aapne ‘Preparation time, fees aur backup options plan karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q06_D",
+      "question_id": "PA5_Q06",
+      "option_id": "D",
+      "theme_id": "PA5_T02",
+      "selected_response": "Teacher ya counsellor se realistic preparation advice lenge.",
+      "reflection_prompt": "Aapne ‘Teacher ya counsellor se realistic preparation advice lenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q06_E",
+      "question_id": "PA5_Q06",
+      "option_id": "E",
+      "theme_id": "PA5_T02",
+      "selected_response": "Short trial period ke baad workload aur interest review karenge.",
+      "reflection_prompt": "Aapne ‘Short trial period ke baad workload aur interest review karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q07_A",
+      "question_id": "PA5_Q07",
+      "option_id": "A",
+      "theme_id": "PA5_T02",
+      "selected_response": "Uske reasons sunenge aur practical concerns share karenge.",
+      "reflection_prompt": "Aapne ‘Uske reasons sunenge aur practical concerns share karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q07_B",
+      "question_id": "PA5_Q07",
+      "option_id": "B",
+      "theme_id": "PA5_T02",
+      "selected_response": "Fees, travel/hostel, safety aur course quality compare karenge.",
+      "reflection_prompt": "Aapne ‘Fees, travel/hostel, safety aur course quality compare karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q07_C",
+      "question_id": "PA5_Q07",
+      "option_id": "C",
+      "theme_id": "PA5_T02",
+      "selected_response": "Budget aur family ki affordable range clear karenge.",
+      "reflection_prompt": "Aapne ‘Budget aur family ki affordable range clear karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q07_D",
+      "question_id": "PA5_Q07",
+      "option_id": "D",
+      "theme_id": "PA5_T02",
+      "selected_response": "College ke students ya official support team se details jaanenge.",
+      "reflection_prompt": "Aapne ‘College ke students ya official support team se details jaanenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q07_E",
+      "question_id": "PA5_Q07",
+      "option_id": "E",
+      "theme_id": "PA5_T02",
+      "selected_response": "Near aur far options dono ko clear criteria ke saath shortlist karenge.",
+      "reflection_prompt": "Aapne ‘Near aur far options dono ko clear criteria ke saath shortlist karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q08_A",
+      "question_id": "PA5_Q08",
+      "option_id": "A",
+      "theme_id": "PA5_T02",
+      "selected_response": "Poochhenge ki is route mein uski dilchaspi kis baat se hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki is route mein uski dilchaspi kis baat se hai.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q08_B",
+      "question_id": "PA5_Q08",
+      "option_id": "B",
+      "theme_id": "PA5_T02",
+      "selected_response": "Recognition, eligibility, fees aur progression routes verify karenge.",
+      "reflection_prompt": "Aapne ‘Recognition, eligibility, fees aur progression routes verify karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q08_C",
+      "question_id": "PA5_Q08",
+      "option_id": "C",
+      "theme_id": "PA5_T02",
+      "selected_response": "Degree aur skill-based pathways ke practical outcomes compare karenge.",
+      "reflection_prompt": "Aapne ‘Degree aur skill-based pathways ke practical outcomes compare karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q08_D",
+      "question_id": "PA5_Q08",
+      "option_id": "D",
+      "theme_id": "PA5_T02",
+      "selected_response": "Trusted educator ya field professional se baat karne mein help karenge.",
+      "reflection_prompt": "Aapne ‘Trusted educator ya field professional se baat karne mein help karenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q08_E",
+      "question_id": "PA5_Q08",
+      "option_id": "E",
+      "theme_id": "PA5_T02",
+      "selected_response": "Short course ya project se interest explore karne ka option dekhenge.",
+      "reflection_prompt": "Aapne ‘Short course ya project se interest explore karne ka option dekhenge.’ response chuna. Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q09_A",
+      "question_id": "PA5_Q09",
+      "option_id": "A",
+      "theme_id": "PA5_T03",
+      "selected_response": "Poochhenge ki naye option ke baare mein usne kya seekha.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki naye option ke baare mein usne kya seekha.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q09_B",
+      "question_id": "PA5_Q09",
+      "option_id": "B",
+      "theme_id": "PA5_T03",
+      "selected_response": "Option badalne ki wajah aur ab tak ki research review karenge.",
+      "reflection_prompt": "Aapne ‘Option badalne ki wajah aur ab tak ki research review karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q09_C",
+      "question_id": "PA5_Q09",
+      "option_id": "C",
+      "theme_id": "PA5_T03",
+      "selected_response": "Har option ko interest, eligibility, cost aur work par compare karenge.",
+      "reflection_prompt": "Aapne ‘Har option ko interest, eligibility, cost aur work par compare karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q09_D",
+      "question_id": "PA5_Q09",
+      "option_id": "D",
+      "theme_id": "PA5_T03",
+      "selected_response": "Shortlist update karne se pehle ek chhota exploration task karne denge.",
+      "reflection_prompt": "Aapne ‘Shortlist update karne se pehle ek chhota exploration task karne denge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q09_E",
+      "question_id": "PA5_Q09",
+      "option_id": "E",
+      "theme_id": "PA5_T03",
+      "selected_response": "Deadline kareeb ho toh practical aur reversible decisions identify karenge.",
+      "reflection_prompt": "Aapne ‘Deadline kareeb ho toh practical aur reversible decisions identify karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q10_A",
+      "question_id": "PA5_Q10",
+      "option_id": "A",
+      "theme_id": "PA5_T03",
+      "selected_response": "Har vyakti ko concern batane ka mauka denge, bina turant faisla kiye.",
+      "reflection_prompt": "Aapne ‘Har vyakti ko concern batane ka mauka denge, bina turant faisla kiye.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q10_B",
+      "question_id": "PA5_Q10",
+      "option_id": "B",
+      "theme_id": "PA5_T03",
+      "selected_response": "Bachche se poochhenge ki woh kis tarah ki family support chahta hai.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki woh kis tarah ki family support chahta hai.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q10_C",
+      "question_id": "PA5_Q10",
+      "option_id": "C",
+      "theme_id": "PA5_T03",
+      "selected_response": "Facts, deadlines aur decision criteria alag se likhenge.",
+      "reflection_prompt": "Aapne ‘Facts, deadlines aur decision criteria alag se likhenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q10_D",
+      "question_id": "PA5_Q10",
+      "option_id": "D",
+      "theme_id": "PA5_T03",
+      "selected_response": "Neutral teacher ya counsellor ko discussion mein shamil karne ka option dekhenge.",
+      "reflection_prompt": "Aapne ‘Neutral teacher ya counsellor ko discussion mein shamil karne ka option dekhenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q10_E",
+      "question_id": "PA5_Q10",
+      "option_id": "E",
+      "theme_id": "PA5_T03",
+      "selected_response": "Baat ko pause karke shaant samay par dobara discuss karenge.",
+      "reflection_prompt": "Aapne ‘Baat ko pause karke shaant samay par dobara discuss karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q11_A",
+      "question_id": "PA5_Q11",
+      "option_id": "A",
+      "theme_id": "PA5_T03",
+      "selected_response": "Poochhenge ki claim kahan dekha aur kya evidence diya gaya tha.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki claim kahan dekha aur kya evidence diya gaya tha.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q11_B",
+      "question_id": "PA5_Q11",
+      "option_id": "B",
+      "theme_id": "PA5_T03",
+      "selected_response": "Official, current sources se eligibility, training aur job realities check karenge.",
+      "reflection_prompt": "Aapne ‘Official, current sources se eligibility, training aur job realities check karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q11_C",
+      "question_id": "PA5_Q11",
+      "option_id": "C",
+      "theme_id": "PA5_T03",
+      "selected_response": "Us career ke possible outcomes aur uncertainty par baat karenge.",
+      "reflection_prompt": "Aapne ‘Us career ke possible outcomes aur uncertainty par baat karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q11_D",
+      "question_id": "PA5_Q11",
+      "option_id": "D",
+      "theme_id": "PA5_T03",
+      "selected_response": "Field professional se day-to-day work ke baare mein jaanenge.",
+      "reflection_prompt": "Aapne ‘Field professional se day-to-day work ke baare mein jaanenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q11_E",
+      "question_id": "PA5_Q11",
+      "option_id": "E",
+      "theme_id": "PA5_T03",
+      "selected_response": "Ek claim par nirbhar na hokar credible sources compare karenge.",
+      "reflection_prompt": "Aapne ‘Ek claim par nirbhar na hokar credible sources compare karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q12_A",
+      "question_id": "PA5_Q12",
+      "option_id": "A",
+      "theme_id": "PA5_T03",
+      "selected_response": "Poochhenge ki kaunse subjects aur activities use energy dete hain.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kaunse subjects aur activities use energy dete hain.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q12_B",
+      "question_id": "PA5_Q12",
+      "option_id": "B",
+      "theme_id": "PA5_T03",
+      "selected_response": "Projects, hobbies aur responsibilities ke examples note karenge.",
+      "reflection_prompt": "Aapne ‘Projects, hobbies aur responsibilities ke examples note karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q12_C",
+      "question_id": "PA5_Q12",
+      "option_id": "C",
+      "theme_id": "PA5_T03",
+      "selected_response": "Teacher ya mentor se specific strengths par feedback lenge.",
+      "reflection_prompt": "Aapne ‘Teacher ya mentor se specific strengths par feedback lenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q12_D",
+      "question_id": "PA5_Q12",
+      "option_id": "D",
+      "theme_id": "PA5_T03",
+      "selected_response": "Ek activity ya project try karne ke baad experience discuss karenge.",
+      "reflection_prompt": "Aapne ‘Ek activity ya project try karne ke baad experience discuss karenge.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q12_E",
+      "question_id": "PA5_Q12",
+      "option_id": "E",
+      "theme_id": "PA5_T03",
+      "selected_response": "Marks ko eligibility ke liye dekhenge, career fit ka eklauta measure nahi.",
+      "reflection_prompt": "Aapne ‘Marks ko eligibility ke liye dekhenge, career fit ka eklauta measure nahi.’ response chuna. Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q13_A",
+      "question_id": "PA5_Q13",
+      "option_id": "A",
+      "theme_id": "PA5_T04",
+      "selected_response": "Learning goal aur time commitment par baat karenge.",
+      "reflection_prompt": "Aapne ‘Learning goal aur time commitment par baat karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q13_B",
+      "question_id": "PA5_Q13",
+      "option_id": "B",
+      "theme_id": "PA5_T04",
+      "selected_response": "Age-appropriate, safe aur credible opportunity dhoondhenge.",
+      "reflection_prompt": "Aapne ‘Age-appropriate, safe aur credible opportunity dhoondhenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q13_C",
+      "question_id": "PA5_Q13",
+      "option_id": "C",
+      "theme_id": "PA5_T04",
+      "selected_response": "Cost aur schedule dekhkar suitable option choose karenge.",
+      "reflection_prompt": "Aapne ‘Cost aur schedule dekhkar suitable option choose karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q13_D",
+      "question_id": "PA5_Q13",
+      "option_id": "D",
+      "theme_id": "PA5_T04",
+      "selected_response": "Experience ke baad kya seekha, is par reflection karenge.",
+      "reflection_prompt": "Aapne ‘Experience ke baad kya seekha, is par reflection karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q13_E",
+      "question_id": "PA5_Q13",
+      "option_id": "E",
+      "theme_id": "PA5_T04",
+      "selected_response": "Agar yeh possible na ho toh low-cost alternative research karenge.",
+      "reflection_prompt": "Aapne ‘Agar yeh possible na ho toh low-cost alternative research karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q14_A",
+      "question_id": "PA5_Q14",
+      "option_id": "A",
+      "theme_id": "PA5_T04",
+      "selected_response": "Pehle uski disappointment sunenge, turant next plan nahi thopenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski disappointment sunenge, turant next plan nahi thopenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q14_B",
+      "question_id": "PA5_Q14",
+      "option_id": "B",
+      "theme_id": "PA5_T04",
+      "selected_response": "Poochhenge ki woh break, feedback ya dobara try karne mein kya chahta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki woh break, feedback ya dobara try karne mein kya chahta hai.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q14_C",
+      "question_id": "PA5_Q14",
+      "option_id": "C",
+      "theme_id": "PA5_T04",
+      "selected_response": "Eligibility aur feedback samajhkar next attempt ki requirements dekhenge.",
+      "reflection_prompt": "Aapne ‘Eligibility aur feedback samajhkar next attempt ki requirements dekhenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q14_D",
+      "question_id": "PA5_Q14",
+      "option_id": "D",
+      "theme_id": "PA5_T04",
+      "selected_response": "Alternative routes aur related fields explore karenge.",
+      "reflection_prompt": "Aapne ‘Alternative routes aur related fields explore karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q14_E",
+      "question_id": "PA5_Q14",
+      "option_id": "E",
+      "theme_id": "PA5_T04",
+      "selected_response": "Kuch samay baad review conversation ka time tay karenge.",
+      "reflection_prompt": "Aapne ‘Kuch samay baad review conversation ka time tay karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q15_A",
+      "question_id": "PA5_Q15",
+      "option_id": "A",
+      "theme_id": "PA5_T04",
+      "selected_response": "Bachche ke saath budget limit aur zarooratein clear karenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath budget limit aur zarooratein clear karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q15_B",
+      "question_id": "PA5_Q15",
+      "option_id": "B",
+      "theme_id": "PA5_T04",
+      "selected_response": "Scholarship aur lower-cost routes ki official details verify karenge.",
+      "reflection_prompt": "Aapne ‘Scholarship aur lower-cost routes ki official details verify karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q15_C",
+      "question_id": "PA5_Q15",
+      "option_id": "C",
+      "theme_id": "PA5_T04",
+      "selected_response": "Total cost mein fees, travel, materials aur time compare karenge.",
+      "reflection_prompt": "Aapne ‘Total cost mein fees, travel, materials aur time compare karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q15_D",
+      "question_id": "PA5_Q15",
+      "option_id": "D",
+      "theme_id": "PA5_T04",
+      "selected_response": "Same career tak pahunchne ke alternate pathways explore karenge.",
+      "reflection_prompt": "Aapne ‘Same career tak pahunchne ke alternate pathways explore karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q15_E",
+      "question_id": "PA5_Q15",
+      "option_id": "E",
+      "theme_id": "PA5_T04",
+      "selected_response": "Financial facts ke bina commitment nahi karenge; pehle details collect karenge.",
+      "reflection_prompt": "Aapne ‘Financial facts ke bina commitment nahi karenge; pehle details collect karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q16_A",
+      "question_id": "PA5_Q16",
+      "option_id": "A",
+      "theme_id": "PA5_T04",
+      "selected_response": "Official institution ya exam authority ki latest information check karenge.",
+      "reflection_prompt": "Aapne ‘Official institution ya exam authority ki latest information check karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q16_B",
+      "question_id": "PA5_Q16",
+      "option_id": "B",
+      "theme_id": "PA5_T04",
+      "selected_response": "Date aur source note karke doosre credible source se cross-check karenge.",
+      "reflection_prompt": "Aapne ‘Date aur source note karke doosre credible source se cross-check karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q16_C",
+      "question_id": "PA5_Q16",
+      "option_id": "C",
+      "theme_id": "PA5_T04",
+      "selected_response": "School counsellor ya admission office se specific sawal poochhenge.",
+      "reflection_prompt": "Aapne ‘School counsellor ya admission office se specific sawal poochhenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q16_D",
+      "question_id": "PA5_Q16",
+      "option_id": "D",
+      "theme_id": "PA5_T04",
+      "selected_response": "Information verify hone tak final claim nahi karenge.",
+      "reflection_prompt": "Aapne ‘Information verify hone tak final claim nahi karenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q16_E",
+      "question_id": "PA5_Q16",
+      "option_id": "E",
+      "theme_id": "PA5_T04",
+      "selected_response": "Deadline ho toh relevant authority se written confirmation maangenge.",
+      "reflection_prompt": "Aapne ‘Deadline ho toh relevant authority se written confirmation maangenge.’ response chuna. Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q17_A",
+      "question_id": "PA5_Q17",
+      "option_id": "A",
+      "theme_id": "PA5_T05",
+      "selected_response": "Poochhenge ki kis hissa mein support chahiye aur kya woh khud karega.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kis hissa mein support chahiye aur kya woh khud karega.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q17_B",
+      "question_id": "PA5_Q17",
+      "option_id": "B",
+      "theme_id": "PA5_T05",
+      "selected_response": "Information aur options share karke decision uske saath discuss karenge.",
+      "reflection_prompt": "Aapne ‘Information aur options share karke decision uske saath discuss karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q17_C",
+      "question_id": "PA5_Q17",
+      "option_id": "C",
+      "theme_id": "PA5_T05",
+      "selected_response": "Eligibility, cost aur deadlines jaise practical checks mein help denge.",
+      "reflection_prompt": "Aapne ‘Eligibility, cost aur deadlines jaise practical checks mein help denge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q17_D",
+      "question_id": "PA5_Q17",
+      "option_id": "D",
+      "theme_id": "PA5_T05",
+      "selected_response": "Ek review date rakhenge jahan woh research aur questions la sake.",
+      "reflection_prompt": "Aapne ‘Ek review date rakhenge jahan woh research aur questions la sake.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q17_E",
+      "question_id": "PA5_Q17",
+      "option_id": "E",
+      "theme_id": "PA5_T05",
+      "selected_response": "Safety ya financial concern ho toh reasons ke saath share karenge.",
+      "reflection_prompt": "Aapne ‘Safety ya financial concern ho toh reasons ke saath share karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q18_A",
+      "question_id": "PA5_Q18",
+      "option_id": "A",
+      "theme_id": "PA5_T05",
+      "selected_response": "Deadline aur required decision ko clearly identify karenge.",
+      "reflection_prompt": "Aapne ‘Deadline aur required decision ko clearly identify karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q18_B",
+      "question_id": "PA5_Q18",
+      "option_id": "B",
+      "theme_id": "PA5_T05",
+      "selected_response": "Suitable options shortlist karke pros and cons compare karenge.",
+      "reflection_prompt": "Aapne ‘Suitable options shortlist karke pros and cons compare karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q18_C",
+      "question_id": "PA5_Q18",
+      "option_id": "C",
+      "theme_id": "PA5_T05",
+      "selected_response": "Admission office ya teacher se alternate process ke baare mein poochhenge.",
+      "reflection_prompt": "Aapne ‘Admission office ya teacher se alternate process ke baare mein poochhenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q18_D",
+      "question_id": "PA5_Q18",
+      "option_id": "D",
+      "theme_id": "PA5_T05",
+      "selected_response": "Poochhenge ki kaunsi information ke bina decision mushkil hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki kaunsi information ke bina decision mushkil hai.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q18_E",
+      "question_id": "PA5_Q18",
+      "option_id": "E",
+      "theme_id": "PA5_T05",
+      "selected_response": "Ek practical next step aur decision review time agree karenge.",
+      "reflection_prompt": "Aapne ‘Ek practical next step aur decision review time agree karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q19_A",
+      "question_id": "PA5_Q19",
+      "option_id": "A",
+      "theme_id": "PA5_T05",
+      "selected_response": "Poochhenge ki bachche ko is conversation se kya chahiye.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki bachche ko is conversation se kya chahiye.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q19_B",
+      "question_id": "PA5_Q19",
+      "option_id": "B",
+      "theme_id": "PA5_T05",
+      "selected_response": "Ek baar mein ek option aur ek sawal par baat karenge.",
+      "reflection_prompt": "Aapne ‘Ek baar mein ek option aur ek sawal par baat karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q19_C",
+      "question_id": "PA5_Q19",
+      "option_id": "C",
+      "theme_id": "PA5_T05",
+      "selected_response": "Facts, family concerns aur bachche ki preferences alag note karenge.",
+      "reflection_prompt": "Aapne ‘Facts, family concerns aur bachche ki preferences alag note karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q19_D",
+      "question_id": "PA5_Q19",
+      "option_id": "D",
+      "theme_id": "PA5_T05",
+      "selected_response": "Bachche ko pehle apni research explain karne denge.",
+      "reflection_prompt": "Aapne ‘Bachche ko pehle apni research explain karne denge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q19_E",
+      "question_id": "PA5_Q19",
+      "option_id": "E",
+      "theme_id": "PA5_T05",
+      "selected_response": "Baat heated ho toh break lekar dobara baat ka time tay karenge.",
+      "reflection_prompt": "Aapne ‘Baat heated ho toh break lekar dobara baat ka time tay karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q20_A",
+      "question_id": "PA5_Q20",
+      "option_id": "A",
+      "theme_id": "PA5_T05",
+      "selected_response": "Bachche se poochhenge ki pehla kadam kya hona chahiye.",
+      "reflection_prompt": "Aapne ‘Bachche se poochhenge ki pehla kadam kya hona chahiye.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q20_B",
+      "question_id": "PA5_Q20",
+      "option_id": "B",
+      "theme_id": "PA5_T05",
+      "selected_response": "Ek career ya course ki verified information collect karenge.",
+      "reflection_prompt": "Aapne ‘Ek career ya course ki verified information collect karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q20_C",
+      "question_id": "PA5_Q20",
+      "option_id": "C",
+      "theme_id": "PA5_T05",
+      "selected_response": "Teacher, counsellor ya professional se focused conversation karenge.",
+      "reflection_prompt": "Aapne ‘Teacher, counsellor ya professional se focused conversation karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q20_D",
+      "question_id": "PA5_Q20",
+      "option_id": "D",
+      "theme_id": "PA5_T05",
+      "selected_response": "Low-cost activity ya project try karke experience review karenge.",
+      "reflection_prompt": "Aapne ‘Low-cost activity ya project try karke experience review karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA5_Q20_E",
+      "question_id": "PA5_Q20",
+      "option_id": "E",
+      "theme_id": "PA5_T05",
+      "selected_response": "Action, zimmedar vyakti aur review date likhkar agree karenge.",
+      "reflection_prompt": "Aapne ‘Action, zimmedar vyakti aur review date likhkar agree karenge.’ response chuna. Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai? Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

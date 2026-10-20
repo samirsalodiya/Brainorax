@@ -1,0 +1,17 @@
+{
+  "popup_id": "PA1_COMPLETION",
+  "title": "Module 1 complete · Everyday Parenting Interaction & Emotional Connection",
+  "message": "Aapne Everyday Parenting Interaction & Emotional Connection se judi situations par reflect kiya. Selected answers ko apni family ki current situation ke saath dekhein.",
+  "duration_ms": 8000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "View My Parenting Insights",
+    "action_id": "view_parenting_insights"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action_id": "review_answers"
+  },
+  "next_module_id": "PA2"
+}

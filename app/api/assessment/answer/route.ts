@@ -82,6 +82,18 @@ export async function POST(req: NextRequest) {
               module.themes.map((theme) => [`workingprofessional:${module.id}:${theme.label}`, theme.count]),
             )),
           }
+        : a.report.businessOwnerProfile
+        ? {
+            businessOwnerAnswered: a.report.businessOwnerProfile.modules.reduce((sum, module) => sum + module.answered, 0),
+            ...Object.fromEntries(a.report.businessOwnerProfile.modules.flatMap((module) =>
+              module.themes.map((theme) => [`businessowner:${module.id}:${theme.id}`, theme.answered]),
+            )),
+          }
+        : a.report.parentsProfile
+        ? {
+            parentsAnswered: a.report.parentsProfile.modules.reduce((sum, module) => sum + module.answered, 0),
+            ...Object.fromEntries(a.report.parentsProfile.modules.flatMap((module) => module.themes.map((theme) => [`parents:${module.id}:${theme.id}`, theme.answered]))),
+          }
         : {
             mindset: a.report.mindsetScore,
             aptitude: a.report.aptitudeScore,

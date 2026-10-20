@@ -1,0 +1,78 @@
+{
+  "module_id": "PA1",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "parent_child_listening",
+      "title": "Listening and understanding the child",
+      "question_ids": [
+        "PA1_Q01",
+        "PA1_Q04",
+        "PA1_Q10",
+        "PA1_Q11"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "individuality_interests",
+      "title": "Child individuality and interests",
+      "question_ids": [
+        "PA1_Q02",
+        "PA1_Q05",
+        "PA1_Q14"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "autonomy_guidance",
+      "title": "Independence and age-appropriate guidance",
+      "question_ids": [
+        "PA1_Q06",
+        "PA1_Q07",
+        "PA1_Q08"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "emotional_responses",
+      "title": "Parent emotional responses and repair",
+      "question_ids": [
+        "PA1_Q09",
+        "PA1_Q12"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "expectations_comparison",
+      "title": "Expectations, comparison and achievement",
+      "question_ids": [
+        "PA1_Q13",
+        "PA1_Q17"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "family_trust_support",
+      "title": "Family communication, trust and support",
+      "question_ids": [
+        "PA1_Q03",
+        "PA1_Q15",
+        "PA1_Q16",
+        "PA1_Q19"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    },
+    {
+      "theme_id": "parenting_next_steps",
+      "title": "Parenting reflection and next steps",
+      "question_ids": [
+        "PA1_Q18",
+        "PA1_Q20"
+      ],
+      "reflection_prompt": "In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge?"
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}

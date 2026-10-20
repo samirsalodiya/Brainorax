@@ -1,0 +1,17 @@
+{
+  "popup_id": "PA4_COMPLETION",
+  "title": "Module 4 complete · Child Confidence, Emotional Well-being & Peer Pressure",
+  "message": "Aapne Child Confidence, Emotional Well-being & Peer Pressure se judi situations par reflect kiya. Selected answers ko apni family ki current situation ke saath dekhein.",
+  "duration_ms": 8000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "View My Parenting Insights",
+    "action_id": "view_parenting_insights"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action_id": "review_answers"
+  },
+  "next_module_id": "PA5"
+}

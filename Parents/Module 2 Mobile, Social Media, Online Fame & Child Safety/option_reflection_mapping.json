@@ -1,0 +1,812 @@
+{
+  "module_id": "PA2",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA2_Q01_A",
+      "question_id": "PA2_Q01",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Bachche ko apna phone de denge, taaki woh friends se peeche na rahe.",
+      "reflection_prompt": "Aapne ‘Bachche ko apna phone de denge, taaki woh friends se peeche na rahe.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q01_B",
+      "question_id": "PA2_Q01",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Phone dene se pehle uski zaroorat, umar aur zimmedari samajhne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Phone dene se pehle uski zaroorat, umar aur zimmedari samajhne ki koshish karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q01_C",
+      "question_id": "PA2_Q01",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Filhaal apna phone zaroorat ke hisaab se limited time ke liye use karne denge.",
+      "reflection_prompt": "Aapne ‘Filhaal apna phone zaroorat ke hisaab se limited time ke liye use karne denge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q01_D",
+      "question_id": "PA2_Q01",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Phone ki demand ko kuch samay ke liye taal denge aur baad mein baat karenge.",
+      "reflection_prompt": "Aapne ‘Phone ki demand ko kuch samay ke liye taal denge aur baad mein baat karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q01_E",
+      "question_id": "PA2_Q01",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Bachche ke saath milkar phone use karne ke clear rules tay karenge.",
+      "reflection_prompt": "Aapne ‘Bachche ke saath milkar phone use karne ke clear rules tay karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q02_A",
+      "question_id": "PA2_Q02",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Mobile lena band kar denge.",
+      "reflection_prompt": "Aapne ‘Mobile lena band kar denge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q02_B",
+      "question_id": "PA2_Q02",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Uske screen-time aur daily routine ko samajhkar milkar changes karenge.",
+      "reflection_prompt": "Aapne ‘Uske screen-time aur daily routine ko samajhkar milkar changes karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q02_C",
+      "question_id": "PA2_Q02",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Jab tak marks theek hain, use apne hisaab se mobile chalane denge.",
+      "reflection_prompt": "Aapne ‘Jab tak marks theek hain, use apne hisaab se mobile chalane denge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q02_D",
+      "question_id": "PA2_Q02",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Padhai aur entertainment ke liye alag-alag time decide karenge.",
+      "reflection_prompt": "Aapne ‘Padhai aur entertainment ke liye alag-alag time decide karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q02_E",
+      "question_id": "PA2_Q02",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Pehle bachche se poochhenge ki mobile use karne mein uske liye sabse mushkil cheez kya hai.",
+      "reflection_prompt": "Aapne ‘Pehle bachche se poochhenge ki mobile use karne mein uske liye sabse mushkil cheez kya hai.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q03_A",
+      "question_id": "PA2_Q03",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Har waqt mobile use karne par daantenge.",
+      "reflection_prompt": "Aapne ‘Har waqt mobile use karne par daantenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q03_B",
+      "question_id": "PA2_Q03",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Family ke saath milkar phone-free time aur jagah decide karenge.",
+      "reflection_prompt": "Aapne ‘Family ke saath milkar phone-free time aur jagah decide karenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q03_C",
+      "question_id": "PA2_Q03",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Bachche ko tab tak use karne denge jab tak uska kaam poora ho raha hai.",
+      "reflection_prompt": "Aapne ‘Bachche ko tab tak use karne denge jab tak uska kaam poora ho raha hai.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q03_D",
+      "question_id": "PA2_Q03",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Sirf sone se pehle mobile band karne ka rule banayenge.",
+      "reflection_prompt": "Aapne ‘Sirf sone se pehle mobile band karne ka rule banayenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q03_E",
+      "question_id": "PA2_Q03",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Pehle dekhenge ki ghar ke bade khud mobile kitna use karte hain, phir sabke liye rules banayenge.",
+      "reflection_prompt": "Aapne ‘Pehle dekhenge ki ghar ke bade khud mobile kitna use karte hain, phir sabke liye rules banayenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q04_A",
+      "question_id": "PA2_Q04",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Use mana kar denge, kyunki padhai hi sabse zaroori hai.",
+      "reflection_prompt": "Aapne ‘Use mana kar denge, kyunki padhai hi sabse zaroori hai.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q04_B",
+      "question_id": "PA2_Q04",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Uski interest ko samjhenge aur padhai ke saath limited, planned time mein content creation explore karne denge.",
+      "reflection_prompt": "Aapne ‘Uski interest ko samjhenge aur padhai ke saath limited, planned time mein content creation explore karne denge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q04_C",
+      "question_id": "PA2_Q04",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Agar uske videos achhe chalne lagen, toh usse isi field mein aage badhne denge.",
+      "reflection_prompt": "Aapne ‘Agar uske videos achhe chalne lagen, toh usse isi field mein aage badhne denge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q04_D",
+      "question_id": "PA2_Q04",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Usse content creation ki mehnat, uncertainty aur career ke doosre raaston par research karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Usse content creation ki mehnat, uncertainty aur career ke doosre raaston par research karne ko kahenge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q04_E",
+      "question_id": "PA2_Q04",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Pehle usse poochhenge ki use videos banana pasand hai ya online fame aur attention milna.",
+      "reflection_prompt": "Aapne ‘Pehle usse poochhenge ki use videos banana pasand hai ya online fame aur attention milna.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q05_A",
+      "question_id": "PA2_Q05",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Use samjhayenge ki likes se talent decide nahi hota aur uski feelings sunenge.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki likes se talent decide nahi hota aur uski feelings sunenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q05_B",
+      "question_id": "PA2_Q05",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Use aur achhi videos banane aur consistency rakhne ke liye kahenge.",
+      "reflection_prompt": "Aapne ‘Use aur achhi videos banane aur consistency rakhne ke liye kahenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q05_C",
+      "question_id": "PA2_Q05",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Kuch samay ke liye posting se break lene ka suggestion denge.",
+      "reflection_prompt": "Aapne ‘Kuch samay ke liye posting se break lene ka suggestion denge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q05_D",
+      "question_id": "PA2_Q05",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Use kisi aur activity mein busy karne ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Use kisi aur activity mein busy karne ki koshish karenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q05_E",
+      "question_id": "PA2_Q05",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Usse poochhenge ki doosron ke response se uske apne baare mein sochne par kya asar pad raha hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki doosron ke response se uske apne baare mein sochne par kya asar pad raha hai.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q06_A",
+      "question_id": "PA2_Q06",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Use bata denge ki online earning sabke liye possible nahi hoti aur padhai par focus karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use bata denge ki online earning sabke liye possible nahi hoti aur padhai par focus karne ko kahenge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q06_B",
+      "question_id": "PA2_Q06",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Uske saath earning ke claims, actual mehnat, risks aur long-term options samjhenge.",
+      "reflection_prompt": "Aapne ‘Uske saath earning ke claims, actual mehnat, risks aur long-term options samjhenge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q06_C",
+      "question_id": "PA2_Q06",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Use ek limited experiment karne denge, jisme padhai aur neend compromise na ho.",
+      "reflection_prompt": "Aapne ‘Use ek limited experiment karne denge, jisme padhai aur neend compromise na ho.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q06_D",
+      "question_id": "PA2_Q06",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Uski age aur situation ke hisaab se filhaal content creation ko rok denge.",
+      "reflection_prompt": "Aapne ‘Uski age aur situation ke hisaab se filhaal content creation ko rok denge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q06_E",
+      "question_id": "PA2_Q06",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Pehle samjhenge ki woh sach mein kis kaam mein interested hai aur kya woh sirf dost ko dekhkar decision le raha hai.",
+      "reflection_prompt": "Aapne ‘Pehle samjhenge ki woh sach mein kis kaam mein interested hai aur kya woh sirf dost ko dekhkar decision le raha hai.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q07_A",
+      "question_id": "PA2_Q07",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use apni marzi se share karne denge, kyunki woh uski personal life hai.",
+      "reflection_prompt": "Aapne ‘Use apni marzi se share karne denge, kyunki woh uski personal life hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q07_B",
+      "question_id": "PA2_Q07",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uske saath privacy, location sharing aur personal information ke risks discuss karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath privacy, location sharing aur personal information ke risks discuss karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q07_C",
+      "question_id": "PA2_Q07",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Public account par personal details share karne se mana karenge.",
+      "reflection_prompt": "Aapne ‘Public account par personal details share karne se mana karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q07_D",
+      "question_id": "PA2_Q07",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Har post upload karne se pehle apni permission lene ka rule banayenge.",
+      "reflection_prompt": "Aapne ‘Har post upload karne se pehle apni permission lene ka rule banayenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q07_E",
+      "question_id": "PA2_Q07",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use samjhayenge ki har achha moment online share karna zaroori nahi hota.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki har achha moment online share karna zaroori nahi hota.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q08_A",
+      "question_id": "PA2_Q08",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Turant uska account band karwa denge.",
+      "reflection_prompt": "Aapne ‘Turant uska account band karwa denge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q08_B",
+      "question_id": "PA2_Q08",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Shaant rehkar baat karenge ki woh vyakti kaun hai aur bachcha us par kitna bharosa karta hai.",
+      "reflection_prompt": "Aapne ‘Shaant rehkar baat karenge ki woh vyakti kaun hai aur bachcha us par kitna bharosa karta hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q08_C",
+      "question_id": "PA2_Q08",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Online strangers se baat karne par sakht pabandi laga denge.",
+      "reflection_prompt": "Aapne ‘Online strangers se baat karne par sakht pabandi laga denge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q08_D",
+      "question_id": "PA2_Q08",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Bachche ko personal information, private photos aur unsafe requests ke baare mein samjhayenge.",
+      "reflection_prompt": "Aapne ‘Bachche ko personal information, private photos aur unsafe requests ke baare mein samjhayenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q08_E",
+      "question_id": "PA2_Q08",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Situation ke risk ko samajhkar safety steps tay karenge aur zaroorat par platform par report ya block karenge.",
+      "reflection_prompt": "Aapne ‘Situation ke risk ko samajhkar safety steps tay karenge aur zaroorat par platform par report ya block karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q09_A",
+      "question_id": "PA2_Q09",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Use bata denge ki parent hone ke naate phone check karna aapka haq hai.",
+      "reflection_prompt": "Aapne ‘Use bata denge ki parent hone ke naate phone check karna aapka haq hai.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q09_B",
+      "question_id": "PA2_Q09",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Privacy aur safety ke beech balance par usse khulkar baat karenge.",
+      "reflection_prompt": "Aapne ‘Privacy aur safety ke beech balance par usse khulkar baat karenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q09_C",
+      "question_id": "PA2_Q09",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Uski privacy ka poora samman karte hue phone check karna band kar denge.",
+      "reflection_prompt": "Aapne ‘Uski privacy ka poora samman karte hue phone check karna band kar denge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q09_D",
+      "question_id": "PA2_Q09",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Pehle se tay rules ke mutabik, specific safety concern hone par hi phone check karenge.",
+      "reflection_prompt": "Aapne ‘Pehle se tay rules ke mutabik, specific safety concern hone par hi phone check karenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q09_E",
+      "question_id": "PA2_Q09",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Aisa mahaul banane ki koshish karenge jahan woh online problem hone par khud aapko bata sake.",
+      "reflection_prompt": "Aapne ‘Aisa mahaul banane ki koshish karenge jahan woh online problem hone par khud aapko bata sake.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q10_A",
+      "question_id": "PA2_Q10",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use sakhti se daantenge taaki dobara aisa na ho.",
+      "reflection_prompt": "Aapne ‘Use sakhti se daantenge taaki dobara aisa na ho.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q10_B",
+      "question_id": "PA2_Q10",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Pehle post ko secure ya remove karne mein madad karenge aur phir risk samjhayenge.",
+      "reflection_prompt": "Aapne ‘Pehle post ko secure ya remove karne mein madad karenge aur phir risk samjhayenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q10_C",
+      "question_id": "PA2_Q10",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use aage se kuch bhi post karne se mana kar denge.",
+      "reflection_prompt": "Aapne ‘Use aage se kuch bhi post karne se mana kar denge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q10_D",
+      "question_id": "PA2_Q10",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uske saath account ki privacy settings aur safe-sharing rules review karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath account ki privacy settings aur safe-sharing rules review karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q10_E",
+      "question_id": "PA2_Q10",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Poochhenge ki usne yeh information kyun share ki aur use kya lagta tha ki iska kya asar ho sakta hai.",
+      "reflection_prompt": "Aapne ‘Poochhenge ki usne yeh information kyun share ki aur use kya lagta tha ki iska kya asar ho sakta hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q11_A",
+      "question_id": "PA2_Q11",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use kahenge ki aisi baaton ko ignore kare aur aage badhe.",
+      "reflection_prompt": "Aapne ‘Use kahenge ki aisi baaton ko ignore kare aur aage badhe.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q11_B",
+      "question_id": "PA2_Q11",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Bina blame kiye uski baat sunenge aur zaroorat par evidence save, block aur report karne mein madad karenge.",
+      "reflection_prompt": "Aapne ‘Bina blame kiye uski baat sunenge aur zaroorat par evidence save, block aur report karne mein madad karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q11_C",
+      "question_id": "PA2_Q11",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uska social media account band karwa denge.",
+      "reflection_prompt": "Aapne ‘Uska social media account band karwa denge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q11_D",
+      "question_id": "PA2_Q11",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Situation serious ho toh school ya relevant trusted authority ki madad lenge.",
+      "reflection_prompt": "Aapne ‘Situation serious ho toh school ya relevant trusted authority ki madad lenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q11_E",
+      "question_id": "PA2_Q11",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Pehle uski emotional state samajhne ki koshish karenge aur uske saath next steps decide karenge.",
+      "reflection_prompt": "Aapne ‘Pehle uski emotional state samajhne ki koshish karenge aur uske saath next steps decide karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q12_A",
+      "question_id": "PA2_Q12",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Use social media par aise accounts dekhna band karne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use social media par aise accounts dekhna band karne ko kahenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q12_B",
+      "question_id": "PA2_Q12",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Usse discuss karenge ki online dikhne wali life poori reality nahi hoti.",
+      "reflection_prompt": "Aapne ‘Usse discuss karenge ki online dikhne wali life poori reality nahi hoti.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q12_C",
+      "question_id": "PA2_Q12",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Uski feelings samajhkar real-life achievements aur interests par dhyan dene mein madad karenge.",
+      "reflection_prompt": "Aapne ‘Uski feelings samajhkar real-life achievements aur interests par dhyan dene mein madad karenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q12_D",
+      "question_id": "PA2_Q12",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Uske screen-time aur follow kiye jaane wale accounts par milkar review karenge.",
+      "reflection_prompt": "Aapne ‘Uske screen-time aur follow kiye jaane wale accounts par milkar review karenge.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q12_E",
+      "question_id": "PA2_Q12",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_3",
+      "selected_response": "Use samajhne ka mauka denge ki woh apni life ko doosron ki online image se kyun compare kar raha hai.",
+      "reflection_prompt": "Aapne ‘Use samajhne ka mauka denge ki woh apni life ko doosron ki online image se kyun compare kar raha hai.’ response chuna. Reflect on how online feedback and comparison may affect a child’s self-view. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q13_A",
+      "question_id": "PA2_Q13",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Phone raat ko apne paas rakh lenge.",
+      "reflection_prompt": "Aapne ‘Phone raat ko apne paas rakh lenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q13_B",
+      "question_id": "PA2_Q13",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Neend, padhai aur screen-time ko dhyan mein rakhkar milkar night routine banayenge.",
+      "reflection_prompt": "Aapne ‘Neend, padhai aur screen-time ko dhyan mein rakhkar milkar night routine banayenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q13_C",
+      "question_id": "PA2_Q13",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Use apni responsibility samajhne denge; agar performance giregi toh woh khud seekhega.",
+      "reflection_prompt": "Aapne ‘Use apni responsibility samajhne denge; agar performance giregi toh woh khud seekhega.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q13_D",
+      "question_id": "PA2_Q13",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Exam tak entertainment screen-time temporarily kam karne ka rule banayenge.",
+      "reflection_prompt": "Aapne ‘Exam tak entertainment screen-time temporarily kam karne ka rule banayenge.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q13_E",
+      "question_id": "PA2_Q13",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_1",
+      "selected_response": "Pehle jaanenge ki woh raat ko videos kyun dekhta hai—habit, stress, boredom ya kuch aur.",
+      "reflection_prompt": "Aapne ‘Pehle jaanenge ki woh raat ko videos kyun dekhta hai—habit, stress, boredom ya kuch aur.’ response chuna. Reflect on how mobile access, screen-time and family routines are handled. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q14_A",
+      "question_id": "PA2_Q14",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Use online friends se door rehne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Use online friends se door rehne ko kahenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q14_B",
+      "question_id": "PA2_Q14",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Usse poochhenge ki use ghar mein kis tarah ki understanding ya support ki zaroorat mehsoos hoti hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki use ghar mein kis tarah ki understanding ya support ki zaroorat mehsoos hoti hai.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q14_C",
+      "question_id": "PA2_Q14",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Uske online friendships ko samajhne ke saath family time ko meaningful banane ki koshish karenge.",
+      "reflection_prompt": "Aapne ‘Uske online friendships ko samajhne ke saath family time ko meaningful banane ki koshish karenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q14_D",
+      "question_id": "PA2_Q14",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Online friendships ke risks aur healthy boundaries par baat karenge.",
+      "reflection_prompt": "Aapne ‘Online friendships ke risks aur healthy boundaries par baat karenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q14_E",
+      "question_id": "PA2_Q14",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Use apni baat share karne ke liye bina turant judgement ya lecture ke space denge.",
+      "reflection_prompt": "Aapne ‘Use apni baat share karne ke liye bina turant judgement ya lecture ke space denge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q15_A",
+      "question_id": "PA2_Q15",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Use samjhayenge ki adults aur children ki responsibilities alag hoti hain.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki adults aur children ki responsibilities alag hoti hain.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q15_B",
+      "question_id": "PA2_Q15",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Apni mobile habits bhi review karenge aur family ke liye common rules banayenge.",
+      "reflection_prompt": "Aapne ‘Apni mobile habits bhi review karenge aur family ke liye common rules banayenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q15_C",
+      "question_id": "PA2_Q15",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Bachche ko uske screen-time rules follow karne par hi focus karwayenge.",
+      "reflection_prompt": "Aapne ‘Bachche ko uske screen-time rules follow karne par hi focus karwayenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q15_D",
+      "question_id": "PA2_Q15",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Ghar mein kuch phone-free activities shuru karenge.",
+      "reflection_prompt": "Aapne ‘Ghar mein kuch phone-free activities shuru karenge.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q15_E",
+      "question_id": "PA2_Q15",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_5",
+      "selected_response": "Bachche ki baat sunenge aur dekhenge ki apne example se kya seekh dena chahte hain.",
+      "reflection_prompt": "Aapne ‘Bachche ki baat sunenge aur dekhenge ki apne example se kya seekh dena chahte hain.’ response chuna. Reflect on trust, listening, family connection and adults’ own digital habits. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q16_A",
+      "question_id": "PA2_Q16",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Aise video ki permission nahi denge aur wajah samjhayenge.",
+      "reflection_prompt": "Aapne ‘Aise video ki permission nahi denge aur wajah samjhayenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q16_B",
+      "question_id": "PA2_Q16",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Usse poochhenge ki trend follow karna uske liye kyun important hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki trend follow karna uske liye kyun important hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q16_C",
+      "question_id": "PA2_Q16",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Risky content ke badle safe aur creative alternatives explore karne mein madad karenge.",
+      "reflection_prompt": "Aapne ‘Risky content ke badle safe aur creative alternatives explore karne mein madad karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q16_D",
+      "question_id": "PA2_Q16",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uski age aur samajh ke hisaab se online decisions ki responsibility discuss karenge.",
+      "reflection_prompt": "Aapne ‘Uski age aur samajh ke hisaab se online decisions ki responsibility discuss karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q16_E",
+      "question_id": "PA2_Q16",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Agar immediate safety ya dignity ka serious risk ho, toh clear boundary set karenge aur uski safety ko priority denge.",
+      "reflection_prompt": "Aapne ‘Agar immediate safety ya dignity ka serious risk ho, toh clear boundary set karenge aur uski safety ko priority denge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q17_A",
+      "question_id": "PA2_Q17",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Transaction rok denge aur bachche ko aise offers se door rehne ko kahenge.",
+      "reflection_prompt": "Aapne ‘Transaction rok denge aur bachche ko aise offers se door rehne ko kahenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q17_B",
+      "question_id": "PA2_Q17",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uske saath offer ki authenticity aur scam ke warning signs check karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath offer ki authenticity aur scam ke warning signs check karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q17_C",
+      "question_id": "PA2_Q17",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use samjhayenge ki viral hone ki guarantee koi nahi de sakta.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki viral hone ki guarantee koi nahi de sakta.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q17_D",
+      "question_id": "PA2_Q17",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Agar personal information ya financial details share ho chuki hain, toh damage control ke steps lenge.",
+      "reflection_prompt": "Aapne ‘Agar personal information ya financial details share ho chuki hain, toh damage control ke steps lenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q17_E",
+      "question_id": "PA2_Q17",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Usse poochhenge ki online popularity paane ke liye woh kitna risk lene ko taiyar ho raha hai.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki online popularity paane ke liye woh kitna risk lene ko taiyar ho raha hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q18_A",
+      "question_id": "PA2_Q18",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use mana karenge aur doosron ki consent ka importance samjhayenge.",
+      "reflection_prompt": "Aapne ‘Use mana karenge aur doosron ki consent ka importance samjhayenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q18_B",
+      "question_id": "PA2_Q18",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Use batayenge ki kisi ki photo share karne se pehle permission lena zaroori hai.",
+      "reflection_prompt": "Aapne ‘Use batayenge ki kisi ki photo share karne se pehle permission lena zaroori hai.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q18_C",
+      "question_id": "PA2_Q18",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Uske saath aise content ideas sochenge jinmein kisi ki privacy compromise na ho.",
+      "reflection_prompt": "Aapne ‘Uske saath aise content ideas sochenge jinmein kisi ki privacy compromise na ho.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q18_D",
+      "question_id": "PA2_Q18",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Agar photo already upload ho chuki hai, toh zaroorat ke mutabik remove karne aur affected person se baat karne mein madad karenge.",
+      "reflection_prompt": "Aapne ‘Agar photo already upload ho chuki hai, toh zaroorat ke mutabik remove karne aur affected person se baat karne mein madad karenge.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q18_E",
+      "question_id": "PA2_Q18",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_4",
+      "selected_response": "Usse poochhenge ki agar koi uski permission ke bina uski photo share kare, toh use kaisa lagega.",
+      "reflection_prompt": "Aapne ‘Usse poochhenge ki agar koi uski permission ke bina uski photo share kare, toh use kaisa lagega.’ response chuna. Reflect on privacy, online risks, consent and practical safety responses. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q19_A",
+      "question_id": "PA2_Q19",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Use samjhayenge ki education aur skills ke options khule rakhna samajhdari hai.",
+      "reflection_prompt": "Aapne ‘Use samjhayenge ki education aur skills ke options khule rakhna samajhdari hai.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q19_B",
+      "question_id": "PA2_Q19",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Uske saath alag-alag career paths aur online work ki uncertainty explore karenge.",
+      "reflection_prompt": "Aapne ‘Uske saath alag-alag career paths aur online work ki uncertainty explore karenge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q19_C",
+      "question_id": "PA2_Q19",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Use apne chosen interest par kaam karne denge aur experience se seekhne ka mauka denge.",
+      "reflection_prompt": "Aapne ‘Use apne chosen interest par kaam karne denge aur experience se seekhne ka mauka denge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q19_D",
+      "question_id": "PA2_Q19",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Content creation ke saath ek practical learning goal bhi tay karenge.",
+      "reflection_prompt": "Aapne ‘Content creation ke saath ek practical learning goal bhi tay karenge.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q19_E",
+      "question_id": "PA2_Q19",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_2",
+      "selected_response": "Pehle samjhenge ki uske liye success ka matlab kya hai aur woh kis future ki kalpana kar raha hai.",
+      "reflection_prompt": "Aapne ‘Pehle samjhenge ki uske liye success ka matlab kya hai aur woh kis future ki kalpana kar raha hai.’ response chuna. Reflect on how online ambitions can be explored alongside learning, effort and future options. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q20_A",
+      "question_id": "PA2_Q20",
+      "option_id": "A",
+      "theme_id": "PA2_THEME_6",
+      "selected_response": "Mobile use par turant strict restrictions laga denge.",
+      "reflection_prompt": "Aapne ‘Mobile use par turant strict restrictions laga denge.’ response chuna. Reflect on practical next steps and seeking additional support when concerns persist. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q20_B",
+      "question_id": "PA2_Q20",
+      "option_id": "B",
+      "theme_id": "PA2_THEME_6",
+      "selected_response": "Bachche se shaant tareeke se baat karke uski side samjhenge.",
+      "reflection_prompt": "Aapne ‘Bachche se shaant tareeke se baat karke uski side samjhenge.’ response chuna. Reflect on practical next steps and seeking additional support when concerns persist. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q20_C",
+      "question_id": "PA2_Q20",
+      "option_id": "C",
+      "theme_id": "PA2_THEME_6",
+      "selected_response": "Daily routine, sleep, study aur screen-time ko dekhkar ek practical family plan banayenge.",
+      "reflection_prompt": "Aapne ‘Daily routine, sleep, study aur screen-time ko dekhkar ek practical family plan banayenge.’ response chuna. Reflect on practical next steps and seeking additional support when concerns persist. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q20_D",
+      "question_id": "PA2_Q20",
+      "option_id": "D",
+      "theme_id": "PA2_THEME_6",
+      "selected_response": "Agar problem lagataar chal rahi ho, toh teacher, counsellor ya suitable professional se guidance lene par vichar karenge.",
+      "reflection_prompt": "Aapne ‘Agar problem lagataar chal rahi ho, toh teacher, counsellor ya suitable professional se guidance lene par vichar karenge.’ response chuna. Reflect on practical next steps and seeking additional support when concerns persist. Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA2_Q20_E",
+      "question_id": "PA2_Q20",
+      "option_id": "E",
+      "theme_id": "PA2_THEME_6",
+      "selected_response": "Apni parenting habits aur ghar ke digital environment ko bhi review karenge, phir bachche ke saath next steps tay karenge.",
+      "reflection_prompt": "Aapne ‘Apni parenting habits aur ghar ke digital environment ko bhi review karenge, phir bachche ke saath next steps tay karenge.’ response chuna. Reflect on practical next steps and seeking additional support when concerns persist. Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

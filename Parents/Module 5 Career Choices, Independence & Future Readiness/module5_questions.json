@@ -1,0 +1,625 @@
+{
+  "category": {
+    "category_id": "parents",
+    "name": "Parents — Parenting & Family Career Guidance",
+    "description": "Parent-focused reflection for family support and education/career conversations.",
+    "disclaimer": "Guidance and reflection only; not a clinically validated psychological test or diagnosis. Answers are not scored as good or bad parenting."
+  },
+  "module": {
+    "category_id": "parents",
+    "category_name": "Parents — Parenting & Family Career Guidance",
+    "module_id": "PA5",
+    "module_title": "Career Choices, Independence & Future Readiness",
+    "question_count": 20,
+    "option_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "response_instruction": "Har sawal ko apni family ki sthiti ke hisaab se padhein. A–E mein se woh response chunein jo aapke aam taur par ya sabse realistic approach ke sabse kareeb ho. Koi sahi/galat jawab nahi hai."
+  },
+  "questions": [
+    {
+      "question_id": "PA5_Q01",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha aisi stream ya career mein interest dikhata hai jo aapki pehli pasand se alag hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle usse poochhenge ki is option mein use kya pasand hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Interest ke saath eligibility, course aur career information verify karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Apne concerns share karke uske reasons samajhne ki koshish karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use chhota exploration step lene ka mauka denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Doosre options khule rakhenge aur baad mein milkar review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q02",
+      "module_id": "PA5",
+      "prompt": "Class 10 ya 12 ke baad aapka bachcha kehta hai ki use agla path abhi clear nahi hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kuch samay aur options explore karne denge."
+        },
+        {
+          "option_id": "B",
+          "text": "Interests, strengths aur constraints par baat karke 2–3 options shortlist karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "School counsellor ya trusted educator se information lene ka sujhav denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Admission deadlines ke hisaab se practical choices pehle identify karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne experience se options batakar uski rai bhi samjhenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q03",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha kehta hai ki woh sirf isliye wahi career choose karega kyunki aap usse chahte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apni pasand aur concerns khulkar batane ke liye invite karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Samjhayenge ki decision mein uski interest aur circumstances bhi zaroori hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Career ke study path aur daily work ko saath mein research karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Neutral teacher ya counsellor ke saath discussion ka option dekhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Decision final karne se pehle exploration ke liye review date rakhenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q04",
+      "module_id": "PA5",
+      "prompt": "Aap income stability ko lekar concerned hain, jabki bachcha career ke doosre factors ko zyada importance deta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Usse poochhenge ki uske liye kaunse factors maayne rakhte hain."
+        },
+        {
+          "option_id": "B",
+          "text": "Income, training cost, job conditions aur interest ko reliable sources se compare karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Apni financial concerns aur unki wajah clearly share karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Interest aur family constraints ko saath rakhne wale options explore karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Final decision se pehle zaroori information collect karne par agree karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q05",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha friends ke chosen stream ya course ko dekhkar wahi option chunna chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki woh option use khud kyun suit karta lagta hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Subjects, interests aur eligibility ko course se compare karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Friends ke decisions aur uske apne decision ko alag rakhne par baat karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Course ke student ya professional se daily experience jaanenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Doosre suitable options bhi explore karke choice review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q06",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha entrance exam ki preparation karna chahta hai, par format aur workload abhi achhi tarah nahi jaanta. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Official exam information aur preparation requirements check karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki is exam ko choose karne ki uski wajah kya hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Preparation time, fees aur backup options plan karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Teacher ya counsellor se realistic preparation advice lenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Short trial period ke baad workload aur interest review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q07",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha door ke college ya course mein jaana chahta hai, aur aap cost ya safety ko lekar soch rahe hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Uske reasons sunenge aur practical concerns share karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Fees, travel/hostel, safety aur course quality compare karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Budget aur family ki affordable range clear karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "College ke students ya official support team se details jaanenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Near aur far options dono ko clear criteria ke saath shortlist karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q08",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha degree ke saath vocational, skill-based ya apprenticeship route consider kar raha hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki is route mein uski dilchaspi kis baat se hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Recognition, eligibility, fees aur progression routes verify karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Degree aur skill-based pathways ke practical outcomes compare karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Trusted educator ya field professional se baat karne mein help karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Short course ya project se interest explore karne ka option dekhenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q09",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha kuch hafton baad apni career preference badal deta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki naye option ke baare mein usne kya seekha."
+        },
+        {
+          "option_id": "B",
+          "text": "Option badalne ki wajah aur ab tak ki research review karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Har option ko interest, eligibility, cost aur work par compare karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Shortlist update karne se pehle ek chhota exploration task karne denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Deadline kareeb ho toh practical aur reversible decisions identify karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q10",
+      "module_id": "PA5",
+      "prompt": "Family members bachche ke career par alag rai dete hain aur discussion tense ho jaata hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Har vyakti ko concern batane ka mauka denge, bina turant faisla kiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se poochhenge ki woh kis tarah ki family support chahta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Facts, deadlines aur decision criteria alag se likhenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Neutral teacher ya counsellor ko discussion mein shamil karne ka option dekhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Baat ko pause karke shaant samay par dobara discuss karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q11",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha online kisi career ke high-salary ya quick-success claims se prabhavit hua hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki claim kahan dekha aur kya evidence diya gaya tha."
+        },
+        {
+          "option_id": "B",
+          "text": "Official, current sources se eligibility, training aur job realities check karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Us career ke possible outcomes aur uncertainty par baat karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Field professional se day-to-day work ke baare mein jaanenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek claim par nirbhar na hokar credible sources compare karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q12",
+      "module_id": "PA5",
+      "prompt": "Aap career options samajhne ke liye marks ke saath bachche ke interests aur practical skills bhi dekhna chahte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki kaunse subjects aur activities use energy dete hain."
+        },
+        {
+          "option_id": "B",
+          "text": "Projects, hobbies aur responsibilities ke examples note karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Teacher ya mentor se specific strengths par feedback lenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Ek activity ya project try karne ke baad experience discuss karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Marks ko eligibility ke liye dekhenge, career fit ka eklauta measure nahi."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q13",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha career samajhne ke liye short course, project ya job-shadowing jaisa experience chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Learning goal aur time commitment par baat karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Age-appropriate, safe aur credible opportunity dhoondhenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Cost aur schedule dekhkar suitable option choose karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Experience ke baad kya seekha, is par reflection karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar yeh possible na ho toh low-cost alternative research karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q14",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha exam, application ya selection mein rejection ke baad field chhodne ki baat karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle uski disappointment sunenge, turant next plan nahi thopenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki woh break, feedback ya dobara try karne mein kya chahta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Eligibility aur feedback samajhkar next attempt ki requirements dekhenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Alternative routes aur related fields explore karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Kuch samay baad review conversation ka time tay karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q15",
+      "module_id": "PA5",
+      "prompt": "Course achha lagta hai, lekin fees ya family resources ek constraint hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche ke saath budget limit aur zarooratein clear karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Scholarship aur lower-cost routes ki official details verify karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Total cost mein fees, travel, materials aur time compare karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Same career tak pahunchne ke alternate pathways explore karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Financial facts ke bina commitment nahi karenge; pehle details collect karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q16",
+      "module_id": "PA5",
+      "prompt": "Course eligibility, admission date ya career prospects ke baare mein conflicting information milti hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Official institution ya exam authority ki latest information check karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Date aur source note karke doosre credible source se cross-check karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "School counsellor ya admission office se specific sawal poochhenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Information verify hone tak final claim nahi karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Deadline ho toh relevant authority se written confirmation maangenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q17",
+      "module_id": "PA5",
+      "prompt": "Aapka bachcha career decision mein madad chahta hai, lekin final choice khud karna chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki kis hissa mein support chahiye aur kya woh khud karega."
+        },
+        {
+          "option_id": "B",
+          "text": "Information aur options share karke decision uske saath discuss karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Eligibility, cost aur deadlines jaise practical checks mein help denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Ek review date rakhenge jahan woh research aur questions la sake."
+        },
+        {
+          "option_id": "E",
+          "text": "Safety ya financial concern ho toh reasons ke saath share karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q18",
+      "module_id": "PA5",
+      "prompt": "Admission ya course deadline kareeb hai, lekin bachcha apni preference ko lekar unsure hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Deadline aur required decision ko clearly identify karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Suitable options shortlist karke pros and cons compare karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Admission office ya teacher se alternate process ke baare mein poochhenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Poochhenge ki kaunsi information ke bina decision mushkil hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek practical next step aur decision review time agree karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q19",
+      "module_id": "PA5",
+      "prompt": "Career options par baat aksar advice ya disagreement mein badal jaati hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poochhenge ki bachche ko is conversation se kya chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Ek baar mein ek option aur ek sawal par baat karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Facts, family concerns aur bachche ki preferences alag note karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Bachche ko pehle apni research explain karne denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Baat heated ho toh break lekar dobara baat ka time tay karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA5_Q20",
+      "module_id": "PA5",
+      "prompt": "Aap agle mahine bachche ke career exploration mein ek chhota kadam lena chahte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche se poochhenge ki pehla kadam kya hona chahiye."
+        },
+        {
+          "option_id": "B",
+          "text": "Ek career ya course ki verified information collect karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Teacher, counsellor ya professional se focused conversation karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Low-cost activity ya project try karke experience review karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Action, zimmedar vyakti aur review date likhkar agree karenge."
+        }
+      ]
+    }
+  ]
+}

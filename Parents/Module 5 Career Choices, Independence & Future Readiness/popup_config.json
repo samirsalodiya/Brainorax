@@ -1,0 +1,17 @@
+{
+  "popup_id": "PA5_COMPLETION",
+  "title": "Module 5 complete · Career Choices, Independence & Future Readiness",
+  "message": "Aapne career choices aur future planning par reflect kiya. Bachche ki rai, verified information aur family situation ko saath rakhkar agla kadam chun sakte hain.",
+  "duration_ms": 8000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "View My Parenting Insights",
+    "action_id": "view_parenting_insights"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action_id": "review_answers"
+  },
+  "next_module_id": "PA6"
+}

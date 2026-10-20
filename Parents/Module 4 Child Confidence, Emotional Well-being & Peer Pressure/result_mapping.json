@@ -1,0 +1,64 @@
+{
+  "module_id": "PA4",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "confidence_self_image",
+      "title": "Confidence and self-image",
+      "question_ids": [
+        "PA4_Q01",
+        "PA4_Q02",
+        "PA4_Q03",
+        "PA4_Q04"
+      ],
+      "reflection_prompt": "How do you support your child when they doubt their abilities or compare themselves with others?"
+    },
+    {
+      "theme_id": "emotional_listening",
+      "title": "Emotional listening and communication",
+      "question_ids": [
+        "PA4_Q05",
+        "PA4_Q06",
+        "PA4_Q07",
+        "PA4_Q08"
+      ],
+      "reflection_prompt": "Which conversations may benefit from more listening before advice?"
+    },
+    {
+      "theme_id": "friendship_peer_pressure",
+      "title": "Friendship and peer pressure",
+      "question_ids": [
+        "PA4_Q09",
+        "PA4_Q10",
+        "PA4_Q11",
+        "PA4_Q12"
+      ],
+      "reflection_prompt": "How can you help your child think through friendship choices and boundaries?"
+    },
+    {
+      "theme_id": "independence_resilience",
+      "title": "Independence and resilience",
+      "question_ids": [
+        "PA4_Q13",
+        "PA4_Q14",
+        "PA4_Q15",
+        "PA4_Q16"
+      ],
+      "reflection_prompt": "Where can your child safely practise making age-appropriate decisions?"
+    },
+    {
+      "theme_id": "support_help_seeking",
+      "title": "Support and help-seeking",
+      "question_ids": [
+        "PA4_Q17",
+        "PA4_Q18",
+        "PA4_Q19",
+        "PA4_Q20"
+      ],
+      "reflection_prompt": "What trusted support options can your family make easier to access?"
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}

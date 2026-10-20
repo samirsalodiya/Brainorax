@@ -1,0 +1,625 @@
+{
+  "category": {
+    "category_id": "parents",
+    "name": "Parents — Parenting & Family Career Guidance",
+    "description": "Parent-focused reflection for family support and education/career conversations.",
+    "disclaimer": "Guidance and reflection only; not a clinically validated psychological test or diagnosis. Answers are not scored as good or bad parenting."
+  },
+  "module": {
+    "category_id": "parents",
+    "category_name": "Parents — Parenting & Family Career Guidance",
+    "module_id": "PA2",
+    "module_title": "Mobile, Social Media, Online Fame & Child Safety",
+    "question_count": 20,
+    "option_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "response_instruction": "Har sawal ko apni family ki sthiti ke hisaab se padhein. A–E mein se woh response chunein jo aapke aam taur par ya sabse realistic approach ke sabse kareeb ho. Koi sahi/galat jawab nahi hai."
+  },
+  "questions": [
+    {
+      "question_id": "PA2_Q01",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha baar-baar mobile maangta hai aur kehta hai ki uske sabhi friends ke paas apna phone hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche ko apna phone de denge, taaki woh friends se peeche na rahe."
+        },
+        {
+          "option_id": "B",
+          "text": "Phone dene se pehle uski zaroorat, umar aur zimmedari samajhne ki koshish karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Filhaal apna phone zaroorat ke hisaab se limited time ke liye use karne denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Phone ki demand ko kuch samay ke liye taal denge aur baad mein baat karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Bachche ke saath milkar phone use karne ke clear rules tay karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q02",
+      "module_id": "PA2",
+      "prompt": "Aapne bachche ko padhai ke liye mobile diya tha, lekin dheere-dheere uska zyada samay videos aur reels mein jaane laga hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mobile lena band kar denge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske screen-time aur daily routine ko samajhkar milkar changes karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Jab tak marks theek hain, use apne hisaab se mobile chalane denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Padhai aur entertainment ke liye alag-alag time decide karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle bachche se poochhenge ki mobile use karne mein uske liye sabse mushkil cheez kya hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q03",
+      "module_id": "PA2",
+      "prompt": "Ghar mein bachcha khana khate waqt, sone se pehle aur family ke saath baithne par bhi mobile use karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Har waqt mobile use karne par daantenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Family ke saath milkar phone-free time aur jagah decide karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche ko tab tak use karne denge jab tak uska kaam poora ho raha hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Sirf sone se pehle mobile band karne ka rule banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle dekhenge ki ghar ke bade khud mobile kitna use karte hain, phir sabke liye rules banayenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q04",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kehta hai ki woh padhai se zyada videos banana chahta hai, kyunki bada influencer bankar bahut paisa aur fame kama sakta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use mana kar denge, kyunki padhai hi sabse zaroori hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski interest ko samjhenge aur padhai ke saath limited, planned time mein content creation explore karne denge."
+        },
+        {
+          "option_id": "C",
+          "text": "Agar uske videos achhe chalne lagen, toh usse isi field mein aage badhne denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse content creation ki mehnat, uncertainty aur career ke doosre raaston par research karne ko kahenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle usse poochhenge ki use videos banana pasand hai ya online fame aur attention milna."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q05",
+      "module_id": "PA2",
+      "prompt": "Bachche ki video par bahut kam likes aaye aur woh udaas hokar kehne laga ki shayad usmein koi talent nahi hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki likes se talent decide nahi hota aur uski feelings sunenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Use aur achhi videos banane aur consistency rakhne ke liye kahenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Kuch samay ke liye posting se break lene ka suggestion denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Use kisi aur activity mein busy karne ki koshish karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki doosron ke response se uske apne baare mein sochne par kya asar pad raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q06",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kehta hai ki uska dost social media se paise kama raha hai, isliye woh bhi padhai ka time kam karke videos banana chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use bata denge ki online earning sabke liye possible nahi hoti aur padhai par focus karne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath earning ke claims, actual mehnat, risks aur long-term options samjhenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Use ek limited experiment karne denge, jisme padhai aur neend compromise na ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Uski age aur situation ke hisaab se filhaal content creation ko rok denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle samjhenge ki woh sach mein kis kaam mein interested hai aur kya woh sirf dost ko dekhkar decision le raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q07",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha apni har outing, achievement aur personal moment ko social media par share karna chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apni marzi se share karne denge, kyunki woh uski personal life hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath privacy, location sharing aur personal information ke risks discuss karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Public account par personal details share karne se mana karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Har post upload karne se pehle apni permission lene ka rule banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use samjhayenge ki har achha moment online share karna zaroori nahi hota."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q08",
+      "module_id": "PA2",
+      "prompt": "Aapko pata chalta hai ki aapka bachcha online kisi aise vyakti se baat kar raha hai jise woh personally nahi jaanta. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Turant uska account band karwa denge."
+        },
+        {
+          "option_id": "B",
+          "text": "Shaant rehkar baat karenge ki woh vyakti kaun hai aur bachcha us par kitna bharosa karta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Online strangers se baat karne par sakht pabandi laga denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Bachche ko personal information, private photos aur unsafe requests ke baare mein samjhayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Situation ke risk ko samajhkar safety steps tay karenge aur zaroorat par platform par report ya block karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q09",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kehta hai ki agar aap uska phone check karenge, toh iska matlab hai ki aapko us par bharosa nahi hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use bata denge ki parent hone ke naate phone check karna aapka haq hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Privacy aur safety ke beech balance par usse khulkar baat karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Uski privacy ka poora samman karte hue phone check karna band kar denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle se tay rules ke mutabik, specific safety concern hone par hi phone check karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Aisa mahaul banane ki koshish karenge jahan woh online problem hone par khud aapko bata sake."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q10",
+      "module_id": "PA2",
+      "prompt": "Aapko pata chalta hai ki bachche ne social media par apni school, location ya ghar se judi personal information share ki hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use sakhti se daantenge taaki dobara aisa na ho."
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle post ko secure ya remove karne mein madad karenge aur phir risk samjhayenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Use aage se kuch bhi post karne se mana kar denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Uske saath account ki privacy settings aur safe-sharing rules review karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Poochhenge ki usne yeh information kyun share ki aur use kya lagta tha ki iska kya asar ho sakta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q11",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha online bullying, embarrassing comments ya kisi embarrassing video ka saamna karta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use kahenge ki aisi baaton ko ignore kare aur aage badhe."
+        },
+        {
+          "option_id": "B",
+          "text": "Bina blame kiye uski baat sunenge aur zaroorat par evidence save, block aur report karne mein madad karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Uska social media account band karwa denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Situation serious ho toh school ya relevant trusted authority ki madad lenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle uski emotional state samajhne ki koshish karenge aur uske saath next steps decide karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q12",
+      "module_id": "PA2",
+      "prompt": "Aap notice karte hain ki bachcha doosre students ke expensive gadgets, fashionable lifestyle aur influencer wali life dekhkar apni zindagi se dissatisfied rehne laga hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use social media par aise accounts dekhna band karne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse discuss karenge ki online dikhne wali life poori reality nahi hoti."
+        },
+        {
+          "option_id": "C",
+          "text": "Uski feelings samajhkar real-life achievements aur interests par dhyan dene mein madad karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Uske screen-time aur follow kiye jaane wale accounts par milkar review karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use samajhne ka mauka denge ki woh apni life ko doosron ki online image se kyun compare kar raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q13",
+      "module_id": "PA2",
+      "prompt": "Exam nazdeek hain, lekin bachcha raat der tak videos dekhta hai aur subah thaka hua uthta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Phone raat ko apne paas rakh lenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Neend, padhai aur screen-time ko dhyan mein rakhkar milkar night routine banayenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Use apni responsibility samajhne denge; agar performance giregi toh woh khud seekhega."
+        },
+        {
+          "option_id": "D",
+          "text": "Exam tak entertainment screen-time temporarily kam karne ka rule banayenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle jaanenge ki woh raat ko videos kyun dekhta hai—habit, stress, boredom ya kuch aur."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q14",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kehta hai ki uske liye online friends aur followers, ghar ke logon se zyada use samajhte hain. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use online friends se door rehne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse poochhenge ki use ghar mein kis tarah ki understanding ya support ki zaroorat mehsoos hoti hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske online friendships ko samajhne ke saath family time ko meaningful banane ki koshish karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Online friendships ke risks aur healthy boundaries par baat karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Use apni baat share karne ke liye bina turant judgement ya lecture ke space denge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q15",
+      "module_id": "PA2",
+      "prompt": "Aap khud bhi free time mein kaafi der mobile use karte hain, lekin bachche ko screen-time limit karne ko kehte hain. Agar bachcha is difference ki taraf dhyan dilaye. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki adults aur children ki responsibilities alag hoti hain."
+        },
+        {
+          "option_id": "B",
+          "text": "Apni mobile habits bhi review karenge aur family ke liye common rules banayenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche ko uske screen-time rules follow karne par hi focus karwayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Ghar mein kuch phone-free activities shuru karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Bachche ki baat sunenge aur dekhenge ki apne example se kya seekh dena chahte hain."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q16",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kisi viral trend ko follow karne ke liye aisa video banana chahta hai jo embarrassing, dangerous ya uski dignity ke khilaaf ho sakta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Aise video ki permission nahi denge aur wajah samjhayenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Usse poochhenge ki trend follow karna uske liye kyun important hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Risky content ke badle safe aur creative alternatives explore karne mein madad karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Uski age aur samajh ke hisaab se online decisions ki responsibility discuss karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar immediate safety ya dignity ka serious risk ho, toh clear boundary set karenge aur uski safety ko priority denge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q17",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha apni video ya photo viral karne ke liye kisi unknown person ko paise dene ya personal details share karne ke liye ready hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Transaction rok denge aur bachche ko aise offers se door rehne ko kahenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath offer ki authenticity aur scam ke warning signs check karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Use samjhayenge ki viral hone ki guarantee koi nahi de sakta."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar personal information ya financial details share ho chuki hain, toh damage control ke steps lenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki online popularity paane ke liye woh kitna risk lene ko taiyar ho raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q18",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha apne social media followers badhane ke liye apne friends ya classmates ki photos/videos bina poochhe upload karna chahta hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use mana karenge aur doosron ki consent ka importance samjhayenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Use batayenge ki kisi ki photo share karne se pehle permission lena zaroori hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Uske saath aise content ideas sochenge jinmein kisi ki privacy compromise na ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar photo already upload ho chuki hai, toh zaroorat ke mutabik remove karne aur affected person se baat karne mein madad karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Usse poochhenge ki agar koi uski permission ke bina uski photo share kare, toh use kaisa lagega."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q19",
+      "module_id": "PA2",
+      "prompt": "Aapka bachcha kehta hai ki online career mein jaldi success mil sakti hai, isliye use backup plan ya doosri skills seekhne ki zaroorat nahi. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use samjhayenge ki education aur skills ke options khule rakhna samajhdari hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Uske saath alag-alag career paths aur online work ki uncertainty explore karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Use apne chosen interest par kaam karne denge aur experience se seekhne ka mauka denge."
+        },
+        {
+          "option_id": "D",
+          "text": "Content creation ke saath ek practical learning goal bhi tay karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle samjhenge ki uske liye success ka matlab kya hai aur woh kis future ki kalpana kar raha hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA2_Q20",
+      "module_id": "PA2",
+      "prompt": "Agar aaj aapko mehsoos ho ki mobile, reels aur online fame ke chakkar mein aapke bachche ki neend, padhai, self-confidence ya family connection par asar pad raha hai. Aisi sthiti mein aapka aam taur par ya sabse realistic response kya hota hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "self_reflection",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mobile use par turant strict restrictions laga denge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se shaant tareeke se baat karke uski side samjhenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Daily routine, sleep, study aur screen-time ko dekhkar ek practical family plan banayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Agar problem lagataar chal rahi ho, toh teacher, counsellor ya suitable professional se guidance lene par vichar karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Apni parenting habits aur ghar ke digital environment ko bhi review karenge, phir bachche ke saath next steps tay karenge."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,625 @@
+{
+  "category": {
+    "category_id": "parents",
+    "name": "Parents — Parenting & Family Career Guidance",
+    "description": "Parent-focused reflection for family support and education/career conversations.",
+    "disclaimer": "Guidance and reflection only; not a clinically validated psychological test or diagnosis. Answers are not scored as good or bad parenting."
+  },
+  "module": {
+    "category_id": "parents",
+    "category_name": "Parents — Parenting & Family Career Guidance",
+    "module_id": "PA6",
+    "module_title": "Family Career Planning & Follow-Through",
+    "question_count": 20,
+    "option_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "response_instruction": "Har sawal ko apni family ki sthiti ke hisaab se padhein. A–E mein se woh response chunein jo aapke aam taur par ya sabse realistic approach ke sabse kareeb ho. Koi sahi/galat jawab nahi hai."
+  },
+  "questions": [
+    {
+      "question_id": "PA6_Q01",
+      "module_id": "PA6",
+      "prompt": "Aap aur bachcha future planning ke liye kai goals soch rahe hain, par ek saath sab par kaam karna mushkil hai. Aisi sthiti mein aapka sabse realistic agla kadam kya hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche se poochhenge ki abhi uske liye sabse important goal kya hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Deadlines aur zaroori requirements ke hisaab se pehli priority chunenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Family ke time aur budget ko dekhkar ek manageable goal set karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Har goal ka expected effort likhkar bachche ke saath compare karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek goal ko trial ke roop mein chunenge aur review date rakhenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q02",
+      "module_id": "PA6",
+      "prompt": "Family ne career-planning goal choose kiya hai, lekin usse poora karne ke steps abhi clear nahi hain. Aisi sthiti mein aapka sabse realistic agla kadam kya hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Goal ko chhote tasks mein todkar pehla task likhenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se poochhenge ki use kaunsa step khud lena hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Zaroori information ya documents ki checklist banayenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Ek teacher ya counsellor se specific guidance lene ka task rakhenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle ek low-effort step try karke uske baad plan refine karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q03",
+      "module_id": "PA6",
+      "prompt": "Plan ke kuch tasks bachche aur parent dono ke beech unclear hain, isliye kaam ruk raha hai. Aisi sthiti mein aapka sabse realistic agla kadam kya hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Har task ke liye ek zimmedar vyakti aur due date decide karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se poochhenge ki woh kaunsa hissa own kar sakta hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Tasks ko family ke available time ke hisaab se redistribute karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Unclear tasks ke liye pehle required information collect karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Plan ko simplify karke sirf agreed tasks rakhenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q04",
+      "module_id": "PA6",
+      "prompt": "Career ya education par baat karne ka routine decide hua, lekin busy schedule mein follow nahi ho pa raha. Aisi sthiti mein aapka sabse realistic agla kadam kya hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Dono ke schedule se ek realistic short time slot choose karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Calendar reminder aur next discussion ka topic pehle se set karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Weekly meeting ke bajaye workable review frequency agree karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Missed discussion ke baad blame ke bina naya time fix karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Bachche se poochhenge ki use conversation ke liye kaunsa format aasaan lagta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q05",
+      "module_id": "PA6",
+      "prompt": "Ek mahine baad family dekhna chahti hai ki planning ke steps useful rahe ya nahi. Aisi sthiti mein aapka sabse realistic agla kadam kya hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Completed tasks aur pending tasks ko checklist se review karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se poochhenge ki kaunsa step helpful ya difficult raha."
+        },
+        {
+          "option_id": "C",
+          "text": "Plan ka time aur cost family ki capacity se compare karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Naye information ke hisaab se goal ya steps revise karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agla action, zimmedar vyakti aur review date likhkar agree karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q06",
+      "module_id": "PA6",
+      "prompt": "Aap aur aapka bachcha decide karte hain ki career ya education par har hafte ek baar calmly baat karenge, lekin busy routine mein yeh plan follow nahi ho pata. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Calendar mein fixed time schedule karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Chhoti aur manageable conversation se shuru karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche se poochhenge ki uske liye kaunsa time comfortable hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Har conversation ke liye ek simple topic ya question decide karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Kuch hafton baad review karenge ki routine useful hai ya usmein changes chahiye."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q07",
+      "module_id": "PA6",
+      "prompt": "Aap bachche ko support karna chahte hain, lekin kabhi-kabhi samajh nahi aata ki pehle kis problem par dhyan dena chahiye. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Jo problem sabse urgent lagti hai, us par pehle action lenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche se poochhenge ki uske liye is waqt sabse important concern kya hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Education, emotional support aur future planning ko alag-alag discuss karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Ek priority choose karke uske liye practical next steps tay karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Zaroorat ke mutabik teacher, counsellor ya relevant expert se guidance lene par vichar karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q08",
+      "module_id": "PA6",
+      "prompt": "Aapka bachcha ek baar guidance lene ke baad bhi confused rehta hai aur baar-baar apne options par doubt karta hai. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Use apne pehle decision par bharosa rakhne ke liye encourage karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Poochhenge ki abhi kaunsa sawaal ya uncertainty use sabse zyada pareshan kar rahi hai."
+        },
+        {
+          "option_id": "C",
+          "text": "Available information aur unanswered questions ko saath mein review karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Decision ko chhote steps mein divide karke ek-ek uncertainty clear karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar decision complex ho, toh relevant qualified adviser se additional guidance lene ka option explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q09",
+      "module_id": "PA6",
+      "prompt": "Aap bachche ko achhi advice dena chahte hain, lekin aapko pata chalta hai ki kuch career information jo aap pehle se jaante the, ab outdated ho sakti hai. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne experience ko primary guidance ke roop mein use karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Official aur current sources se information verify karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche ke saath milkar updated options research karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Apni knowledge ki limitations openly accept karke relevant expert ki advice lene par vichar karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Future decisions ke liye information verify karne ka common family process banayenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q10",
+      "module_id": "PA6",
+      "prompt": "Aapko lagta hai ki bachche ke future ke liye aapko bahut saari cheezein ek saath karni hain, lekin samay aur resources limited hain. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Sabse urgent task ko priority dekar baaki baad mein karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche ke saath milkar important needs aur available resources ki list banayenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Ek manageable weekly goal choose karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Free ya affordable resources aur suitable support options explore karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek practical 30-day plan banayenge, jisme responsibilities aur review date bhi ho."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q11",
+      "module_id": "PA6",
+      "prompt": "Aap aur aapka bachcha kisi important decision par baat karte hain, lekin conversation ke baad koi clear next step decide nahi hota. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Agli conversation mein dobara topic uthayenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Conversation ke end par ek chhota action point decide karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche se poochhenge ki uske hisaab se next step kya hona chahiye."
+        },
+        {
+          "option_id": "D",
+          "text": "Action, responsibility aur timeline ko milkar clearly define karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek review date set karenge taaki dekha ja sake ki action helpful raha ya nahi."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q12",
+      "module_id": "PA6",
+      "prompt": "Aapko lagta hai ki bachche ke career options ko samajhne ke liye sirf online information kaafi nahi ho sakti. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Official course aur career information ko carefully verify karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Relevant professionals, teachers ya career counsellors se baat karne ka option explore karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Bachche ke liye practical projects, workshops ya exposure opportunities identify karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Information ko bachche ke interests, eligibility aur family circumstances ke saath compare karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek final choice par jaldi pahunchne ke bajaye evidence aur experience ke basis par options narrow karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q13",
+      "module_id": "PA6",
+      "prompt": "Aapko apne bachche ki strengths samajhni hain, lekin aapko lagta hai ki sirf marks dekhkar uski poori ability samajhna possible nahi. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Uske favourite subjects aur school performance review karenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Uski hobbies, projects aur daily activities ke examples par baat karenge."
+        },
+        {
+          "option_id": "C",
+          "text": "Poochhenge ki kaunse tasks use interesting aur meaningful lagte hain."
+        },
+        {
+          "option_id": "D",
+          "text": "Usse alag activities explore karne ke opportunities denge."
+        },
+        {
+          "option_id": "E",
+          "text": "Uski self-reflection ko ek starting point maanenge aur final conclusions ke bajaye observations ko time ke saath review karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q14",
+      "module_id": "PA6",
+      "prompt": "Aap aur aapka bachcha career ya education par baat karna chahte hain, lekin har discussion aksar arguments mein badal jaata hai. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Topic ko tabhi discuss karenge jab dono calm hon."
+        },
+        {
+          "option_id": "B",
+          "text": "Conversation ke liye kuch basic rules tay karenge, jaise beech mein baat na kaatna."
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle ek topic choose karenge aur ek hi conversation mein sab kuch solve karne ki koshish nahi karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Dono apni concerns aur expectations likhkar share karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Agar disagreement solve karna mushkil rahe, toh suitable neutral guidance lene ka option explore karenge."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q15",
+      "module_id": "PA6",
+      "prompt": "Aap agle mahine apni parenting aur bachche ke future support mein ek meaningful improvement dekhna chahte hain. Aap kya karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche ke saath regular conversations badhayenge."
+        },
+        {
+          "option_id": "B",
+          "text": "Ek specific area choose karenge, jaise listening, career research ya study support."
+        },
+        {
+          "option_id": "C",
+          "text": "Ek measurable aur realistic goal tay karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Action plan ke saath review date aur responsibilities decide karenge."
+        },
+        {
+          "option_id": "E",
+          "text": "Bachche se feedback lekar dekhenge ki kaunsa change uske liye genuinely useful raha."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q16",
+      "module_id": "PA6",
+      "prompt": "Jab aapko apne bachche ke career ya education ko lekar confusion hota hai, toh aapko sabse zyada kis tarah ki help useful lagegi?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Bachche se sahi sawaal poochhne aur uski baat samajhne ke prompts."
+        },
+        {
+          "option_id": "B",
+          "text": "Course, stream aur career options compare karne ki checklist."
+        },
+        {
+          "option_id": "C",
+          "text": "Family disagreements ko calmly handle karne ke example dialogues."
+        },
+        {
+          "option_id": "D",
+          "text": "Clear next steps, responsibilities aur review date wala action plan."
+        },
+        {
+          "option_id": "E",
+          "text": "In sabhi resources ka ek organised guide, jise zaroorat ke waqt dobara use kiya ja sake."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q17",
+      "module_id": "PA6",
+      "prompt": "Aapko lagta hai ki bachche ke career par discussion karna zaroori hai, lekin aapko samajh nahi aata ki conversation shuru kahan se karein. Aap kya prefer karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kuch simple open-ended questions, jo bachche ki interests aur priorities explore karne mein help karein."
+        },
+        {
+          "option_id": "B",
+          "text": "Parent–student conversation workbook, jisme discussion ke steps diye hon."
+        },
+        {
+          "option_id": "C",
+          "text": "Career options explore karne ke liye practical activities aur reflection exercises."
+        },
+        {
+          "option_id": "D",
+          "text": "Example dialogues, jinse difficult topics par baat karne ka tareeka samajh aaye."
+        },
+        {
+          "option_id": "E",
+          "text": "Aisa structured resource jisme questions, activities aur follow-up planning ek saath ho."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q18",
+      "module_id": "PA6",
+      "prompt": "Aapka bachcha ek career chahta hai aur aap kisi doosre option ko zyada suitable samajhte hain. Aise mein aapko kis resource se sabse zyada madad mil sakti hai?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Dono options ko compare karne ki evidence-based checklist."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche ki interests aur strengths par baat karne wali activities."
+        },
+        {
+          "option_id": "C",
+          "text": "Disagreement ko respectfully handle karne ke example conversations."
+        },
+        {
+          "option_id": "D",
+          "text": "Course eligibility, fees, training aur official information verify karne ki checklist."
+        },
+        {
+          "option_id": "E",
+          "text": "Ek guidebook jo discussion, research aur family action plan ko step-by-step organise kare."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q19",
+      "module_id": "PA6",
+      "prompt": "Agar aapko bachche ke saath agle 30 din mein career planning par kaam karna ho, toh kis tarah ka resource aapke liye sabse useful hoga?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Weekly conversation prompts aur reflection questions."
+        },
+        {
+          "option_id": "B",
+          "text": "Stream aur career options explore karne ki checklist."
+        },
+        {
+          "option_id": "C",
+          "text": "Strengths aur interests samajhne ki practical activities."
+        },
+        {
+          "option_id": "D",
+          "text": "Tasks, responsibilities aur review dates wala family action plan."
+        },
+        {
+          "option_id": "E",
+          "text": "Workbook, checklists, activities aur action plan ko ek saath rakhne wala structured guide."
+        }
+      ]
+    },
+    {
+      "question_id": "PA6_Q20",
+      "module_id": "PA6",
+      "prompt": "Agar aapke paas ek guidebook ho jisme parent–student career conversations, strengths aur interests ki activities, course information verify karne ki checklists, disagreement handle karne ke dialogues aur 30-day action plan ho, toh aap usse kis tarah use karna pasand karenge?",
+      "response_type": "single_select_reflection",
+      "purpose": "family_action_planning",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Sirf us waqt jab koi specific career-related problem aaye."
+        },
+        {
+          "option_id": "B",
+          "text": "Bachche ke saath regular discussions ke liye step-by-step workbook ki tarah."
+        },
+        {
+          "option_id": "C",
+          "text": "Course aur career options research karte waqt reference guide ki tarah."
+        },
+        {
+          "option_id": "D",
+          "text": "Family ke saath monthly progress review aur next steps plan karne ke liye."
+        },
+        {
+          "option_id": "E",
+          "text": "In sabhi tareekon se, apni family ki current needs ke hisaab se."
+        }
+      ]
+    }
+  ]
+}

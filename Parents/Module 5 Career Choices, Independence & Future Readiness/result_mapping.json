@@ -1,0 +1,64 @@
+{
+  "module_id": "PA5",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "PA5_T01",
+      "title": "Child interests and family expectations",
+      "question_ids": [
+        "PA5_Q01",
+        "PA5_Q02",
+        "PA5_Q03",
+        "PA5_Q04"
+      ],
+      "reflection_prompt": "Bachche ki pasand aur family concerns ko bina jaldi decision liye kaise saath rakh sakte hain?"
+    },
+    {
+      "theme_id": "PA5_T02",
+      "title": "Career and education exploration",
+      "question_ids": [
+        "PA5_Q05",
+        "PA5_Q06",
+        "PA5_Q07",
+        "PA5_Q08"
+      ],
+      "reflection_prompt": "Kaunsi reliable information ya chhota experience option ko samajhne mein madad karega?"
+    },
+    {
+      "theme_id": "PA5_T03",
+      "title": "Changing preferences and family conversations",
+      "question_ids": [
+        "PA5_Q09",
+        "PA5_Q10",
+        "PA5_Q11",
+        "PA5_Q12"
+      ],
+      "reflection_prompt": "Options badalne ya alag rai hone par discussion ko evidence-based aur low-pressure kaise rakhein?"
+    },
+    {
+      "theme_id": "PA5_T04",
+      "title": "Practical constraints and support",
+      "question_ids": [
+        "PA5_Q13",
+        "PA5_Q14",
+        "PA5_Q15",
+        "PA5_Q16"
+      ],
+      "reflection_prompt": "Exploration ko family ke time, cost aur support limits ke andar kaise possible banayenge?"
+    },
+    {
+      "theme_id": "PA5_T05",
+      "title": "Student agency and next steps",
+      "question_ids": [
+        "PA5_Q17",
+        "PA5_Q18",
+        "PA5_Q19",
+        "PA5_Q20"
+      ],
+      "reflection_prompt": "Bachche ko ownership dete hue agla manageable step aur review point kya ho sakta hai?"
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}

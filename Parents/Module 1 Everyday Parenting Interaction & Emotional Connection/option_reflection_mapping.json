@@ -1,0 +1,812 @@
+{
+  "module_id": "PA1",
+  "mapping_type": "selected_option_reflection_no_scoring",
+  "option_count": 100,
+  "mappings": [
+    {
+      "mapping_id": "PA1_Q01_A",
+      "question_id": "PA1_Q01",
+      "option_id": "A",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main pehle uski poori baat sunta/sunti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle uski poori baat sunta/sunti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q01_B",
+      "question_id": "PA1_Q01",
+      "option_id": "B",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main turant solution suggest karne ki koshish karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main turant solution suggest karne ki koshish karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q01_C",
+      "question_id": "PA1_Q01",
+      "option_id": "C",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main usse questions poochhkar problem samajhta/samajhti hoon.",
+      "reflection_prompt": "Aapne ‘Main usse questions poochhkar problem samajhta/samajhti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q01_D",
+      "question_id": "PA1_Q01",
+      "option_id": "D",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main use khud solution dhoondhne ka mauka deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main use khud solution dhoondhne ka mauka deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q01_E",
+      "question_id": "PA1_Q01",
+      "option_id": "E",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main problem ki seriousness aur bachche ki age ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main problem ki seriousness aur bachche ki age ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q02_A",
+      "question_id": "PA1_Q02",
+      "option_id": "A",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main usse samajhne ki koshish karta/karti hoon ki use usmein kya pasand hai.",
+      "reflection_prompt": "Aapne ‘Main usse samajhne ki koshish karta/karti hoon ki use usmein kya pasand hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q02_B",
+      "question_id": "PA1_Q02",
+      "option_id": "B",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main check karta/karti hoon ki us interest ka uski daily responsibilities par kya impact hai.",
+      "reflection_prompt": "Aapne ‘Main check karta/karti hoon ki us interest ka uski daily responsibilities par kya impact hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q02_C",
+      "question_id": "PA1_Q02",
+      "option_id": "C",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main chahta/chahti hoon ki woh apne interests ke saath doosri responsibilities bhi manage kare.",
+      "reflection_prompt": "Aapne ‘Main chahta/chahti hoon ki woh apne interests ke saath doosri responsibilities bhi manage kare.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q02_D",
+      "question_id": "PA1_Q02",
+      "option_id": "D",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main pehle apni concern express karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle apni concern express karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q02_E",
+      "question_id": "PA1_Q02",
+      "option_id": "E",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main bachche ki age, interest aur circumstances ke hisaab se approach choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main bachche ki age, interest aur circumstances ke hisaab se approach choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q03_A",
+      "question_id": "PA1_Q03",
+      "option_id": "A",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main uska perspective samajhne ke liye uski baat sunta/sunti hoon.",
+      "reflection_prompt": "Aapne ‘Main uska perspective samajhne ke liye uski baat sunta/sunti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q03_B",
+      "question_id": "PA1_Q03",
+      "option_id": "B",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main apna point of view explain karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main apna point of view explain karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q03_C",
+      "question_id": "PA1_Q03",
+      "option_id": "C",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main dono perspectives discuss karke common ground dhoondhta/dhoondhti hoon.",
+      "reflection_prompt": "Aapne ‘Main dono perspectives discuss karke common ground dhoondhta/dhoondhti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q03_D",
+      "question_id": "PA1_Q03",
+      "option_id": "D",
+      "theme_id": "family_trust_support",
+      "selected_response": "Agar disagreement heated ho jaaye, toh main conversation ko baad ke liye rok sakta/sakti hoon.",
+      "reflection_prompt": "Aapne ‘Agar disagreement heated ho jaaye, toh main conversation ko baad ke liye rok sakta/sakti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q03_E",
+      "question_id": "PA1_Q03",
+      "option_id": "E",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main topic aur situation ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main topic aur situation ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q04_A",
+      "question_id": "PA1_Q04",
+      "option_id": "A",
+      "theme_id": "parent_child_listening",
+      "selected_response": "‘Kya hua? Tum mujhe bata sakte ho.’",
+      "reflection_prompt": "Aapne ‘‘Kya hua? Tum mujhe bata sakte ho.’’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q04_B",
+      "question_id": "PA1_Q04",
+      "option_id": "B",
+      "theme_id": "parent_child_listening",
+      "selected_response": "‘Chalo, dekhte hain ab ise kaise improve kar sakte hain.’",
+      "reflection_prompt": "Aapne ‘‘Chalo, dekhte hain ab ise kaise improve kar sakte hain.’’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q04_C",
+      "question_id": "PA1_Q04",
+      "option_id": "C",
+      "theme_id": "parent_child_listening",
+      "selected_response": "‘Kya tum abhi baat karna chahte ho ya thoda time chahiye?’",
+      "reflection_prompt": "Aapne ‘‘Kya tum abhi baat karna chahte ho ya thoda time chahiye?’’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q04_D",
+      "question_id": "PA1_Q04",
+      "option_id": "D",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main pehle use relax karne ka waqt deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle use relax karne ka waqt deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q04_E",
+      "question_id": "PA1_Q04",
+      "option_id": "E",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main uski body language aur response dekhkar approach choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski body language aur response dekhkar approach choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q05_A",
+      "question_id": "PA1_Q05",
+      "option_id": "A",
+      "theme_id": "individuality_interests",
+      "selected_response": "Agar result theek ho, toh main uska tareeka accept kar sakta/sakti hoon.",
+      "reflection_prompt": "Aapne ‘Agar result theek ho, toh main uska tareeka accept kar sakta/sakti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q05_B",
+      "question_id": "PA1_Q05",
+      "option_id": "B",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main use apna preferred method samjhata/samjhati hoon.",
+      "reflection_prompt": "Aapne ‘Main use apna preferred method samjhata/samjhati hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q05_C",
+      "question_id": "PA1_Q05",
+      "option_id": "C",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main pehle samajhta/samajhti hoon ki usne alag tareeka kyun choose kiya.",
+      "reflection_prompt": "Aapne ‘Main pehle samajhta/samajhti hoon ki usne alag tareeka kyun choose kiya.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q05_D",
+      "question_id": "PA1_Q05",
+      "option_id": "D",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main safety ya important rules ke matter mein zyada involved hota/hoti hoon.",
+      "reflection_prompt": "Aapne ‘Main safety ya important rules ke matter mein zyada involved hota/hoti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q05_E",
+      "question_id": "PA1_Q05",
+      "option_id": "E",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main kaam ki nature aur bachche ki maturity ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main kaam ki nature aur bachche ki maturity ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q06_A",
+      "question_id": "PA1_Q06",
+      "option_id": "A",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Kya woh decision ke consequences samajhta hai?",
+      "reflection_prompt": "Aapne ‘Kya woh decision ke consequences samajhta hai?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q06_B",
+      "question_id": "PA1_Q06",
+      "option_id": "B",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Kya use apni choice explore karne ka mauka milna chahiye?",
+      "reflection_prompt": "Aapne ‘Kya use apni choice explore karne ka mauka milna chahiye?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q06_C",
+      "question_id": "PA1_Q06",
+      "option_id": "C",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Kya main use enough information aur guidance de raha/rahi hoon?",
+      "reflection_prompt": "Aapne ‘Kya main use enough information aur guidance de raha/rahi hoon?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q06_D",
+      "question_id": "PA1_Q06",
+      "option_id": "D",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Kya woh aisa decision le sakta hai jise baad mein change karna mushkil ho?",
+      "reflection_prompt": "Aapne ‘Kya woh aisa decision le sakta hai jise baad mein change karna mushkil ho?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q06_E",
+      "question_id": "PA1_Q06",
+      "option_id": "E",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main decision ki importance aur uski readiness ke hisaab se sochta/sochti hoon.",
+      "reflection_prompt": "Aapne ‘Main decision ki importance aur uski readiness ke hisaab se sochta/sochti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q07_A",
+      "question_id": "PA1_Q07",
+      "option_id": "A",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main samajhne ki koshish karta/karti hoon ki use kis part mein difficulty aa rahi hai.",
+      "reflection_prompt": "Aapne ‘Main samajhne ki koshish karta/karti hoon ki use kis part mein difficulty aa rahi hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q07_B",
+      "question_id": "PA1_Q07",
+      "option_id": "B",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main uske saath task ko chhote steps mein divide karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uske saath task ko chhote steps mein divide karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q07_C",
+      "question_id": "PA1_Q07",
+      "option_id": "C",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main use apni pace par kaam karne ka time deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main use apni pace par kaam karne ka time deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q07_D",
+      "question_id": "PA1_Q07",
+      "option_id": "D",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main deadlines aur responsibilities ki importance explain karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main deadlines aur responsibilities ki importance explain karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q07_E",
+      "question_id": "PA1_Q07",
+      "option_id": "E",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main task aur bachche ki individual needs ke hisaab se support deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main task aur bachche ki individual needs ke hisaab se support deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q08_A",
+      "question_id": "PA1_Q08",
+      "option_id": "A",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main use khud try karne ke liye encourage karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main use khud try karne ke liye encourage karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q08_B",
+      "question_id": "PA1_Q08",
+      "option_id": "B",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main pehla step saath mein karta/karti hoon, phir use continue karne deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehla step saath mein karta/karti hoon, phir use continue karne deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q08_C",
+      "question_id": "PA1_Q08",
+      "option_id": "C",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main uski difficulty samajhne ke baad help decide karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski difficulty samajhne ke baad help decide karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q08_D",
+      "question_id": "PA1_Q08",
+      "option_id": "D",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main kabhi-kabhi kaam jaldi ho, isliye khud complete kar deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main kabhi-kabhi kaam jaldi ho, isliye khud complete kar deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q08_E",
+      "question_id": "PA1_Q08",
+      "option_id": "E",
+      "theme_id": "autonomy_guidance",
+      "selected_response": "Main uski age, confidence aur task ki difficulty ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski age, confidence aur task ki difficulty ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q09_A",
+      "question_id": "PA1_Q09",
+      "option_id": "A",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main pehle apne tone ko calm rakhne ki koshish karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle apne tone ko calm rakhne ki koshish karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q09_B",
+      "question_id": "PA1_Q09",
+      "option_id": "B",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main usse batata/batati hoon ki respectful communication important hai.",
+      "reflection_prompt": "Aapne ‘Main usse batata/batati hoon ki respectful communication important hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q09_C",
+      "question_id": "PA1_Q09",
+      "option_id": "C",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main samajhne ki koshish karta/karti hoon ki uske gusse ke peeche kya hai.",
+      "reflection_prompt": "Aapne ‘Main samajhne ki koshish karta/karti hoon ki uske gusse ke peeche kya hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q09_D",
+      "question_id": "PA1_Q09",
+      "option_id": "D",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main conversation ko thoda pause karke baad mein continue karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main conversation ko thoda pause karke baad mein continue karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q09_E",
+      "question_id": "PA1_Q09",
+      "option_id": "E",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main situation aur behaviour ki seriousness ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main situation aur behaviour ki seriousness ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q10_A",
+      "question_id": "PA1_Q10",
+      "option_id": "A",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main use batata/batati hoon ki jab woh ready ho, main sunne ke liye available hoon.",
+      "reflection_prompt": "Aapne ‘Main use batata/batati hoon ki jab woh ready ho, main sunne ke liye available hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q10_B",
+      "question_id": "PA1_Q10",
+      "option_id": "B",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main gently poochhta/poochhti hoon ki kya kuch pareshan kar raha hai.",
+      "reflection_prompt": "Aapne ‘Main gently poochhta/poochhti hoon ki kya kuch pareshan kar raha hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q10_C",
+      "question_id": "PA1_Q10",
+      "option_id": "C",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main use thoda personal space deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main use thoda personal space deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q10_D",
+      "question_id": "PA1_Q10",
+      "option_id": "D",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main uske behaviour mein changes observe karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uske behaviour mein changes observe karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q10_E",
+      "question_id": "PA1_Q10",
+      "option_id": "E",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main uski usual communication style aur situation ke hisaab se approach choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski usual communication style aur situation ke hisaab se approach choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q11_A",
+      "question_id": "PA1_Q11",
+      "option_id": "A",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main pehle uski baat poori sunta/sunti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle uski baat poori sunta/sunti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q11_B",
+      "question_id": "PA1_Q11",
+      "option_id": "B",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main apni disagreement ka reason explain karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main apni disagreement ka reason explain karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q11_C",
+      "question_id": "PA1_Q11",
+      "option_id": "C",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main questions poochhkar uski thinking samajhne ki koshish karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main questions poochhkar uski thinking samajhne ki koshish karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q11_D",
+      "question_id": "PA1_Q11",
+      "option_id": "D",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main apna response dene se pehle sochne ke liye waqt leta/leti hoon.",
+      "reflection_prompt": "Aapne ‘Main apna response dene se pehle sochne ke liye waqt leta/leti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q11_E",
+      "question_id": "PA1_Q11",
+      "option_id": "E",
+      "theme_id": "parent_child_listening",
+      "selected_response": "Main topic aur uske possible impact ke hisaab se respond karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main topic aur uske possible impact ke hisaab se respond karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q12_A",
+      "question_id": "PA1_Q12",
+      "option_id": "A",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main usse baat karke apni baat aur reaction clarify karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main usse baat karke apni baat aur reaction clarify karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q12_B",
+      "question_id": "PA1_Q12",
+      "option_id": "B",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main apne words ke impact ko acknowledge karke apology de sakta/sakti hoon.",
+      "reflection_prompt": "Aapne ‘Main apne words ke impact ko acknowledge karke apology de sakta/sakti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q12_C",
+      "question_id": "PA1_Q12",
+      "option_id": "C",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main samajhne ki koshish karta/karti hoon ki mujhe trigger kis cheez ne kiya.",
+      "reflection_prompt": "Aapne ‘Main samajhne ki koshish karta/karti hoon ki mujhe trigger kis cheez ne kiya.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q12_D",
+      "question_id": "PA1_Q12",
+      "option_id": "D",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main pehle calm hota/hoti hoon aur phir conversation continue karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle calm hota/hoti hoon aur phir conversation continue karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q12_E",
+      "question_id": "PA1_Q12",
+      "option_id": "E",
+      "theme_id": "emotional_responses",
+      "selected_response": "Main situation ke hisaab se relationship repair karne ka tareeka choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main situation ke hisaab se relationship repair karne ka tareeka choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q13_A",
+      "question_id": "PA1_Q13",
+      "option_id": "A",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Main uski individual progress aur effort par focus karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski individual progress aur effort par focus karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q13_B",
+      "question_id": "PA1_Q13",
+      "option_id": "B",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Main samajhne ki koshish karta/karti hoon ki use kis support ki zaroorat hai.",
+      "reflection_prompt": "Aapne ‘Main samajhne ki koshish karta/karti hoon ki use kis support ki zaroorat hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q13_C",
+      "question_id": "PA1_Q13",
+      "option_id": "C",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Main comparison ko motivation ke roop mein use karne ki koshish kar sakta/sakti hoon.",
+      "reflection_prompt": "Aapne ‘Main comparison ko motivation ke roop mein use karne ki koshish kar sakta/sakti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q13_D",
+      "question_id": "PA1_Q13",
+      "option_id": "D",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Mujhe concern hota hai ki future mein use difficulty na ho.",
+      "reflection_prompt": "Aapne ‘Mujhe concern hota hai ki future mein use difficulty na ho.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q13_E",
+      "question_id": "PA1_Q13",
+      "option_id": "E",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Main situation aur bachche ke response ke hisaab se apna approach choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main situation aur bachche ke response ke hisaab se apna approach choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q14_A",
+      "question_id": "PA1_Q14",
+      "option_id": "A",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main uske reasons aur interests ko samajhne ki koshish karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uske reasons aur interests ko samajhne ki koshish karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q14_B",
+      "question_id": "PA1_Q14",
+      "option_id": "B",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main available options aur unke practical aspects discuss karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main available options aur unke practical aspects discuss karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q14_C",
+      "question_id": "PA1_Q14",
+      "option_id": "C",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main apni concerns share karta/karti hoon, lekin uska perspective bhi sunta/sunti hoon.",
+      "reflection_prompt": "Aapne ‘Main apni concerns share karta/karti hoon, lekin uska perspective bhi sunta/sunti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q14_D",
+      "question_id": "PA1_Q14",
+      "option_id": "D",
+      "theme_id": "individuality_interests",
+      "selected_response": "Mujhe apni expectations revise karne mein waqt lag sakta hai.",
+      "reflection_prompt": "Aapne ‘Mujhe apni expectations revise karne mein waqt lag sakta hai.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q14_E",
+      "question_id": "PA1_Q14",
+      "option_id": "E",
+      "theme_id": "individuality_interests",
+      "selected_response": "Main uski maturity, interests aur circumstances ke hisaab se decision support deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main uski maturity, interests aur circumstances ke hisaab se decision support deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q15_A",
+      "question_id": "PA1_Q15",
+      "option_id": "A",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main sabhi concerned logon ke perspectives sunna chahta/chahti hoon.",
+      "reflection_prompt": "Aapne ‘Main sabhi concerned logon ke perspectives sunna chahta/chahti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q15_B",
+      "question_id": "PA1_Q15",
+      "option_id": "B",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main bachche ki needs ko discussion ka central point banata/banati hoon.",
+      "reflection_prompt": "Aapne ‘Main bachche ki needs ko discussion ka central point banata/banati hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q15_C",
+      "question_id": "PA1_Q15",
+      "option_id": "C",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main practical options aur available resources compare karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main practical options aur available resources compare karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q15_D",
+      "question_id": "PA1_Q15",
+      "option_id": "D",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main pehle disagreement ko calm karne ki koshish karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main pehle disagreement ko calm karne ki koshish karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q15_E",
+      "question_id": "PA1_Q15",
+      "option_id": "E",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main issue ki seriousness aur family situation ke hisaab se approach choose karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main issue ki seriousness aur family situation ke hisaab se approach choose karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q16_A",
+      "question_id": "PA1_Q16",
+      "option_id": "A",
+      "theme_id": "family_trust_support",
+      "selected_response": "Kya use consequences ka darr ho sakta hai?",
+      "reflection_prompt": "Aapne ‘Kya use consequences ka darr ho sakta hai?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q16_B",
+      "question_id": "PA1_Q16",
+      "option_id": "B",
+      "theme_id": "family_trust_support",
+      "selected_response": "Kya use apni baat explain karne ka safe mauka milta hai?",
+      "reflection_prompt": "Aapne ‘Kya use apni baat explain karne ka safe mauka milta hai?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q16_C",
+      "question_id": "PA1_Q16",
+      "option_id": "C",
+      "theme_id": "family_trust_support",
+      "selected_response": "Kya main mistakes par apni reaction ko review kar sakta/sakti hoon?",
+      "reflection_prompt": "Aapne ‘Kya main mistakes par apni reaction ko review kar sakta/sakti hoon?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q16_D",
+      "question_id": "PA1_Q16",
+      "option_id": "D",
+      "theme_id": "family_trust_support",
+      "selected_response": "Kya use samajh hai ki galti ko accept karke repair kaise kiya ja sakta hai?",
+      "reflection_prompt": "Aapne ‘Kya use samajh hai ki galti ko accept karke repair kaise kiya ja sakta hai?’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q16_E",
+      "question_id": "PA1_Q16",
+      "option_id": "E",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main bachche ki situation aur past interactions ko samajhne ki koshish karunga/karungi.",
+      "reflection_prompt": "Aapne ‘Main bachche ki situation aur past interactions ko samajhne ki koshish karunga/karungi.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q17_A",
+      "question_id": "PA1_Q17",
+      "option_id": "A",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Uski mehnat aur persistence par.",
+      "reflection_prompt": "Aapne ‘Uski mehnat aur persistence par.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q17_B",
+      "question_id": "PA1_Q17",
+      "option_id": "B",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Usne jo skill ya knowledge develop ki hai, us par.",
+      "reflection_prompt": "Aapne ‘Usne jo skill ya knowledge develop ki hai, us par.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q17_C",
+      "question_id": "PA1_Q17",
+      "option_id": "C",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Achievement se milne wali khushi aur confidence par.",
+      "reflection_prompt": "Aapne ‘Achievement se milne wali khushi aur confidence par.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q17_D",
+      "question_id": "PA1_Q17",
+      "option_id": "D",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Usne difficulty ke baad kaise progress ki, us par.",
+      "reflection_prompt": "Aapne ‘Usne difficulty ke baad kaise progress ki, us par.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q17_E",
+      "question_id": "PA1_Q17",
+      "option_id": "E",
+      "theme_id": "expectations_comparison",
+      "selected_response": "Achievement aur bachche ki individual journey ke hisaab se.",
+      "reflection_prompt": "Aapne ‘Achievement aur bachche ki individual journey ke hisaab se.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q18_A",
+      "question_id": "PA1_Q18",
+      "option_id": "A",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Bachche ki baat bina jaldi solution diye sunna.",
+      "reflection_prompt": "Aapne ‘Bachche ki baat bina jaldi solution diye sunna.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q18_B",
+      "question_id": "PA1_Q18",
+      "option_id": "B",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Rules aur expectations ko clearly communicate karna.",
+      "reflection_prompt": "Aapne ‘Rules aur expectations ko clearly communicate karna.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q18_C",
+      "question_id": "PA1_Q18",
+      "option_id": "C",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Bachche ko age-appropriate independence dena.",
+      "reflection_prompt": "Aapne ‘Bachche ko age-appropriate independence dena.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q18_D",
+      "question_id": "PA1_Q18",
+      "option_id": "D",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Stressful moments mein apne emotional response ko samajhna.",
+      "reflection_prompt": "Aapne ‘Stressful moments mein apne emotional response ko samajhna.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q18_E",
+      "question_id": "PA1_Q18",
+      "option_id": "E",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Apni family ki current needs ke hisaab se koi aur area choose karna.",
+      "reflection_prompt": "Aapne ‘Apni family ki current needs ke hisaab se koi aur area choose karna.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q19_A",
+      "question_id": "PA1_Q19",
+      "option_id": "A",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main bachche se directly poochhta/poochhti hoon ki use kis tarah ki help chahiye.",
+      "reflection_prompt": "Aapne ‘Main bachche se directly poochhta/poochhti hoon ki use kis tarah ki help chahiye.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q19_B",
+      "question_id": "PA1_Q19",
+      "option_id": "B",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main uske behaviour aur situation ko observe karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main uske behaviour aur situation ko observe karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q19_C",
+      "question_id": "PA1_Q19",
+      "option_id": "C",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main apne parenting experiences ko review karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main apne parenting experiences ko review karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q19_D",
+      "question_id": "PA1_Q19",
+      "option_id": "D",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main kisi trusted person ya relevant professional se guidance lene par consider karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main kisi trusted person ya relevant professional se guidance lene par consider karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q19_E",
+      "question_id": "PA1_Q19",
+      "option_id": "E",
+      "theme_id": "family_trust_support",
+      "selected_response": "Main situation ke hisaab se in approaches ko combine karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main situation ke hisaab se in approaches ko combine karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q20_A",
+      "question_id": "PA1_Q20",
+      "option_id": "A",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Main apne bachche ko kitna time bina interruption ke sunta/sunti hoon.",
+      "reflection_prompt": "Aapne ‘Main apne bachche ko kitna time bina interruption ke sunta/sunti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q20_B",
+      "question_id": "PA1_Q20",
+      "option_id": "B",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Main expectations aur bachche ki individuality ko kaise balance karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main expectations aur bachche ki individuality ko kaise balance karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q20_C",
+      "question_id": "PA1_Q20",
+      "option_id": "C",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Main difficult moments mein apni feelings aur reactions ko kaise handle karta/karti hoon.",
+      "reflection_prompt": "Aapne ‘Main difficult moments mein apni feelings aur reactions ko kaise handle karta/karti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q20_D",
+      "question_id": "PA1_Q20",
+      "option_id": "D",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Main bachche ko independent decisions aur learning ke kitne opportunities deta/deti hoon.",
+      "reflection_prompt": "Aapne ‘Main bachche ko independent decisions aur learning ke kitne opportunities deta/deti hoon.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    },
+    {
+      "mapping_id": "PA1_Q20_E",
+      "question_id": "PA1_Q20",
+      "option_id": "E",
+      "theme_id": "parenting_next_steps",
+      "selected_response": "Main apne liye koi aur specific parenting habit choose karunga/karungi.",
+      "reflection_prompt": "Aapne ‘Main apne liye koi aur specific parenting habit choose karunga/karungi.’ response chuna. In sawalon mein apne selected responses ko bachche ki current needs aur family situation ke saath kaise samjhenge? Is approach ke baad aap kya observe karenge?"
+    }
+  ],
+  "interpretation_limits": [
+    "Selected option is evidence of this response only; do not infer a fixed trait or parenting quality.",
+    "Do not diagnose, assign risk labels, or add numeric scores.",
+    "Do not treat resource preferences as purchase intent."
+  ]
+}

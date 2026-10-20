@@ -1,0 +1,64 @@
+{
+  "module_id": "PA6",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "PA6_T01",
+      "title": "Priorities and manageable goals",
+      "question_ids": [
+        "PA6_Q01",
+        "PA6_Q02",
+        "PA6_Q03",
+        "PA6_Q04"
+      ],
+      "reflection_prompt": "Abhi kaunsa goal family ke time, budget aur bachche ki priorities ke saath fit hota hai?"
+    },
+    {
+      "theme_id": "PA6_T02",
+      "title": "Roles, routines and follow-through",
+      "question_ids": [
+        "PA6_Q05",
+        "PA6_Q06",
+        "PA6_Q07",
+        "PA6_Q08"
+      ],
+      "reflection_prompt": "Kaun karega, kab karega, aur progress ko kis simple tareeke se review karenge?"
+    },
+    {
+      "theme_id": "PA6_T03",
+      "title": "Research and practical decisions",
+      "question_ids": [
+        "PA6_Q09",
+        "PA6_Q10",
+        "PA6_Q11",
+        "PA6_Q12"
+      ],
+      "reflection_prompt": "Kaunsi information verify karni hai aur kaunsa decision tab tak open rakhna hai?"
+    },
+    {
+      "theme_id": "PA6_T04",
+      "title": "Adapting the plan and support",
+      "question_ids": [
+        "PA6_Q13",
+        "PA6_Q14",
+        "PA6_Q15",
+        "PA6_Q16"
+      ],
+      "reflection_prompt": "Bachche ke feedback ya changing needs ke hisaab se plan ko kaise badlenge?"
+    },
+    {
+      "theme_id": "PA6_T05",
+      "title": "Review and next commitments",
+      "question_ids": [
+        "PA6_Q17",
+        "PA6_Q18",
+        "PA6_Q19",
+        "PA6_Q20"
+      ],
+      "reflection_prompt": "Agle review tak kaunsa chhota commitment poora karna realistic hai?"
+    }
+  ],
+  "option_mapping_file": "option_reflection_mapping.json",
+  "coverage_rule": "Each question appears in exactly one theme; every A–E option has an individual reflection record.",
+  "interpretation_note": "Reflection only; not a validated scale, diagnosis, or parent/child label."
+}
