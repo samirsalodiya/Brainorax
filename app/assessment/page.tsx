@@ -12,6 +12,7 @@ import { api, deviceId } from "@/lib/auth-client";
 import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import { SECTION_META } from "@/lib/questions";
+import { GRADUATE_MODULE_META } from "@/lib/graduate-question-bank";
 import type { Assessment, Question, User } from "@/lib/types";
 
 const MILESTONE_DATA: Record<
@@ -121,8 +122,9 @@ function AssessmentInner() {
   const [translatedContent, setTranslatedContent] = useState<{
     question: string;
     options: Record<string, string>;
+    section?: string;
   } | null>(null);
-  const transCache = useRef<Record<string, { question: string; options: Record<string, string> }>>({});
+  const transCache = useRef<Record<string, { question: string; options: Record<string, string>; section?: string }>>({});
 
   async function startAssessmentFlow() {
     setLoading(true);
@@ -268,21 +270,51 @@ function AssessmentInner() {
   const answered = assessment ? Object.keys(assessment.answers).length : 0;
   const section = q ? SECTION_META[q.category] : null;
   const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
-  const trackLabel = assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
+  const trackLabel = assessment?.track === "graduate" ? "AFTER GRADUATE CAREER LAB" : assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
 
   const launchOfferActive = isLaunchOfferActive();
   const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
   const isTrialFinished = !launchOfferActive && idx >= 10 && !assessment?.paymentId;
+  const milestoneData = assessment?.track === "graduate" && milestone !== null
+    ? (() => {
+        const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
+        const moduleMeta = GRADUATE_MODULE_META[moduleNumber];
+        const nextModule = GRADUATE_MODULE_META[moduleNumber + 1];
+        return {
+          step: `Module ${moduleNumber + 1} complete · ${milestone}/120`,
+          emoji: "🌱",
+          title: moduleMeta.completionTitle,
+          appreciation: `${moduleMeta.completionMessage} Your answers are reflections for exploration, not a score or fixed label.`,
+          drinkWater: "Take a short break, stretch, and continue when you feel ready.",
+          nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "Final module",
+          nextTopic: "The next module explores another part of your career planning and professional readiness.",
+          btn: "Continue to next module →",
+        };
+      })()
+    : milestone !== null ? MILESTONE_DATA[milestone] : null;
 
   const sectionProgress = useMemo(() => {
     if (!assessment) return [];
+    if (assessment.track === "graduate") {
+      const groups = [...new Set(questions.map((question) => question.categoryGroup || "Graduate module"))];
+      const colors = ["#7C3AED", "#2563EB", "#0891B2", "#DB2777", "#059669", "#D97706"];
+      return groups.map((group, index) => {
+        const ids = questions.filter((question) => question.categoryGroup === group).map((question) => question.id);
+        return {
+          c: "interest" as keyof typeof SECTION_META,
+          color: colors[index % colors.length],
+          done: ids.filter((id) => assessment.answers[id]).length,
+          total: ids.length,
+        };
+      });
+    }
     const cats = Object.keys(SECTION_META) as Array<keyof typeof SECTION_META>;
     return cats.map((c) => {
       const ids = questions.filter((x) => x.category === c).map((x) => x.id);
       const done = ids.filter((id) => assessment.answers[id]).length;
-      return { c, done, total: ids.length };
+      return { c, color: SECTION_META[c].color, done, total: ids.length };
     });
   }, [assessment, questions]);
 
@@ -310,7 +342,7 @@ function AssessmentInner() {
     }
 
     let isCurrent = true;
-    const textsToTranslate = [q.questionText, ...q.options.map((o) => o.text)];
+    const textsToTranslate = [q.questionText, ...q.options.map((o) => o.text), q.categoryGroup || ""];
 
     fetch("/api/translate", {
       method: "POST",
@@ -319,7 +351,7 @@ function AssessmentInner() {
     })
       .then((res) => res.json())
       .then((data) => {
-        if (!isCurrent || !data.translations || data.translations.length < 5) return;
+        if (!isCurrent || !data.translations || data.translations.length < 6) return;
         const resObj = {
           question: data.translations[0],
           options: {
@@ -328,6 +360,7 @@ function AssessmentInner() {
             [q.options[2].id]: data.translations[3],
             [q.options[3].id]: data.translations[4],
           },
+        section: data.translations[5] || q.categoryGroup,
         };
         transCache.current[cacheKey] = resObj;
         setTranslatedContent(resObj);
@@ -389,7 +422,7 @@ function AssessmentInner() {
         const nextIdx = Math.min(idx + 1, questions.length - 1);
         setIdx(nextIdx);
         // Trigger milestone at index 20, 40, 60, 80 (entering Q21, Q41, Q61, Q81)
-        if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80) {
+        if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || (assessment.track === "graduate" && nextIdx === 100)) {
           setMilestone(nextIdx);
         }
       }
@@ -511,8 +544,9 @@ function AssessmentInner() {
       ? (q?.questionTextHi || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
-  const sectionTitle =
-    lang === "en"
+  const sectionTitle = q?.track === "graduate"
+    ? translatedContent?.section || q.categoryGroup
+    : lang === "en"
       ? section?.title
       : lang === "hi"
       ? (section?.titleHi || section?.title)
@@ -568,7 +602,7 @@ function AssessmentInner() {
             <form onSubmit={handleQuickRegister} className="mt-5 space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Student Full Name *
+                    Full Name *
                 </label>
                 <input
                   type="text"
@@ -583,7 +617,7 @@ function AssessmentInner() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Class / Grade *
+                    Category / Grade *
                   </label>
                   <select
                     value={regClass}
@@ -594,6 +628,7 @@ function AssessmentInner() {
                     <option value="10">Class 10 (Stream Lab)</option>
                     <option value="11">Class 11 (Career Lab)</option>
                     <option value="12">Class 12 (Career Lab)</option>
+                    <option value="After Graduate">After Graduate (Career Lab)</option>
                   </select>
                 </div>
 
@@ -731,7 +766,7 @@ function AssessmentInner() {
       />
 
       {/* --- 20-QUESTION MILESTONE POPUP (Q20, Q40, Q60, Q80) --- */}
-      {milestone !== null && MILESTONE_DATA[milestone] && (
+      {milestone !== null && milestoneData && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-in fade-in overflow-y-auto">
           <div className="w-full max-w-lg rounded-[32px] glass bg-white dark:bg-slate-900 p-6 md:p-8 shadow-2xl border-2 border-indigo-500/40 text-center relative overflow-hidden my-4 space-y-4">
             {/* Glowing radial accents */}
@@ -740,37 +775,37 @@ function AssessmentInner() {
 
             {/* Achievement Badge */}
             <div className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/40 shadow-sm">
-              <span>{MILESTONE_DATA[milestone].step}</span>
+              <span>{milestoneData.step}</span>
             </div>
 
             {/* Cheerful Animated Emoji */}
             <div className="text-5xl animate-bounce my-1">
-              {MILESTONE_DATA[milestone].emoji}
+              {milestoneData.emoji}
             </div>
 
             {/* Celebratory Title */}
             <h3 className="text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white leading-tight">
-              {MILESTONE_DATA[milestone].title}
+              {milestoneData.title}
             </h3>
 
             {/* Positive & Relaxed Words Box */}
             <div className="rounded-2xl p-4 bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs md:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-              <p>{MILESTONE_DATA[milestone].appreciation}</p>
+              <p>{milestoneData.appreciation}</p>
             </div>
 
             {/* 1-Minute Water Break Alert */}
             <div className="rounded-2xl p-3.5 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/60 dark:to-blue-950/60 border border-cyan-300 dark:border-cyan-700/60 text-xs md:text-sm font-bold text-cyan-800 dark:text-cyan-300 flex items-center justify-center gap-2 shadow-inner">
               <span className="text-xl">🥤</span>
-              <span>{MILESTONE_DATA[milestone].drinkWater}</span>
+              <span>{milestoneData.drinkWater}</span>
             </div>
 
             {/* Upcoming Section Teaser */}
             <div className="rounded-2xl p-4 bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/50 text-left space-y-1">
               <p className="text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                {MILESTONE_DATA[milestone].nextRound}
+                {milestoneData.nextRound}
               </p>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                {MILESTONE_DATA[milestone].nextTopic}
+                {milestoneData.nextTopic}
               </p>
             </div>
 
@@ -779,7 +814,7 @@ function AssessmentInner() {
               onClick={() => setMilestone(null)}
               className="btn-primary w-full py-3.5 text-xs md:text-sm font-black shadow-xl hover:scale-[1.01] transition-all cursor-pointer"
             >
-              {MILESTONE_DATA[milestone].btn}
+              {milestoneData.btn}
             </button>
           </div>
         </div>
@@ -792,7 +827,7 @@ function AssessmentInner() {
             {/* Ribbon Decoration Top Bar */}
             <div className="absolute top-0 inset-x-0 bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600 text-white py-1.5 text-[11px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-sm">
               <span>🎀</span>
-              <span>100% ASSESSMENT COMPLETED</span>
+              <span>ASSESSMENT COMPLETED · {questions.length}/{questions.length}</span>
               <span>🎀</span>
             </div>
 
@@ -813,7 +848,9 @@ function AssessmentInner() {
                 🎉 CONGRATULATIONS! 🎉
               </h2>
               <p className="text-sm md:text-base font-bold text-slate-800 dark:text-slate-100">
-                बधाई हो! आपका 100-Question Scientific Assessment सफलतापूर्वक पूरा हुआ!
+                {assessment?.track === "graduate"
+                  ? "Aapne After Graduate ke sabhi 120 questions complete kar liye!"
+                  : "Aapka assessment successfully complete ho gaya hai!"}
               </p>
             </div>
 
@@ -836,23 +873,25 @@ function AssessmentInner() {
                   💡 NEXT STEP AFTER AI REPORT
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white uppercase tracking-wider">
-                  {launchOfferActive ? "Launch Offer · ₹99" : "Regular Price"}
+                  {launchOfferActive ? `Launch Offer · ₹${guidePrice}` : `Guidebook · ₹${guidePrice}`}
                 </span>
               </div>
 
               <div>
                 <h4 className="text-base md:text-lg font-black font-heading text-white">
-                  Is Result Ke Baad Ground Reality Me Aage Kaise Badhein?
+                  {assessment?.track === "graduate" ? "Apne career direction ko practical next steps mein kaise badlein?" : "Is result ke baad ground reality mein aage kaise badhein?"}
                 </h4>
                 <p className="text-xs text-indigo-200 leading-relaxed mt-1">
-                  Aapka AI Score aur Top Stream Fitment to nikal gaya, lekin <b>11th–12th me exact kaunse subject combinations lene hain</b>, <b>JEE / NEET / CUET / CLAT</b> ki step-by-step taiyari kaise karni hai, aur graduation ke baad <b>₹6L–₹18L ke top high-paying jobs</b> kaise milenge?
+                  {assessment?.track === "graduate"
+                    ? <>Aapki report aapke response themes dikhati hai. Guidebook mein <b>role research, practical skill plan, project evidence, resume/interview preparation aur 30/60/90-day action tracker</b> ko apni situation ke hisaab se use kar sakte hain.</>
+                    : <>Aapke result mein subject aur career directions ke exploratory signals hain. Agle decisions ko teachers, parents aur reliable sources ke saath verify karein.</>}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-extrabold text-amber-300 text-sm">📚 100+ Page Complete Career Guide Book (PDF)</p>
-                  <p className="text-[11px] text-slate-300">Har stream ke 4-year degree roadmaps, cutoffs & direct job directory</p>
+                  <p className="font-extrabold text-amber-300 text-sm">📚 {assessment?.track === "graduate" ? "After Graduate Career Planning Guide (PDF)" : "Career Guide Book (PDF)"}</p>
+                  <p className="text-[11px] text-slate-300">{assessment?.track === "graduate" ? "Role exploration, skill practice, work evidence, applications and a 30/60/90-day plan" : "Subject choices, study pathways and career exploration guidance"}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="text-2xl font-black text-white font-heading">₹{guidePrice}</span>
@@ -869,7 +908,7 @@ function AssessmentInner() {
                   href="/pay?kind=guide"
                   className="w-full py-3 text-center text-xs md:text-sm font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 rounded-xl shadow-lg hover:brightness-110 transition-all block cursor-pointer"
                 >
-                  📚 Get Career Guide Book PDF @ Sirf ₹{guidePrice} →
+                  📚 {assessment?.track === "graduate" ? "Open After Graduate Guidebook" : `Get Career Guide Book PDF @ ₹${guidePrice}`} →
                 </Link>
               )}
             </div>
@@ -881,7 +920,7 @@ function AssessmentInner() {
                 onClick={() => router.push("/report")}
                 className="btn-primary w-full py-3.5 text-xs md:text-sm font-black shadow-xl cursor-pointer"
               >
-                🚀 View My AI Career Report Now →
+                🚀 {assessment?.track === "graduate" ? "View My Career Reflection Report" : "View My Career Report Now"} →
               </button>
             </div>
           </div>
@@ -903,7 +942,7 @@ function AssessmentInner() {
                 🎉 10 Free Trial Questions Completed!
               </span>
               <h2 className="mt-2 text-xl sm:text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white">
-                Unlock Remaining 90 Questions &amp; Report
+                Unlock Remaining {Math.max(0, questions.length - 10)} Questions &amp; Report
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
                 Great job! Choose your plan below to get your full assessment &amp; personalized career roadmap:
@@ -924,7 +963,7 @@ function AssessmentInner() {
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
-                    <h3 className="text-base sm:text-xl font-black font-heading text-white">Full Assessment + Career Guide Book</h3>
+                    <h3 className="text-base sm:text-xl font-black font-heading text-white">{assessment?.track === "graduate" ? "After Graduate Assessment + Career Guide" : "Full Assessment + Career Guide Book"}</h3>
                     <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">₹{assessmentPrice} Test + ₹{guidePrice} Book = ₹{comboPrice}</p>
                   </div>
                   <div className="text-right shrink-0">
@@ -932,9 +971,9 @@ function AssessmentInner() {
                   </div>
                 </div>
                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> All 100 Questions + RIASEC + Stream Report</li>
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Career Guide Book PDF (4-Year Roadmap)</li>
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> JEE/NEET/CUET Cutoffs + Salary Data</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {questions.length} Questions + {assessment?.track === "graduate" ? "Career Reflection Report" : "Stream/Career Report"}</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {assessment?.track === "graduate" ? "Role exploration, practical skill plan, and work-evidence guidance" : "Career Guide Book PDF with study-pathway guidance"}</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {assessment?.track === "graduate" ? "Resume, interview, and 30/60/90-day planning resources" : "Entrance exam and subject-choice guidance"}</li>
                 </ul>
                 <button
                   onClick={() => handlePayUnlock("combo")}
@@ -954,7 +993,7 @@ function AssessmentInner() {
                     <span className="text-sm font-bold text-slate-900 dark:text-white">Assessment Only</span>
                     {!launchOfferActive && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">FULL TEST</span>}
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">100 Questions + AI Report (No Book)</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{questions.length} Questions + Result Report (No Book)</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                   <div className="text-right shrink-0">
@@ -1008,10 +1047,10 @@ function AssessmentInner() {
           <div className="mb-2.5 sm:mb-3.5 flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-                <span translate="no" className="notranslate">{trackLabel}</span> · SECTION {q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"} · {sectionTitle}
+                <span translate="no" className="notranslate">{trackLabel}</span> · {q.track === "graduate" ? q.categoryGroup?.split(":")[0] : `SECTION ${q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"}`} · {sectionTitle}
               </p>
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white mt-0.5">
-                <span translate="no" className="notranslate">{answered}/100 </span>{t("q_completed")}
+                <span translate="no" className="notranslate">{answered}/{questions.length} </span>{t("q_completed")}
               </h1>
             </div>
           </div>
@@ -1026,14 +1065,14 @@ function AssessmentInner() {
 
           {/* Section-wise segment bar */}
           <div className="mt-1.5 sm:mt-2 flex gap-1 sm:gap-1.5">
-            {sectionProgress.map((s) => (
-              <div key={s.c} className="flex-1">
+            {sectionProgress.map((s, i) => (
+              <div key={`${s.c}-${s.total}-${i}`} className="flex-1">
                 <div className="h-1 sm:h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
                       width: s.total ? `${(s.done / s.total) * 100}%` : 0,
-                      background: SECTION_META[s.c].color,
+                      background: s.color,
                     }}
                   />
                 </div>
@@ -1047,7 +1086,7 @@ function AssessmentInner() {
             <div className="flex flex-wrap gap-2 justify-between items-center px-1 sm:px-2 md:px-4 mb-2">
               <div className="flex items-center gap-2">
                 <span translate="no" className="notranslate text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
-                  QUESTION {idx + 1} OF 100
+                  QUESTION {idx + 1} OF {questions.length}
                 </span>
                 {idx < 10 && !assessment.paymentId ? (
                   <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
@@ -1090,7 +1129,7 @@ function AssessmentInner() {
                   />
                   <h2
                     translate={lang === "hinglish" ? "no" : "yes"}
-                    className={`relative z-10 text-xs sm:text-sm md:text-base lg:text-lg font-medium text-white leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                    className={`relative z-10 text-sm sm:text-base md:text-lg font-medium text-white leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
                     style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                   >
                     {displayQuestionText}
@@ -1179,7 +1218,7 @@ function AssessmentInner() {
                           </span>
                           <span
                             translate={lang === "hinglish" ? "no" : "yes"}
-                            className={`font-normal text-xs sm:text-sm text-slate-100 leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                            className={`font-normal text-sm sm:text-base text-slate-100 leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
                             style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                           >
                             {displayOptionText}

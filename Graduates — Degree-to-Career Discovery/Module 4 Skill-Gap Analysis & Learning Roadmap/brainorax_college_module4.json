@@ -1,0 +1,1391 @@
+{
+  "product": "Brainorax",
+  "assessment": "College Students Assessment",
+  "module_id": "COL_M4",
+  "module_number": 4,
+  "module_title": "Skill-Gap Analysis & Learning Roadmap",
+  "language": "Hinglish",
+  "version": "1.0-draft-approved",
+  "approval_status": "user_approved",
+  "question_count": 20,
+  "response_format": "single_select",
+  "dimensions": {
+    "A": "Skill awareness, learning resources and evidence of capability",
+    "B": "Practical problem-solving, practice and goal execution",
+    "C": "Communication, feedback and help-seeking",
+    "D": "Self-management, reflection, consistency and learning strategy",
+    "E": "Responsible AI use, privacy and ethical digital practice"
+  },
+  "questions": [
+    {
+      "id": "COL_M4_Q01",
+      "module_id": "COL_M4",
+      "question_number": 1,
+      "question_text": "Aapko kisi career role ke liye required skills ki list milti hai. Aap sabse pehle kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni current skills ko list ke saath compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Har skill ka chhota practical test ya project karke apna level check karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Dekhunga ki job descriptions mein kaunsi skills baar-baar mention hoti hain.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jo skills sabse difficult lagti hain, unhe pehle seekhna shuru karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Skill awareness, prioritization",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q02",
+      "module_id": "COL_M4",
+      "question_number": 2,
+      "question_text": "Aapko lagta hai ki aapki communication skill improve honi chahiye. Aap kaise shuru karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Regularly short presentations ya explanations practice karunga.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Feedback lekar identify karunga ki clarity, confidence ya listening mein kis par kaam karna hai.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Communication par videos aur articles dekhunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Real conversations mein ek specific improvement goal set karke progress track karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Self-assessment, feedback, practice",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q03",
+      "module_id": "COL_M4",
+      "question_number": 3,
+      "question_text": "Aap ek technical skill seekh rahe hain, lekin tutorials follow karne ke baad bhi independently task complete nahi kar pa rahe. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Tutorial ko dobara dekhkar har step samajhne ki koshish karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Tutorial band karke similar task khud solve karunga aur stuck points note karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Apni problem ko specific questions mein break karke help loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Ek easier practice task se start karke dheere-dheere complexity badhaunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Independent practice, problem-solving",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q04",
+      "module_id": "COL_M4",
+      "question_number": 4,
+      "question_text": "Aapko apni strengths aur weaknesses ka reliable idea nahi hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pichhle projects aur assignments mein apne results review karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Teacher, mentor ya teammate se specific feedback maangunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Different types ke practical tasks try karke dekhoonga ki kis mein better perform karta hoon.",
+          "dimension_tags": [
+            "A",
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Sirf un skills ko apni strength maanunga jinmein mujhe naturally confidence feel hota hai.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Self-awareness, evidence-based reflection",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q05",
+      "module_id": "COL_M4",
+      "question_number": 5,
+      "question_text": "Aapke paas learning ke liye limited time hai. Aap kis skill ko priority denge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Jo mere target career ke liye sabse important hai.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Jisme chhoti practice se measurable progress ho sakti hai.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Jo meri existing skills ke saath milkar ek useful project banane mein help kare.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jo trend mein hai aur jiske baare mein sabse zyada log baat kar rahe hain.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Prioritization, career alignment",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q06",
+      "module_id": "COL_M4",
+      "question_number": 6,
+      "question_text": "Aapne ek nayi skill seekhne ka goal banaya hai, lekin goal bahut broad hai, jaise “coding seekhni hai.” Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Goal ko specific banaunga, jaise ek basic working application banana.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Goal ko weekly learning tasks mein divide karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle relevant beginner resources collect karunga, phir roadmap banaunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Roz jitna time milega utna padhunga aur baad mein progress dekhunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Goal setting, planning",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q07",
+      "module_id": "COL_M4",
+      "question_number": 7,
+      "question_text": "Aapko online course choose karna hai. Course select karte waqt kya evaluate karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Course mein practical assignments aur projects hain ya nahi.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Course target skill aur meri current level ke liye suitable hai ya nahi.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Course ke learning outcomes aur syllabus ko compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Course popular hai aur uske learners ki sankhya zyada hai ya nahi.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Resource evaluation, learning fit",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q08",
+      "module_id": "COL_M4",
+      "question_number": 8,
+      "question_text": "Aap learning plan banate hain, lekin kuch din baad use follow karna mushkil ho jata hai. Aap kya try karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Daily routine mein ek realistic learning slot fix karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Weekly goals chhote rakhunga aur completion track karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Har week plan review karke workload adjust karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jab motivation high ho tab zyada padhunga aur low motivation mein break le lunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Consistency, self-management",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q09",
+      "module_id": "COL_M4",
+      "question_number": 9,
+      "question_text": "Aap ek skill par kaafi time spend kar rahe hain, lekin improvement clearly dikh nahi rahi. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne work ka pehle aur ab ka comparison karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Mentor se feedback lekar practice method adjust karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Skill ko smaller sub-skills mein divide karke weak area identify karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Ek aur course start karunga taaki zyada content cover ho sake.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Progress tracking, targeted practice",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q10",
+      "module_id": "COL_M4",
+      "question_number": 10,
+      "question_text": "Aapko ek learning resource free milta hai aur doosra paid hai. Aap kaise decide karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle free resource se basic learning try karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Paid resource ke practical benefits, cost aur syllabus compare karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Dekhoonga ki resource mujhe required project ya skill demonstrate karne mein help karega ya nahi.",
+          "dimension_tags": [
+            "A",
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Paid course ko better maanunga kyunki usmein payment karni padti hai.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Resource selection, value judgement",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q11",
+      "module_id": "COL_M4",
+      "question_number": 11,
+      "question_text": "Aap AI tool se kisi difficult concept ko samajhne mein help lete hain. Aap kaise ensure karenge ki concept sach mein samajh aa gaya hai?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "AI se explanation ko simple language aur examples mein samjhane ko kahunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne words mein concept explain karunga aur ek independent problem solve karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Important facts ko trusted learning resource se verify karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "AI ka answer save kar lunga taaki assignment ke waqt use kar sakun.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "AI literacy, independent understanding",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q12",
+      "module_id": "COL_M4",
+      "question_number": 12,
+      "question_text": "Aapko apne learning project mein AI-generated code ya content use karna hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Output ko test karke samjhunga ki woh kaise kaam karta hai.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Jahan required ho, AI assistance ko disclose karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Generated output ko bina review kiye use karunga agar woh sahi dikhta hai.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Privacy aur confidentiality ka dhyan rakhunga aur sensitive data share nahi karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Responsible AI use, verification, privacy",
+      "dimension_tags": [
+        "A",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q13",
+      "module_id": "COL_M4",
+      "question_number": 13,
+      "question_text": "Aap online skill seekh rahe hain aur kai websites conflicting advice deti hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Official documentation ya trusted primary source check karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Multiple credible sources ko compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Ek chhota experiment karke dekhunga ki kaunsa approach meri situation mein work karta hai.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Sabse popular tutorial ko follow karunga taaki confusion kam ho.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Source evaluation, experimentation",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q14",
+      "module_id": "COL_M4",
+      "question_number": 14,
+      "question_text": "Aap ek online certificate complete kar lete hain. Aap apni learning ko kaise demonstrate karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Certificate ko CV ya portfolio mein add karunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Related practical project bana kar result document karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Project ko kisi aur ko explain karunga ya demo dunga.",
+          "dimension_tags": [
+            "A",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Certificate ke learning outcomes ke against apni capability review karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Evidence of skills, communication, reflection",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q15",
+      "module_id": "COL_M4",
+      "question_number": 15,
+      "question_text": "Aapko lagta hai ki aapka digital portfolio weak hai. Aapka next step kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek relevant project choose karke use complete aur document karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Existing work ko organize karke role-relevant examples highlight karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Portfolio ko trusted person se review karwaunga aur improvements implement karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Portfolio update karne se pehle aur courses aur certificates collect karunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Portfolio development, feedback",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q16",
+      "module_id": "COL_M4",
+      "question_number": 16,
+      "question_text": "Aapko kisi mentor se feedback milta hai ki aapki ek important skill expected level par nahi hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Feedback ke specific examples maangunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Improvement ke liye measurable practice goal set karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Feedback ko apne recent work ke saath compare karke next steps decide karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle apne work ka context explain karunga, phir feedback par vichar karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Feedback use, growth mindset",
+      "dimension_tags": [
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q17",
+      "module_id": "COL_M4",
+      "question_number": 17,
+      "question_text": "Aapki learning progress exams, family responsibilities ya doosre commitments ki wajah se slow ho jaati hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne available time ke hisaab se plan adjust karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Minimum sustainable practice routine maintain karne ki koshish karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Important deadlines aur priorities ko review karke temporary learning target set karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jab tak mujhe pehle jitna time na mile, tab tak learning pause kar dunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Adaptability, sustainable planning",
+      "dimension_tags": [
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q18",
+      "module_id": "COL_M4",
+      "question_number": 18,
+      "question_text": "Aap ek skill seekhne mein progress kar rahe hain, lekin doosri skill mein baar-baar struggle hota hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Difficult skill ke prerequisites identify karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Task ko smaller steps mein todkar targeted practice karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Alternative learning method ya mentor support try karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apna focus us skill par shift karunga jisme main already better hoon.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Gap diagnosis, practice strategy",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q19",
+      "module_id": "COL_M4",
+      "question_number": 19,
+      "question_text": "Aapko apni progress track karni hai. Kaunsa approach sabse useful hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Har week completed tasks aur remaining goals record karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Practical output, errors aur improvements ka evidence save karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Milestones ko target dates ke saath review karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apni progress ko classmates ke results ke saath compare karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "Progress tracking, evidence-based reflection",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    },
+    {
+      "id": "COL_M4_Q20",
+      "module_id": "COL_M4",
+      "question_number": 20,
+      "question_text": "Agle 90 din mein aapko internship ya career ke liye ek important skill improve karni hai. Aap apna roadmap kaise banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Target role aur required skill identify karke starting level assess karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Weekly learning goals, practice tasks aur ek final project define karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Regular feedback aur progress reviews ke liye checkpoints rakhunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Plan ko flexible rakhunga taaki results aur changing priorities ke hisaab se adjust kar sakun.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive mapping only; do not interpret one answer as a fixed trait or validated score."
+          }
+        }
+      ],
+      "primary_focus": "90-day planning, feedback, adaptability",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional dimension mapping for reflective guidance; validate before assigning numeric weights or cut-offs."
+    }
+  ],
+  "completion_popup": {
+    "trigger": "after_module_completion",
+    "duration_seconds": 5,
+    "title": "Great Work!",
+    "message": "Aapne Module 4 complete kar liya! Ab aap apni skills aur learning gaps ko pehchanne aur unhe improve karne ki direction mein aage badh rahe hain. Thoda break lijiye, paani pi lijiye aur agle module ke liye fresh ho jaiye."
+  },
+  "report_guidance": {
+    "recommended_interpretation": "Use patterns across responses to suggest practical next steps, learning resources and realistic goals.",
+    "prohibited_interpretation": [
+      "Do not label students as good/bad or capable/incapable based on one response.",
+      "Do not infer a psychological diagnosis or fixed personality.",
+      "Do not treat provisional dimension tags as validated numeric scores."
+    ],
+    "validation_note": "Pilot with representative college students; review clarity, fairness, response distributions, reliability and validity before introducing numeric scores or high-stakes decisions."
+  }
+}

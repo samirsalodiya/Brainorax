@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         unusedPay.consumed = true;
         unusedPay.assessmentId = a.id;
       } else {
-        return { error: `Pay Rs ${getAssessmentPrice()} to unlock questions 11-100 & report`, needPay: true, status: 402 };
+        return { error: `Pay Rs ${getAssessmentPrice()} to unlock questions 11-${a.questionIds.length} & report`, needPay: true, status: 402 };
       }
     }
 
@@ -48,11 +48,18 @@ export async function POST(req: NextRequest) {
       a.status = "completed";
       a.completedAt = iso();
       a.report = computeReport(a, ALL_QUESTIONS);
-      a.scoresJson = {
-        mindset: a.report.mindsetScore,
-        aptitude: a.report.aptitudeScore,
-        ...a.report.interestScores,
-      };
+      a.scoresJson = a.report.graduateProfile
+        ? {
+            graduateAnswered: a.report.graduateProfile.modules.reduce((sum, module) => sum + module.answered, 0),
+            ...Object.fromEntries(a.report.graduateProfile.modules.flatMap((module) =>
+              module.themes.map((theme) => [`graduate:${module.id}:${theme.label}`, theme.count]),
+            )),
+          }
+        : {
+            mindset: a.report.mindsetScore,
+            aptitude: a.report.aptitudeScore,
+            ...a.report.interestScores,
+          };
 
       const dbUser = db.users.find((u) => u.id === user.id);
       if (dbUser && (!dbUser.referralCode || dbUser.referralCode === "")) {

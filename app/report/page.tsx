@@ -11,7 +11,182 @@ import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
-import type { Assessment, User } from "@/lib/types";
+import type { Assessment, GraduateProfile, User } from "@/lib/types";
+
+function GraduateReportView({
+  user,
+  assessment,
+  profile,
+  lang,
+  pdfLoading,
+  guidePrice,
+  launchOfferActive,
+  onDownload,
+}: {
+  user: User;
+  assessment: Assessment;
+  profile: GraduateProfile;
+  lang: string;
+  pdfLoading: boolean;
+  guidePrice: number;
+  launchOfferActive: boolean;
+  onDownload: () => void;
+}) {
+  const [translations, setTranslations] = useState<string[]>([]);
+  const [translationReady, setTranslationReady] = useState(lang === "hinglish");
+  const flatText = [
+    "After Graduate Career Discovery Report",
+    "Your response themes",
+    "This is a descriptive summary of the choices you selected, not a score, diagnosis, employability rating, or job prediction.",
+    "Module reflections",
+    "Responses recorded",
+    "Themes reflected in your choices",
+    "Guidance priorities to explore",
+    "Use these priorities as prompts for research, practice, and conversations with mentors or career advisers.",
+    "Brainorax · After Graduate",
+    ...profile.modules.flatMap((module) => [module.title, ...module.themes.map((theme) => theme.label)]),
+    ...profile.priorities,
+    profile.disclaimer,
+    "The question bank and signal mappings are provisional and have not been validated as a psychometric or employability measure.",
+    "No response themes recorded yet.",
+  ];
+
+  useEffect(() => {
+    let active = true;
+    if (lang === "hinglish") {
+      setTranslations([]);
+      setTranslationReady(true);
+      return;
+    }
+    setTranslationReady(false);
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: flatText, target: lang }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (active && Array.isArray(data.translations)) {
+          setTranslations(data.translations);
+          setTranslationReady(data.translations.length === flatText.length);
+        }
+      })
+      .catch(() => { if (active) { setTranslations([]); setTranslationReady(true); } });
+    return () => { active = false; };
+  // flatText derives from the immutable report loaded for this assessment.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, assessment.id]);
+
+  const hinglishLabels: Record<string, string> = {
+    "After Graduate Career Discovery Report": "After Graduate Career Discovery Report",
+    "Brainorax · After Graduate": "Brainorax · After Graduate",
+    "Your response themes": "Aapke jawabon se saamne aaye themes",
+    "This is a descriptive summary of the choices you selected, not a score, diagnosis, employability rating, or job prediction.": "Yeh aapke chune hue jawab ka summary hai—score, diagnosis, job-readiness rating ya job prediction nahi.",
+    "Module reflections": "Har module ka reflection",
+    "Responses recorded": "Jawab record hue",
+    "Themes reflected in your choices": "Aapke choices mein dikhne wale themes",
+    "Guidance priorities to explore": "Aage explore karne layak guidance priorities",
+    "Use these priorities as prompts for research, practice, and conversations with mentors or career advisers.": "In priorities ko research, practice aur mentors/career advisers se baat shuru karne ke liye use karein.",
+    "The question bank and signal mappings are provisional and have not been validated as a psychometric or employability measure.": "Question bank aur signal mapping abhi provisional hain; psychometric ya employability measure ke roop mein validate nahi hue.",
+    "No response themes recorded yet.": "Abhi response themes record nahi hue.",
+    "This is an exploratory reflection based on selected responses. The question bank and signal mappings are provisional and have not been validated as a psychometric or employability measure. Use these themes as prompts for further research and conversations, not as a job prediction or fixed label.": "Yeh aapke selected answers par based reflection hai. Question bank aur signal mapping abhi provisional hain, psychometric ya employability measure ke roop mein validate nahi hue. In themes ko aage research aur conversations ke prompts ki tarah use karein; yeh job prediction ya fixed label nahi hain.",
+    "Interests, Strengths & Transferable Skills": "Interests, strengths aur kaam aane wali skills",
+    "Academic Knowledge to Practical Skills": "Padhai ke gyaan ko practical skills se jodna",
+    "Internship, Project & Professional Readiness": "Internship, projects aur professional readiness",
+    "Skill-Gap Analysis & Learning Roadmap": "Skill gaps aur learning roadmap",
+    "Career Directions & Specialization Discovery": "Career directions aur specialization explore karna",
+    "Career Action Planning & Professional Readiness": "Career action plan aur professional readiness",
+    "Clarity about possible entry-level roles": "Entry-level roles ke options par clarity",
+    "Practical skills for a target role": "Target role ke liye practical skills",
+    "Guidance for presenting projects or experience": "Projects ya experience ko present karne ki guidance",
+    "A staged learning and application plan": "Learning aur applications ka step-by-step plan",
+  };
+  const hinglishSignal: Record<string, string> = {
+    needs_role_application_clarity: "entry-level roles par clarity",
+    prioritizes_practical_skill_development: "target role ke liye practical skills",
+    needs_work_evidence_guidance: "projects aur experience ko dikhane ki guidance",
+    needs_staged_career_action_plan: "step-by-step career action plan",
+  };
+  const t = (index: number) => {
+    const source = flatText[index] || "";
+    if (translations[index]) return translations[index];
+    if (lang === "hinglish") {
+      return hinglishLabels[source] || hinglishSignal[source] || source.replace(/_/g, " ");
+    }
+    return source;
+  };
+  let cursor = 9;
+  const translatedModules = profile.modules.map((module) => {
+    const titleIndex = cursor++;
+    const themes = module.themes.map((theme) => ({ theme, textIndex: cursor++ }));
+    return { module, titleIndex, themes };
+  });
+  const prioritiesStart = cursor;
+
+  return (
+    <AppShell name={user.name} role={user.role}>
+      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">After Graduate Career Lab</p>
+          <h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguageSelector />
+          <ThemeToggle />
+          <button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">
+            {pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}
+          </button>
+          <Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">
+            Career Guide · ₹{guidePrice}{launchOfferActive ? ` (was ₹${GUIDE_REGULAR_PRICE})` : ""}
+          </Link>
+        </div>
+      </div>
+
+      <article data-report-pdf className="space-y-7 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
+        <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white">
+          <p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p>
+          <h2 className="mt-2 text-2xl font-black">{t(0)}</h2>
+          <p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p>
+        </header>
+        <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+          <h3 className="text-lg font-black">{t(1)}</h3>
+          <p className="mt-2 text-sm leading-relaxed">{t(2)}</p>
+        </section>
+        <section className="space-y-4">
+          <h3 className="text-xl font-black">{t(3)}</h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            {translatedModules.map(({ module, titleIndex, themes }) => (
+              <div key={module.id} className="rounded-2xl border border-slate-200 p-5">
+                <h4 className="font-extrabold">{t(titleIndex)}</h4>
+                <p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {themes.map(({ theme, textIndex }) => (
+                    <li key={theme.label} className="flex justify-between gap-3 border-b border-slate-100 pb-2">
+                      <span>{t(textIndex)}</span><strong>{theme.count}</strong>
+                    </li>
+                  ))}
+                  {!themes.length && <li className="text-slate-500">{t(flatText.length - 1)}</li>}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5">
+          <h3 className="text-lg font-black">{t(5)}</h3>
+          <p className="mt-1 text-sm">{t(6)}</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            {profile.priorities.map((priority, index) => <li key={priority}>{t(prioritiesStart + index)}</li>)}
+          </ul>
+          <p className="mt-3 text-sm">{t(7)}</p>
+        </section>
+        <footer className="rounded-2xl bg-slate-900 p-5 text-sm leading-relaxed text-white">
+          {t(flatText.length - 3)} {t(flatText.length - 2)}
+        </footer>
+      </article>
+      <div className="no-print mt-5"><ShareBar code={getUserReferralCode(user)} /></div>
+    </AppShell>
+  );
+}
 
 function ReportInner() {
   const router = useRouter();
@@ -156,6 +331,21 @@ function ReportInner() {
 
   if (!user || !assessment?.report) {
     return <div className="p-10 text-center font-bold text-indigo-600">Loading report…</div>;
+  }
+
+  if (assessment.track === "graduate" && assessment.report.graduateProfile) {
+    return (
+      <GraduateReportView
+        user={user}
+        assessment={assessment}
+        profile={assessment.report.graduateProfile}
+        lang={lang}
+        pdfLoading={pdfLoading}
+        guidePrice={guidePrice}
+        launchOfferActive={launchOfferActive}
+        onDownload={handlePdfDownload}
+      />
+    );
   }
 
   const r = assessment.report;

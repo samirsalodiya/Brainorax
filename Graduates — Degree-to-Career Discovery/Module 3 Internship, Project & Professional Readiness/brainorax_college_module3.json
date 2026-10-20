@@ -1,0 +1,1377 @@
+{
+  "product": "Brainorax",
+  "assessment": "College Students Assessment",
+  "module_id": "COL_M3",
+  "module_number": 3,
+  "module_title": "Internship, Project & Professional Readiness",
+  "language": "Hinglish",
+  "version": "1.0-draft-approved",
+  "approval_status": "user_approved",
+  "question_count": 20,
+  "response_format": "single_select",
+  "dimensions": {
+    "A": "Professional execution and evidence of skills",
+    "B": "Initiative and practical problem-solving",
+    "C": "Communication, collaboration and help-seeking",
+    "D": "Self-management, learning and reflection",
+    "E": "Ethical judgement, privacy and digital responsibility"
+  },
+  "questions": [
+    {
+      "id": "COL_M3_Q01",
+      "module_id": "COL_M3",
+      "question_number": 1,
+      "question_text": "Internship mein aapko koi task diya jata hai, lekin instructions poori tarah clear nahi hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Task shuru karunga aur zarurat padne par clarification loonga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Expected result, deadline aur requirements pehle confirm karunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi experienced teammate ka similar work dekhkar approach samjhunga.",
+          "dimension_tags": [
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apni understanding ke hisaab se kaam karke submit kar dunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Communication, reliability, initiative",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q02",
+      "module_id": "COL_M3",
+      "question_number": 2,
+      "question_text": "Aapki team ka project deadline ke paas hai, lekin aapka kaam abhi complete nahi hua. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Team ko jaldi update karke realistic completion time bataunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle important features complete karunga aur progress share karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Quality compromise na ho, isliye deadline ke baad submit karunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jab tak koi poochhe nahi, tab tak delay ke baare mein nahi bataunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Accountability, planning, transparency",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q03",
+      "module_id": "COL_M3",
+      "question_number": 3,
+      "question_text": "Aapke portfolio mein abhi real-world project nahi hai. Aap apni skills ka evidence kaise banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek chhota practical project bana kar uska process document karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Online tutorials complete karke unke certificates collect karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Open-source, college ya supervised volunteer project mein contribute karne ki koshish karunga.",
+          "dimension_tags": [
+            "A",
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Portfolio banane ke liye pehle kisi bade project ka idea aane ka wait karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Initiative, evidence of skills, learning mindset",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q04",
+      "module_id": "COL_M3",
+      "question_number": 4,
+      "question_text": "Team member aapke idea se disagree karta hai. Aapka response kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Uski reasoning samajhkar apne idea ke saath compare karunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Dono ideas ko chhote test ya available evidence se evaluate karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Discussion ko avoid karke team ke majority decision ko accept karunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apne idea ko strongly defend karunga, kyunki maine us par zyada kaam kiya hai.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Collaboration, openness, evidence-based decisions",
+      "dimension_tags": [
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q05",
+      "module_id": "COL_M3",
+      "question_number": 5,
+      "question_text": "Internship interview mein aapse aisi skill poochhi jaati hai jo aapne abhi tak practically use nahi ki. Aap kya kahenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni current level honestly bataunga aur seekhne ka plan share karunga.",
+          "dimension_tags": [
+            "E",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Basic knowledge ko confidently explain karke practical experience ki limit bhi bataunga.",
+          "dimension_tags": [
+            "E",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Role ke liye important hai, isliye apna experience thoda badha-chadha kar bataunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Is topic par question aane se bachne ke liye conversation ko doosri taraf le jaunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Honesty, self-awareness, professional communication",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q06",
+      "module_id": "COL_M3",
+      "question_number": 6,
+      "question_text": "Aap kisi online platform par apna portfolio ya project share karna chahte hain. Publish karne se pehle kya check karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kya post professional lag rahi hai aur meri skills dikhati hai.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Kya project mein private data, passwords, client details ya confidential information to nahi.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kya post par achha response aane ki possibility hai.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Kya main project ke saath apna contribution aur doosron ka credit clearly bata raha hoon.",
+          "dimension_tags": [
+            "E",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Privacy, confidentiality, attribution",
+      "dimension_tags": [
+        "A",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q07",
+      "module_id": "COL_M3",
+      "question_number": 7,
+      "question_text": "Aapko kisi friend ka funny video milta hai, jisme woh embarrassing situation mein hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle uski permission loonga, khaaskar agar video uski privacy ya reputation ko affect kar sakta hai.",
+          "dimension_tags": [
+            "E",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Sirf close friends ke group mein share karunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Naam ya identity hide karke share karne par vichar karunga, context aur privacy ka dhyan rakhte hue.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Share karne se pehle sochunga ki kya isse us person ko unwanted embarrassment ya harm ho sakta hai.",
+          "dimension_tags": [
+            "E",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Consent, empathy, digital privacy",
+      "dimension_tags": [
+        "C",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q08",
+      "module_id": "COL_M3",
+      "question_number": 8,
+      "question_text": "Aap ek public post mein kisi student ya creator ki galti dekhte hain. Aap kaise react karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Agar correction useful ho, to respectful language mein fact-based feedback doonga.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle source aur context verify karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Friends ke saath privately discuss karunga, bina unnecessary personal attack ke.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Strong public criticism likhunga, taaki doosre log bhi us galti ko notice karein.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Digital citizenship, critical thinking, respect",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q09",
+      "module_id": "COL_M3",
+      "question_number": 9,
+      "question_text": "Aapko ek viral message milta hai jo kisi career opportunity, scholarship ya job ke baare mein shocking claim karta hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Official source par details verify karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Trusted teacher, mentor ya relevant organization se cross-check karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Message useful lagta hai, isliye friends ko forward karke unhe alert karunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle message ke important claims aur source ko check karunga; verification ke bina use fact ki tarah share nahi karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Information literacy, responsible sharing",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q10",
+      "module_id": "COL_M3",
+      "question_number": 10,
+      "question_text": "Aap ek group project mein AI tool ya online resource se content lete hain. Aapki approach kya hogi?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Output ko verify karke apni understanding ke hisaab se adapt karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Jahan required ho, AI ya source ka use disclose aur credit karunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Content ko jaldi submit karunga aur sirf obvious errors check karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Confidential ya personal data tool mein enter karne se pehle privacy aur usage rules check karunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "AI literacy, accuracy, attribution, privacy",
+      "dimension_tags": [
+        "A",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q11",
+      "module_id": "COL_M3",
+      "question_number": 11,
+      "question_text": "Aapko kisi online account se internship offer milta hai, lekin woh registration fee aur personal documents maangta hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Company aur recruiter ki identity independent sources se verify karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Offer ki urgency dekhkar jaldi response dene ki koshish karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Sensitive documents share karne se pehle legitimacy, privacy aur official process check karunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Trusted mentor se offer review karwaunga, especially agar payment ya unusual demands hon.",
+          "dimension_tags": [
+            "C",
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Scam awareness, data protection, judgement",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q12",
+      "module_id": "COL_M3",
+      "question_number": 12,
+      "question_text": "Aap apna public profile professional banana chahte hain. Aap kis baat par sabse pehle dhyan denge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Skills, projects aur learning progress ko accurately present karna.",
+          "dimension_tags": [
+            "A",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Profile par maximum followers aur engagement lana.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Publicly visible posts aur personal information ko review karna.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Bio aur portfolio mein apne actual experience aur future goals ke beech clear distinction rakhna.",
+          "dimension_tags": [
+            "A",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Digital reputation, privacy, authenticity",
+      "dimension_tags": [
+        "A",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q13",
+      "module_id": "COL_M3",
+      "question_number": 13,
+      "question_text": "Aap padhai ya project ke liye online jaate hain, lekin notifications aur unrelated content se baar-baar attention divert hota hai. Aap kya try karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Focus session ke dauran non-essential notifications mute karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Ek fixed time window mein messages aur entertainment check karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kaam complete hone tak phone ya distracting tabs ko door rakhne ki koshish karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apne focus pattern ko observe karke uske hisaab se practical routine banaunga.",
+          "dimension_tags": [
+            "D",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Attention management, self-regulation",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q14",
+      "module_id": "COL_M3",
+      "question_number": 14,
+      "question_text": "Aap dekhte hain ki aapke peers internships, achievements aur lifestyle ki posts share kar rahe hain. Aapko apni progress slow lagti hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne goals aur pichhle mahine ki progress se apni growth compare karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Useful achievements se inspiration lekar apni next learning activity choose karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Jo skills mujhe improve karni hain, unki realistic list banaunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Jab tak meri achievements bhi impressive na ho jaayein, tab tak apni progress share nahi karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Self-awareness, comparison, goal alignment",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q15",
+      "module_id": "COL_M3",
+      "question_number": 15,
+      "question_text": "Aapko online popularity ya viral hone ka chance milta hai, lekin content kisi ko embarrass kar sakta hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle possible harm, consent aur long-term consequences evaluate karunga.",
+          "dimension_tags": [
+            "E",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Idea ko modify karke aisa version banaunga jo entertaining ho, par kisi ko target na kare.",
+          "dimension_tags": [
+            "E",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Reach badhane ke liye content ko dramatic banane ki koshish karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Sochunga ki kya yeh content meri personal values aur professional reputation ke saath fit hota hai.",
+          "dimension_tags": [
+            "E",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Ethical judgement, empathy, external approval",
+      "dimension_tags": [
+        "B",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q16",
+      "module_id": "COL_M3",
+      "question_number": 16,
+      "question_text": "Online entertainment, games ya doosre digital activities par aapka planned time kabhi-kabhi badh jata hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Activity shuru karne se pehle time limit decide karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Jab deadlines ya sleep affect hone lagein, tab apna schedule review karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Zarurat ke hisaab se reminders, app limits ya focus tools use karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apne actual time use ko track karke dekhoonga ki routine mein kya badalna useful hoga.",
+          "dimension_tags": [
+            "D",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Time awareness, balance, self-management",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q17",
+      "module_id": "COL_M3",
+      "question_number": 17,
+      "question_text": "Online content, paid subscriptions ya digital purchases ke liye aapko baar-baar spending ka temptation hota hai. Aap kaise decide karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Purchase se pehle budget aur actual need check karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Subscription ke renewal, cancellation aur recurring charges ko samajhunga.",
+          "dimension_tags": [
+            "D",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Agar purchase impulse mein ho raha ho, to decision lene se pehle wait karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Dekhoonga ki expense mere education, savings aur important priorities ko affect to nahi karega.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Financial boundaries, impulse awareness",
+      "dimension_tags": [
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q18",
+      "module_id": "COL_M3",
+      "question_number": 18,
+      "question_text": "Koi online friend ya acquaintance aapse private photo, personal details ya aisi conversation ke liye pressure karta hai jisme aap comfortable nahi hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni boundary clearly communicate karunga.",
+          "dimension_tags": [
+            "E",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Personal information share karne se pehle trust, privacy aur possible risks evaluate karunga.",
+          "dimension_tags": [
+            "E",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Pressure continue hone par conversation stop, account block ya report karne jaise options consider karunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi trusted person se advice loonga agar situation confusing ya unsafe lage.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Consent, personal boundaries, help-seeking",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q19",
+      "module_id": "COL_M3",
+      "question_number": 19,
+      "question_text": "Aap kisi online community ya group discussion mein aise comments dekhte hain jo kisi individual ko demean ya harass kar rahe hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Situation ke hisaab se respectful objection ya supportive response dunga.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Platform ke reporting tools use karne par vichar karunga, especially harassment ya threats ke case mein.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Agar direct involvement se risk badh sakta hai, to evidence preserve karke trusted authority ya moderator ko report karunga.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Conflict se door rehne ke liye ignore karunga, chahe behaviour baar-baar repeat ho raha ho.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Empathy, safe intervention, responsible citizenship",
+      "dimension_tags": [
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    },
+    {
+      "id": "COL_M3_Q20",
+      "module_id": "COL_M3",
+      "question_number": 20,
+      "question_text": "Aap notice karte hain ki aapki online habits, social commitments ya personal decisions aapke studies, sleep, relationships ya career goals ko affect kar rahe hain. Aapka next step kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni routine aur priorities review karke ek manageable change choose karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Zarurat padne par mentor, counsellor ya trusted person se guidance loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Ek realistic weekly plan banaunga aur progress ko review karunga.",
+          "dimension_tags": [
+            "D",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle identify karunga ki problem ka main trigger kya hai, phir suitable boundaries set karunga.",
+          "dimension_tags": [
+            "D",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Use as a discussion/report signal, not a moral or character rating. Validate before assigning numeric weights."
+          }
+        }
+      ],
+      "primary_focus": "Self-reflection, well-being awareness, action planning",
+      "dimension_tags": [
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Option-to-dimension mapping is provisional and descriptive. Do not treat one answer as proof of character, diagnosis, or overall readiness."
+    }
+  ],
+  "completion_popup": {
+    "trigger": "after_module_completion",
+    "duration_seconds": 5,
+    "title": "Excellent progress!",
+    "message": "Aapne Module 3 complete kar liya! Aap professional readiness, digital responsibility aur thoughtful decision-making ko samajhne ki direction mein aage badh rahe hain. Thoda break lijiye, aankhon ko aaram dijiye aur paani pi lijiye. Phir fresh mind ke saath agle module ki taraf badhein."
+  },
+  "report_guidance": {
+    "recommended_interpretation": "Summarize patterns across multiple responses, with concrete suggestions for skill practice and reflection.",
+    "prohibited_interpretation": [
+      "Do not label a student good/bad or ethical/unethical from a single answer.",
+      "Do not infer diagnosis, mental health condition, or fixed personality.",
+      "Do not treat this draft scoring map as validated or predictive."
+    ],
+    "validation_note": "Pilot with representative college students; review item clarity, response distributions, fairness, reliability and validity before using numeric scores or high-stakes decisions."
+  }
+}

@@ -6,6 +6,7 @@ import type {
   Question,
   Track,
 } from "./types";
+import { GRADUATE_MODULE_META } from "./graduate-question-bank";
 
 const CAREERS: Array<{
   title: string;
@@ -250,6 +251,79 @@ export function computeReport(
   assessment: Assessment,
   questions: Question[]
 ): CareerReport {
+  if (assessment.track === "graduate") {
+    const signalLabels: Record<string, string> = {
+      needs_role_application_clarity: "Clarity about possible entry-level roles",
+      prioritizes_practical_skill_development: "Practical skills for a target role",
+      needs_work_evidence_guidance: "Guidance for presenting projects or experience",
+      needs_staged_career_action_plan: "A staged learning and application plan",
+    };
+    const labelSignal = (signal: string) => signalLabels[signal] || signal.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+    const graduateQuestions = questions.filter((question) => question.track === "graduate");
+    const modules = GRADUATE_MODULE_META.map((module) => {
+      const moduleQuestions = graduateQuestions.filter((question) => question.id.startsWith(`${module.id}_`));
+      const answeredQuestions = moduleQuestions.filter((question) => Boolean(assessment.answers[question.id]));
+      const counts: Record<string, number> = {};
+      for (const question of answeredQuestions) {
+        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
+        for (const [key, value] of Object.entries(selected?.scores || {})) {
+          if (!value) continue;
+          if (key.startsWith(`grad_${module.id}_`)) {
+            const tag = key.slice(`grad_${module.id}_`.length);
+            counts[tag] = (counts[tag] || 0) + 1;
+          } else if (key.startsWith("grad_signal_")) {
+            const signal = key.slice("grad_signal_".length);
+            counts[`signal:${signal}`] = (counts[`signal:${signal}`] || 0) + 1;
+          }
+        }
+      }
+      const themes = Object.entries(counts)
+        .map(([key, count]) => ({
+          label: key.startsWith("signal:")
+            ? labelSignal(key.slice("signal:".length))
+            : module.dimensionLabels[key] || `Theme ${key}`,
+          count,
+        }))
+        .sort((a, b) => b.count - a.count);
+      return { id: module.id, title: module.title, answered: answeredQuestions.length, themes };
+    });
+    const signals: Record<string, number> = {};
+    for (const question of graduateQuestions) {
+      const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
+      for (const [key, value] of Object.entries(selected?.scores || {})) {
+        if (key.startsWith("grad_signal_") && value) {
+          const signal = key.slice("grad_signal_".length);
+          signals[signal] = (signals[signal] || 0) + 1;
+        }
+      }
+    }
+    const priorities = Object.entries(signals)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 5)
+      .map(([signal]) => labelSignal(signal));
+    const answeredCount = graduateQuestions.filter((question) => Boolean(assessment.answers[question.id])).length;
+    const disclaimer = "This is an exploratory reflection based on selected responses. The question bank and signal mappings are provisional and have not been validated as a psychometric or employability measure. Use these themes as prompts for further research and conversations, not as a job prediction or fixed label.";
+    return {
+      mindsetScore: 0,
+      aptitudeScore: 0,
+      interestScores: {},
+      personalityScores: {},
+      miScores: [],
+      learningStyle: [],
+      streamScores: [],
+      topCareers: [],
+      roadmap: [],
+      roadmapHi: [],
+      summary: `After Graduate reflection: ${answeredCount} of ${graduateQuestions.length} questions completed. Review the module themes and selected guidance priorities below.`,
+      summaryHi: `After Graduate reflection: ${answeredCount} of ${graduateQuestions.length} questions completed. Review the module themes and selected guidance priorities below.`,
+      strengths: [],
+      strengthsHi: [],
+      disclaimer,
+      disclaimerHi: disclaimer,
+      graduateProfile: { modules, priorities, disclaimer },
+    };
+  }
+
   const totals: Record<string, number> = {};
   const counts: Record<string, number> = {};
 

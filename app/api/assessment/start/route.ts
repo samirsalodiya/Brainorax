@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
-import { withDb, id, iso } from "@/lib/db";
-import { ALL_QUESTIONS, questionsByCategory } from "@/lib/questions";
+import { id, iso } from "@/lib/db";
+import { supabase } from "@/lib/supabase";
+import { ALL_QUESTIONS } from "@/lib/questions";
 import { trackFromClass } from "@/lib/referral";
-import type { QuestionCategory } from "@/lib/types";
+import type { Assessment } from "@/lib/types";
 
 function shuffle<T>(arr: T[]) {
   const a = [...arr];
@@ -19,74 +20,83 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const forceNew = Boolean(body.forceNew);
+  const [latestResult, paymentResult] = await Promise.all([
+    supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("payments").select("*").eq("user_id", user.id).eq("status", "success").eq("consumed", false).in("kind", ["assessment", "retest", "combo"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
 
-  const result = await withDb((db) => {
-    const latest = [...db.assessments].reverse().find((a) => a.userId === user.id);
-    const unusedPay = [...db.payments]
-      .reverse()
-      .find(
-        (p) =>
-          p.userId === user.id &&
-          p.status === "success" &&
-          !p.consumed &&
-            (p.kind === "assessment" || p.kind === "retest" || p.kind === "combo")
-      );
+  if (latestResult.error || paymentResult.error) {
+    return NextResponse.json({ error: "Could not load your assessment. Please try again." }, { status: 503 });
+  }
 
-    if (latest?.status === "in_progress" && !forceNew) {
-      if (unusedPay && !latest.paymentId) {
-        latest.paymentId = unusedPay.id;
-        if (unusedPay.kind === "combo") latest.guideUnlocked = true;
-        unusedPay.consumed = true;
-        unusedPay.assessmentId = latest.id;
-      }
-      return { assessment: latest };
+  const latest = latestResult.data;
+  const unusedPay = paymentResult.data;
+  let assessment: Assessment;
+
+  if (latest?.status === "in_progress" && !forceNew) {
+    assessment = mapAssessment(latest);
+    if (unusedPay && !latest.payment_id) {
+      const guideUnlocked = unusedPay.kind === "combo";
+      const { data, error } = await supabase.from("assessments").update({ payment_id: unusedPay.id, guide_unlocked: guideUnlocked }).eq("id", latest.id).eq("user_id", user.id).select("*").single();
+      if (error || !data) return NextResponse.json({ error: "Could not link your payment. Please retry." }, { status: 503 });
+      const { error: paymentError } = await supabase.from("payments").update({ consumed: true, assessment_id: latest.id }).eq("id", unusedPay.id).eq("user_id", user.id);
+      if (paymentError) return NextResponse.json({ error: "Could not finish applying your payment. Please contact support." }, { status: 503 });
+      assessment = mapAssessment(data);
     }
-
-    if (latest?.status === "completed" && !forceNew && !unusedPay) {
-      return { alreadyDone: true, assessment: latest };
-    }
-
+  } else if (latest?.status === "completed" && !forceNew && !unusedPay) {
+    return NextResponse.json({ alreadyDone: true, assessment: mapAssessment(latest) });
+  } else {
     const track = trackFromClass(user.classGrade);
-    const allTrackQuestions = ALL_QUESTIONS.filter((q) => q.track === track).map((q) => q.id);
-
-    // Trial-Safe Shuffling:
-    // Questions 1-10 (Free Trial) shuffled among themselves
-    // Questions 11-100 (Full Assessment) shuffled among themselves
-    // Order is permanently locked into assessment.questionIds in DB
-    const trialSection = shuffle(allTrackQuestions.slice(0, 10));
-    const paidSection = shuffle(allTrackQuestions.slice(10));
-    const questionIds = [...trialSection, ...paidSection];
-    const a = {
-      id: id(),
-      userId: user.id,
+    const allTrackQuestions = ALL_QUESTIONS.filter((question) => question.track === track).map((question) => question.id);
+    // Graduate modules stay in author-defined order so each 20-question module
+    // and its completion guidance remains together.
+    const questionIds = track === "graduate"
+      ? allTrackQuestions
+      : [...shuffle(allTrackQuestions.slice(0, 10)), ...shuffle(allTrackQuestions.slice(10))];
+    const assessmentId = id();
+    const row = {
+      id: assessmentId,
+      user_id: user.id,
       track,
-      questionIds,
+      question_ids: questionIds,
       answers: {},
-      scoresJson: {},
-      status: "in_progress" as const,
-      currentIndex: 0,
-      paymentId: unusedPay ? unusedPay.id : undefined,
-      guideUnlocked: unusedPay?.kind === "combo",
-      createdAt: iso(),
+      scores_json: {},
+      status: "in_progress",
+      current_index: 0,
+      payment_id: unusedPay?.id ?? null,
+      guide_unlocked: unusedPay?.kind === "combo",
+      report: null,
+      created_at: iso(),
+      completed_at: null,
     };
+    const { data, error } = await supabase.from("assessments").insert(row).select("*").single();
+    if (error || !data) return NextResponse.json({ error: "Could not start your assessment. Please retry." }, { status: 503 });
+    assessment = mapAssessment(data);
     if (unusedPay) {
-      unusedPay.consumed = true;
-      unusedPay.assessmentId = a.id;
+      const { error: paymentError } = await supabase.from("payments").update({ consumed: true, assessment_id: assessmentId }).eq("id", unusedPay.id).eq("user_id", user.id);
+      if (paymentError) return NextResponse.json({ error: "Could not finish applying your payment. Please contact support." }, { status: 503 });
     }
-    db.assessments.push(a);
-    return { assessment: a };
-  });
-
-  if ("alreadyDone" in result && result.alreadyDone && result.assessment) {
-    return NextResponse.json({ alreadyDone: true, assessment: result.assessment });
-  }
-  if (!("assessment" in result) || !result.assessment) {
-    return NextResponse.json({ error: "Could not start" }, { status: 400 });
   }
 
-  const questions = result.assessment.questionIds
-    .map((qid) => ALL_QUESTIONS.find((q) => q.id === qid))
-    .filter(Boolean);
+  const questionMap = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
+  const questions = assessment.questionIds.map((questionId) => questionMap.get(questionId)).filter(Boolean);
+  return NextResponse.json({ assessment, questions });
+}
 
-  return NextResponse.json({ assessment: result.assessment, questions });
+function mapAssessment(row: Record<string, any>): Assessment {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    track: row.track ?? "junior",
+    status: row.status ?? "in_progress",
+    questionIds: row.question_ids ?? [],
+    answers: row.answers ?? {},
+    scoresJson: row.scores_json ?? {},
+    currentIndex: row.current_index ?? 0,
+    paymentId: row.payment_id ?? undefined,
+    guideUnlocked: Boolean(row.guide_unlocked),
+    report: row.report ?? undefined,
+    createdAt: row.created_at,
+    completedAt: row.completed_at ?? undefined,
+  };
 }

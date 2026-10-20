@@ -1,0 +1,1238 @@
+{
+  "schema_version": "1.0.0",
+  "product": "Brainorax",
+  "assessment_id": "COLLEGE_M1",
+  "assessment_title": "College Students Career Guidance Assessment",
+  "module_id": "COL_M1",
+  "module_title": "Interests, Strengths & Transferable Skills",
+  "language": "Hinglish",
+  "status": "draft_for_pilot",
+  "question_count": 20,
+  "dimensions": {
+    "A": {
+      "key": "interest_exploration",
+      "name": "Interest & Exploration"
+    },
+    "B": {
+      "key": "strengths_learning_mindset",
+      "name": "Strengths & Learning Mindset"
+    },
+    "C": {
+      "key": "focus_goal_alignment",
+      "name": "Focus & Goal Alignment"
+    },
+    "D": {
+      "key": "independent_ethical_decisions",
+      "name": "Independent & Ethical Decision-Making"
+    },
+    "E": {
+      "key": "empathy_social_contribution",
+      "name": "Empathy & Social Contribution"
+    }
+  },
+  "scoring_policy": {
+    "status": "provisional_not_validated",
+    "preference_question_types": [
+      "interest_preference",
+      "values_preference"
+    ],
+    "scenario_question_type": "scenario_self_report",
+    "scored_option_range": [
+      0,
+      3
+    ],
+    "note": "Draft scoring only. Do not diagnose, label morality, infer employability or make definitive career decisions. Pilot and review item weights before production use. Preference questions map selections without right/wrong scoring."
+  },
+  "completion": {
+    "after_question_number": 20,
+    "popup": {
+      "title": "Great progress, aapne Module 1 complete kar liya!",
+      "message": "Aapne apne interests, strengths aur decision-making patterns ko explore karne ke liye achha effort kiya. Thoda break lijiye, aankhon ko aaram dijiye aur paani pi lijiye. Phir fresh mind ke saath agle module ki taraf badhein.",
+      "duration_seconds": 5,
+      "allow_dismiss": true
+    },
+    "next_action": "Save answers, calculate provisional dimension summaries, show a brief non-judgmental reflection and continue to Module 2."
+  },
+  "report_rules": [
+    "Preference items map clusters and are not scored as correct or incorrect.",
+    "Scenario scores are provisional hypotheses and must be reviewed through pilot testing.",
+    "Do not infer character from a single answer.",
+    "Present self-reported patterns as possible signals, not objective proof.",
+    "Show actionable recommendations and explain uncertainty."
+  ],
+  "questions": [
+    {
+      "id": "COL_M1_Q01",
+      "number": 1,
+      "type": "interest_preference",
+      "dimension_tags": [
+        "A"
+      ],
+      "dimension_names": [
+        "interest_exploration"
+      ],
+      "prompt": "Kaunsi activity karte waqt aapko sabse zyada curiosity feel hoti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kisi problem ka solution dhoondhna, technology ya tools explore karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "analytical_technical"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Logon ko samajhna, unki help karna ya kisi team ke saath kaam karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "people_oriented"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kuch creative banana—design, writing, video, art ya presentation.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "creative"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Business ideas, planning, organizing ya kisi project ko lead karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "entrepreneurial_organizational"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "preference_mapping",
+        "range": null,
+        "correct_answer": null,
+        "rationale": "Preference question; all options valid; map interest clusters, not correctness."
+      },
+      "report_mapping": {
+        "type": "interest_profile",
+        "recommendation": "Show primary and secondary interest clusters; confirm with other answers and real experiences."
+      }
+    },
+    {
+      "id": "COL_M1_Q02",
+      "number": 2,
+      "type": "interest_preference",
+      "dimension_tags": [
+        "A"
+      ],
+      "dimension_names": [
+        "interest_exploration"
+      ],
+      "prompt": "Agar aapko college mein ek free practical project choose karne ka mauka mile, to aap kya choose karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "App, website, prototype ya technical solution banana.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "analytical_technical"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Community survey karke kisi real problem ko samajhna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "people_community"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Campaign, design, documentary ya creative presentation banana.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "creative_communication"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Event, small business idea ya team project organize karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "entrepreneurial_organizational"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "preference_mapping",
+        "range": null,
+        "correct_answer": null,
+        "rationale": "All options represent valid project preferences; record interest cluster."
+      },
+      "report_mapping": {
+        "type": "interest_profile",
+        "recommendation": "Suggest project types and exploration tasks; do not treat selection as proof of aptitude."
+      }
+    },
+    {
+      "id": "COL_M1_Q03",
+      "number": 3,
+      "type": "interest_preference",
+      "dimension_tags": [
+        "A"
+      ],
+      "dimension_names": [
+        "interest_exploration"
+      ],
+      "prompt": "Aapko kis tarah ki problem solve karna sabse interesting lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Data, logic, machines, systems ya technical errors.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "analytical"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Logon ke beech misunderstanding ya kisi ki practical difficulty.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "interpersonal"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi idea ko attractive, clear aur memorable banana.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "creative_communication"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Limited time aur resources mein target achieve karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "planning_execution"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "preference_mapping",
+        "range": null,
+        "correct_answer": null,
+        "rationale": "Map preferred problem type; no correct or incorrect option."
+      },
+      "report_mapping": {
+        "type": "interest_profile",
+        "recommendation": "Show primary and secondary problem-solving preferences; not a validated aptitude result."
+      }
+    },
+    {
+      "id": "COL_M1_Q04",
+      "number": 4,
+      "type": "interest_preference",
+      "dimension_tags": [
+        "A"
+      ],
+      "dimension_names": [
+        "interest_exploration"
+      ],
+      "prompt": "Jab aap koi nayi skill seekhte hain, to aapko sabse zyada kya motivate karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Samajhna ki cheez andar se kaise kaam karti hai.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "understanding_systems"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni skill se kisi ki help kar pana.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "helping_others"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apni creativity se kuch unique bana pana.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "creative_expression"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Real result, project completion ya business outcome dekhna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "outcomes_execution"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "preference_mapping",
+        "range": null,
+        "correct_answer": null,
+        "rationale": "Map learning motivation; all options are valid."
+      },
+      "report_mapping": {
+        "type": "interest_profile",
+        "recommendation": "Suggest learning methods aligned to the student's motivation."
+      }
+    },
+    {
+      "id": "COL_M1_Q05",
+      "number": 5,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B"
+      ],
+      "dimension_names": [
+        "strengths_learning_mindset"
+      ],
+      "prompt": "Aapko kisi subject ya skill mein difficulty aa rahi hai. Aapka natural response kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Problem ko chhote steps mein divide karke samajhne ki koshish karta/karti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "structured_problem_solving"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Kisi teacher, friend ya mentor se specific help maangta/maangti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "effective_help_seeking"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Dusra resource ya learning method try karta/karti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "adaptive_learning"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Pehle thoda break leta/leti hoon; phir bhi mushkil lage to kabhi-kabhi task postpone kar deta/deti hoon.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_benefit_from_restart_support"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are constructive strategies; D may indicate a need for restart support. Context matters."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer step-by-step practice, mentor support, alternate resources or a manageable restart plan."
+      }
+    },
+    {
+      "id": "COL_M1_Q06",
+      "number": 6,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B"
+      ],
+      "dimension_names": [
+        "strengths_learning_mindset"
+      ],
+      "prompt": "Kisi ne aapke project mein improvement ke liye feedback diya. Aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Feedback samajhkar useful points par changes karta/karti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "applies_feedback"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Pehle clarification leta/leti hoon aur phir decide karta/karti hoon kya apply karna hai.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "clarifies_feedback"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agar feedback unclear ho, to kisi trusted person se second opinion leta/leti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "seeks_perspective"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Feedback milne par bura lag sakta hai, isliye kabhi-kabhi usse avoid karta/karti hoon.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_need_feedback_processing_support"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are constructive approaches; feeling hurt is not failure."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Practice receiving feedback, asking specific questions and choosing one improvement point."
+      }
+    },
+    {
+      "id": "COL_M1_Q07",
+      "number": 7,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B"
+      ],
+      "dimension_names": [
+        "strengths_learning_mindset"
+      ],
+      "prompt": "Jab aap apni strength identify karna chahte hain, to sabse reliable tareeka kya hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne completed projects aur real results ko dekhna.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "evidence_based_reflection"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Teacher, mentor ya teammates se specific examples ke saath feedback lena.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "uses_external_feedback"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Alag activities try karke dekhna ki main kahan consistently improve karta/karti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "experimentation_and_growth"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Sirf is basis par decide karna ki mujhe kis cheez mein sabse zyada praise ya attention milti hai.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_overweight_external_approval"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C use evidence or exploration; praise alone is incomplete evidence."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Use a strengths worksheet: skill, example, result and next practice step."
+      }
+    },
+    {
+      "id": "COL_M1_Q08",
+      "number": 8,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B"
+      ],
+      "dimension_names": [
+        "strengths_learning_mindset"
+      ],
+      "prompt": "Aapne ek goal set kiya tha, lekin pehli koshish mein result nahi mila. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Dekhunga/dekhungi ki kya kaam kiya aur kya change karna hai.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "reflective_adjustment"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Kisi experienced person se advice lekar next attempt plan karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "uses_guidance"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Goal ko chhote, achievable steps mein todunga/todungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "breaks_down_goals"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Kuch samay ke liye goal se break lunga/lungi aur decide karunga/karungi ki continue karna hai ya goal badalna hai.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "reassesses_goal"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "All options can be constructive depending on context; reassessing a goal is not inherently negative."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Suggest reflection, support, smaller milestones or realistic goal revision."
+      }
+    },
+    {
+      "id": "COL_M1_Q09",
+      "number": 9,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C"
+      ],
+      "dimension_names": [
+        "focus_goal_alignment"
+      ],
+      "prompt": "Aapko ek important assignment complete karna hai. Usi waqt phone par interesting updates aur messages aane lagte hain. Aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Assignment ka ek clear milestone complete karke planned break leta/leti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "milestone_and_break"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Phone silent ya doosre room mein rakhkar ek fixed time tak kaam karta/karti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "reduces_distractions"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Messages check karta/karti hoon aur phir kaam par wapas aane ki koshish karta/karti hoon.",
+          "score": 2,
+          "mapping": {
+            "interest_or_signal": "task_switching_may_affect_focus"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi updates dekhte-dekhte kaafi waqt nikal jata hai aur assignment delay ho jata hai.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_benefit_from_focus_support"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-B show practical focus strategies; C is workable but task switching may affect focus; D suggests a support opportunity."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Suggest notification limits, study blocks, planned breaks and daily task tracking. Social media use itself is not negative."
+      }
+    },
+    {
+      "id": "COL_M1_Q10",
+      "number": 10,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C"
+      ],
+      "dimension_names": [
+        "focus_goal_alignment"
+      ],
+      "prompt": "Aapne decide kiya hai ki is semester ek important skill seekhni hai. Kuch hafton baad aap notice karte hain ki progress kam hai. Aapka next step kya hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne weekly schedule aur actual progress ko compare karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "reviews_progress"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Skill ko chhote tasks mein divide karke fixed practice time rakhunga/rakhungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "structured_practice"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi dost ya mentor ke saath progress check karne ka plan banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "accountability_support"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Sochunga/sochungi ki abhi motivation nahi hai, isliye baad mein dobara shuru karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_wait_for_motivation"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C translate a goal into actions; D may show waiting for motivation, but fatigue and responsibilities matter."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Create a 7-day restart plan with one small daily action and a review date."
+      }
+    },
+    {
+      "id": "COL_M1_Q11",
+      "number": 11,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "dimension_names": [
+        "focus_goal_alignment",
+        "independent_ethical_decisions"
+      ],
+      "prompt": "Aapka koi online post ya video bahut attention gain karta hai. Uske baad aapko aur zyada attention paane ke liye waise hi content banane ka pressure feel hota hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Dekhunga/dekhungi ki content mere values aur long-term goals ke saath fit hota hai ya nahi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "checks_values_alignment"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Sirf attention ke liye content banane ke bajay apne genuine interests aur skills par focus karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "intrinsic_interest"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi trusted person se feedback lekar apne content goals reconsider karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "reflective_feedback"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Agar attention mil rahi hai to bina zyada soche usi approach ko repeat karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_be_influenced_by_external_reward"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C reflect values-based decisions; popular content creation is not inherently wrong."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer a reflection on personal values, time and professional reputation."
+      }
+    },
+    {
+      "id": "COL_M1_Q12",
+      "number": 12,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C"
+      ],
+      "dimension_names": [
+        "focus_goal_alignment"
+      ],
+      "prompt": "Aap kisi aur student ko online achievements, expensive lifestyle ya career success dikhate hue dekhte hain. Aapko apni progress slow lagne lagti hai. Aapka response kya hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne current goals aur pichhle mahine ki progress review karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "self_referenced_progress"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Us person se koi useful skill ya learning resource mil sakta hai to use explore karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "constructive_comparison"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agar comparison se stress badhta hai, to kuch time ke liye content se break lunga/lungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "sets_boundaries"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apni progress ko kam samajhne lagunga/lagungi aur jaldi results paane ke liye pressure feel karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_experience_comparison_pressure"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are constructive approaches; occasional comparison is normal."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Suggest progress-based goals, healthy boundaries and realistic expectations."
+      }
+    },
+    {
+      "id": "COL_M1_Q13",
+      "number": 13,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "D",
+        "E"
+      ],
+      "dimension_names": [
+        "independent_ethical_decisions",
+        "empathy_social_contribution"
+      ],
+      "prompt": "Aapki team ke kuch friends kisi doosre student ka embarrassing clip share karke sabko hansane ke liye kehte hain. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Clip ko aage share nahi karunga/karungi aur mazaak ka hissa banne se bachunga/bachungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "does_not_amplify_harm"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Friends ko respectfully samjhaunga/samjhaungi ki isse us student ko harm ho sakta hai.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "respectful_intervention"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agar clip bullying, threat ya serious harm ka hissa hai, to appropriate trusted adult ya platform reporting channel ki help lunga/lungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "seeks_safe_help"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Group se alag na dikhne ke liye clip share kar dunga/dungi, chahe mujhe situation uncomfortable lage.",
+          "score": 0,
+          "mapping": {
+            "interest_or_signal": "may_yield_to_peer_pressure"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are responsible choices; D may show peer pressure. Severity and safety matter."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer learning on consent, dignity and safe intervention; do not encourage unsafe confrontation."
+      }
+    },
+    {
+      "id": "COL_M1_Q14",
+      "number": 14,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "D"
+      ],
+      "dimension_names": [
+        "independent_ethical_decisions"
+      ],
+      "prompt": "Aapko ek group project mein pata chalta hai ki kisi teammate ne aapke kaam ka credit khud le liya. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Calmly teammate se baat karke contribution clarify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "assertive_communication"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Project records ya shared documents ke through apna contribution factual tareeke se explain karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "documents_contribution"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Zaroorat padne par teacher ya supervisor se fair resolution maangunga/maangungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "uses_formal_resolution"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Badla lene ke liye us teammate ko publicly embarrass karne ki koshish karunga/karungi.",
+          "score": 0,
+          "mapping": {
+            "interest_or_signal": "may_react_with_retaliation"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are constructive choices; D may indicate a retaliatory response."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer assertive communication, documentation and respectful resolution practice."
+      }
+    },
+    {
+      "id": "COL_M1_Q15",
+      "number": 15,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "D"
+      ],
+      "dimension_names": [
+        "independent_ethical_decisions"
+      ],
+      "prompt": "Aapko pata chalta hai ki koi popular online creator ek career opportunity ke baare mein claim kar raha hai, lekin aapko uski accuracy par doubt hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Official source ya credible independent source se information verify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "verifies_sources"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Multiple sources compare karke claim ki limitations samajhne ki koshish karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "compares_evidence"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi teacher, career counsellor ya experienced professional se clarification maangunga/maangungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "seeks_expert_guidance"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Popularity dekhkar claim ko sahi maan lunga/lungi.",
+          "score": 0,
+          "mapping": {
+            "interest_or_signal": "may_equate_popularity_with_evidence"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are verification-oriented; popularity alone is not evidence."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Provide a checklist for eligibility, fees, official deadlines, qualifications, outcomes and scam warning signs."
+      }
+    },
+    {
+      "id": "COL_M1_Q16",
+      "number": 16,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "D"
+      ],
+      "dimension_names": [
+        "independent_ethical_decisions"
+      ],
+      "prompt": "Aapka friend kehta hai ki internship application mein apni skills ko thoda exaggerate kar dena chahiye, kyunki sab aisa karte hain. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni actual skills aur experience honestly describe karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "honest_representation"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jo skill abhi seekh raha/rahi hoon, use clearly “currently learning” ke roop mein mention karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "accurate_skill_description"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Relevant project bana kar apni capability demonstrate karne ki koshish karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "builds_evidence"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Selection ke liye un skills ka claim bhi kar dunga/dungi jo mere paas abhi nahi hain.",
+          "score": 0,
+          "mapping": {
+            "interest_or_signal": "may_misrepresent_ability"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C reflect honest professional presentation; D may prioritize short-term advantage over accuracy."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer an honest resume guide, beginner portfolio plan and interview examples."
+      }
+    },
+    {
+      "id": "COL_M1_Q17",
+      "number": 17,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "E"
+      ],
+      "dimension_names": [
+        "empathy_social_contribution"
+      ],
+      "prompt": "College mein aap notice karte hain ki kuch students ek subject ya digital skill mein struggle kar rahe hain. Aap kya karna pasand karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Agar meri capability ho, to unhe concept samjhane ya resources share karne mein help karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "peer_support"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek small peer-learning group ya study session organize karne ka suggestion dunga/dungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "organizes_collaboration"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Pehle unki actual difficulty samajhunga/samajhungi, phir suitable help suggest karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "listens_before_helping"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apne goals par focus karunga/karungi; agar time aur capacity hui to baad mein help kar sakta/sakti hoon.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "balances_boundaries_and_help"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "All options can be constructive; helping preferences and personal boundaries both matter."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Suggest peer mentoring, collaborative projects or community learning activities without prescribing a career."
+      }
+    },
+    {
+      "id": "COL_M1_Q18",
+      "number": 18,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "E"
+      ],
+      "dimension_names": [
+        "empathy_social_contribution"
+      ],
+      "prompt": "Aapko kisi local community problem—jaise waste management, education access ya digital awareness—ke baare mein pata chalta hai. Aapka response kya hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Problem ke causes aur affected people ki needs ko pehle samajhne ki koshish karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "understands_needs"
+          }
+        },
+        {
+          "id": "B",
+          "text": "College, NGO ya local group ke existing initiative ke saath volunteer karne ka option explore karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "explores_existing_initiatives"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apni skills ke hisaab se ek chhota, practical contribution plan karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "plans_practical_contribution"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Issue important lagta hai, lekin abhi mujhe nahi pata ki main realistically kaise contribute kar sakta/sakti hoon.",
+          "score": 1,
+          "mapping": {
+            "interest_or_signal": "may_need_guidance_to_start"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C show possible routes to contribution; D may reflect a need for a starting point, not lack of care."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Suggest safe, voluntary, low-cost service projects matched to interests and availability."
+      }
+    },
+    {
+      "id": "COL_M1_Q19",
+      "number": 19,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "D",
+        "E"
+      ],
+      "dimension_names": [
+        "independent_ethical_decisions",
+        "empathy_social_contribution"
+      ],
+      "prompt": "Aapki team kisi community ke liye solution design kar rahi hai. Team ka idea popular hai, lekin jis community ki help karni hai, usne abhi tak apni needs share nahi ki hain. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Community members se unki priorities aur challenges samajhne ke liye baat karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "consults_community"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Chhota survey ya feedback session organize karne ka suggestion dunga/dungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "gathers_feedback"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apne initial idea ko provisional rakhunga/rakhungi aur feedback ke baad modify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "interest_or_signal": "adapts_solution"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Team ko wahi solution implement karne ke liye kahunga/karungi jo mujhe personally sabse achha lagta hai.",
+          "score": 0,
+          "mapping": {
+            "interest_or_signal": "may_prioritize_assumptions"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "A-C are user-centred approaches; D may rely on assumptions rather than community input."
+      },
+      "report_mapping": {
+        "type": "personalized_guidance",
+        "recommendation": "Offer guidance on listening, consultation, accessibility and feedback-based design."
+      }
+    },
+    {
+      "id": "COL_M1_Q20",
+      "number": 20,
+      "type": "values_preference",
+      "dimension_tags": [
+        "A",
+        "E"
+      ],
+      "dimension_names": [
+        "interest_exploration",
+        "empathy_social_contribution"
+      ],
+      "prompt": "Aap apne career mein successful banna chahte hain. Aapke liye success ka sabse meaningful combination kya hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni skills ko develop karke meaningful work aur financial independence achieve karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "meaningful_work_financial_independence"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apne kaam se logon ki problems solve karna aur society mein useful contribution dena.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "social_contribution"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Creative ideas, research ya innovation ke through kuch naya create karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "innovation_creativity"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Leadership, entrepreneurship ya team-building ke through opportunities aur positive impact create karna.",
+          "score": null,
+          "mapping": {
+            "interest_or_signal": "leadership_entrepreneurship"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "preference_mapping",
+        "range": null,
+        "correct_answer": null,
+        "rationale": "All four are valid success orientations; do not rank them."
+      },
+      "report_mapping": {
+        "type": "interest_profile",
+        "recommendation": "Show preferred career values, work environments and directions to explore; do not treat financial success and social contribution as opposites."
+      }
+    }
+  ]
+}

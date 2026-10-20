@@ -4,7 +4,7 @@ export type ReferralStatus = "pending" | "paid";
 export type PaymentStatus = "created" | "success" | "failed";
 export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
 export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
-export type Track = "junior" | "senior";
+export type Track = "junior" | "senior" | "graduate";
 export type FreeCodeKind = "assessment" | "combo" | "guide";
 
 export type QuestionCategory =
@@ -90,6 +90,18 @@ export interface CareerReport {
   strengthsHi: string[];
   disclaimer: string;
   disclaimerHi: string;
+  graduateProfile?: GraduateProfile;
+}
+
+export interface GraduateProfile {
+  modules: Array<{
+    id: string;
+    title: string;
+    answered: number;
+    themes: Array<{ label: string; count: number }>;
+  }>;
+  priorities: string[];
+  disclaimer: string;
 }
 
 export interface NamedScore {

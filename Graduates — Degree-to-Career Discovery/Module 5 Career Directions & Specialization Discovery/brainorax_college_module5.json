@@ -1,0 +1,1427 @@
+{
+  "product": "Brainorax",
+  "assessment": "College Students Assessment",
+  "module_id": "COL_M5",
+  "module_number": 5,
+  "module_title": "Career Directions & Specialization Discovery",
+  "language": "Hinglish",
+  "version": "1.0-draft-approved",
+  "approval_status": "user_approved",
+  "question_count": 20,
+  "response_format": "single_select",
+  "dimensions": {
+    "A": "Technical, analytical and evidence-oriented interests",
+    "B": "Practical building, experimentation and execution",
+    "C": "People, communication and collaboration interests",
+    "D": "Career research, reflection and structured decision-making"
+  },
+  "questions": [
+    {
+      "id": "COL_M5_Q01",
+      "module_id": "COL_M5",
+      "question_number": 1,
+      "question_text": "College project choose karne ka option mile, to aap kis type ka project sabse pehle explore karna chahenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Technology, coding, software ya digital tools se related project.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Business, marketing, customer needs ya entrepreneurship se related project.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Design, writing, media, content ya creative problem-solving se related project.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Research, data analysis, scientific investigation ya kisi complex problem ko samajhne wala project.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Interests and project preferences",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q02",
+      "module_id": "COL_M5",
+      "question_number": 2,
+      "question_text": "Aapko kaunsa task naturally engaging lagta hai?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kisi problem ko logically break karke solution dhoondhna.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Logon se baat karke unki needs samajhna aur support karna.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Naye ideas, designs ya original content create karna.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Information organize karke patterns aur useful conclusions nikalna.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Work preferences",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q03",
+      "module_id": "COL_M5",
+      "question_number": 3,
+      "question_text": "Aapko ek free weekend mein apni marzi ka learning project karna ho, to aap kya choose karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek useful app, website prototype ya automation banana.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Ek business idea test karna ya small marketing experiment karna.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Portfolio piece, visual design, video ya written content banana.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi topic par research karke findings ko structured report mein present karna.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Exploratory activity preferences",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q04",
+      "module_id": "COL_M5",
+      "question_number": 4,
+      "question_text": "Aapke liye kaunsa work environment sabse suitable ho sakta hai?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Clear technical problems aur focused independent work.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Team discussions, client interaction aur collaborative work.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Creative freedom aur naye ideas experiment karne ka chance.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Structured goals, data, research aur systematic analysis.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Preferred work environment",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q05",
+      "module_id": "COL_M5",
+      "question_number": 5,
+      "question_text": "Jab aap kisi interesting topic ke baare mein seekhte hain, to aapka natural approach kya hota hai?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Tool ya technology ko khud use karke dekhna.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Samajhna ki logon ya businesses ko isse kya benefit mil sakta hai.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Isse kuch naya create karne ke ideas sochna.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Topic ke concepts, evidence aur underlying logic ko detail mein samajhna.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Learning and exploration style",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q06",
+      "module_id": "COL_M5",
+      "question_number": 6,
+      "question_text": "Aapko ek team project mein apna role choose karna ho. Aap kis role ko try karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Technical implementation aur troubleshooting.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Coordination, communication aur stakeholder requirements.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Design, storytelling ya presentation.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Research, testing, data analysis ya quality review.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Role preferences",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q07",
+      "module_id": "COL_M5",
+      "question_number": 7,
+      "question_text": "Kaunsa result aapko sabse zyada satisfaction dega?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Koi system ya tool pehle se better kaam karne lage.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Customer ya user ki problem solve ho aur unka experience improve ho.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Koi original idea logon tak clearly aur effectively pahunche.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Evidence se kisi confusing problem ka reliable answer mil jaaye.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Motivators",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q08",
+      "module_id": "COL_M5",
+      "question_number": 8,
+      "question_text": "Aap apni career strength identify karna chahte hain. Kaunsa evidence sabse useful lagega?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Practical task mein performance aur technical output.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Teamwork, communication aur logon ki needs samajhne ka evidence.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Creative portfolio aur original work.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Research, reasoning, analysis ya problem-solving ke examples.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Strength evidence preferences",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q09",
+      "module_id": "COL_M5",
+      "question_number": 9,
+      "question_text": "Aapko ek unfamiliar career field explore karni hai. Aap kaise shuru karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Beginner project ya practical exercise try karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Us field mein kaam karne wale professionals se unka work samjhunga.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Us field ke real examples, portfolios ya creative output explore karunga.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Job descriptions, required skills aur career pathways research karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Career exploration strategy",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q10",
+      "module_id": "COL_M5",
+      "question_number": 10,
+      "question_text": "Aapki current strength aur aapke desired career ke beech gap hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Required technical skills ke liye practice project plan karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Communication, teamwork ya industry exposure improve karne ke opportunities dhoondhunga.",
+          "dimension_tags": [
+            "B",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Related creative work bana kar feedback loonga.",
+          "dimension_tags": [
+            "C",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Required competencies compare karke priority-wise learning roadmap banaunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Career fit and gap response",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q11",
+      "module_id": "COL_M5",
+      "question_number": 11,
+      "question_text": "Aap apne degree subject ke andar specialization choose kar rahe hain. Aap kis basis par decision lenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mujhe kaunse subject areas practical work mein sabse zyada engage karte hain.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Kis specialization ki skills real jobs ya industry needs se match karti hain.",
+          "dimension_tags": [
+            "B",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kis specialization mein meri strengths aur interests dono ka use ho sakta hai.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Kis option ke curriculum, career pathways aur future learning opportunities sabse suitable hain.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Specialization criteria",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q12",
+      "module_id": "COL_M5",
+      "question_number": 12,
+      "question_text": "Aapko do internships milti hain: ek aapke interest se related hai aur doosri aapke current skills se zyada match karti hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Interest wali internship ko priority dunga, agar learning aur support suitable ho.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Skills-match wali internship ko priority dunga, taaki current strengths ka use kar sakun.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Dono ke tasks, mentorship, learning outcomes aur future relevance compare karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apne long-term goal ke against dono opportunities evaluate karke decision loonga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Opportunity evaluation",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q13",
+      "module_id": "COL_M5",
+      "question_number": 13,
+      "question_text": "Aap ek fast-growing industry ke baare mein sunte hain. Career explore karne se pehle kya check karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Actual roles aur daily responsibilities kya hain.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Required skills aur entry-level opportunities kya hain.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Industry mere interests aur preferred work style ke saath fit hoti hai ya nahi.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Reliable sources aur professionals se industry ke challenges aur opportunities samajhunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Industry research",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q14",
+      "module_id": "COL_M5",
+      "question_number": 14,
+      "question_text": "Aapko lagta hai ki aap ek hi career path ke liye limited ho gaye hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni transferable skills identify karke related roles explore karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne degree ke saath compatible industries aur job families research karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Do ya teen different career paths ke beginner tasks try karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Professionals ya career mentors se pathways aur transition requirements discuss karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Transferable skills and alternatives",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q15",
+      "module_id": "COL_M5",
+      "question_number": 15,
+      "question_text": "Aapko kisi specialization mein interest hai, lekin uske career options clear nahi hain. Aapka next step kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Job postings aur required skills ka pattern compare karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Professionals se typical projects aur daily work ke baare mein poochhunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Introductory project ya short course se field ko practically test karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Role progression, further study options aur entry requirements research karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Specialization discovery",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q16",
+      "module_id": "COL_M5",
+      "question_number": 16,
+      "question_text": "Aapko ek career option prestigious lagta hai, lekin uske day-to-day tasks mein aapka interest kam hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Real work responsibilities explore karke apne interest se compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Sirf prestige ke basis par decision lene ke bajay multiple factors evaluate karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Us field ka short practical experience lene ki koshish karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apne priorities, strengths, financial needs aur preferred work style ko saath mein dekhunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Values and realistic fit",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q17",
+      "module_id": "COL_M5",
+      "question_number": 17,
+      "question_text": "Family, friends ya peers aapko ek particular career choose karne ki advice dete hain. Aap kaise decide karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Unki advice sununga aur uske reasons ko samajhne ki koshish karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne interests, abilities aur goals ke saath advice compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Reliable career information aur practical exposure se options verify karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Final decision se pehle pros, cons aur alternatives likhkar evaluate karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Independent decision-making",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q18",
+      "module_id": "COL_M5",
+      "question_number": 18,
+      "question_text": "Aapko apne career direction ko test karne ke liye agle 30 din milte hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek mini-project complete karke apni interest aur performance observe karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Field ke professional se informational conversation arrange karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Relevant job descriptions aur skill requirements analyse karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Short course, workshop ya supervised practical experience try karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Career experiments",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q19",
+      "module_id": "COL_M5",
+      "question_number": 19,
+      "question_text": "Aap do career paths ke beech confused hain. Aap decision ko kaise structured banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Dono paths ke actual work tasks aur daily responsibilities compare karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Skills, learning cost, entry requirements aur job opportunities compare karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Har path ka ek small practical experiment karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apni priorities ke hisaab se criteria set karke dono options evaluate karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "Career decision structure",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    },
+    {
+      "id": "COL_M5_Q20",
+      "module_id": "COL_M5",
+      "question_number": 20,
+      "question_text": "Agle 90 din mein apni career direction ko clearer banana aapka goal hai. Aap kya plan banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Do possible career directions shortlist karke unki required skills research karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Ek ya do practical projects ya career experiments complete karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Professionals, mentors ya experienced faculty se feedback loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Evidence aur feedback review karke next specialization ya career step choose karunga.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Exploratory interest signal only; validate before scoring. No career recommendation should rely on a single answer."
+          }
+        }
+      ],
+      "primary_focus": "90-day career exploration plan",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-exploration mapping. Use patterns across multiple responses plus student context; do not treat as aptitude test or definitive career assignment."
+    }
+  ],
+  "completion_popup": {
+    "trigger": "after_module_completion",
+    "duration_seconds": 5,
+    "title": "Your Career, Your Direction!",
+    "message": "Aapne Module 5 complete kar liya! Aap apne interests, strengths aur possible career directions ko explore kar rahe hain. Yaad rakhiye, sahi direction experience, learning aur thoughtful decisions se clear hoti hai. Thoda break lijiye aur agle module ke liye fresh ho jaiye."
+  },
+  "report_guidance": {
+    "recommended_interpretation": "Present 2–4 possible career directions to explore, explaining why each may fit the student's reported interests and what small experiment can test the fit.",
+    "prohibited_interpretation": [
+      "Do not claim one career is definitively best based on this module alone.",
+      "Do not label students or infer fixed aptitude/personality from one answer.",
+      "Do not use provisional tags as validated numeric scores."
+    ],
+    "validation_note": "Pilot with diverse college students and validate item clarity, fairness, reliability and usefulness before numeric scoring or high-stakes use."
+  }
+}

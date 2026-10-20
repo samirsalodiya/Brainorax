@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
     try {
       if (mode === "signup" && (!name || !classGrade)) {
-        throw new Error("Name and class are required for signup.");
+        throw new Error("Name and category are required for signup.");
       }
 
       const res = await api<{
@@ -164,25 +164,25 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 />
               </label>
 
-              {/* Class */}
+              {/* Education category */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                Class
+                Category
                 <select
                   value={classGrade}
                   onChange={(e) => setClassGrade(e.target.value)}
                   className={inputClass + " cursor-pointer"}
                 >
-                  {["9", "10", "11", "12"].map((c) => (
+                  {["9", "10", "11", "12", "After Graduate"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      Class {c}
+                      {c === "After Graduate" ? c : `Class ${c}`}
                     </option>
                   ))}
                 </select>
               </label>
 
-              {/* School Name */}
+              {/* School / college name */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                School Name
+                {classGrade === "After Graduate" ? "College / Institute Name" : "School Name"}
                 <input
                   type="text"
                   value={schoolName}

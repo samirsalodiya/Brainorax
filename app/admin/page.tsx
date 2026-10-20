@@ -6,13 +6,13 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
-import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, User } from "@/lib/types";
+import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
 type AssessmentSummary = {
   id: string;
   userId: string;
-  track: "junior" | "senior";
+  track: Track;
   status: "in_progress" | "completed";
   currentIndex: number;
   scoresJson?: Record<string, any>;

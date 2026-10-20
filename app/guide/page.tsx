@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
+import { GraduateGuidebook } from "@/components/graduate-guidebook";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -159,7 +160,7 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 async function downloadGuidePdf(lang: string, userName: string) {
   const safeName = (userName || "Student").replace(/\s+/g, "_");
   const filename = `BrainOrax_Career_Guide_${safeName}_${lang}.pdf`;
-  const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page"));
+  const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page"));
 
   try {
     if (!pages.length) throw new Error("no pages");
@@ -212,11 +213,11 @@ export default function GuidePage() {
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [downloading, setDownloading] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showSample, setShowSample] = useState(false);
 
   useEffect(() => {
-    api<{ user: User | null; assessment?: Assessment }>("/api/me")
+    api<{ user: User | null; assessment?: Assessment }>("/api/me?view=guide")
       .then((d) => {
         if (d.user) {
           setDbUser(d.user);
@@ -374,6 +375,18 @@ export default function GuidePage() {
           <p className="text-xs text-slate-500">Checking your assessment status</p>
         </div>
       </div>
+    );
+  }
+
+  if (dbUser && assessment?.track === "graduate" && assessment.report?.graduateProfile) {
+    return (
+      <GraduateGuidebook
+        user={dbUser}
+        assessment={assessment}
+        lang={lang}
+        onDownload={handlePrintOrPdf}
+        downloading={downloading}
+      />
     );
   }
 

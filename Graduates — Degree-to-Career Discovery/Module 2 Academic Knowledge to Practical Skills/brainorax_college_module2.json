@@ -1,0 +1,1277 @@
+{
+  "schema_version": "1.0.0",
+  "product": "Brainorax",
+  "assessment_id": "COLLEGE_M2",
+  "assessment_title": "College Students Career Guidance Assessment",
+  "module_id": "COL_M2",
+  "module_title": "Academic Knowledge to Practical Skills",
+  "language": "Hinglish",
+  "status": "draft_for_pilot",
+  "question_count": 20,
+  "dimensions": {
+    "A": {
+      "key": "academic_to_practical",
+      "name": "Academic Knowledge to Practical Skills"
+    },
+    "B": {
+      "key": "project_problem_solving",
+      "name": "Project & Problem-Solving"
+    },
+    "C": {
+      "key": "communication_collaboration",
+      "name": "Communication & Collaboration"
+    },
+    "D": {
+      "key": "learning_application",
+      "name": "Learning & Application"
+    },
+    "E": {
+      "key": "reflection_adaptability",
+      "name": "Reflection & Adaptability"
+    }
+  },
+  "scoring_policy": {
+    "status": "provisional_not_validated",
+    "score_range_per_option": [
+      0,
+      3
+    ],
+    "note": "Scenario options use provisional guidance scores, not validated psychometric scores. Do not diagnose, label character, or make definitive career decisions from this module alone. Pilot and review item weights before production use."
+  },
+  "completion": {
+    "after_question_number": 20,
+    "popup": {
+      "title": "Excellent progress! Aapne Module 2 complete kar liya!",
+      "message": "Aap apni knowledge ko practical skills mein badalne ki direction mein aage badh rahe hain. Thoda break lijiye, aankhon ko aaram dijiye aur paani pi lijiye. Phir fresh mind ke saath agle module ki taraf badhein.",
+      "duration_seconds": 5,
+      "allow_dismiss": true
+    },
+    "next_action": "Save answers, calculate provisional dimension summaries, show a non-judgmental practical-skills reflection and continue to Module 3."
+  },
+  "report_rules": [
+    "Scores reflect selected scenario responses, not proven real-world ability.",
+    "Do not infer character or employability from a single answer.",
+    "Present patterns as possible signals and recommend practical projects to validate skills.",
+    "Use report recommendations as guidance, not a definitive career decision."
+  ],
+  "questions": [
+    {
+      "id": "COL_M2_Q01",
+      "number": 1,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "B"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Project & Problem-Solving"
+      ],
+      "prompt": "Aapne class mein ek concept padha hai, lekin aapko samajhna hai ki real life mein iska use kaise hota hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Us concept ka ek real-world example dhoondhunga/dhoondhungi aur usse explain karne ki koshish karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "applies_concept_to_example"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek chhota experiment, prototype ya practical demonstration banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "tests_concept_practically"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Teacher ya experienced person se application ke examples poochhunga/poochhungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "seeks_applied_guidance"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Concept ko yaad karne par focus karunga/karungi; practical use baad mein dekhunga/dekhungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_need_application_practice"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Multiple routes can connect theory to practice. A-C are active application approaches; D may need practical examples."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend one small activity that connects a current subject to a real-world use."
+      }
+    },
+    {
+      "id": "COL_M2_Q02",
+      "number": 2,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "B"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Project & Problem-Solving"
+      ],
+      "prompt": "Aapko ek assignment diya gaya hai jisme sirf theory likhne ke bajay solution demonstrate karna hai. Aap kaise start karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Problem, expected result aur available resources ko pehle clarify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "defines_problem_and_outcome"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek simple first version bana kar test karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "builds_first_prototype"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Similar examples research karke apna approach plan karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "researches_before_building"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Start karne se pehle perfect idea aane ka wait karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_wait_for_perfect_plan"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Clarifying, prototyping and researching can all be effective starts. Waiting for perfection may delay learning."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Suggest a project-start checklist: problem, user, expected result, resources and first small test."
+      }
+    },
+    {
+      "id": "COL_M2_Q03",
+      "number": 3,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "E"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Reflection & Adaptability"
+      ],
+      "prompt": "Aapko ek local shop ya student club ki chhoti problem solve karne ka chance milta hai. Aap kaunsa approach choose karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Logon se problem samajhkar requirements likhunga/likhungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "gathers_requirements"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek simple solution propose karke feedback loonga/loongi.",
+          "score": 3,
+          "mapping": {
+            "signal": "tests_with_feedback"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Available tools aur time ke hisaab se low-cost solution banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "resource_aware_solution"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Bina users se baat kiye wahi solution banaunga/banaungi jo mujhe pehle se sahi lagta hai.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_assume_needs"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "User needs, feedback and resource constraints are useful design considerations; assumptions alone can miss the real problem."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a small user-centred project with requirements, feedback and iteration."
+      }
+    },
+    {
+      "id": "COL_M2_Q04",
+      "number": 4,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Learning & Application"
+      ],
+      "prompt": "Aapka project pehli baar test karne par expected result nahi deta. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Result record karke possible cause identify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "records_and_analyzes"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek variable ya step change karke dobara test karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "iterative_testing"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi teammate ya mentor se review maangunga/maangungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "seeks_review"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Test fail hua to project chhod dunga/dungi, kyunki shayad main ismein achha/achhi nahi hoon.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_generalize_from_one_failure"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Recording, iterative testing and review are useful. One failed test does not prove inability."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a simple test log: expected result, actual result, possible cause, next change."
+      }
+    },
+    {
+      "id": "COL_M2_Q05",
+      "number": 5,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "dimension_names": [
+        "Communication & Collaboration",
+        "Learning & Application"
+      ],
+      "prompt": "Aapko ek technical ya academic concept kisi aise person ko samjhana hai jo us field ka expert nahi hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Simple language aur relatable example use karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "plain_language_explanation"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Diagram, demo ya visual example banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "visual_explanation"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Pehle poochhunga/poochhungi ki unhe kitna background pata hai, phir uske hisaab se explain karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "adapts_to_audience"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Technical terms use karunga/karungi taaki explanation professional lage.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_prioritize_jargon"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Clear explanations adapt to the audience; jargon alone does not guarantee understanding."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Suggest a one-minute explanation exercise with one example and a check for understanding."
+      }
+    },
+    {
+      "id": "COL_M2_Q06",
+      "number": 6,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C"
+      ],
+      "dimension_names": [
+        "Communication & Collaboration"
+      ],
+      "prompt": "Group project mein ek teammate apna task time par complete nahi kar pa raha. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Unse respectfully poochhunga/poochhungi ki blocker kya hai aur help kis tarah useful hogi.",
+          "score": 3,
+          "mapping": {
+            "signal": "understands_blocker"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Team ke saath tasks aur deadlines adjust karne ka option discuss karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "coordinates_work"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agar deadline risk mein hai, to team lead/teacher ko facts ke saath timely update karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "communicates_risk"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Bina baat kiye unka kaam apne upar le lunga/lungi ya unhe blame karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_skip_clear_coordination"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Listening, coordination and timely updates are constructive. Taking over work or blaming without discussion may create further problems."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend role clarity, early updates and a shared task tracker."
+      }
+    },
+    {
+      "id": "COL_M2_Q07",
+      "number": 7,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Learning & Application"
+      ],
+      "prompt": "Aapko kisi assignment ke liye online tutorial milta hai. Aap kaise ensure karenge ki aapne skill sach mein seekhi hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tutorial band karke khud se similar task complete karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "independent_practice"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apne words mein concept explain karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "retrieval_and_explanation"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Naya example ya small variation solve karke dekhoonga/dekhoongi.",
+          "score": 3,
+          "mapping": {
+            "signal": "transfer_practice"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Tutorial dekh lene ko hi skill seekh lena maan lunga/lungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_confuse_exposure_with_mastery"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Independent practice, explanation and transfer tasks provide stronger evidence of learning than viewing alone."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a learn-practice-explain cycle and a small proof-of-skill artifact."
+      }
+    },
+    {
+      "id": "COL_M2_Q08",
+      "number": 8,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Learning & Application"
+      ],
+      "prompt": "Aapke paas ek project idea hai, lekin uske liye time aur resources limited hain. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Minimum useful version define karke pehle wahi banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "defines_minimum_version"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Project ko milestones mein divide karke priority set karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "plans_milestones"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Free or available tools evaluate karke realistic scope choose karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "matches_tools_to_scope"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Sab features ek saath banane ki koshish karunga/karungi, chahe deadline miss ho.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_overextend_scope"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Scope control, milestones and resource awareness support delivery; adding every feature can threaten completion."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Suggest an MVP plan with must-have, later and out-of-scope features."
+      }
+    },
+    {
+      "id": "COL_M2_Q09",
+      "number": 9,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "B"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Project & Problem-Solving"
+      ],
+      "prompt": "Aapko data ya information dekhkar conclusion nikalna hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Data kahan se aaya aur kitna reliable hai, pehle check karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "checks_data_source"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Patterns aur exceptions dono note karke conclusion likhunga/likhungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "looks_for_patterns_and_exceptions"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Conclusion ko ek alternate explanation ke against check karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "tests_alternative_explanation"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Ek example dekhkar sabhi cases ke baare mein conclusion nikal lunga/lungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_overgeneralize"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Source checks, patterns and alternative explanations reduce unsupported conclusions."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a short evidence table: claim, source, evidence, limitation, conclusion."
+      }
+    },
+    {
+      "id": "COL_M2_Q10",
+      "number": 10,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "C"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Communication & Collaboration"
+      ],
+      "prompt": "Aap ek team project mein apni skill se contribute karna chahte hain, lekin roles abhi clear nahi hain. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Team se goals aur required tasks clarify karke apna role choose karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "clarifies_roles"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni current strengths aur learning goals batakar suitable task offer karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "matches_strengths_to_task"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Task ownership aur deadline ko written/shared format mein confirm karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "confirms_ownership"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Sab kuch informal chhod dunga/dungi aur expect karunga/karungi ki sab apne aap coordinate ho jayega.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_leave_roles_ambiguous"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Role clarity, strength matching and explicit ownership help collaboration."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a simple team charter: role, deliverable, owner, deadline and check-in."
+      }
+    },
+    {
+      "id": "COL_M2_Q11",
+      "number": 11,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "dimension_names": [
+        "Communication & Collaboration",
+        "Learning & Application"
+      ],
+      "prompt": "Aapko team meeting mein apni baat rakhni hai, lekin aapke paas abhi complete answer nahi hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo pata hai aur jo uncertain hai, dono clearly bataunga/bataungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "communicates_uncertainty"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apna current reasoning share karke feedback ya missing information poochhunga/poochhungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "shares_reasoning"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Meeting se pehle relevant facts check karke concise update prepare karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "prepares_update"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Confidence dikhane ke liye uncertain baat ko fact ki tarah present karunga/karungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_overstate_certainty"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Honest uncertainty, transparent reasoning and preparation support trustworthy communication."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a communication template: what I know, what I don't know, evidence, next step."
+      }
+    },
+    {
+      "id": "COL_M2_Q12",
+      "number": 12,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Learning & Application"
+      ],
+      "prompt": "Aapne kisi software, tool ya subject ki basic tutorial complete ki hai. Portfolio mein skill ka evidence kaise dikhayenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek small working project ya assignment sample share karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "shows_work_sample"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Process, decisions aur result ko short case study mein explain karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "documents_process"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apna work kisi mentor/peer se review karwa kar improvements record karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "uses_review_for_evidence"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Sirf certificate ya tutorial completion ka claim dikhaunga/dikhaungi, project evidence ke bina.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_have_limited_skill_evidence"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Work samples, process documentation and reviewed improvements can demonstrate application beyond course attendance."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend one portfolio artifact with goal, role, tools, result and lessons learned."
+      }
+    },
+    {
+      "id": "COL_M2_Q13",
+      "number": 13,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Learning & Application"
+      ],
+      "prompt": "Aapko ek project ke liye unfamiliar tool use karna hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Official documentation ya trusted beginner guide se basic workflow seekhunga/seekhungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "uses_reliable_learning_resource"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Ek small practice task bana kar tool ke key functions test karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "learns_by_doing"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Jahan stuck hoon, us specific issue ko note karke targeted help maangunga/maangungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "asks_specific_questions"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Tool unfamiliar hai isliye project start karne se pehle hi usse avoid karunga/karungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_avoid_unfamiliarity"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Reliable resources, practice and specific help-seeking support learning new tools."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Suggest a tool-learning sprint: goal, 30-minute practice task, blocker list and evidence."
+      }
+    },
+    {
+      "id": "COL_M2_Q14",
+      "number": 14,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "E"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Reflection & Adaptability"
+      ],
+      "prompt": "Aapko kisi community ke liye digital awareness poster ya resource banana hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Information ko trusted sources se verify karke simple language mein present karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "verifies_and_simplifies"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Target audience ki language, accessibility aur needs consider karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "designs_for_audience"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Draft ko kisi target user se review karwa kar revise karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "tests_accessibility_and_clarity"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Jaldi complete karne ke liye source check aur user feedback skip kar dunga/dungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_skip_verification"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Verification, audience fit and review support useful public information; speed alone can create errors."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a public-facing project checklist: accuracy, plain language, accessibility, permission and review."
+      }
+    },
+    {
+      "id": "COL_M2_Q15",
+      "number": 15,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Learning & Application"
+      ],
+      "prompt": "Aapko project ke liye deadline mili hai aur kaam expected se zyada nikla hai. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Must-have tasks identify karke scope revise karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "reprioritizes_scope"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Deadline risk jaldi communicate karke revised plan propose karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "communicates_timeline_risk"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Tasks aur available help review karke realistic schedule banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "replans_resources"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Problem chhupakar last moment tak wait karunga/karungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_delay_risk_communication"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Prioritization, early communication and replanning support responsible delivery."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a milestone plan with risk flags, dependencies and an early update rule."
+      }
+    },
+    {
+      "id": "COL_M2_Q16",
+      "number": 16,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C",
+        "E"
+      ],
+      "dimension_names": [
+        "Communication & Collaboration",
+        "Reflection & Adaptability"
+      ],
+      "prompt": "Aapko kisi user ya teammate se feedback milta hai ki aapka solution unki need solve nahi kar raha. Aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Unse example poochhkar exact gap samajhne ki koshish karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "asks_for_specific_feedback"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Feedback ko requirements se compare karke solution revise karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "revises_against_needs"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agar feedback conflicting ho, to different users ki needs clarify karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "handles_conflicting_needs"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apna solution defend karunga/karungi aur feedback ko ignore kar dunga/dungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_ignore_user_feedback"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Specific feedback and needs clarification help improve solutions; not every request must be accepted without evaluation."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a feedback loop: listen, clarify, prioritize, revise, retest."
+      }
+    },
+    {
+      "id": "COL_M2_Q17",
+      "number": 17,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "B"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Project & Problem-Solving"
+      ],
+      "prompt": "Aapko ek topic ka knowledge hai, lekin practical experience nahi. Aap safe aur honest tareeke se experience kaise build karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Beginner-level project bana kar uski limitations clearly document karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "builds_beginner_project"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Supervised volunteer, campus project ya internship task explore karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "seeks_supervised_experience"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Open-source, simulation ya practice brief se skill apply karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "uses_practice_environment"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Experience na hone par bhi apne aap ko expert present karunga/karungi.",
+          "score": 0,
+          "mapping": {
+            "signal": "may_overstate_experience"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Beginner projects, supervised tasks and practice environments build evidence without overstating ability."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Suggest a low-risk practice project and an honest description of current experience."
+      }
+    },
+    {
+      "id": "COL_M2_Q18",
+      "number": 18,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "dimension_names": [
+        "Project & Problem-Solving",
+        "Learning & Application"
+      ],
+      "prompt": "Aapka project complete ho gaya hai. Aap apni learning ko kaise review karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Goal aur actual result compare karke lessons note karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "compares_goal_and_result"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Kisi user, teacher ya teammate se feedback collect karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "collects_feedback"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Next version ke liye ek priority improvement choose karunga/karungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "defines_next_iteration"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Project submit karte hi review skip kar dunga/dungi.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_miss_reflection_opportunity"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Outcome review, feedback and a next iteration help turn completion into learning."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend a short retrospective: intended outcome, actual outcome, lesson, next improvement."
+      }
+    },
+    {
+      "id": "COL_M2_Q19",
+      "number": 19,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "C",
+        "E"
+      ],
+      "dimension_names": [
+        "Communication & Collaboration",
+        "Reflection & Adaptability"
+      ],
+      "prompt": "Team project mein ek member ki idea team ke popular idea se alag hai. Aap discussion ko kaise handle karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Us person ko apna reasoning explain karne ka fair chance dunga/dungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "invites_all_views"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Dono ideas ko criteria ke against compare karne ka suggestion dunga/dungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "uses_shared_criteria"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Small test ya evidence se options compare karne ka plan banaunga/banaungi.",
+          "score": 3,
+          "mapping": {
+            "signal": "tests_competing_ideas"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Popular idea ko hi choose karunga/karungi taaki disagreement na ho.",
+          "score": 1,
+          "mapping": {
+            "signal": "may_follow_group_without_evaluation"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "Listening, shared criteria and small tests can make team decisions more evidence-informed."
+      },
+      "report_mapping": {
+        "type": "academic_practical_skill",
+        "recommendation": "Recommend respectful disagreement practices and a decision log."
+      }
+    },
+    {
+      "id": "COL_M2_Q20",
+      "number": 20,
+      "type": "scenario_self_report",
+      "dimension_tags": [
+        "A",
+        "D"
+      ],
+      "dimension_names": [
+        "Academic Knowledge to Practical Skills",
+        "Learning & Application"
+      ],
+      "prompt": "Jab aap apni padhai, projects ya skills ko agle career step se jodna chahte hain, sabse pehle kis baat par clarity milna aapke liye useful hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Meri degree, subjects ya interests se jude entry-level roles kaun se ho sakte hain?",
+          "score": 3,
+          "mapping": {
+            "signal": "needs_role_application_clarity"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Mere target role ke liye kaunsi practical skills develop karni hongi?",
+          "score": 3,
+          "mapping": {
+            "signal": "prioritizes_practical_skill_development"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Projects, internship ya existing experience ko employers ke saamne kaise present karun?",
+          "score": 3,
+          "mapping": {
+            "signal": "needs_work_evidence_guidance"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Agale 1–3 mahino mein learning, project work aur applications ko kis order mein karun?",
+          "score": 3,
+          "mapping": {
+            "signal": "needs_staged_career_action_plan"
+          }
+        }
+      ],
+      "scoring": {
+        "mode": "provisional_option_points",
+        "range": [
+          0,
+          3
+        ],
+        "correct_answer": null,
+        "rationale": "All four are valid guidance priorities. Use the selection to personalize next steps, not as an employability score or purchase signal."
+      },
+      "report_mapping": {
+        "type": "career_transition_priority",
+        "recommendation": "Prioritize the selected area in the candidate's free result summary and practical guidebook roadmap."
+      }
+    }
+  ]
+}

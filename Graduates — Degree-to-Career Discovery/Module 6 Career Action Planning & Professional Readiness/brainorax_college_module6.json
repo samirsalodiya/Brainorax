@@ -1,0 +1,1384 @@
+{
+  "product": "Brainorax",
+  "assessment": "College Students Assessment",
+  "module_id": "COL_M6",
+  "module_number": 6,
+  "module_title": "Career Action Planning & Professional Readiness",
+  "language": "Hinglish",
+  "version": "1.0-draft-approved",
+  "approval_status": "user_approved",
+  "question_count": 20,
+  "response_format": "single_select",
+  "dimensions": {
+    "A": "Career evidence, resume, portfolio and role fit",
+    "B": "Practical action, projects and execution",
+    "C": "Professional communication, networking and feedback",
+    "D": "Planning, reflection, prioritization and career decision-making",
+    "E": "Honesty and responsible professional judgement"
+  },
+  "questions": [
+    {
+      "id": "COL_M6_Q01",
+      "module_id": "COL_M6",
+      "question_number": 1,
+      "question_text": "Aapko agle 6 mahine mein career ke liye meaningful progress karni hai. Aap sabse pehle kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek specific career goal choose karke define karunga ki progress kaisi dikhegi.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apni current skills aur target role ke requirements compare karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Ek practical project ya internship-related milestone decide karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Multiple career options explore karunga aur phir priority set karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Career goals and direction",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q02",
+      "module_id": "COL_M6",
+      "question_number": 2,
+      "question_text": "Aapne career goal decide kar liya hai, lekin aapko nahi pata ki pehla step kya hona chahiye. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Goal ko smaller steps mein divide karke sabse pehla manageable task choose karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Target role ke liye required skills aur entry requirements research karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi experienced person ya mentor se practical guidance loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle relevant learning resources collect karunga aur phir plan banaunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Goal breakdown and guidance",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q03",
+      "module_id": "COL_M6",
+      "question_number": 3,
+      "question_text": "Aap ek saath kai career goals par kaam karna chahte hain. Aap priorities kaise decide karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Jo goal mere main career direction se sabse zyada relevant hai, use priority dunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Jo task important deadline ke sabse kareeb hai, use pehle complete karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Goals ko importance, available time aur required effort ke basis par compare karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Chhote aur achievable goals se momentum build karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Prioritization",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q04",
+      "module_id": "COL_M6",
+      "question_number": 4,
+      "question_text": "Aapka career plan ban gaya hai, lekin college, family aur personal responsibilities bhi hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne available time ke according realistic weekly schedule banaunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Har week kuch fixed time career preparation ke liye reserve karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Zarurat padne par targets aur deadlines adjust karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle sabhi responsibilities complete hone ka wait karunga, phir career preparation karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Time management and adaptability",
+      "dimension_tags": [
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q05",
+      "module_id": "COL_M6",
+      "question_number": 5,
+      "question_text": "Aap internship ke liye apply karna chahte hain, lekin aapke paas professional experience nahi hai. Aap resume mein kya highlight karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Relevant college projects, practical skills aur coursework.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Volunteer work, college activities aur teamwork ke examples.",
+          "dimension_tags": [
+            "A",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Apne actual contributions aur seekhi hui skills ko clearly explain karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Resume ko strong dikhane ke liye experience ko thoda impressive bana kar likhunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Resume and honest presentation",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q06",
+      "module_id": "COL_M6",
+      "question_number": 6,
+      "question_text": "Aapne resume banaya hai, lekin response nahi mil raha. Aapka next step kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Resume ko target role ke requirements ke against review karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Relevant projects aur measurable contributions ko better highlight karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Trusted mentor ya career service se feedback loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Har job ke liye same resume bhejta rahunga aur response ka wait karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Application improvement",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q07",
+      "module_id": "COL_M6",
+      "question_number": 7,
+      "question_text": "Aapke portfolio mein sirf course certificates hain. Aap use stronger kaise banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek relevant practical project complete karke uska outcome document karunga.",
+          "dimension_tags": [
+            "A",
+            "B"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Existing project ka problem, process aur final result explain karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Apne work ko review karwaunga aur improvements add karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Aur certificates complete karke portfolio mein add karunga.",
+          "dimension_tags": [
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Portfolio and practical evidence",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q08",
+      "module_id": "COL_M6",
+      "question_number": 8,
+      "question_text": "Aapko ek job opportunity milti hai jo interesting hai, lekin requirements ka sirf kuch hissa aap match karte hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Essential requirements aur preferred skills ko alag karke apni fit assess karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Agar core requirements match hoti hain, to relevant strengths ke saath apply karne par vichar karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Missing skills ke liye practical learning plan banaunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Har requirement match hone tak apply karne se bachunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Job fit and application judgement",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q09",
+      "module_id": "COL_M6",
+      "question_number": 9,
+      "question_text": "Interview mein aapse apne baare mein batane ko kaha jata hai. Aap kaise prepare karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Education, relevant skills aur career interest ka concise introduction practice karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne ek ya do practical projects ke examples prepare karunga.",
+          "dimension_tags": [
+            "A",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Role ki requirements ke saath apne experience ko connect karunga.",
+          "dimension_tags": [
+            "A",
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Ek fixed answer memorize karunga aur har interview mein wahi bolunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Interview preparation",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q10",
+      "module_id": "COL_M6",
+      "question_number": 10,
+      "question_text": "Interviewer aapse aisa question poochhta hai jiska answer aapko poori tarah nahi pata. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Jo pata hai woh explain karke apni uncertainty honestly bataunga.",
+          "dimension_tags": [
+            "C",
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apna reasoning process share karke clarification ya hint maangunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Agar relevant ho, to related concept ke basis par answer tak pahunchne ki koshish karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Confident dikhne ke liye bina verify kiye answer de dunga.",
+          "dimension_tags": [
+            "E"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Interview judgement and honesty",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q11",
+      "module_id": "COL_M6",
+      "question_number": 11,
+      "question_text": "Aapko interview ke baad feedback milta hai ki aapke answers unclear the. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne answers ko examples aur clear structure ke saath practice karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Mock interview karke feedback loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Identify karunga ki problem knowledge, communication ya nervousness mein se kis area mein thi.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Agle interview mein naturally better bolne ki koshish karunga, bina specific practice plan ke.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Feedback and interview improvement",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q12",
+      "module_id": "COL_M6",
+      "question_number": 12,
+      "question_text": "Aapko internship offer milta hai, lekin role, learning expectations ya working conditions clear nahi hain. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Responsibilities, mentor support aur expected outcomes ke baare mein questions poochhunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Time commitment, compensation aur relevant terms clarify karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Offer ko apne career goals aur practical circumstances ke against evaluate karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Opportunity miss na ho, isliye details baad mein samajhne ka decision loonga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Professional due diligence",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q13",
+      "module_id": "COL_M6",
+      "question_number": 13,
+      "question_text": "Aap apne target career mein professionals se connect karna chahte hain, lekin aap unhe personally nahi jaante. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Respectful message bhejkar unke work ya career path ke baare mein ek specific question poochhunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "College events, workshops ya professional communities mein participate karunga.",
+          "dimension_tags": [
+            "C"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle unke public work aur background ko samajhkar relevant conversation start karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Contact tabhi karunga jab mujhe lagega ki mere paas unhe offer karne ke liye kuch hai.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Networking and professional communication",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q14",
+      "module_id": "COL_M6",
+      "question_number": 14,
+      "question_text": "Aapko ek important career skill improve karni hai. Agle 30 din ka plan kaise banayenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek skill aur measurable learning outcome select karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Weekly practice tasks aur ek final deliverable decide karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Progress review aur feedback ke liye checkpoints set karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Multiple resources collect karke learning start karunga aur baad mein plan adjust karunga.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "30-day skill plan",
+      "dimension_tags": [
+        "A",
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q15",
+      "module_id": "COL_M6",
+      "question_number": 15,
+      "question_text": "Aap ek team project mein apni responsibility complete nahi kar pa rahe. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Team ko early update karke blocker aur expected timeline bataunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Task ko smaller steps mein divide karke priority set karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Zarurat padne par specific help maangunga aur revised commitment confirm karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle khud solve karne ki koshish karta rahunga aur progress baad mein share karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Accountability and teamwork",
+      "dimension_tags": [
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q16",
+      "module_id": "COL_M6",
+      "question_number": 16,
+      "question_text": "Aapka career plan expected results nahi de raha. Aap kaise decide karenge ki kya change karna chahiye?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ab tak ki applications, projects aur feedback ka review karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Identify karunga ki issue skills, role selection, resume ya interview preparation mein hai.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Ek change test karke uske results compare karunga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apna poora career direction badalne se pehle alternative explanations aur options evaluate karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Career review and iteration",
+      "dimension_tags": [
+        "B",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q17",
+      "module_id": "COL_M6",
+      "question_number": 17,
+      "question_text": "Aapko ek career opportunity milti hai jo aapke current plan ka part nahi thi. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Opportunity ki learning value aur long-term relevance evaluate karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne current commitments aur opportunity ki requirements compare karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Trusted mentor se perspective lekar apne criteria ke against decision loonga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Agar opportunity popular hai, to jaldi accept karne ki koshish karunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Opportunity evaluation",
+      "dimension_tags": [
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q18",
+      "module_id": "COL_M6",
+      "question_number": 18,
+      "question_text": "Aap apni career progress ko har month review karna chahte hain. Aap kya track karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Completed projects, improved skills aur portfolio evidence.",
+          "dimension_tags": [
+            "A",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Applications, interviews aur feedback se mili learning.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Agle month ke priorities aur realistic milestones.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Sirf kitne hours padhai ki, taaki effort ka idea mil sake.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Monthly progress review",
+      "dimension_tags": [
+        "A",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q19",
+      "module_id": "COL_M6",
+      "question_number": 19,
+      "question_text": "Aapke paas career se related bahut saari information hai—videos, online posts, advice aur courses. Lekin sabko apne situation ke hisaab se organize karna difficult ho raha hai. Aap kya karenge?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Information ko apne career goal ke according organize karke action plan banaunga.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Ek structured career guide ya workbook explore karunga jisme planning steps, exercises aur practical examples ek jagah mil sakein.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi mentor ya career advisor ke saath apne options discuss karunga.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Abhi ek chhota action choose karke shuru karunga aur zarurat ke hisaab se additional guidance loonga.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Career action planning preference",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    },
+    {
+      "id": "COL_M6_Q20",
+      "module_id": "COL_M6",
+      "question_number": 20,
+      "question_text": "Imagine kijiye ki aapke paas apne career ke liye ek clear roadmap ho, jisme suitable career options choose karne, skills improve karne, resume aur interview prepare karne aur apni progress track karne ke practical steps hon. Aapke liye sabse useful next step kya hoga?",
+      "question_type": "single_select_scenario",
+      "required": true,
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Roadmap ko use karke apna 30/60/90-day career action plan banana.",
+          "dimension_tags": [
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Apne roadmap ko ek structured workbook ya checklist ke saath follow karna aur progress track karna.",
+          "dimension_tags": [
+            "D",
+            "A"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Roadmap ko mentor, teacher ya trusted professional ke saath discuss karna.",
+          "dimension_tags": [
+            "C",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Apni sabse urgent career need choose karke us par independently kaam shuru karna.",
+          "dimension_tags": [
+            "B",
+            "D"
+          ],
+          "scoring": {
+            "status": "provisional_signal_mapping",
+            "numeric_score": null,
+            "note": "Descriptive report signal only; validate before numeric scoring. Do not infer a fixed trait from one answer."
+          }
+        }
+      ],
+      "primary_focus": "Career action planning preference",
+      "dimension_tags": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "scoring_rationale": "Provisional career-readiness mapping. Use patterns across answers for reflective guidance; not a validated psychological or aptitude test."
+    }
+  ],
+  "completion_popup": {
+    "trigger": "after_module_completion",
+    "duration_seconds": 5,
+    "title": "Your Next Chapter Starts Now!",
+    "message": "Aapne saare 6 assessment modules complete kar liye! Ab aapke paas apne interests, skills aur career goals par reflect karne ka ek starting point hai. Apni report ko review kijiye, ek practical next step choose kijiye aur apni progress ko dheere-dheere build kijiye. Aapke career ka agla step aapke haath mein hai."
+  },
+  "post_assessment_flow": {
+    "after_module_6": "Show the completion popup, then generate/show the exploratory assessment summary and career reflection report.",
+    "career_guide_book": "Offer the optional guidebook separately from question responses; do not trigger or personalize a purchase prompt from a selected answer."
+  },
+  "report_guidance": {
+    "recommended_interpretation": "Give supportive career-readiness observations and practical next steps based on patterns across answers.",
+    "prohibited_interpretation": [
+      "Do not label a student good/bad or job-ready/not-job-ready based on one answer.",
+      "Do not infer diagnosis or fixed personality.",
+      "Do not force or require a guide-book download or purchase to finish assessment or access the report."
+    ],
+    "validation_note": "Pilot with diverse college students and review clarity, fairness, reliability and validity before numeric scoring or high-stakes use."
+  }
+}

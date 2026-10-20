@@ -149,9 +149,11 @@ function PayInner() {
 
   if (!me?.user) return <div className="p-10 text-center">Loading…</div>;
   const trackLabel =
-    me.track === "senior"
-      ? "Class 11-12 · 100 career questions"
-      : "Class 9-10 · 100 stream questions";
+    me.track === "graduate"
+      ? "After Graduate · 120 career planning questions"
+      : me.track === "senior"
+        ? "Class 11-12 · 100 career questions"
+        : "Class 9-10 · 100 stream questions";
 
   return (
     <AppShell name={me.user.name} role={me.user.role}>

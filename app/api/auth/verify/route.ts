@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         }
 
         if (!name || !classGrade) {
-          return { error: "Name and Class are required for signup", needSignup: true };
+          return { error: "Name and category are required for signup", needSignup: true };
         }
 
         if (referredByCode) {

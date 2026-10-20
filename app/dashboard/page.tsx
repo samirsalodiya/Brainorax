@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const done = a?.status === "completed";
   const inProgress = a?.status === "in_progress";
   const progress = a ? Object.keys(a.answers).length : 0;
-  const trackLabel = me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
+  const trackLabel = me.track === "graduate" ? "After Graduate Career Lab" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
 
   function goAssess() {
     const credit = Boolean(me?.unusedCredit);
@@ -60,7 +60,7 @@ export default function DashboardPage() {
     <AppShell name={u.name} role={u.role}>
       <div className="pop-in">
         <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-          {t("dash_greeting")}, Class {u.classGrade} · {trackLabel}
+          {t("dash_greeting")}, {me.track === "graduate" ? "After Graduate" : `Class ${u.classGrade}`} · {trackLabel}
         </p>
         <h1 className="text-3xl md:text-4xl font-black font-heading text-slate-900 dark:text-white mt-1">
           Hey {u.name.split(" ")[0]}
@@ -92,7 +92,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-300">{t("dash_assessment")}</p>
               <p className="mt-2 text-3xl font-black font-heading">
-                {done ? t("dash_report_ready") : inProgress ? `${progress}/100` : t("dash_start_test")}
+                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" ? 120 : 100)}` : t("dash_start_test")}
               </p>
             </div>
             <button
@@ -109,17 +109,20 @@ export default function DashboardPage() {
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="font-bold text-slate-900 dark:text-white text-base font-heading">Kya next?</p>
             <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-500 font-bold">1.</span>
-                <span>Class 9-10: 11th subject help. Class 11-12: field + job map.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-500 font-bold">2.</span>
-                <span>Graphs: MI, learning style, Science/Commerce/Arts/Diploma.</span>
-              </li>
+              {me.track === "graduate" ? (
+                <>
+                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>After Graduate: explore role directions, practical skills, work evidence, and next steps.</span></li>
+                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your result summarizes selected response themes; it is not an employability score or job prediction.</span></li>
+                </>
+              ) : (
+                <>
+                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Class 9-10: 11th subject help. Class 11-12: field + job map.</span></li>
+                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Graphs: MI, learning style, Science/Commerce/Arts/Diploma.</span></li>
+                </>
+              )}
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 font-bold">3.</span>
-                <span>Top 3 roadmap free. Full guide PDF ₹{guidePrice}{launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.</span>
+                <span>{me.track === "graduate" ? "Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning." : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
               </li>
             </ul>
             {done ? (

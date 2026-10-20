@@ -1,0 +1,7 @@
+**Popup Title:** Excellent Progress!
+
+**Message:** Aapne Module 3 complete kar liya! Aap professional readiness aur digital responsibility ki direction mein aage badh rahe hain. Aankhon ko aaram dijiye, paani pi lijiye aur agle module ke liye fresh ho jaiye.
+
+**Display Duration:** 5 seconds
+
+**Trigger:** Module 3 ke 20 questions complete hone ke baad.
