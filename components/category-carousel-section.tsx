@@ -36,7 +36,7 @@ const SLIDES = [
     punchline: "Find a career path that matches your strengths.",
     image: "/images/carousel/job-seekers.webp",
     alt: "A job seeker planning a career path",
-    href: "/signup",
+    href: "/signup?class=jobseeker",
     cta: "Explore your next step",
     position: "70% 25%",
   },

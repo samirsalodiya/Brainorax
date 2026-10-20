@@ -58,7 +58,7 @@ function PayInner() {
   const discountPercent = savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
   const title =
     kind === "combo" ? "🔥 Super Saver Combo: Full Assessment + Career Guide Book" :
-    kind === "guide" ? "Career Guidance Booklet PDF" :
+    kind === "guide" ? (me?.track === "jobseeker" ? "Job Seeker Career Discovery Guidebook PDF" : "Career Guidance Booklet PDF") :
     kind === "retest" ? "Retest Unlock" : "Full Assessment & Stream Report";
 
   useEffect(() => {
@@ -149,7 +149,9 @@ function PayInner() {
 
   if (!me?.user) return <div className="p-10 text-center">Loading…</div>;
   const trackLabel =
-    me.track === "graduate"
+    me.track === "jobseeker"
+      ? "Job Seeker Career Discovery · 120 job-search reflection questions"
+      : me.track === "graduate"
       ? "After Graduate · 120 career planning questions"
       : me.track === "senior"
         ? "Class 11-12 · 100 career questions"

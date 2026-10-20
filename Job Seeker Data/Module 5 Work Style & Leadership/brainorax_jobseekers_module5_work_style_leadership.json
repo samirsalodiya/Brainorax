@@ -1,0 +1,2217 @@
+{
+  "module_id": "jobseekers_module5",
+  "module_number": 5,
+  "module_name": "Work Style & Leadership",
+  "tagline": "Aap kaise kaam karte hain, wahi aapki pehchaan banata hai.",
+  "language": "hi-Latn",
+  "question_count": 20,
+  "options_per_question": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "questions": [
+    {
+      "id": "JSM5_Q01",
+      "question": "Naya kaam, instructions poori clear nahi— aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pehle khud samajhne ki koshish",
+          "response_mapping": {
+            "response_id": "JSM5_Q01:A",
+            "dimension_tags": [
+              "Problem solving",
+              "initiative",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "independent_problem_exploration"
+            ],
+            "selected_response_text": "Pehle khud samajhne ki koshish",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Koi example ya reference dekhta/dekhti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q01:B",
+            "dimension_tags": [
+              "Problem solving",
+              "initiative",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "example_based_learning"
+            ],
+            "selected_response_text": "Koi example ya reference dekhta/dekhti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Chhote steps se shuru karke seekhta/seekhti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q01:C",
+            "dimension_tags": [
+              "Problem solving",
+              "initiative",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "incremental_learning"
+            ],
+            "selected_response_text": "Chhote steps se shuru karke seekhta/seekhti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Clarity ke liye kisi se poochhta/poochhti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q01:D",
+            "dimension_tags": [
+              "Problem solving",
+              "initiative",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "clarification_seeking"
+            ],
+            "selected_response_text": "Clarity ke liye kisi se poochhta/poochhti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Situation ke hisaab se approach badalta/badalti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q01:E",
+            "dimension_tags": [
+              "Problem solving",
+              "initiative",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "situational_adaptation"
+            ],
+            "selected_response_text": "Situation ke hisaab se approach badalta/badalti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Problem solving",
+        "initiative",
+        "learning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q02",
+      "question": "Ek saath kai kaam yaad aate hain, to aap kaise sort karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sabse urgent kaam pehle",
+          "response_mapping": {
+            "response_id": "JSM5_Q02:A",
+            "dimension_tags": [
+              "Prioritisation",
+              "organisation",
+              "focus"
+            ],
+            "response_theme_codes": [
+              "urgency_first_prioritisation"
+            ],
+            "selected_response_text": "Sabse urgent kaam pehle",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jo jaldi complete ho sake",
+          "response_mapping": {
+            "response_id": "JSM5_Q02:B",
+            "dimension_tags": [
+              "Prioritisation",
+              "organisation",
+              "focus"
+            ],
+            "response_theme_codes": [
+              "quick_task_prioritisation"
+            ],
+            "selected_response_text": "Jo jaldi complete ho sake",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "List bana kar priority decide",
+          "response_mapping": {
+            "response_id": "JSM5_Q02:C",
+            "dimension_tags": [
+              "Prioritisation",
+              "organisation",
+              "focus"
+            ],
+            "response_theme_codes": [
+              "written_priority_planning"
+            ],
+            "selected_response_text": "List bana kar priority decide",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Ek waqt mein ek kaam par focus",
+          "response_mapping": {
+            "response_id": "JSM5_Q02:D",
+            "dimension_tags": [
+              "Prioritisation",
+              "organisation",
+              "focus"
+            ],
+            "response_theme_codes": [
+              "single_task_focus"
+            ],
+            "selected_response_text": "Ek waqt mein ek kaam par focus",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Doosron par asar aur deadline dekhkar",
+          "response_mapping": {
+            "response_id": "JSM5_Q02:E",
+            "dimension_tags": [
+              "Prioritisation",
+              "organisation",
+              "focus"
+            ],
+            "response_theme_codes": [
+              "impact_and_deadline_prioritisation"
+            ],
+            "selected_response_text": "Doosron par asar aur deadline dekhkar",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Prioritisation",
+        "organisation",
+        "focus"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q03",
+      "question": "Mehnat ke bawajood result dheere aaye, to agla step kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apna tareeqa dobara check",
+          "response_mapping": {
+            "response_id": "JSM5_Q03:A",
+            "dimension_tags": [
+              "Adaptability",
+              "persistence",
+              "feedback"
+            ],
+            "response_theme_codes": [
+              "method_review"
+            ],
+            "selected_response_text": "Apna tareeqa dobara check",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Feedback ya suggestion lena",
+          "response_mapping": {
+            "response_id": "JSM5_Q03:B",
+            "dimension_tags": [
+              "Adaptability",
+              "persistence",
+              "feedback"
+            ],
+            "response_theme_codes": [
+              "feedback_seeking"
+            ],
+            "selected_response_text": "Feedback ya suggestion lena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Consistency ke saath thoda aur waqt",
+          "response_mapping": {
+            "response_id": "JSM5_Q03:C",
+            "dimension_tags": [
+              "Adaptability",
+              "persistence",
+              "feedback"
+            ],
+            "response_theme_codes": [
+              "steady_persistence"
+            ],
+            "selected_response_text": "Consistency ke saath thoda aur waqt",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Naya tareeqa try karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q03:D",
+            "dimension_tags": [
+              "Adaptability",
+              "persistence",
+              "feedback"
+            ],
+            "response_theme_codes": [
+              "approach_experimentation"
+            ],
+            "selected_response_text": "Naya tareeqa try karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Rukawat kahan hai samajhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q03:E",
+            "dimension_tags": [
+              "Adaptability",
+              "persistence",
+              "feedback"
+            ],
+            "response_theme_codes": [
+              "barrier_analysis"
+            ],
+            "selected_response_text": "Rukawat kahan hai samajhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Adaptability",
+        "persistence",
+        "feedback"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q04",
+      "question": "Deadline nazdeek ho aur kaam baaki ho, to kya sambhalte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sabse zaroori hissa complete",
+          "response_mapping": {
+            "response_id": "JSM5_Q04:A",
+            "dimension_tags": [
+              "Time management",
+              "communication",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "essential_work_first"
+            ],
+            "selected_response_text": "Sabse zaroori hissa complete",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Kaam ko chhote parts mein baantna",
+          "response_mapping": {
+            "response_id": "JSM5_Q04:B",
+            "dimension_tags": [
+              "Time management",
+              "communication",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "task_breakdown"
+            ],
+            "selected_response_text": "Kaam ko chhote parts mein baantna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Team/manager ko status batana",
+          "response_mapping": {
+            "response_id": "JSM5_Q04:C",
+            "dimension_tags": [
+              "Time management",
+              "communication",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "status_communication"
+            ],
+            "selected_response_text": "Team/manager ko status batana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Speed badha kar quality check",
+          "response_mapping": {
+            "response_id": "JSM5_Q04:D",
+            "dimension_tags": [
+              "Time management",
+              "communication",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "pace_with_quality_check"
+            ],
+            "selected_response_text": "Speed badha kar quality check",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Time aur scope dekhkar practical plan",
+          "response_mapping": {
+            "response_id": "JSM5_Q04:E",
+            "dimension_tags": [
+              "Time management",
+              "communication",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "scope_and_time_planning"
+            ],
+            "selected_response_text": "Time aur scope dekhkar practical plan",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Time management",
+        "communication",
+        "judgement"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q05",
+      "question": "Team aapke idea se agree na kare, to aap kaise aage badhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Unki baat samajhne ke liye sawal",
+          "response_mapping": {
+            "response_id": "JSM5_Q05:A",
+            "dimension_tags": [
+              "Teamwork",
+              "communication",
+              "influence"
+            ],
+            "response_theme_codes": [
+              "perspective_taking"
+            ],
+            "selected_response_text": "Unki baat samajhne ke liye sawal",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apne reasons calmly explain",
+          "response_mapping": {
+            "response_id": "JSM5_Q05:B",
+            "dimension_tags": [
+              "Teamwork",
+              "communication",
+              "influence"
+            ],
+            "response_theme_codes": [
+              "reasoned_communication"
+            ],
+            "selected_response_text": "Apne reasons calmly explain",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Dono ideas ka useful hissa milana",
+          "response_mapping": {
+            "response_id": "JSM5_Q05:C",
+            "dimension_tags": [
+              "Teamwork",
+              "communication",
+              "influence"
+            ],
+            "response_theme_codes": [
+              "idea_integration"
+            ],
+            "selected_response_text": "Dono ideas ka useful hissa milana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Team decision ko support karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q05:D",
+            "dimension_tags": [
+              "Teamwork",
+              "communication",
+              "influence"
+            ],
+            "response_theme_codes": [
+              "team_alignment"
+            ],
+            "selected_response_text": "Team decision ko support karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Example ya evidence share karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q05:E",
+            "dimension_tags": [
+              "Teamwork",
+              "communication",
+              "influence"
+            ],
+            "response_theme_codes": [
+              "evidence_based_influence"
+            ],
+            "selected_response_text": "Example ya evidence share karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Teamwork",
+        "communication",
+        "influence"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q06",
+      "question": "Team member apna hissa time par na de, to pehli soch kya hoti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Poochhna koi rukawat to nahi",
+          "response_mapping": {
+            "response_id": "JSM5_Q06:A",
+            "dimension_tags": [
+              "Collaboration",
+              "accountability",
+              "communication"
+            ],
+            "response_theme_codes": [
+              "blocker_check"
+            ],
+            "selected_response_text": "Poochhna koi rukawat to nahi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apna plan adjust karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q06:B",
+            "dimension_tags": [
+              "Collaboration",
+              "accountability",
+              "communication"
+            ],
+            "response_theme_codes": [
+              "plan_adjustment"
+            ],
+            "selected_response_text": "Apna plan adjust karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Milkar kaam complete karne ka tareeqa",
+          "response_mapping": {
+            "response_id": "JSM5_Q06:C",
+            "dimension_tags": [
+              "Collaboration",
+              "accountability",
+              "communication"
+            ],
+            "response_theme_codes": [
+              "collaborative_recovery"
+            ],
+            "selected_response_text": "Milkar kaam complete karne ka tareeqa",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Clear deadline aur next step discuss",
+          "response_mapping": {
+            "response_id": "JSM5_Q06:D",
+            "dimension_tags": [
+              "Collaboration",
+              "accountability",
+              "communication"
+            ],
+            "response_theme_codes": [
+              "expectation_clarification"
+            ],
+            "selected_response_text": "Clear deadline aur next step discuss",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Zaroorat par responsible person ko update",
+          "response_mapping": {
+            "response_id": "JSM5_Q06:E",
+            "dimension_tags": [
+              "Collaboration",
+              "accountability",
+              "communication"
+            ],
+            "response_theme_codes": [
+              "appropriate_escalation"
+            ],
+            "selected_response_text": "Zaroorat par responsible person ko update",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Collaboration",
+        "accountability",
+        "communication"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q07",
+      "question": "Kaam mein atak jaayein, to help maangna kaisa lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pehle khud kaafi try karta/karti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q07:A",
+            "dimension_tags": [
+              "Support seeking",
+              "independence",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "independent_first_attempt"
+            ],
+            "selected_response_text": "Pehle khud kaafi try karta/karti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Specific sawal bana kar help leta/leti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q07:B",
+            "dimension_tags": [
+              "Support seeking",
+              "independence",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "targeted_help_seeking"
+            ],
+            "selected_response_text": "Specific sawal bana kar help leta/leti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Trusted person se discuss",
+          "response_mapping": {
+            "response_id": "JSM5_Q07:C",
+            "dimension_tags": [
+              "Support seeking",
+              "independence",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "trusted_peer_discussion"
+            ],
+            "selected_response_text": "Trusted person se discuss",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Example ya documentation dhoondhta/dhoondhti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q07:D",
+            "dimension_tags": [
+              "Support seeking",
+              "independence",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "self_serve_documentation"
+            ],
+            "selected_response_text": "Example ya documentation dhoondhta/dhoondhti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Urgency ke hisaab se jaldi help leta/leti hoon",
+          "response_mapping": {
+            "response_id": "JSM5_Q07:E",
+            "dimension_tags": [
+              "Support seeking",
+              "independence",
+              "judgement"
+            ],
+            "response_theme_codes": [
+              "urgency_led_help_seeking"
+            ],
+            "selected_response_text": "Urgency ke hisaab se jaldi help leta/leti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Support seeking",
+        "independence",
+        "judgement"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q08",
+      "question": "Kaam mein apni galti ka pata chale, to kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jaldi correction",
+          "response_mapping": {
+            "response_id": "JSM5_Q08:A",
+            "dimension_tags": [
+              "Accountability",
+              "transparency",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "prompt_correction"
+            ],
+            "selected_response_text": "Jaldi correction",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jis par asar pade use batana",
+          "response_mapping": {
+            "response_id": "JSM5_Q08:B",
+            "dimension_tags": [
+              "Accountability",
+              "transparency",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "impact_transparency"
+            ],
+            "selected_response_text": "Jis par asar pade use batana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Galti kaise hui samajhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q08:C",
+            "dimension_tags": [
+              "Accountability",
+              "transparency",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "error_learning"
+            ],
+            "selected_response_text": "Galti kaise hui samajhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Solution ke saath responsibility lena",
+          "response_mapping": {
+            "response_id": "JSM5_Q08:D",
+            "dimension_tags": [
+              "Accountability",
+              "transparency",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "solution_and_accountability"
+            ],
+            "selected_response_text": "Solution ke saath responsibility lena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Impact check karke sahi logon ko update",
+          "response_mapping": {
+            "response_id": "JSM5_Q08:E",
+            "dimension_tags": [
+              "Accountability",
+              "transparency",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "impact_based_update"
+            ],
+            "selected_response_text": "Impact check karke sahi logon ko update",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Accountability",
+        "transparency",
+        "learning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q09",
+      "question": "Do options theek lagte hon aur perfect answer na ho, to kaise choose karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Facts compare",
+          "response_mapping": {
+            "response_id": "JSM5_Q09:A",
+            "dimension_tags": [
+              "Decision making",
+              "risk awareness",
+              "values"
+            ],
+            "response_theme_codes": [
+              "fact_comparison"
+            ],
+            "selected_response_text": "Facts compare",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni priorities aur values dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q09:B",
+            "dimension_tags": [
+              "Decision making",
+              "risk awareness",
+              "values"
+            ],
+            "response_theme_codes": [
+              "values_led_decision"
+            ],
+            "selected_response_text": "Apni priorities aur values dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Experienced person ki rai lena",
+          "response_mapping": {
+            "response_id": "JSM5_Q09:C",
+            "dimension_tags": [
+              "Decision making",
+              "risk awareness",
+              "values"
+            ],
+            "response_theme_codes": [
+              "experienced_perspective"
+            ],
+            "selected_response_text": "Experienced person ki rai lena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Chhota trial karke dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q09:D",
+            "dimension_tags": [
+              "Decision making",
+              "risk awareness",
+              "values"
+            ],
+            "response_theme_codes": [
+              "small_scale_trial"
+            ],
+            "selected_response_text": "Chhota trial karke dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Risk, time aur outcome saath dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q09:E",
+            "dimension_tags": [
+              "Decision making",
+              "risk awareness",
+              "values"
+            ],
+            "response_theme_codes": [
+              "risk_time_outcome_review"
+            ],
+            "selected_response_text": "Risk, time aur outcome saath dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Decision making",
+        "risk awareness",
+        "values"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q10",
+      "question": "Baad mein lage decision best nahi tha, to usse kaise dekhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Seekh ko note karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q10:A",
+            "dimension_tags": [
+              "Reflection",
+              "adaptability",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "lesson_capture"
+            ],
+            "selected_response_text": "Seekh ko note karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Miss hui information dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q10:B",
+            "dimension_tags": [
+              "Reflection",
+              "adaptability",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "information_gap_review"
+            ],
+            "selected_response_text": "Miss hui information dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Zaroorat par decision badalna",
+          "response_mapping": {
+            "response_id": "JSM5_Q10:C",
+            "dimension_tags": [
+              "Reflection",
+              "adaptability",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "decision_revision"
+            ],
+            "selected_response_text": "Zaroorat par decision badalna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Kisi se perspective lena",
+          "response_mapping": {
+            "response_id": "JSM5_Q10:D",
+            "dimension_tags": [
+              "Reflection",
+              "adaptability",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "outside_perspective"
+            ],
+            "selected_response_text": "Kisi se perspective lena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Agli baar ke liye practical rule banana",
+          "response_mapping": {
+            "response_id": "JSM5_Q10:E",
+            "dimension_tags": [
+              "Reflection",
+              "adaptability",
+              "learning"
+            ],
+            "response_theme_codes": [
+              "future_rule_setting"
+            ],
+            "selected_response_text": "Agli baar ke liye practical rule banana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Reflection",
+        "adaptability",
+        "learning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q11",
+      "question": "Nayi responsibility mile jo pehle nahi ki, to response kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Excited hokar shuru",
+          "response_mapping": {
+            "response_id": "JSM5_Q11:A",
+            "dimension_tags": [
+              "Ownership",
+              "learning agility",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "stretch_opportunity_interest"
+            ],
+            "selected_response_text": "Excited hokar shuru",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Expectations clear karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q11:B",
+            "dimension_tags": [
+              "Ownership",
+              "learning agility",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "expectation_clarification"
+            ],
+            "selected_response_text": "Expectations clear karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Resources aur examples dhoondhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q11:C",
+            "dimension_tags": [
+              "Ownership",
+              "learning agility",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "resource_gathering"
+            ],
+            "selected_response_text": "Resources aur examples dhoondhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Experienced person se guidance",
+          "response_mapping": {
+            "response_id": "JSM5_Q11:D",
+            "dimension_tags": [
+              "Ownership",
+              "learning agility",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "experienced_guidance"
+            ],
+            "selected_response_text": "Experienced person se guidance",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Scope samajh kar realistic plan",
+          "response_mapping": {
+            "response_id": "JSM5_Q11:E",
+            "dimension_tags": [
+              "Ownership",
+              "learning agility",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "scope_based_planning"
+            ],
+            "selected_response_text": "Scope samajh kar realistic plan",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Ownership",
+        "learning agility",
+        "planning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q12",
+      "question": "Roz ka koi process bahut waqt le, to aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Improvement suggest",
+          "response_mapping": {
+            "response_id": "JSM5_Q12:A",
+            "dimension_tags": [
+              "Continuous improvement",
+              "initiative",
+              "analysis"
+            ],
+            "response_theme_codes": [
+              "improvement_suggestion"
+            ],
+            "selected_response_text": "Improvement suggest",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Process aisa kyun hai samajhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q12:B",
+            "dimension_tags": [
+              "Continuous improvement",
+              "initiative",
+              "analysis"
+            ],
+            "response_theme_codes": [
+              "process_cause_analysis"
+            ],
+            "selected_response_text": "Process aisa kyun hai samajhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apna tareeqa simplify",
+          "response_mapping": {
+            "response_id": "JSM5_Q12:C",
+            "dimension_tags": [
+              "Continuous improvement",
+              "initiative",
+              "analysis"
+            ],
+            "response_theme_codes": [
+              "workflow_simplification"
+            ],
+            "selected_response_text": "Apna tareeqa simplify",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Team ke saath option test",
+          "response_mapping": {
+            "response_id": "JSM5_Q12:D",
+            "dimension_tags": [
+              "Continuous improvement",
+              "initiative",
+              "analysis"
+            ],
+            "response_theme_codes": [
+              "team_option_testing"
+            ],
+            "selected_response_text": "Team ke saath option test",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Time/impact ka example collect",
+          "response_mapping": {
+            "response_id": "JSM5_Q12:E",
+            "dimension_tags": [
+              "Continuous improvement",
+              "initiative",
+              "analysis"
+            ],
+            "response_theme_codes": [
+              "impact_evidence_gathering"
+            ],
+            "selected_response_text": "Time/impact ka example collect",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Continuous improvement",
+        "initiative",
+        "analysis"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q13",
+      "question": "Group ko agla step clear na ho, to aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek possible next step suggest",
+          "response_mapping": {
+            "response_id": "JSM5_Q13:A",
+            "dimension_tags": [
+              "Initiative",
+              "coordination",
+              "clarity"
+            ],
+            "response_theme_codes": [
+              "next_step_suggestion"
+            ],
+            "selected_response_text": "Ek possible next step suggest",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Sabki rai se direction clear",
+          "response_mapping": {
+            "response_id": "JSM5_Q13:B",
+            "dimension_tags": [
+              "Initiative",
+              "coordination",
+              "clarity"
+            ],
+            "response_theme_codes": [
+              "group_direction_alignment"
+            ],
+            "selected_response_text": "Sabki rai se direction clear",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Jo task clear hai us par shuru",
+          "response_mapping": {
+            "response_id": "JSM5_Q13:C",
+            "dimension_tags": [
+              "Initiative",
+              "coordination",
+              "clarity"
+            ],
+            "response_theme_codes": [
+              "start_clear_task"
+            ],
+            "selected_response_text": "Jo task clear hai us par shuru",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Goal aur responsibilities clarify",
+          "response_mapping": {
+            "response_id": "JSM5_Q13:D",
+            "dimension_tags": [
+              "Initiative",
+              "coordination",
+              "clarity"
+            ],
+            "response_theme_codes": [
+              "goal_and_role_clarity"
+            ],
+            "selected_response_text": "Goal aur responsibilities clarify",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Zaroorat par responsible person involve",
+          "response_mapping": {
+            "response_id": "JSM5_Q13:E",
+            "dimension_tags": [
+              "Initiative",
+              "coordination",
+              "clarity"
+            ],
+            "response_theme_codes": [
+              "responsible_person_escalation"
+            ],
+            "selected_response_text": "Zaroorat par responsible person involve",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Initiative",
+        "coordination",
+        "clarity"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q14",
+      "question": "Naye teammate ko kaam samjhana ho, to natural tareeqa kya hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Step-by-step samjhana",
+          "response_mapping": {
+            "response_id": "JSM5_Q14:A",
+            "dimension_tags": [
+              "Mentoring",
+              "communication",
+              "knowledge sharing"
+            ],
+            "response_theme_codes": [
+              "stepwise_explanation"
+            ],
+            "selected_response_text": "Step-by-step samjhana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Example karke dikhana",
+          "response_mapping": {
+            "response_id": "JSM5_Q14:B",
+            "dimension_tags": [
+              "Mentoring",
+              "communication",
+              "knowledge sharing"
+            ],
+            "response_theme_codes": [
+              "demonstration"
+            ],
+            "selected_response_text": "Example karke dikhana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Pehle uski understanding poochhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q14:C",
+            "dimension_tags": [
+              "Mentoring",
+              "communication",
+              "knowledge sharing"
+            ],
+            "response_theme_codes": [
+              "check_understanding"
+            ],
+            "selected_response_text": "Pehle uski understanding poochhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Short notes/checklist banana",
+          "response_mapping": {
+            "response_id": "JSM5_Q14:D",
+            "dimension_tags": [
+              "Mentoring",
+              "communication",
+              "knowledge sharing"
+            ],
+            "response_theme_codes": [
+              "written_checklist"
+            ],
+            "selected_response_text": "Short notes/checklist banana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Saath kaam karke phir use try karne dena",
+          "response_mapping": {
+            "response_id": "JSM5_Q14:E",
+            "dimension_tags": [
+              "Mentoring",
+              "communication",
+              "knowledge sharing"
+            ],
+            "response_theme_codes": [
+              "guided_practice_then_independence"
+            ],
+            "selected_response_text": "Saath kaam karke phir use try karne dena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Mentoring",
+        "communication",
+        "knowledge sharing"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q15",
+      "question": "Useful idea ko aage badhane ke liye support chahiye, to kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Fayda simple words mein samjhana",
+          "response_mapping": {
+            "response_id": "JSM5_Q15:A",
+            "dimension_tags": [
+              "Influence",
+              "communication",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "benefit_explanation"
+            ],
+            "selected_response_text": "Fayda simple words mein samjhana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Chhota demo ya example",
+          "response_mapping": {
+            "response_id": "JSM5_Q15:B",
+            "dimension_tags": [
+              "Influence",
+              "communication",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "small_demonstration"
+            ],
+            "selected_response_text": "Chhota demo ya example",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Sahi person se feedback",
+          "response_mapping": {
+            "response_id": "JSM5_Q15:C",
+            "dimension_tags": [
+              "Influence",
+              "communication",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "stakeholder_feedback"
+            ],
+            "selected_response_text": "Sahi person se feedback",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Concerns samajh kar idea improve",
+          "response_mapping": {
+            "response_id": "JSM5_Q15:D",
+            "dimension_tags": [
+              "Influence",
+              "communication",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "concern_led_iteration"
+            ],
+            "selected_response_text": "Concerns samajh kar idea improve",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Timing aur resources dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q15:E",
+            "dimension_tags": [
+              "Influence",
+              "communication",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "timing_and_resource_review"
+            ],
+            "selected_response_text": "Timing aur resources dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Influence",
+        "communication",
+        "planning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q16",
+      "question": "Team achha result achieve kare, to kya meaningful lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sabke contribution ko recognition",
+          "response_mapping": {
+            "response_id": "JSM5_Q16:A",
+            "dimension_tags": [
+              "Team orientation",
+              "reflection",
+              "contribution"
+            ],
+            "response_theme_codes": [
+              "shared_recognition"
+            ],
+            "selected_response_text": "Sabke contribution ko recognition",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Kya achha kaam kiya samajhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q16:B",
+            "dimension_tags": [
+              "Team orientation",
+              "reflection",
+              "contribution"
+            ],
+            "response_theme_codes": [
+              "team_learning_reflection"
+            ],
+            "selected_response_text": "Kya achha kaam kiya samajhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Agla goal clear hona",
+          "response_mapping": {
+            "response_id": "JSM5_Q16:C",
+            "dimension_tags": [
+              "Team orientation",
+              "reflection",
+              "contribution"
+            ],
+            "response_theme_codes": [
+              "next_goal_orientation"
+            ],
+            "selected_response_text": "Agla goal clear hona",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apni responsibility achhe se nibhana",
+          "response_mapping": {
+            "response_id": "JSM5_Q16:D",
+            "dimension_tags": [
+              "Team orientation",
+              "reflection",
+              "contribution"
+            ],
+            "response_theme_codes": [
+              "reliable_role_contribution"
+            ],
+            "selected_response_text": "Apni responsibility achhe se nibhana",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Seekh doosron ke saath share karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q16:E",
+            "dimension_tags": [
+              "Team orientation",
+              "reflection",
+              "contribution"
+            ],
+            "response_theme_codes": [
+              "knowledge_sharing"
+            ],
+            "selected_response_text": "Seekh doosron ke saath share karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Team orientation",
+        "reflection",
+        "contribution"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q17",
+      "question": "Nayi opportunity mein learning hai par result uncertain, to kaise sochenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Benefit aur risk compare",
+          "response_mapping": {
+            "response_id": "JSM5_Q17:A",
+            "dimension_tags": [
+              "Risk judgement",
+              "learning orientation",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "benefit_risk_comparison"
+            ],
+            "selected_response_text": "Benefit aur risk compare",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Chhote level par try",
+          "response_mapping": {
+            "response_id": "JSM5_Q17:B",
+            "dimension_tags": [
+              "Risk judgement",
+              "learning orientation",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "small_scale_experiment"
+            ],
+            "selected_response_text": "Chhote level par try",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Experienced person se perspective",
+          "response_mapping": {
+            "response_id": "JSM5_Q17:C",
+            "dimension_tags": [
+              "Risk judgement",
+              "learning orientation",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "experienced_perspective"
+            ],
+            "selected_response_text": "Experienced person se perspective",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Useful learning ke liye uncertainty accept",
+          "response_mapping": {
+            "response_id": "JSM5_Q17:D",
+            "dimension_tags": [
+              "Risk judgement",
+              "learning orientation",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "learning_led_uncertainty"
+            ],
+            "selected_response_text": "Useful learning ke liye uncertainty accept",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Responsibilities/resources dekhkar decide",
+          "response_mapping": {
+            "response_id": "JSM5_Q17:E",
+            "dimension_tags": [
+              "Risk judgement",
+              "learning orientation",
+              "planning"
+            ],
+            "response_theme_codes": [
+              "capacity_and_resource_review"
+            ],
+            "selected_response_text": "Responsibilities/resources dekhkar decide",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Risk judgement",
+        "learning orientation",
+        "planning"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q18",
+      "question": "Work skill pehle jitni useful na lage, to pehla step kya hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nayi skill ka plan",
+          "response_mapping": {
+            "response_id": "JSM5_Q18:A",
+            "dimension_tags": [
+              "Learning agility",
+              "career adaptability",
+              "initiative"
+            ],
+            "response_theme_codes": [
+              "learning_plan"
+            ],
+            "selected_response_text": "Nayi skill ka plan",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Industry changes dekhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q18:B",
+            "dimension_tags": [
+              "Learning agility",
+              "career adaptability",
+              "initiative"
+            ],
+            "response_theme_codes": [
+              "industry_scan"
+            ],
+            "selected_response_text": "Industry changes dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Updated resource/course se shuru",
+          "response_mapping": {
+            "response_id": "JSM5_Q18:C",
+            "dimension_tags": [
+              "Learning agility",
+              "career adaptability",
+              "initiative"
+            ],
+            "response_theme_codes": [
+              "structured_learning_resource"
+            ],
+            "selected_response_text": "Updated resource/course se shuru",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Practice ka mauka dhoondhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q18:D",
+            "dimension_tags": [
+              "Learning agility",
+              "career adaptability",
+              "initiative"
+            ],
+            "response_theme_codes": [
+              "applied_practice"
+            ],
+            "selected_response_text": "Practice ka mauka dhoondhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Knowledgeable person se poochhna",
+          "response_mapping": {
+            "response_id": "JSM5_Q18:E",
+            "dimension_tags": [
+              "Learning agility",
+              "career adaptability",
+              "initiative"
+            ],
+            "response_theme_codes": [
+              "knowledgeable_person_consultation"
+            ],
+            "selected_response_text": "Knowledgeable person se poochhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Learning agility",
+        "career adaptability",
+        "initiative"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q19",
+      "question": "Kaam ke end par kis baat se satisfaction milta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Real problem solve karna",
+          "response_mapping": {
+            "response_id": "JSM5_Q19:A",
+            "dimension_tags": [
+              "Work values",
+              "motivation",
+              "collaboration"
+            ],
+            "response_theme_codes": [
+              "problem_solving_value"
+            ],
+            "selected_response_text": "Real problem solve karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Logon ke saath coordination",
+          "response_mapping": {
+            "response_id": "JSM5_Q19:B",
+            "dimension_tags": [
+              "Work values",
+              "motivation",
+              "collaboration"
+            ],
+            "response_theme_codes": [
+              "collaboration_value"
+            ],
+            "selected_response_text": "Logon ke saath coordination",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kuch naya seekhna/improve",
+          "response_mapping": {
+            "response_id": "JSM5_Q19:C",
+            "dimension_tags": [
+              "Work values",
+              "motivation",
+              "collaboration"
+            ],
+            "response_theme_codes": [
+              "learning_and_improvement_value"
+            ],
+            "selected_response_text": "Kuch naya seekhna/improve",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Dependably kaam complete",
+          "response_mapping": {
+            "response_id": "JSM5_Q19:D",
+            "dimension_tags": [
+              "Work values",
+              "motivation",
+              "collaboration"
+            ],
+            "response_theme_codes": [
+              "reliability_value"
+            ],
+            "selected_response_text": "Dependably kaam complete",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Kisi ko support ya useful contribution",
+          "response_mapping": {
+            "response_id": "JSM5_Q19:E",
+            "dimension_tags": [
+              "Work values",
+              "motivation",
+              "collaboration"
+            ],
+            "response_theme_codes": [
+              "service_and_contribution_value"
+            ],
+            "selected_response_text": "Kisi ko support ya useful contribution",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Work values",
+        "motivation",
+        "collaboration"
+      ],
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM5_Q20",
+      "question": "Agle 30 din work style mein ek chhota improvement karna ho, to kis par focus?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Planning aur priorities",
+          "response_mapping": {
+            "response_id": "JSM5_Q20:A",
+            "dimension_tags": [
+              "Self-reflection",
+              "development goal",
+              "action planning"
+            ],
+            "response_theme_codes": [
+              "planning_development_priority"
+            ],
+            "selected_response_text": "Planning aur priorities",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Clear communication",
+          "response_mapping": {
+            "response_id": "JSM5_Q20:B",
+            "dimension_tags": [
+              "Self-reflection",
+              "development goal",
+              "action planning"
+            ],
+            "response_theme_codes": [
+              "communication_development_priority"
+            ],
+            "selected_response_text": "Clear communication",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Decision aur uncertainty handle",
+          "response_mapping": {
+            "response_id": "JSM5_Q20:C",
+            "dimension_tags": [
+              "Self-reflection",
+              "development goal",
+              "action planning"
+            ],
+            "response_theme_codes": [
+              "decision_development_priority"
+            ],
+            "selected_response_text": "Decision aur uncertainty handle",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Teamwork/support",
+          "response_mapping": {
+            "response_id": "JSM5_Q20:D",
+            "dimension_tags": [
+              "Self-reflection",
+              "development goal",
+              "action planning"
+            ],
+            "response_theme_codes": [
+              "teamwork_development_priority"
+            ],
+            "selected_response_text": "Teamwork/support",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Nayi skill aur feedback",
+          "response_mapping": {
+            "response_id": "JSM5_Q20:E",
+            "dimension_tags": [
+              "Self-reflection",
+              "development goal",
+              "action planning"
+            ],
+            "response_theme_codes": [
+              "skill_and_feedback_priority"
+            ],
+            "selected_response_text": "Nayi skill aur feedback",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Self-reflection",
+        "development goal",
+        "action planning"
+      ],
+      "required": true,
+      "allow_skip": false
+    }
+  ],
+  "popup": {
+    "module_id": "jobseekers_module5",
+    "module_name": "Work Style & Leadership",
+    "title": "Aapne Apna Work Style Explore Kiya!",
+    "message": "Module 5 complete karne ke liye shukriya. Aapne dekha ki aap planning, teamwork, decisions aur learning ko kis tarah approach karte hain. In answers ko apne aap ko samajhne ka ek starting point samjhein—koi ek style sabke liye best nahi hota. Chhota break lijiye; agla module practical job-search action plan par focus karega.",
+    "duration_seconds": 8,
+    "dismissible": true,
+    "primary_action": {
+      "label": "Continue to Module 6",
+      "action": "continue_to_next_module"
+    },
+    "secondary_action": {
+      "label": "Review My Answers",
+      "action": "review_answers"
+    },
+    "display_rules": {
+      "show_on": "module_completion",
+      "show_once_per_completion": true,
+      "auto_dismiss": true
+    }
+  },
+  "answer_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "scoring": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "fixed_leader_label": false,
+    "use": "Descriptive reflection only; not a validated psychometric score and not for hiring/rejection screening."
+  },
+  "option_mapping_policy": {
+    "level": "question_and_option",
+    "method": "selected_response_evidence_with_option_specific_behavior_codes",
+    "scoring": false,
+    "interpretation_limit": "Self-report only; no validated psychometric score, diagnosis, job-fit rating, or hiring decision."
+  }
+}

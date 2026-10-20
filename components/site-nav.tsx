@@ -72,14 +72,14 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For students in Classes 9–12</span></span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
           </div>
           <div className="flex items-center gap-8 px-6" aria-hidden="true">
             <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For students in Classes 9–12</span></span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
             <span className="text-cyan-400/50">•</span>
           </div>
         </div>

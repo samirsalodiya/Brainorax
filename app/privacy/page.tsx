@@ -49,10 +49,10 @@ export default function PrivacyPage() {
             <p>We only collect information strictly necessary to provide personalized guidance:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Profile &amp; Identity Details:</strong> Student name, mobile phone number, grade/class (e.g. Class 9, 10, 11, or 12), school name (optional), and city/state.
+                <strong>Profile &amp; Identity Details:</strong> Name, mobile phone number, selected category (school class, After Graduate, or Job Seeker Career Discovery), school/college/organization name where provided, and city/state.
               </li>
               <li>
-                <strong>Assessment Responses:</strong> Answers provided to the 100 questions about mindset, aptitude, and interests.
+                <strong>Assessment Responses:</strong> Answers to the 100-question Class 9–12 assessments or 120-question After Graduate and Job Seeker assessments. Job Seeker Module 4 is optional; before it starts, we store the consent choice and time, and skipped items are kept as skips rather than interpreted as low scores.
               </li>
               <li>
                 <strong>Financial &amp; Payout Data:</strong> UPI Virtual Payment Address (VPA) for processing verified referral reward payouts. We do not store raw debit/credit card numbers or bank PINs on our servers. Payment transactions are securely processed by <strong>Razorpay Software Pvt. Ltd.</strong>, a PCI-DSS Level 1 certified RBI-authorized payment aggregator.
@@ -69,9 +69,9 @@ export default function PrivacyPage() {
               3. How We Use Your Information
             </h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Generating your personalized Holland RIASEC interest scores and Gardner Multiple Intelligence graphs.</li>
+              <li>Generating category-specific guidance: exploratory student insights or a descriptive Job Seeker reflection based on selected answers.</li>
               <li>Computing stream fitness (Science PCM/PCB, Commerce, Arts/Humanities, Technical Diploma) and top 3 career tracks.</li>
-              <li>Generating your verifiable 1-page Test Summary PDF and 3-page Career Guide Booklet.</li>
+              <li>Generating a result report PDF in the selected language and, where available, connecting responses to relevant guidebook worksheets.</li>
               <li>Tracking referral credits and executing UPI payouts upon reaching the 10-referral threshold.</li>
               <li>Displaying user reviews upon voluntary submission and administrative moderation.</li>
               <li>Processing secure digital payments via Razorpay payment gateway.</li>

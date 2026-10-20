@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const allTrackQuestions = ALL_QUESTIONS.filter((question) => question.track === track).map((question) => question.id);
     // Graduate modules stay in author-defined order so each 20-question module
     // and its completion guidance remains together.
-    const questionIds = track === "graduate"
+    const questionIds = track === "graduate" || track === "jobseeker"
       ? allTrackQuestions
       : [...shuffle(allTrackQuestions.slice(0, 10)), ...shuffle(allTrackQuestions.slice(10))];
     const assessmentId = id();

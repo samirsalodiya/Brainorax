@@ -1,0 +1,911 @@
+{
+  "product": "Brainorax",
+  "category": "Job Seekers",
+  "module_id": "job_seekers_module_2",
+  "module_title": "Skills & Strengths Snapshot",
+  "language": "Hinglish",
+  "question_count": 20,
+  "options_per_question": 5,
+  "status": "draft_v1",
+  "start_screen_line": "Koi sahi ya galat jawab nahi hai. Jo sach lage wahi chuno; \"practice chahiye\" bhi ek theek jawab hai.",
+  "scoring_note": "These are self-reported answers, not a tested skill level. No numeric score, pass/fail or job-eligibility conclusion is defined. Tags are provisional and only personalise the report and guide. Actual skill checks happen in a later module.",
+  "popup": {
+    "trigger": "module_completed",
+    "duration_seconds": 10,
+    "title": "Aap Strong Ho!",
+    "message": "Module 2 complete! Aapki skills aur strengths ka snapshot ban gaya hai. Ek chhota break lijiye, agla module job search ki taiyari par hai.",
+    "dismissible": true,
+    "auto_dismiss": true
+  },
+  "questions": [
+    {
+      "id": "JS2_Q01",
+      "dimension": "Communication: Explaining",
+      "type": "single_choice",
+      "prompt": "Kisi ko ek cheez samjhani hai aur wo pehli baar mein nahi samjha. Aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Simple example dekar dobara samjhata/samjhati hoon",
+          "tags": [
+            "skill:explaining_with_examples"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Likhkar ya message bhejkar samjhata/samjhati hoon",
+          "tags": [
+            "skill:written_communication"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle dekhta/dekhti hoon ki wo kahan atka hai",
+          "tags": [
+            "skill:listening_and_diagnosing"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi aur ko bulakar madad leta/leti hoon",
+          "tags": [
+            "style:asks_for_help"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Isme mujhe abhi practice chahiye",
+          "tags": [
+            "support:communication_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q02",
+      "dimension": "Communication: New People",
+      "type": "single_choice",
+      "prompt": "Kaam ki baat ke liye kisi naye insaan se pehli baar milna hai. Aapko kaisa lagta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Aaram se baat shuru kar deta/deti hoon",
+          "tags": [
+            "comfort:new_people_easy"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Thodi taiyari ke baad comfortable ho jata/jati hoon",
+          "tags": [
+            "comfort:new_people_after_prep"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle sunna pasand karta/karti hoon",
+          "tags": [
+            "style:listener_first"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Likhkar baat karna zyada aasan lagta hai",
+          "tags": [
+            "style:prefers_written"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Thoda nervous hota/hoti hoon, practice chahiye",
+          "tags": [
+            "support:communication_practice",
+            "support:confidence_building"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q03",
+      "dimension": "Communication: Formal Writing",
+      "type": "single_choice",
+      "prompt": "Ek formal message ya email likhna hai (application ya complaint). Aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Khud likhkar ek baar check karunga/karungi",
+          "tags": [
+            "skill:formal_writing"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Example dekhkar apne hisaab se likhunga/likhungi",
+          "tags": [
+            "skill:formal_writing_with_examples"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi se likhwa ya correct karwa lunga/lungi",
+          "tags": [
+            "style:asks_for_help",
+            "support:writing_help"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Online tool ya AI se draft lekar khud sudharunga/sudharungi",
+          "tags": [
+            "tool:ai_assisted_writing"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Mujhe format samajhne mein help chahiye",
+          "tags": [
+            "support:email_format_guide"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q04",
+      "dimension": "Digital: Everyday Tasks",
+      "type": "single_choice",
+      "prompt": "Phone ya computer par aap sabse zyada kya aaram se kar lete hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Forms bharna, online payment, documents upload",
+          "tags": [
+            "skill:digital_forms_and_payments"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Excel/Sheets ya Word/Docs mein kaam",
+          "tags": [
+            "skill:spreadsheets_and_documents"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "WhatsApp Business ya social media chalana",
+          "tags": [
+            "skill:social_media_tools"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Naye apps ya software khud explore karna",
+          "tags": [
+            "skill:app_exploration"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi basic kaam mein bhi help lagti hai",
+          "tags": [
+            "support:digital_basics"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q05",
+      "dimension": "Digital: New Tools",
+      "type": "single_choice",
+      "prompt": "Aapke saamne ek naya app ya software hai jo pehle kabhi nahi chalaya. Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Khud click karke samajh leta/leti hoon",
+          "tags": [
+            "tool_learning:self_explore"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Video ya guide dekhta/dekhti hoon",
+          "tags": [
+            "tool_learning:video_or_guide"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi se ek baar dikhwa leta/leti hoon",
+          "tags": [
+            "tool_learning:shown_by_someone"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle ek chhote kaam se shuru karta/karti hoon",
+          "tags": [
+            "tool_learning:small_task_first"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Nayi technology se thodi ghabrahat hoti hai",
+          "tags": [
+            "support:digital_confidence"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q06",
+      "dimension": "Digital: Spreadsheet Task",
+      "type": "single_choice",
+      "prompt": "50 logon ki list sort karke ek file mein rakhni hai. Aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Excel ya Sheets mein turant kar lunga/lungi",
+          "tags": [
+            "skill:spreadsheets"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Dhoondhkar kar lunga/lungi, thoda time lagega",
+          "tags": [
+            "skill:spreadsheets_basic"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kaagaz par haath se karunga/karungi",
+          "tags": [
+            "skill:manual_records"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi se madad lunga/lungi",
+          "tags": [
+            "style:asks_for_help"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi nahi aata, seekhna chahta/chahti hoon",
+          "tags": [
+            "support:spreadsheet_basics"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q07",
+      "dimension": "Organisation: Planning",
+      "type": "single_choice",
+      "prompt": "Ek din mein 5 kaam hain. Aap kaise sambhalte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "List banakar zaroori kaam pehle",
+          "tags": [
+            "skill:planning_with_lists"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Deadline ke hisaab se",
+          "tags": [
+            "skill:deadline_driven"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Jo aasaan hai wo pehle",
+          "tags": [
+            "style:easy_first"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Situation dekhkar us waqt decide karta/karti hoon",
+          "tags": [
+            "style:situational"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aksar sab uljh jata hai, tarika chahiye",
+          "tags": [
+            "support:time_management"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q08",
+      "dimension": "Organisation: Records",
+      "type": "single_choice",
+      "prompt": "Dukaan ya office ka din ka hisaab (paisa, stock) sambhalna ho to?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Register ya app mein roz likhunga/likhungi",
+          "tags": [
+            "skill:record_keeping"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Hafte mein ek baar check karunga/karungi",
+          "tags": [
+            "skill:periodic_checks"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Number achhe se yaad rakh leta/leti hoon",
+          "tags": [
+            "skill:number_memory"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi bharosemand saathi ke saath milkar dekhunga/dekhungi",
+          "tags": [
+            "skill:team_cross_check"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Hisaab-kitaab mein abhi comfortable nahi hoon",
+          "tags": [
+            "support:basic_accounts"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q09",
+      "dimension": "Numbers: Percentages",
+      "type": "single_choice",
+      "prompt": "Discount ya percentage nikalna hai (20% off ya 18% GST). Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mann mein ya turant calculator se nikal leta/leti hoon",
+          "tags": [
+            "skill:percentages_fast"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Calculator ke saath aaram se nikalta/nikalti hoon",
+          "tags": [
+            "skill:percentages_with_calculator"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Formula dekhna padta hai",
+          "tags": [
+            "skill:needs_formula_reference"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi se poochta/puchhti hoon",
+          "tags": [
+            "style:asks_for_help"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Numbers mein mujhe practice chahiye",
+          "tags": [
+            "support:numeracy_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q10",
+      "dimension": "Practical: Fixing Things",
+      "type": "single_choice",
+      "prompt": "Ghar ya kaam par koi cheez kharab ho gayi (fan, switch, chain). Aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Khud dekhkar theek karne ki koshish karta/karti hoon",
+          "tags": [
+            "skill:practical_repair"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Video dekhkar theek karta/karti hoon",
+          "tags": [
+            "skill:practical_repair_with_guide"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Expert ko bulakar saath mein dekhta/dekhti hoon",
+          "tags": [
+            "skill:learns_by_observing_expert"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi aur par chhod deta/deti hoon",
+          "tags": [
+            "style:delegates"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Haath ka kaam abhi seekha nahi",
+          "tags": [
+            "support:hands_on_training"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q11",
+      "dimension": "Practical: Safety & Precision",
+      "type": "single_choice",
+      "prompt": "Kaam mein safety ya precision zaroori hai (machine, tool, vehicle). Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Steps follow karke dhyan se karta/karti hoon",
+          "tags": [
+            "skill:follows_safety_procedure"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Ek baar practice karke phir karta/karti hoon",
+          "tags": [
+            "skill:practice_before_doing"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle kisi ko karte dekhta/dekhti hoon",
+          "tags": [
+            "style:observe_first"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Jaldi karne ki aadat hai, dhyan rakhna padta hai",
+          "tags": [
+            "support:safety_habits"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aisa kaam abhi kiya nahi",
+          "tags": [
+            "support:hands_on_training"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q12",
+      "dimension": "People: Difficult Customer",
+      "type": "single_choice",
+      "prompt": "Ek customer gusse mein complaint kar raha hai. Aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Shaanti se sunkar solution dhoondhunga/dhoondhungi",
+          "tags": [
+            "skill:calm_customer_problem_solving"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle maafi maangkar phir problem samjhunga/samjhungi",
+          "tags": [
+            "skill:customer_empathy"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Senior ko bulaunga/bulaungi",
+          "tags": [
+            "skill:escalation"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Jawab dene mein jhijhak hoti hai",
+          "tags": [
+            "support:customer_confidence"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aisa kabhi hua nahi, pata nahi kya karunga/karungi",
+          "tags": [
+            "support:customer_handling_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q13",
+      "dimension": "People: Teamwork",
+      "type": "single_choice",
+      "prompt": "Team ka ek saathi dheema hai aur aapka kaam rukta hai. Aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Seedhe baat karke samjhata/samjhati hoon",
+          "tags": [
+            "skill:direct_communication"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kaam baantkar madad karta/karti hoon",
+          "tags": [
+            "skill:collaboration"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Senior ko bata deta/deti hoon",
+          "tags": [
+            "skill:escalation"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Khud sab kar leta/leti hoon",
+          "tags": [
+            "style:self_reliant"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aise mein kya karna chahiye, pata nahi",
+          "tags": [
+            "support:teamwork_guidance"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q14",
+      "dimension": "Problem Solving: Unexpected Problem",
+      "type": "single_choice",
+      "prompt": "Kaam mein ek unexpected problem aayi jiska koi instruction nahi hai. Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kuch options sochkar sabse practical try karta/karti hoon",
+          "tags": [
+            "skill:practical_problem_solving"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kisi anubhavi se poochta/puchhti hoon",
+          "tags": [
+            "skill:seeks_expert_input"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Online ya guide mein dhoondhta/dhoondhti hoon",
+          "tags": [
+            "skill:independent_research"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Pehle shaant rehkar sochta/sochti hoon",
+          "tags": [
+            "skill:calm_thinking"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aisi situation mein pareshani hoti hai",
+          "tags": [
+            "support:problem_solving_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q15",
+      "dimension": "Problem Solving: Logic",
+      "type": "single_choice",
+      "prompt": "Ek puzzle jaisi cheez hai (jaise schedule set karna). Aapko kaisa lagta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Maza aata hai, hal nikaal leta/leti hoon",
+          "tags": [
+            "skill:logic_and_puzzles"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kar leta/leti hoon, par time lagta hai",
+          "tags": [
+            "skill:logic_and_puzzles_slow"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Pehle kisi se idea leta/leti hoon",
+          "tags": [
+            "style:asks_for_help"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Zyada pasand nahi aata",
+          "tags": [
+            "style:low_puzzle_interest"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Isme mujhe practice chahiye",
+          "tags": [
+            "support:logic_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q16",
+      "dimension": "Proof: Proud Moment",
+      "type": "single_choice",
+      "prompt": "Aapne ab tak aisa kya kiya hai jis par aapko sabse zyada gaurav hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kaam ya internship mein koi achievement",
+          "tags": [
+            "proof:work_achievement"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Padhai ya course ka koi project",
+          "tags": [
+            "proof:academic_project"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Apna chhota kaam, business ya freelance",
+          "tags": [
+            "proof:own_work_or_business"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Family ya community ke liye kuch",
+          "tags": [
+            "proof:community_or_family"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi yaad nahi aa raha",
+          "tags": [
+            "proof:none_yet",
+            "support:build_first_proof"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q17",
+      "dimension": "Proof: Skill Example",
+      "type": "single_choice",
+      "prompt": "Interviewer pooche \"apni kisi skill ka example do\". Aapke paas...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek clear example hai",
+          "tags": [
+            "proof:clear_example"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kuch examples hain, par batana mushkil lagta hai",
+          "tags": [
+            "proof:examples_hard_to_tell",
+            "support:interview"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Skill hai, par kabhi example socha nahi",
+          "tags": [
+            "support:example_building"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Skill abhi seekh raha/rahi hoon",
+          "tags": [
+            "proof:learning_in_progress"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi koi example nahi hai",
+          "tags": [
+            "support:build_first_proof"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q18",
+      "dimension": "Proof: Recent Learning",
+      "type": "single_choice",
+      "prompt": "Pichhle 6 mahine mein aapne kuch naya seekha hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Haan, course ya certificate liya",
+          "tags": [
+            "learning_recent:course_or_certificate"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Haan, video ya practice se",
+          "tags": [
+            "learning_recent:self_practice"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Haan, kaam karte hue",
+          "tags": [
+            "learning_recent:on_the_job"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Seekhna chahta/chahti hoon, par shuru nahi kiya",
+          "tags": [
+            "learning_recent:not_started",
+            "support:skill_plan"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Samay ya paise ki wajah se nahi ho paya",
+          "tags": [
+            "constraint:time_or_money",
+            "support:free_learning_resources"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q19",
+      "dimension": "Work Habits",
+      "type": "single_choice",
+      "prompt": "Kaam mein aapki sabse bharosemand aadat kaun si hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Time par aana aur kaam poora karna",
+          "tags": [
+            "habit:punctual_and_completes"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Jo seekha use sahi se karna",
+          "tags": [
+            "habit:accuracy"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Dheere sahi, par kaam poora karna",
+          "tags": [
+            "habit:persistent"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Saathi ki madad karna",
+          "tags": [
+            "habit:supportive"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi clear nahi hai",
+          "tags": [
+            "support:strengths_discovery"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS2_Q20",
+      "dimension": "Self-View",
+      "type": "single_choice",
+      "prompt": "Aap apni skills ko kaise dekhte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mujhe pata hai mere strengths kya hain",
+          "tags": [
+            "selfview:aware"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kuch cheezein achhi aati hain, kuch seekhni hain",
+          "tags": [
+            "selfview:balanced"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Dusre meri taareef karte hain, main khud kam maanta/manti hoon",
+          "tags": [
+            "selfview:underrates_self",
+            "support:confidence_building"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Lagta hai main bahut kuch nahi jaanta/jaanti",
+          "tags": [
+            "selfview:low_confidence",
+            "support:confidence_building"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi pata nahi, test se samajhna chahta/chahti hoon",
+          "tags": [
+            "selfview:unsure",
+            "support:strengths_discovery"
+          ]
+        }
+      ],
+      "required": true
+    }
+  ]
+}

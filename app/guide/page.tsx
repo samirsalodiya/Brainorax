@@ -6,10 +6,11 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { GraduateGuidebook } from "@/components/graduate-guidebook";
+import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
-import { getUserReferralCode } from "@/lib/referral";
+import { getGuidePrice, getUserReferralCode } from "@/lib/referral";
 import { useLanguage } from "@/components/language-context";
 import type { Assessment, CareerRec, CareerReport, User } from "@/lib/types";
 
@@ -388,6 +389,13 @@ export default function GuidePage() {
         downloading={downloading}
       />
     );
+  }
+
+  if (dbUser && assessment?.track === "jobseeker" && assessment.report?.jobSeekerProfile) {
+    if (assessment.guideUnlocked) {
+      return <JobSeekerGuidebook user={dbUser} assessment={assessment} profile={assessment.report.jobSeekerProfile} lang={lang} onDownload={handlePrintOrPdf} downloading={downloading} />;
+    }
+    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-3 text-3xl font-black">Your job-search guidebook</h1><p className="mt-3 text-sm leading-6">A practical companion to your free result, with worksheets for role research, skill practice, truthful resume examples, vacancy verification, application tracking and interview preparation.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Personalized priorities connected to your selected answers</li><li>Seven-day job-search starter plan</li><li>Downloadable PDF in your selected website language</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
   }
 
   // If logged-in user visits guide without completing test, show AppShell + steps

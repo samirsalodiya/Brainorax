@@ -11,13 +11,13 @@ interface FAQItem {
 
 const FAQS: FAQItem[] = [
   {
-    q: "Kya pehle 10 questions sach me 100% bilkul free hain?",
-    a: "Haan. Poora 100-question assessment aur result report 20 November 2026 tak free hain. Career Guidebook alag se launch offer mein ₹99 ki hai. 21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi.",
+    q: "Kya assessment aur result free hain?",
+    a: "Haan. Class 9–12 ke 100-question assessment aur After Graduate aur Job Seeker ke 120-question assessment ka result 20 November 2026 tak free hai. Career Guidebook alag se launch offer mein ₹99 ki hai. 21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi.",
     tag: "Free Trial",
   },
   {
     q: "Assessment complete karne me kitna samay lagta hai?",
-    a: "Assessment mein 100 questions hain. Isse complete karne ka samay har student ke liye alag ho sakta hai; apni pace par jawab dein.",
+    a: "Class 9–12 assessment mein 100 questions hain. After Graduate aur Job Seeker Career Discovery mein 120 questions, 6 modules mein hain. Samay aapki pace ke hisaab se alag ho sakta hai; aap apni suvidha se jawab dein.",
     tag: "Duration",
   },
   {
@@ -52,14 +52,14 @@ export function FaqSection() {
     if (index === 0) {
       return {
         ...item,
-        a: `${offerActive ? "Poora 100-question assessment aur result report 20 November 2026 tak free hain." : `Poora 100-question assessment aur result report ₹${assessmentPrice} mein hain.`} Career Guidebook alag se ₹${guidePrice} ki hai${offerActive ? "" : `; assessment aur Guidebook saath lene par total ₹${comboPrice} hoga`}.`,
+        a: `${offerActive ? "Class 9–12 ke 100-question aur After Graduate/Job Seeker ke 120-question assessment aur result 20 November 2026 tak free hain." : `Assessment aur result ₹${assessmentPrice} mein hain (Class 9–12: 100 questions; After Graduate/Job Seeker: 120 questions).`} Career Guidebook alag se ₹${guidePrice} ki hai${offerActive ? "" : `; assessment aur Guidebook saath lene par total ₹${comboPrice} hoga`}.`,
       };
     }
 
     if (index === 2) {
       return {
         ...item,
-        a: `Assessment submit karte hi aapki result report account mein free milti hai. Career Guidebook PDF alag se download kar sakte hain: ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${guidePrice}. ${offerActive ? "21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi." : `Assessment aur Guidebook saath lene par total ₹${comboPrice} hoga.`}`,
+        a: `Assessment complete karte hi aapki category-specific result report free milti hai. Career Guidebook PDF alag se download kar sakte hain: ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${guidePrice}. ${offerActive ? "21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi." : `Assessment aur Guidebook saath lene par total ₹${comboPrice} hoga.`}`,
       };
     }
 

@@ -20,7 +20,18 @@ export async function POST(req: NextRequest) {
     if (!a) return { error: "Not found", status: 404 };
     if (a.status !== "in_progress") return { assessment: a };
 
+    const question = ALL_QUESTIONS.find((item) => item.id === questionId && item.track === a.track);
+    const optionExists = question?.options.some((option) => option.id === optionId);
+    if (!question || !optionExists) return { error: "Invalid question or answer option", status: 400 };
+    if (a.track === "jobseeker" && question.id.startsWith("JSM4") && a.answers.__jobseeker_module4_consent !== "accepted") {
+      return { error: "Please confirm consent before answering Module 4", status: 403 };
+    }
+    if (a.track === "jobseeker" && optionId === "SKIP" && !question.id.startsWith("JSM4")) {
+      return { error: "Only optional Module 4 questions can be skipped", status: 400 };
+    }
+
     const idx = a.questionIds.indexOf(questionId);
+    if (idx < 0) return { error: "Question is not part of this assessment", status: 400 };
 
     if (idx >= 10 && !a.paymentId && !isLaunchOfferActive()) {
       const unusedPay = [...db.payments]
@@ -44,11 +55,20 @@ export async function POST(req: NextRequest) {
     a.answers[questionId] = optionId;
     a.currentIndex = Math.max(a.currentIndex, idx + 1);
 
-    if (Object.keys(a.answers).length >= a.questionIds.length) {
+    const answeredQuestionCount = a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length;
+    if (answeredQuestionCount >= a.questionIds.length) {
       a.status = "completed";
       a.completedAt = iso();
       a.report = computeReport(a, ALL_QUESTIONS);
-      a.scoresJson = a.report.graduateProfile
+      a.scoresJson = a.report.jobSeekerProfile
+        ? a.report.jobSeekerProfile.modules.reduce<Record<string, number>>((scores, module) => {
+            for (const observation of module.observations) for (const theme of observation.themes) {
+              const key = `jobseeker:${module.id}:${theme}`;
+              scores[key] = (scores[key] || 0) + 1;
+            }
+            return scores;
+          }, {})
+        : a.report.graduateProfile
         ? {
             graduateAnswered: a.report.graduateProfile.modules.reduce((sum, module) => sum + module.answered, 0),
             ...Object.fromEntries(a.report.graduateProfile.modules.flatMap((module) =>

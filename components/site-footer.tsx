@@ -27,7 +27,7 @@ export function SiteFooter() {
               </a>
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              Discover your potential with AI-powered student stream selection and career guidance. Helping Class 9–10 choose the right stream and Class 11–12 discover high-impact careers with unbiased scientific clarity.
+              Explore stream choices for Classes 9–10, career directions for Classes 11–12 and graduates, and practical job-search guidance for job seekers.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">

@@ -1,0 +1,38 @@
+"use client";
+
+import type { Assessment, JobSeekerProfile, User } from "@/lib/types";
+import { AppShell } from "@/components/app-shell";
+import { LanguageSelector } from "@/components/language-selector";
+import { ThemeToggle } from "@/components/theme";
+import Link from "next/link";
+
+export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload, downloading }: {
+  user: User; assessment: Assessment; profile: JobSeekerProfile; lang: string; onDownload: () => void; downloading: boolean;
+}) {
+  const weeklyPriority = profile.modules[5]?.observations.find((item) => item.questionId === "JSM6_Q15")?.selectedResponse;
+  const pages = [
+    { title: "Your Job Search Companion", text: "Use this guide to organize your next job-search steps. Your assessment reflects the answers you selected; it does not guarantee a job, interview, salary, or selection." },
+    { title: "Start with the response themes you chose", text: profile.priorities.length ? profile.priorities.map((item) => `${item.label} (${item.evidenceCount} supporting response${item.evidenceCount === 1 ? "" : "s"})`).join(" · ") : "No guide priorities were recorded. Pick a worksheet that matches what you want to work on next." },
+    { title: "1. Choose a role direction", text: "Choose 1–3 role titles to research for the next two weeks. For each one, note the responsibilities, required qualifications, location or work mode, and one official employer source. Worksheet: Role ____ | Main responsibilities ____ | Qualification ____ | Important condition ____ | Next research step ____." },
+    { title: "2. Turn a skill gap into practice", text: "Compare a real vacancy requirement with your own examples. Coursework, volunteer work, family responsibilities, personal projects, and informal experience can all provide truthful evidence. Worksheet: Requirement ____ | My example ____ | Next practice step ____ | Evidence to save ____." },
+    { title: "3. Build a truthful resume example", text: "Do not invent experience, certificates, results, or skill levels. Draft one bullet using: I worked on ____; I took the action ____; the verifiable result or evidence is ____; this relates to the role because ____." },
+    { title: "4. Verify a vacancy and employer", text: "Find the role on the employer’s official career page. Check duties, location, application route, and recruiter identity. Pause and independently verify requests for fees, urgent payment, OTPs, passwords, or sensitive documents." },
+    { title: "5. Track applications and follow-ups", text: "Use a simple tracker: Date | Employer and role | Official source | Resume version | Apply date | Follow-up date | Status | Next action. Do not store passwords, OTPs, or unnecessary identity documents in the tracker." },
+    { title: "6. Prepare interview examples", text: "Prepare real examples for problem-solving, teamwork, learning, responsibility, and adapting after a setback. Use Situation, Task, Action, Result to organize your answer. Keep confidential details private and describe results accurately." },
+    { title: "7. A seven-day starter plan", text: `${weeklyPriority ? `Your selected priority from the assessment: ${weeklyPriority}. Use it as a starting point, not a fixed instruction.\n\n` : "Choose a priority that feels useful for this week.\n\n"}Day 1: ____  | Day 2: ____  | Day 3: ____  | Day 4: ____  | Day 5: ____  | Day 6: ____  | Day 7: ____ . Choose realistic steps, leave room for rest and responsibilities, and adjust the workload to your situation.` },
+    { title: "Limits and trusted resources", text: `${profile.supportPrompt ? "Optional support: If a reflection topic feels personally heavy, you may choose to speak with a trusted person, mentor, counsellor, or qualified professional. Your answers are not an emergency or mental-health assessment.\n\n" : ""}This guide has no live vacancy listings, salary promises, employer endorsements, or validated psychometric norms. Do not use assessment responses for hiring, rejection, diagnosis, or employability ranking. National Career Service: https://www.ncs.gov.in/ · National Cyber Crime Reporting Portal: https://cybercrime.gov.in/ (1930). Verify current details before relying on them.` },
+  ];
+
+  return <AppShell name={user.name} role={user.role}>
+    <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Your personalized job-search guide</h1><p className="mt-1 text-xs text-slate-500">Prepared for {user.name} · Assessment dated {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></div><div className="flex items-center gap-2"><LanguageSelector /><ThemeToggle /><button disabled={downloading} onClick={onDownload} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{downloading ? "Preparing PDF…" : `Download PDF · ${lang.toUpperCase()}`}</button><Link href="/report" className="btn-primary px-4 py-2 text-sm font-bold">View result</Link></div></div>
+    <div className="graduate-guide-pages mx-auto max-w-4xl space-y-5">
+      {pages.map((page, index) => <article key={page.title} className="graduate-guide-page flex min-h-[690px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg md:p-10">
+        <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Brainorax · Job Seeker Career Discovery · {index + 1}/{pages.length}</p><h2 className="mt-6 text-3xl font-black">{page.title}</h2><p className="mt-5 whitespace-pre-line text-base leading-8">{page.text}</p>
+          {index === 1 && <div className="mt-8 space-y-3">{profile.modules.map((module) => <div key={module.id} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold">{module.title}</h3><p className="mt-1 text-sm text-slate-600">{module.answered} answered · {module.skipped} skipped</p>{module.observations.slice(0, 2).map((item) => <p key={item.questionId} className="mt-2 text-sm"><strong>{item.questionId}:</strong> {item.selectedResponse}</p>)}</div>)}</div>}
+          {index === 8 && <ol className="mt-8 list-decimal space-y-2 pl-6 text-sm leading-6">{profile.nextActions.map((action) => <li key={action}>{action}</li>)}</ol>}
+        </div><footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">Based on your selected answers. Use the worksheets at your own pace; you can revise your priorities as your situation changes.</footer>
+      </article>)}
+    </div>
+    <style jsx global>{`@media print { @page { size: A4 portrait; margin: 12mm; } .no-print { display:none !important; } .graduate-guide-pages { max-width:100% !important; } .graduate-guide-page { break-after:page; page-break-after:always; box-shadow:none !important; margin:0 !important; min-height:260mm !important; } }`}</style>
+  </AppShell>;
+}

@@ -19,10 +19,10 @@ export default function AboutPage() {
             <span>✨</span> Who We Are
           </div>
           <h1 className="text-3xl md:text-5xl font-black font-heading tracking-tight text-slate-900 dark:text-white">
-            Democratizing Career Guidance for Every Student in India
+            Career Discovery for Students, Graduates and Job Seekers
           </h1>
           <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Brainorax offers Class 9–10 stream guidance and Class 11–12 career guidance to help students explore possible next steps.
+            Brainorax offers stream exploration for Classes 9–10, career exploration for Classes 11–12 and graduates, and practical job-search reflection for job seekers.
           </p>
         </section>
 
@@ -87,18 +87,18 @@ export default function AboutPage() {
               How Brainorax Helps
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Brainorax provides a 100-question digital assessment for students in Classes 9–12. Its results are intended as exploratory guidance and should be considered alongside advice from parents, teachers, and counselors.
+              Brainorax provides 100-question assessments for students in Classes 9–12 and 120-question assessments for After Graduate and Job Seeker Career Discovery participants. Results are exploratory or descriptive guidance, not a validated psychological diagnosis or employment prediction.
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              The first 10 questions are available as a free trial. {offerActive ? "The full assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`}
+              {offerActive ? "The full assessment and result are free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`} Career Guidebooks are separate purchases.
             </p>
           </div>
         </div>
 
-        {/* Two Specialized Labs Breakdown */}
+        {/* Career discovery categories */}
         <section className="mt-12 space-y-6">
           <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white font-heading text-center">
-            Our Two Dedicated Assessment Labs
+            Our Career Discovery Categories
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -112,6 +112,16 @@ export default function AboutPage() {
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Focused on identifying core intellectual curiosity, quantitative comfort, and creative disposition. Helps students confidently select Science PCM, PCB, Commerce with Math, Humanities, or Technical Polytechnic.
               </p>
+            </div>
+            <div className="glass rounded-3xl p-6 md:p-8 border border-indigo-100 dark:border-slate-800 space-y-3">
+              <span className="text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-heading">AFTER GRADUATE</span>
+              <h3 className="text-xl font-black text-slate-900 dark:text-white font-heading">Degree-to-Career Discovery</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Six modules reflect on transferable skills, practical learning, projects, career directions and next-step planning.</p>
+            </div>
+            <div className="glass rounded-3xl p-6 md:p-8 border border-indigo-100 dark:border-slate-800 space-y-3">
+              <span className="text-xs font-black uppercase tracking-widest text-amber-600 dark:text-amber-400 font-heading">JOB SEEKER CAREER DISCOVERY</span>
+              <h3 className="text-xl font-black text-slate-900 dark:text-white font-heading">Job Search Reflection Lab</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Six modules connect selected answers to practical worksheets for role research, skill practice, resume evidence, vacancy checks and interview preparation.</p>
             </div>
 
             <div className="glass rounded-3xl p-6 md:p-8 border border-indigo-100 dark:border-slate-800 space-y-3">
@@ -149,7 +159,7 @@ export default function AboutPage() {
             Ready to Discover Your Ideal Future?
           </h2>
           <p className="text-indigo-100 text-sm md:text-base max-w-xl mx-auto">
-            Try the first 10 questions for free. {offerActive ? "The full assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`}
+            {offerActive ? "Complete your category assessment and receive the result free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`} Choose your category when you sign up.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup" className="btn-primary px-8 py-3.5 text-sm md:text-base font-extrabold bg-white text-indigo-700 shadow-xl hover:bg-slate-50">

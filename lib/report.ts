@@ -7,6 +7,7 @@ import type {
   Track,
 } from "./types";
 import { GRADUATE_MODULE_META } from "./graduate-question-bank";
+import { JOB_SEEKER_MODULE_META } from "./jobseeker-question-bank";
 
 const CAREERS: Array<{
   title: string;
@@ -251,6 +252,92 @@ export function computeReport(
   assessment: Assessment,
   questions: Question[]
 ): CareerReport {
+  if (assessment.track === "jobseeker") {
+    const resourceLabels: Record<string, string> = {
+      G01: "Role direction and decision worksheet",
+      G02: "Skill-gap and learning plan",
+      G03: "Resume evidence builder",
+      G04: "Vacancy and employer verification checklist",
+      G05: "Application tracker and follow-up planner",
+      G06: "Interview practice and reflection",
+      G07: "Wellbeing and support reflection",
+      G08: "Work-style and collaboration reflection",
+      G09: "Seven-day job-search action plan",
+    };
+    const seekerQuestions = questions.filter((question) => question.track === "jobseeker");
+    const modules = JOB_SEEKER_MODULE_META.map((module) => {
+      const moduleQuestions = seekerQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.number}:`));
+      const observations: NonNullable<CareerReport["jobSeekerProfile"]>["modules"][number]["observations"] = [];
+      let skipped = 0;
+      for (const question of moduleQuestions) {
+        const selectedId = assessment.answers[question.id];
+        if (!selectedId) continue;
+        if (selectedId === "SKIP") { skipped += 1; continue; }
+        const selected = question.options.find((option) => option.id === selectedId);
+        if (!selected) continue;
+        const themes = Object.keys(selected.scores)
+          .filter((key) => key.startsWith(`jobseeker_m${module.number}_`))
+          .map((key) => key.slice(`jobseeker_m${module.number}_`.length))
+          .map((key) => key.includes(":") ? key.slice(key.indexOf(":") + 1) : key)
+          .map((key) => key.replace(/[_:]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()));
+        const resourceIds = Object.keys(selected.scores)
+          .filter((key) => key.startsWith("jobseeker_resource_"))
+          .map((key) => key.slice("jobseeker_resource_".length));
+        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes, resourceIds });
+      }
+      return { id: module.id, title: module.title, answered: observations.length, skipped, observations };
+    });
+    const resources: Record<string, number> = {};
+    for (const [moduleIndex, module] of modules.entries()) {
+      // Modules 1 and 2 use one guide resource for every option, so they do not
+      // provide choice-specific evidence for ranking the personalized actions.
+      if (moduleIndex < 2) continue;
+      for (const observation of module.observations) {
+      for (const resourceId of observation.resourceIds) resources[resourceId] = (resources[resourceId] || 0) + 1;
+      }
+    }
+    const priorities = Object.entries(resources)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 5)
+      .map(([resourceId, evidenceCount]) => ({ resourceId, evidenceCount, label: resourceLabels[resourceId] || resourceId }));
+    const supportThemes = new Set([
+      "support_exploration_requested", "support_resource_guidance_requested", "support_seeking_guidance_requested",
+      "social_support", "trusted_support_seeking", "trusted_support_available", "support_seeking",
+      "multiple_support_options", "share_with_trusted_person", "confidence_support_requested",
+    ]);
+    const supportPrompt = modules[3]?.observations.some((observation) => {
+      const question = seekerQuestions.find((item) => item.id === observation.questionId);
+      const selected = question?.options.find((option) => option.text === observation.selectedResponse);
+      return Object.keys(selected?.scores || []).some((key) => [...supportThemes].some((theme) => key.endsWith(`_${theme}`)));
+    }) || false;
+    const actionByResource: Record<string, string> = {
+      G01: "Choose one or two role titles and compare their responsibilities on current employer vacancy pages.",
+      G02: "Compare one real vacancy with your self-reported skills and choose one small practice task for this week.",
+      G03: "Draft one truthful resume example from a real project, responsibility, course, or volunteer task.",
+      G04: "Verify one vacancy on the employer’s official career page and record the application route and requirements.",
+      G05: "Add one application or planned application to a tracker with a specific next follow-up date.",
+      G06: "Practice one real interview example and ask a trusted person for feedback on clarity.",
+      G07: "Choose a manageable pace and, if useful, discuss support needs with someone you trust.",
+      G08: "Review one work-style response and decide what clarification or collaboration habit could help in a real task.",
+      G09: "Use the seven-day plan to choose one realistic action for today and adjust the workload to your circumstances.",
+    };
+    const selectedWeekPriority = modules[5]?.observations.find((item) => item.questionId === "JSM6_Q15")?.selectedResponse;
+    const nextActions = selectedWeekPriority
+      ? [`For your next seven days, start with the priority you selected: “${selectedWeekPriority}”. Choose one realistic step and adjust the days and workload to your situation.`, ...priorities.slice(0, 2).map((item) => actionByResource[item.resourceId]).filter(Boolean)]
+      : priorities.slice(0, 3).map((item) => actionByResource[item.resourceId]).filter(Boolean);
+    if (!nextActions.length) nextActions.push("Choose one or two role titles to research using current employer vacancy pages.");
+    const answeredCount = modules.reduce((sum, module) => sum + module.answered + module.skipped, 0);
+    const disclaimer = "This is a descriptive reflection of your selected answers, not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction. The questions and mappings are provisional and have not been validated as a psychometric measure. Module 4 is optional; skipped answers are excluded from observations.";
+    return {
+      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
+      streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
+      summary: `Job Seeker Career Discovery: ${answeredCount} of 120 items were answered or explicitly skipped. Review the choices and practical resources below.`,
+      summaryHi: `Job Seeker Career Discovery: 120 mein se ${answeredCount} sawal answered ya explicitly skipped hue. Neeche diye choices aur practical resources dekhein.`,
+      disclaimer, disclaimerHi: disclaimer,
+      jobSeekerProfile: { modules, priorities, nextActions, supportPrompt, disclaimer },
+    };
+  }
+
   if (assessment.track === "graduate") {
     const signalLabels: Record<string, string> = {
       needs_role_application_clarity: "Clarity about possible entry-level roles",

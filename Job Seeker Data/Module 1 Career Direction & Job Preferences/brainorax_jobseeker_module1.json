@@ -1,0 +1,1079 @@
+{
+  "product": "Brainorax",
+  "category": "Job Seekers",
+  "module_id": "job_seekers_module_1",
+  "module_title": "Career Direction & Job Preferences",
+  "language": "Hinglish",
+  "question_count": 20,
+  "options_per_question": 5,
+  "status": "draft_v2",
+  "start_screen_line": "Koi sahi ya galat jawab nahi hai. Ye aapki pasand samajhne ke liye hai.",
+  "scoring_note": "No numeric score, pass/fail or job-eligibility conclusion is defined in this module. Tags are provisional and are used only to summarise stated preferences and personalise the report and guide. Pilot-test with real users before using them for anything stronger.",
+  "popup": {
+    "trigger": "module_completed",
+    "duration_seconds": 10,
+    "title": "Great Start!",
+    "message": "Module 1 complete! Aapki job preferences ka profile ban gaya hai. Thoda break lijiye, phir agle module mein aapki skills explore karenge.",
+    "dismissible": true,
+    "auto_dismiss": true
+  },
+  "questions": [
+    {
+      "id": "JS1_Q01",
+      "dimension": "Interests",
+      "type": "single_choice",
+      "prompt": "Maan lo kal ka poora din aapka apna hai, koi zimmedari nahi. Aapka din kaisa hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kuch naya seekhna ya kisi cheez ko samajhna",
+          "tags": [
+            "interest:investigative",
+            "value:learning"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Doston ya logon ke saath time bitana ya kisi ki madad karna",
+          "tags": [
+            "interest:social"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kuch banana: design, video, writing ya craft",
+          "tags": [
+            "interest:artistic"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Haath ka kaam: kuch theek karna, banana ya chalana",
+          "tags": [
+            "interest:realistic"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kisi cheez ko organise karna ya apna kuch shuru karne ki planning",
+          "tags": [
+            "interest:enterprising",
+            "strength:organisation"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q02",
+      "dimension": "Strengths (others' view)",
+      "type": "single_choice",
+      "prompt": "Log aam taur par kis kaam ke liye aapke paas aate hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Baat samjhane ya sahi salah dene ke liye",
+          "tags": [
+            "strength:communication",
+            "interest:social"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Phone, computer ya technical problem ke liye",
+          "tags": [
+            "strength:technical_digital"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Hisaab, records ya cheezein organise karne ke liye",
+          "tags": [
+            "strength:organisation",
+            "interest:conventional"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kuch repair karne ya practical kaam ke liye",
+          "tags": [
+            "strength:practical_hands_on",
+            "interest:realistic"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Idea, design ya likhne ke liye",
+          "tags": [
+            "strength:creative",
+            "interest:artistic"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q03",
+      "dimension": "Motivation",
+      "type": "single_choice",
+      "prompt": "Din ke end mein aapko sabse zyada kis baat se achha lagega?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kisi ki problem solve ki",
+          "tags": [
+            "value:solving_problems_for_others"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Ek mushkil kaam akele focus karke khatam kiya",
+          "tags": [
+            "work_style:independent_focus"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Team ke saath target achieve kiya",
+          "tags": [
+            "work_style:team_target"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Apne haath se kuch banaya ya theek kiya",
+          "tags": [
+            "value:making_things",
+            "interest:realistic"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aaj kuch naya seekha",
+          "tags": [
+            "value:learning"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q04",
+      "dimension": "Work Environment",
+      "type": "single_choice",
+      "prompt": "Naye workplace ke pehle din aap kahan sabse comfortable honge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Customers ya logon se baat karte hue",
+          "tags": [
+            "env:customer_facing"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Team ke saath desk par",
+          "tags": [
+            "env:office_team"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Akele computer par focus karte hue",
+          "tags": [
+            "env:independent_desk"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Machines, workshop ya field mein",
+          "tags": [
+            "env:workshop_field"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Alag-alag jagah jaate hue (visits, delivery, site)",
+          "tags": [
+            "env:mobile_visits"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q05",
+      "dimension": "Job Family Interest",
+      "type": "single_choice",
+      "prompt": "In mein se kaun sa \"kaam ka mahaul\" aapko sabse zyada attract karta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Office, accounts, banking ya admin",
+          "tags": [
+            "job_family:office_admin",
+            "job_family:accounts_finance"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "IT, computer ya digital work",
+          "tags": [
+            "job_family:it_digital"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Logon ke saath: sales, healthcare, teaching ya customer service",
+          "tags": [
+            "job_family:sales_service",
+            "job_family:healthcare_care",
+            "job_family:teaching_training"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Field aur hands-on: technical, manufacturing ya logistics",
+          "tags": [
+            "job_family:technical_field",
+            "job_family:logistics_warehouse"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Creative: design, media ya content",
+          "tags": [
+            "job_family:creative_media"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q06",
+      "dimension": "Stability & Employment Type",
+      "type": "single_choice",
+      "prompt": "Aapke liye \"stable kaam\" ka matlab kya hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Sarkari naukri ya permanent post",
+          "tags": [
+            "security:govt_permanent",
+            "job_family:govt_exam_prep"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Achhi company mein permanent job",
+          "tags": [
+            "security:company_permanent"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Apna chhota business ya apni skill se kamayi",
+          "tags": [
+            "security:own_work",
+            "employment:self_employed"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Achhi skill, taaki kahin bhi kaam mil jaye",
+          "tags": [
+            "security:skill_based"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Alag-alag projects par freelance ya contract kaam",
+          "tags": [
+            "employment:freelance_contract"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q07",
+      "dimension": "Location & Relocation",
+      "type": "single_choice",
+      "prompt": "Ek achhi opportunity doosre shehar mein mili hai. Aapka pehla reaction kya hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Excited, turant details dekhunga/dekhungi",
+          "tags": [
+            "relocation:open"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle family se baat karunga/karungi",
+          "tags": [
+            "relocation:conditional",
+            "constraint:family_consultation"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Sirf nearby city hoti to soch sakta/sakti hoon",
+          "tags": [
+            "relocation:nearby_only"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Ghar ke paas ya remote job zyada pasand hai",
+          "tags": [
+            "relocation:local_or_remote"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle salary, rehne ka kharcha aur safety dekhunga/dekhungi",
+          "tags": [
+            "relocation:conditional",
+            "constraint:cost_and_safety_check"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q08",
+      "dimension": "Job Priorities",
+      "type": "single_choice",
+      "prompt": "Do offers mein se ek chunni ho, to aap sabse pehle kya dekhenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Paisa aur financial stability",
+          "tags": [
+            "priority:salary"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Seekhne aur aage badhne ka mauka",
+          "tags": [
+            "priority:growth"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Fixed time aur job security",
+          "tags": [
+            "priority:security_and_hours"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Ghar ke paas ya flexible timing",
+          "tags": [
+            "priority:flexibility_location"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kaam ki respect aur apni pasand ka kaam",
+          "tags": [
+            "priority:meaning_and_fit"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q09",
+      "dimension": "Learning Style",
+      "type": "single_choice",
+      "prompt": "Aapko koi naya software ya machine seekhni hai. Aap kaise seekhenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Video ya YouTube dekhkar",
+          "tags": [
+            "learning:video"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kisi ko dekhkar ya poochkar",
+          "tags": [
+            "learning:observe_and_ask"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Khud karke dekhunga/dekhungi (try and error)",
+          "tags": [
+            "learning:trial_and_error"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Course ya notes se step-by-step",
+          "tags": [
+            "learning:structured_course"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kaam shuru karke dheere-dheere",
+          "tags": [
+            "learning:on_the_job"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q10",
+      "dimension": "Skill Gap Approach",
+      "type": "single_choice",
+      "prompt": "Ek job achhi lagi, par 2-3 skills kam hain. Aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pehle wo skills seekhunga/seekhungi, phir apply",
+          "tags": [
+            "approach:learn_first"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Apply bhi karunga/karungi aur saath mein seekhunga/seekhungi",
+          "tags": [
+            "approach:apply_and_learn"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Us field ka beginner ya trainee role dhoondhunga/dhoondhungi",
+          "tags": [
+            "approach:trainee_route"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Wahan kaam kar rahe kisi se pooch kar decide karunga/karungi",
+          "tags": [
+            "approach:ask_insider"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pehle samjhunga/samjhungi ki requirements kitni zaroori hain",
+          "tags": [
+            "approach:check_requirements"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q11",
+      "dimension": "Job Discovery Sources",
+      "type": "single_choice",
+      "prompt": "Nayi job ki khabar aapko sabse pehle kahan se milti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Job portals ya company career pages",
+          "tags": [
+            "source:portals"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Family, friends ya contacts",
+          "tags": [
+            "source:network"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "WhatsApp, Telegram ya social media groups",
+          "tags": [
+            "source:social_groups",
+            "tip:verify_offers"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Walk-in, job fair ya agency",
+          "tags": [
+            "source:walkin_or_agency",
+            "tip:verify_offers"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi koi fixed source nahi hai",
+          "tags": [
+            "source:none_fixed",
+            "support:job_sources"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q12",
+      "dimension": "Job Search Activity",
+      "type": "single_choice",
+      "prompt": "Abhi aapki job search kaisi chal rahi hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Roz kuch na kuch karta/karti hoon",
+          "tags": [
+            "search:active_daily"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Hafte mein 2-3 baar dekhta/dekhti hoon",
+          "tags": [
+            "search:regular"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kabhi-kabhi, jab mauka mile",
+          "tags": [
+            "search:occasional"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Abhi shuru karna hai, samajh nahi aa raha kahan se",
+          "tags": [
+            "search:not_started",
+            "support:application_process"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kuch time se ruk gayi hai, dobara shuru karna chahta/chahti hoon",
+          "tags": [
+            "search:paused",
+            "support:restart_plan"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q13",
+      "dimension": "Available Time",
+      "type": "single_choice",
+      "prompt": "Job search ke liye roz realistically kitna time nikal paoge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "30 minute se kam",
+          "tags": [
+            "time:under_30_min"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "30 minute se 1 ghanta",
+          "tags": [
+            "time:30_60_min"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "1 se 2 ghante",
+          "tags": [
+            "time:1_2_hours"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "2 ghante se zyada",
+          "tags": [
+            "time:over_2_hours"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Din ke hisaab se alag, kabhi zyada kabhi kam",
+          "tags": [
+            "time:variable"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q14",
+      "dimension": "Barriers",
+      "type": "single_choice",
+      "prompt": "Job dhoondhte waqt kaun si baat aapko sabse zyada rok deti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pata nahi kaun si job mere liye theek hai",
+          "tags": [
+            "barrier:role_clarity",
+            "support:role_guidance"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Required skills clear nahi hote",
+          "tags": [
+            "barrier:skill_clarity",
+            "support:skill_plan"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Samajh nahi aata kahan aur kaise apply karun",
+          "tags": [
+            "barrier:how_to_apply",
+            "support:application_process"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Apne experience aur skills par confidence kam lagta hai",
+          "tags": [
+            "barrier:confidence",
+            "support:confidence_building"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Baar-baar reject hone par himmat banaye rakhna mushkil lagta hai",
+          "tags": [
+            "barrier:rejection_resilience",
+            "support:resilience"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q15",
+      "dimension": "Communication Language",
+      "type": "single_choice",
+      "prompt": "Interview ya kaam mein aap kis language mein sabse comfortable hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "English",
+          "tags": [
+            "language:english"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Hindi",
+          "tags": [
+            "language:hindi"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Gujarati, Marathi ya doosri regional language",
+          "tags": [
+            "language:regional"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Hinglish (mix)",
+          "tags": [
+            "language:hinglish"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi sab mein practice chahiye",
+          "tags": [
+            "language:needs_practice",
+            "support:language_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q16",
+      "dimension": "Work Pace",
+      "type": "single_choice",
+      "prompt": "Aapko kaisa pace pasand hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Fast, har din naya challenge",
+          "tags": [
+            "pace:fast"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Steady, fixed routine",
+          "tags": [
+            "pace:steady"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Mix: kabhi fast, kabhi steady",
+          "tags": [
+            "pace:mixed"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Deadline aane par full focus",
+          "tags": [
+            "pace:deadline_driven"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Apni speed se, kam supervision ke saath",
+          "tags": [
+            "pace:independent_low_supervision"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q17",
+      "dimension": "Support Priority",
+      "type": "single_choice",
+      "prompt": "Agar ek senior dost aapki job search mein ek cheez fix kar de, to wo kya ho?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kaun si job ya role mere liye theek hai",
+          "tags": [
+            "support:role_guidance"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Resume aur application",
+          "tags": [
+            "support:resume"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Missing skills ka practical plan",
+          "tags": [
+            "support:skill_plan"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Interview ki taiyari",
+          "tags": [
+            "support:interview"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Fake job offers aur scam se bachna",
+          "tags": [
+            "support:scam_safety"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q18",
+      "dimension": "Work Values",
+      "type": "single_choice",
+      "prompt": "Apne kaam ka result aap kaise dekhna pasand karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Customers ki khushi aur feedback se",
+          "tags": [
+            "value:customer_satisfaction"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Numbers aur targets se",
+          "tags": [
+            "value:numbers_and_targets"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Bane hue kaam ya product se",
+          "tags": [
+            "value:making_things"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Naye seekhe hue skill ya promotion se",
+          "tags": [
+            "value:growth_progression"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Logon ki madad hone se",
+          "tags": [
+            "value:helping_people"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q19",
+      "dimension": "Team Role",
+      "type": "single_choice",
+      "prompt": "Group mein aap aam taur par kaun sa role lete hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Plan banata/banati hoon",
+          "tags": [
+            "team_role:planner"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Logon ko jodta/jodti hoon",
+          "tags": [
+            "team_role:connector"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kaam execute karta/karti hoon",
+          "tags": [
+            "team_role:executor"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Naye ideas deta/deti hoon",
+          "tags": [
+            "team_role:ideator"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Details aur background support sambhalta/sambhalti hoon",
+          "tags": [
+            "team_role:detail_support"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS1_Q20",
+      "dimension": "Future Direction",
+      "type": "single_choice",
+      "prompt": "3 saal baad aap kaisa \"achha din\" imagine karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Stable job aur parivaar ke saath time",
+          "tags": [
+            "goal:stability_and_family"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Badi position ya team lead",
+          "tags": [
+            "goal:leadership"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Apna kaam ya business",
+          "tags": [
+            "goal:own_business"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi skill mein expert",
+          "tags": [
+            "goal:expertise"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi clear nahi, bas sahi agla kadam chahiye",
+          "tags": [
+            "goal:direction_unclear",
+            "support:role_guidance"
+          ]
+        }
+      ],
+      "required": true
+    }
+  ],
+  "profile_form": {
+    "note": "Asked once after signup, before Module 1. Facts, not part of the 20-question test. PF_Q04 (salary) is optional; state the purpose and take consent in the privacy policy.",
+    "questions": [
+      {
+        "id": "PF_Q01",
+        "dimension": "Current Situation",
+        "type": "single_choice",
+        "prompt": "Aap abhi kis situation mein hain?",
+        "required": true,
+        "options": [
+          {
+            "option_id": "A",
+            "text": "Fresher hoon, pehli job dhoondh raha/rahi hoon"
+          },
+          {
+            "option_id": "B",
+            "text": "Job kar raha/rahi hoon, nayi job chahiye"
+          },
+          {
+            "option_id": "C",
+            "text": "Padhai ke saath job ya internship dhoondh raha/rahi hoon"
+          },
+          {
+            "option_id": "D",
+            "text": "Career change karna chahta/chahti hoon"
+          },
+          {
+            "option_id": "E",
+            "text": "Job chhoot gayi hai ya break ke baad wapas aana chahta/chahti hoon"
+          }
+        ]
+      },
+      {
+        "id": "PF_Q02",
+        "dimension": "Education",
+        "type": "single_choice",
+        "prompt": "Aapki highest educational qualification kya hai?",
+        "required": true,
+        "options": [
+          {
+            "option_id": "A",
+            "text": "Class 10 ya usse kam"
+          },
+          {
+            "option_id": "B",
+            "text": "Class 12"
+          },
+          {
+            "option_id": "C",
+            "text": "Diploma, ITI ya vocational qualification"
+          },
+          {
+            "option_id": "D",
+            "text": "Graduation"
+          },
+          {
+            "option_id": "E",
+            "text": "Postgraduate ya usse upar"
+          }
+        ]
+      },
+      {
+        "id": "PF_Q03",
+        "dimension": "Work Experience",
+        "type": "single_choice",
+        "prompt": "Aapka work experience kitna hai?",
+        "required": true,
+        "options": [
+          {
+            "option_id": "A",
+            "text": "Koi formal work experience nahi"
+          },
+          {
+            "option_id": "B",
+            "text": "6 mahine se kam"
+          },
+          {
+            "option_id": "C",
+            "text": "6 mahine se 2 saal"
+          },
+          {
+            "option_id": "D",
+            "text": "2 se 5 saal"
+          },
+          {
+            "option_id": "E",
+            "text": "5 saal se zyada"
+          }
+        ]
+      },
+      {
+        "id": "PF_Q04",
+        "dimension": "Expected Salary (optional)",
+        "type": "single_choice",
+        "prompt": "Aapki expected monthly in-hand salary kitni hai?",
+        "required": false,
+        "options": [
+          {
+            "option_id": "A",
+            "text": "₹15,000 se kam"
+          },
+          {
+            "option_id": "B",
+            "text": "₹15,000–₹25,000"
+          },
+          {
+            "option_id": "C",
+            "text": "₹25,000–₹40,000"
+          },
+          {
+            "option_id": "D",
+            "text": "₹40,000 se zyada"
+          },
+          {
+            "option_id": "E",
+            "text": "Abhi pata nahi, market range samajhna chahta/chahti hoon"
+          }
+        ]
+      },
+      {
+        "id": "PF_Q05",
+        "dimension": "Job Timeline",
+        "type": "single_choice",
+        "prompt": "Job aapko kitne time mein chahiye?",
+        "required": true,
+        "options": [
+          {
+            "option_id": "A",
+            "text": "1 mahine ke andar"
+          },
+          {
+            "option_id": "B",
+            "text": "1 se 3 mahine mein"
+          },
+          {
+            "option_id": "C",
+            "text": "3 se 6 mahine mein"
+          },
+          {
+            "option_id": "D",
+            "text": "Jaldi nahi, sahi mauka chahiye"
+          },
+          {
+            "option_id": "E",
+            "text": "Abhi pata nahi"
+          }
+        ]
+      }
+    ]
+  }
+}

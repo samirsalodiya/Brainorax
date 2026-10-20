@@ -1,0 +1,1105 @@
+{
+  "product": "Brainorax",
+  "category": "Job Seekers",
+  "module_id": "job_seekers_module_3",
+  "module_title": "Job Search Readiness",
+  "language": "Hinglish",
+  "question_count": 20,
+  "options_per_question": 5,
+  "status": "draft_v1",
+  "start_screen_line": "Koi sahi ya galat jawab nahi hai. Jo sach lage wahi chuno; \"abhi nahi aata\" bhi ek theek jawab hai.",
+  "scoring_note": "No numeric score, pass/fail or job-eligibility conclusion is defined. The level tag (strong / building / starting) is a provisional label for the report, not a mark. These are self-reported habits. Tags only personalise the report and guide.",
+  "readiness_area_map": {
+    "resume": "Resume bar",
+    "interview": "Interview bar",
+    "apply_and_tracking": "Consistency bar",
+    "followup_and_resilience": "Consistency bar",
+    "routine": "Consistency bar",
+    "search": "Search section",
+    "networking": "Networking section",
+    "safety": "Safety note"
+  },
+  "popup": {
+    "trigger": "module_completed",
+    "duration_seconds": 10,
+    "title": "Bahut Badhiya!",
+    "message": "Module 3 complete! Aapki job-search taiyari ka picture ban gaya hai. Jo abhi kamzor hai, wo practice se sudhar sakta hai. Ek chhota break lijiye, agle module mein kaam ke basics dekhenge.",
+    "dismissible": true,
+    "auto_dismiss": true
+  },
+  "questions": [
+    {
+      "id": "JS3_Q01",
+      "dimension": "Resume: Status",
+      "readiness_area": "resume",
+      "type": "single_choice",
+      "prompt": "Aapka resume (CV) abhi kis halat mein hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Taiyar hai aur update rehta hai",
+          "tags": [
+            "resume:ready_and_updated",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Hai, par purana ho gaya hai",
+          "tags": [
+            "resume:outdated",
+            "level:building",
+            "support:resume"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kisi se banwaya, khud edit nahi kar sakta/sakti",
+          "tags": [
+            "resume:made_by_others",
+            "level:building",
+            "support:resume_self_edit"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Abhi nahi hai, banana hai",
+          "tags": [
+            "resume:none",
+            "level:starting",
+            "support:resume"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Resume kaise banta hai, samajhna chahta/chahti hoon",
+          "tags": [
+            "resume:unaware",
+            "level:starting",
+            "support:resume_basics"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q02",
+      "dimension": "Resume: Content",
+      "readiness_area": "resume",
+      "type": "single_choice",
+      "prompt": "Resume mein aap apne baare mein kya likhte (ya likhenge)?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Skills ke saath example: kya kiya aur kya result mila",
+          "tags": [
+            "resume:achievement_examples",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Sirf skills ki list",
+          "tags": [
+            "resume:skills_list_only",
+            "level:building",
+            "support:resume_examples"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Padhai aur basic details",
+          "tags": [
+            "resume:basic_details_only",
+            "level:starting",
+            "support:resume_examples"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Samajh nahi aata ki kya likhun",
+          "tags": [
+            "resume:unsure_content",
+            "level:starting",
+            "support:resume_basics"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Sample dekhkar apne hisaab se likhunga/likhungi",
+          "tags": [
+            "resume:uses_sample",
+            "level:building",
+            "support:resume_examples"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q03",
+      "dimension": "Resume: Tailoring",
+      "readiness_area": "resume",
+      "type": "single_choice",
+      "prompt": "Alag-alag jobs ke liye resume ka kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Har job ke hisaab se thoda badalta/badalti hoon",
+          "tags": [
+            "resume:tailors_each_job",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kabhi-kabhi thoda badalta/badalti hoon",
+          "tags": [
+            "resume:tailors_sometimes",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Ek hi resume sab jagah bhejta/bhejti hoon",
+          "tags": [
+            "resume:one_for_all",
+            "level:building",
+            "support:resume_tailoring"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Zyadatar form ya WhatsApp se apply karta/karti hoon, resume kam use hota hai",
+          "tags": [
+            "resume:rarely_used",
+            "level:building",
+            "support:resume_tailoring"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pata nahi ki badalna chahiye ya nahi",
+          "tags": [
+            "resume:tailoring_unaware",
+            "level:starting",
+            "support:resume_tailoring"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q04",
+      "dimension": "Resume: Contact Details",
+      "readiness_area": "resume",
+      "type": "single_choice",
+      "prompt": "Job ke liye aapka email aur phone kaisa hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Professional email hai, phone hamesha chalu rehta hai",
+          "tags": [
+            "contact:professional_email",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Email hai, par thoda casual hai",
+          "tags": [
+            "contact:casual_email",
+            "level:building",
+            "support:professional_email"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Email hai, par kam check karta/karti hoon",
+          "tags": [
+            "contact:email_rarely_checked",
+            "level:building",
+            "support:email_habits"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Email abhi nahi hai",
+          "tags": [
+            "contact:no_email",
+            "level:starting",
+            "support:email_setup"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Email banana ya use karna samajhna chahta/chahti hoon",
+          "tags": [
+            "contact:needs_email_help",
+            "level:starting",
+            "support:email_setup"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q05",
+      "dimension": "Portal & Profile",
+      "readiness_area": "search",
+      "type": "single_choice",
+      "prompt": "Job portal ya LinkedIn par aapka profile kaisa hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Poora bhara hai aur update rehta hai",
+          "tags": [
+            "profile:complete_updated",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Profile hai, par purana hai",
+          "tags": [
+            "profile:outdated",
+            "level:building",
+            "support:profile_update"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Account hai, par kabhi use nahi kiya",
+          "tags": [
+            "profile:unused",
+            "level:building",
+            "support:profile_update"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Abhi banaya nahi",
+          "tags": [
+            "profile:none",
+            "level:starting",
+            "support:profile_setup"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kaise banate hain, samajhna chahta/chahti hoon",
+          "tags": [
+            "profile:unaware",
+            "level:starting",
+            "support:profile_setup"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q06",
+      "dimension": "Searching Method",
+      "readiness_area": "search",
+      "type": "single_choice",
+      "prompt": "Job dhoondhte waqt aap kaise search karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Role, location aur salary ke filters lagakar",
+          "tags": [
+            "search:uses_filters",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Seedha \"job\" type karke jo dikhe wo dekhta/dekhti hoon",
+          "tags": [
+            "search:keyword_only",
+            "level:building",
+            "support:search_filters"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "WhatsApp ya social media par aayi jobs dekhta/dekhti hoon",
+          "tags": [
+            "search:whatsapp_social",
+            "level:building",
+            "support:search_filters",
+            "tip:verify_offers"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Sirf jaan-pehchaan ke logon se pata karta/karti hoon",
+          "tags": [
+            "search:network_only",
+            "level:building",
+            "support:job_sources"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Samajh nahi aata ki kahan se shuru karun",
+          "tags": [
+            "search:not_started",
+            "level:starting",
+            "support:job_sources"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q07",
+      "dimension": "Reading Job Ads",
+      "readiness_area": "search",
+      "type": "single_choice",
+      "prompt": "Job ad padhte waqt aap sabse pehle kya dekhte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kaam kya hai aur requirements kya hain",
+          "tags": [
+            "ad:role_and_requirements_first",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Salary",
+          "tags": [
+            "ad:salary_first",
+            "level:building",
+            "support:ad_reading_tips"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Location aur timing",
+          "tags": [
+            "ad:location_timing_first",
+            "level:building",
+            "support:ad_reading_tips"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Company ka naam",
+          "tags": [
+            "ad:company_name_first",
+            "level:building",
+            "support:ad_reading_tips"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Poora ad padhna mushkil lagta hai",
+          "tags": [
+            "ad:reading_difficulty",
+            "level:starting",
+            "support:ad_reading_tips"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q08",
+      "dimension": "Applying: Volume",
+      "readiness_area": "apply_and_tracking",
+      "type": "single_choice",
+      "prompt": "Ek hafte mein aap kitni jobs ke liye apply karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "5 ya usse zyada",
+          "tags": [
+            "apply:five_plus_weekly",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "2 se 4",
+          "tags": [
+            "apply:two_to_four_weekly",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "1",
+          "tags": [
+            "apply:one_weekly",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kabhi-kabhi, regular nahi",
+          "tags": [
+            "apply:irregular",
+            "level:building",
+            "support:routine_plan"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi apply karna shuru nahi kiya",
+          "tags": [
+            "apply:not_started",
+            "level:starting",
+            "support:application_process"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q09",
+      "dimension": "Applying: Tracking",
+      "readiness_area": "apply_and_tracking",
+      "type": "single_choice",
+      "prompt": "Aap apni applications ka record kaise rakhte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Sheet ya notes mein: kahan, kab, kya hua",
+          "tags": [
+            "track:sheet_or_notes",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Mann mein yaad rakhta/rakhti hoon",
+          "tags": [
+            "track:memory_only",
+            "level:building",
+            "support:application_tracker"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Kuch yaad rehti hain, kuch bhool jata/jati hoon",
+          "tags": [
+            "track:partial",
+            "level:building",
+            "support:application_tracker"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Koi record nahi rakhta/rakhti",
+          "tags": [
+            "track:none",
+            "level:starting",
+            "support:application_tracker"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Record rakhne ka tarika samajhna chahta/chahti hoon",
+          "tags": [
+            "track:needs_method",
+            "level:starting",
+            "support:application_tracker"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q10",
+      "dimension": "Applying: Company Research",
+      "readiness_area": "search",
+      "type": "single_choice",
+      "prompt": "Apply karne se pehle company ke baare mein aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "10 minute company aur role ke baare mein dekhta/dekhti hoon",
+          "tags": [
+            "research:company_and_role",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Sirf role dekhta/dekhti hoon, company nahi",
+          "tags": [
+            "research:role_only",
+            "level:building",
+            "support:company_research"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Seedha apply kar deta/deti hoon",
+          "tags": [
+            "research:none",
+            "level:building",
+            "support:company_research"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi jaanne wale se poochta/puchhti hoon",
+          "tags": [
+            "research:asks_others",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Company ke baare mein kaise pata karein, samajhna chahta/chahti hoon",
+          "tags": [
+            "research:needs_method",
+            "level:starting",
+            "support:company_research"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q11",
+      "dimension": "Networking: Referrals",
+      "readiness_area": "networking",
+      "type": "single_choice",
+      "prompt": "Aapke jaan-pehchaan mein koi us field mein kaam karta hai jisme aap job chahte hain. Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Unse baat karke salah ya referral maangta/maangti hoon",
+          "tags": [
+            "network:asks_referral",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kabhi-kabhi poochta/puchhti hoon",
+          "tags": [
+            "network:occasional",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Poochna thoda awkward lagta hai",
+          "tags": [
+            "network:awkward_to_ask",
+            "level:building",
+            "support:networking_scripts"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi ko pata hi nahi ki main job dhoondh raha/rahi hoon",
+          "tags": [
+            "network:not_told_anyone",
+            "level:building",
+            "support:networking_scripts"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Mere contacts us field mein nahi hain",
+          "tags": [
+            "network:no_contacts_in_field",
+            "level:starting",
+            "support:networking_scripts",
+            "support:find_contacts"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q12",
+      "dimension": "Networking: New Connections",
+      "readiness_area": "networking",
+      "type": "single_choice",
+      "prompt": "Naye logon se kaam ke liye jodna (LinkedIn, job fair, events). Aapka tarika?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Active rehta/rehti hoon",
+          "tags": [
+            "network:active_new_connections",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kabhi-kabhi karta/karti hoon",
+          "tags": [
+            "network:occasional_new_connections",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Sochta/sochti hoon, par kar nahi pata/pati",
+          "tags": [
+            "network:intends_not_acts",
+            "level:building",
+            "support:networking_scripts"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Mujhe ye zyada pasand nahi",
+          "tags": [
+            "network:dislikes_networking",
+            "level:building",
+            "support:low_pressure_networking"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pata nahi kaise shuru karein",
+          "tags": [
+            "network:needs_how",
+            "level:starting",
+            "support:networking_scripts"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q13",
+      "dimension": "Interview: Day-Before Prep",
+      "readiness_area": "interview",
+      "type": "single_choice",
+      "prompt": "Interview ke ek din pehle aap kya taiyari karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Jagah, time, documents aur kapde ready rakhta/rakhti hoon",
+          "tags": [
+            "interview:logistics_ready",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kuch cheezein ready karta/karti hoon",
+          "tags": [
+            "interview:logistics_partial",
+            "level:building",
+            "support:interview_checklist"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Last minute mein taiyari hoti hai",
+          "tags": [
+            "interview:last_minute",
+            "level:building",
+            "support:interview_checklist"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Pata nahi kya-kya le jana chahiye",
+          "tags": [
+            "interview:unsure_what_to_carry",
+            "level:starting",
+            "support:interview_checklist"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Abhi tak interview nahi diya",
+          "tags": [
+            "interview:no_experience",
+            "level:starting",
+            "support:interview_checklist"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q14",
+      "dimension": "Interview: Introduction",
+      "readiness_area": "interview",
+      "type": "single_choice",
+      "prompt": "\"Apne baare mein bataiye\" ka jawab aap kaise denge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Taiyar chhota jawab hai (30 se 60 second)",
+          "tags": [
+            "interview:intro_ready",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Soch kar bol lunga/lungi",
+          "tags": [
+            "interview:intro_improvises",
+            "level:building",
+            "support:intro_practice"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Is sawal par dikkat hoti hai",
+          "tags": [
+            "interview:intro_difficult",
+            "level:starting",
+            "support:intro_practice"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Ratta hua jawab bolta/bolti hoon",
+          "tags": [
+            "interview:intro_memorised",
+            "level:building",
+            "support:intro_practice"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pata nahi kya bolna chahiye",
+          "tags": [
+            "interview:intro_unsure_content",
+            "level:starting",
+            "support:intro_practice"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q15",
+      "dimension": "Interview: Unknown Question",
+      "readiness_area": "interview",
+      "type": "single_choice",
+      "prompt": "Interviewer ne aisa sawal pooch liya jiska jawab nahi pata. Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Seedha bolunga/bolungi \"abhi nahi pata, seekh lunga/lungi\"",
+          "tags": [
+            "interview:honest_and_willing_to_learn",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Related cheez batane ki koshish karunga/karungi",
+          "tags": [
+            "interview:gives_related_answer",
+            "level:building"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Chup ho jaunga/jaungi",
+          "tags": [
+            "interview:goes_silent",
+            "level:starting",
+            "support:interview_answers"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Ghabra jaunga/jaungi",
+          "tags": [
+            "interview:nervous",
+            "level:starting",
+            "support:interview_answers",
+            "support:confidence_building"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Aisa abhi hua nahi, pata nahi kya karunga/karungi",
+          "tags": [
+            "interview:no_experience",
+            "level:starting",
+            "support:interview_answers"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q16",
+      "dimension": "Interview: Practice",
+      "readiness_area": "interview",
+      "type": "single_choice",
+      "prompt": "Interview ki practice aap kaise karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Dost ya family ke saath mock interview",
+          "tags": [
+            "interview:mock_practice",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Sawal likhkar practice",
+          "tags": [
+            "interview:written_practice",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Mann mein sochta/sochti hoon",
+          "tags": [
+            "interview:mental_practice_only",
+            "level:building",
+            "support:mock_interview"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Practice nahi karta/karti",
+          "tags": [
+            "interview:no_practice",
+            "level:starting",
+            "support:mock_interview"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Kaise practice karein, samajhna chahta/chahti hoon",
+          "tags": [
+            "interview:needs_practice_method",
+            "level:starting",
+            "support:mock_interview"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q17",
+      "dimension": "Follow-up",
+      "readiness_area": "followup_and_resilience",
+      "type": "single_choice",
+      "prompt": "Application ya interview ke baad kuch dino tak jawab nahi aaya. Aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Polite follow-up (call ya message) karta/karti hoon",
+          "tags": [
+            "followup:polite_followup",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Kuch din ruk kar ek baar poochta/puchhti hoon",
+          "tags": [
+            "followup:single_followup",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Intezaar karta/karti hoon, kuch nahi karta/karti",
+          "tags": [
+            "followup:waits",
+            "level:building",
+            "support:followup_scripts"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Maan leta/leti hoon ki nahi hua",
+          "tags": [
+            "followup:assumes_no",
+            "level:building",
+            "support:followup_scripts"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Follow-up kaise karte hain, pata nahi",
+          "tags": [
+            "followup:unaware",
+            "level:starting",
+            "support:followup_scripts"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q18",
+      "dimension": "Handling Rejection",
+      "readiness_area": "followup_and_resilience",
+      "type": "single_choice",
+      "prompt": "Reject hone ke baad aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Feedback poochta/puchhti hoon aur agle ke liye sudhaar karta/karti hoon",
+          "tags": [
+            "resilience:seeks_feedback",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Thoda break lekar agli application par lag jata/jati hoon",
+          "tags": [
+            "resilience:bounces_back",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Bura lagta hai, kuch din ruk jata/jati hoon",
+          "tags": [
+            "resilience:pauses_briefly",
+            "level:building",
+            "support:resilience"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kuch dino tak dobara apply nahi karta/karti",
+          "tags": [
+            "resilience:pauses_longer",
+            "level:building",
+            "support:resilience"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Himmat jutane mein support chahiye",
+          "tags": [
+            "resilience:needs_support",
+            "level:starting",
+            "support:resilience",
+            "support:confidence_building"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q19",
+      "dimension": "Safety: Fee for Job",
+      "readiness_area": "safety",
+      "type": "single_choice",
+      "prompt": "Kisi message mein likha hai: \"Job pakki hai, bas registration ya training fee bhejo\". Aap...",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Paise nahi dunga/dungi, aur company verify karunga/karungi",
+          "tags": [
+            "safety:never_pays_and_verifies",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Pehle verify karunga/karungi, phir decide",
+          "tags": [
+            "safety:verifies_first",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Dar lagta hai par shayad mauka ho",
+          "tags": [
+            "safety:tempted",
+            "level:building",
+            "support:scam_safety"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Kisi jaanne wale se poochunga/poochungi",
+          "tags": [
+            "safety:asks_trusted_person",
+            "level:building",
+            "support:scam_safety"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Pata nahi ye sahi hai ya nahi",
+          "tags": [
+            "safety:unsure",
+            "level:starting",
+            "support:scam_safety"
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "JS3_Q20",
+      "dimension": "Routine",
+      "readiness_area": "routine",
+      "type": "single_choice",
+      "prompt": "Aap job search ko kaise chalate hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Roz fixed time aur hafte ka target",
+          "tags": [
+            "routine:fixed_time_weekly_goal",
+            "level:strong"
+          ]
+        },
+        {
+          "option_id": "B",
+          "text": "Jab time mile tab",
+          "tags": [
+            "routine:when_time_allows",
+            "level:building",
+            "support:routine_plan"
+          ]
+        },
+        {
+          "option_id": "C",
+          "text": "Jab mood ho tab",
+          "tags": [
+            "routine:when_mood",
+            "level:building",
+            "support:routine_plan"
+          ]
+        },
+        {
+          "option_id": "D",
+          "text": "Jab koi yaad dilaye ya bataye tab",
+          "tags": [
+            "routine:needs_reminders",
+            "level:building",
+            "support:routine_plan"
+          ]
+        },
+        {
+          "option_id": "E",
+          "text": "Roz ka plan chahiye",
+          "tags": [
+            "routine:needs_plan",
+            "level:starting",
+            "support:routine_plan"
+          ]
+        }
+      ],
+      "required": true
+    }
+  ]
+}

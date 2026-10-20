@@ -110,9 +110,9 @@ export default function Home() {
 
               <p className="mt-2 font-heading text-lg font-bold text-slate-900 dark:text-white">
                 {step.dynamic === "signup"
-                  ? "Student Signup · Parent/Guardian Support"
+                  ? "Career Discovery Signup · Parent/Guardian Support"
                   : step.dynamic === "questions"
-                    ? launchOfferActive ? "Solve all 100 questions free" : "Try 10 questions free"
+                    ? launchOfferActive ? "Complete your category assessment free" : "Try 10 questions free"
                     : step.dynamic === "assessment"
                   ? launchOfferActive ? "Complete the 100-question assessment free" : `Complete the 100-question assessment · ₹${assessmentPrice}`
                   : step.dynamic === "guide" ? `Explore the Career Guidebook · ₹${guidePrice}` : t(step.tKey)}
@@ -120,15 +120,15 @@ export default function Home() {
 
               <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {step.dynamic === "signup"
-                  ? "Enter the student's name, Class 9–12, school, city and WhatsApp number. A parent or guardian can help with signup."
+                  ? "Enter your name, category, school or organization, city and WhatsApp number. A parent or guardian can help a minor student with signup."
                   : step.dynamic === "questions"
                     ? launchOfferActive
                       ? "Complete the full assessment and get your result at no charge until 20 November 2026."
-                      : `Start with 10 free questions; the complete 100-question assessment and result cost ₹${assessmentPrice}.`
+                      : `Start with 10 free questions; the full assessment and result cost ₹${assessmentPrice}. Class 9–12 has 100 questions; After Graduate and Job Seeker have 120.`
                     : step.dynamic === "assessment"
                       ? launchOfferActive
-                        ? "Answer all 100 questions and receive your result report free until 20 November 2026."
-                        : `Answer all 100 questions and view your result report for ₹${assessmentPrice}.`
+                        ? "Complete your category's 100- or 120-question assessment and receive your result free until 20 November 2026."
+                        : `Complete your category assessment and view your result report for ₹${assessmentPrice}.`
                       : step.dynamic === "guide" ? "Get the Guidebook separately, or combine it with the assessment for ₹" + comboPrice + "." : t(step.dKey)}
               </p>
             </div>
@@ -179,8 +179,8 @@ export default function Home() {
 
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
             {launchOfferActive
-              ? "Take the complete 100-question assessment and receive your personalized 3-page result report absolutely free. No payment is required for the test."
-              : `Take the complete 100-question assessment and receive your personalized 3-page result report for ₹${assessmentPrice}.`}
+              ? "Take the complete assessment for your category and receive your result report free. Class 9–12 assessments have 100 questions; After Graduate and Job Seeker have 120."
+              : `Take the complete assessment for your category and receive your result report for ₹${assessmentPrice}.`}
           </p>
         </div>
 
@@ -207,32 +207,32 @@ export default function Home() {
               </div>
 
               <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
-                Complete all 100 questions and get your personalized 3-page
-                career or stream discovery result report without any payment.
+                Complete the assessment for your category and get a free
+                answer-based reflection or stream and career discovery report.
               </p>
 
               <div className="mt-5 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>100-Question Assessment:</b> Class 9–10 Stream Lab or
-                    Class 11–12 Career Lab
+                    <b>Category Assessment:</b> 100 questions for Class 9–12, or
+                    120 questions for After Graduate and Job Seeker Career Discovery
                   </span>
                 </p>
 
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>Personalized 3-Page Report:</b> Career direction,
-                    strengths and recommendations
+                    <b>Personalized Result:</b> Exploratory career guidance for
+                    student labs; selected-answer reflections for adult tracks
                   </span>
                 </p>
 
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>RIASEC and Aptitude Scores:</b> Personality and
-                    multiple-intelligence insights
+                    <b>Category-specific guidance:</b> Student insights or
+                    job-search planning reflections, without a hiring verdict
                   </span>
                 </p>
 

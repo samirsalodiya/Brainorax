@@ -106,7 +106,7 @@ export default function RefundPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Completed Assessments:</strong> Once a student has completed the 100 questions and viewed or downloaded their personalized psychological career report, the service is considered fully rendered and consumed.
+                <strong>Completed Assessments:</strong> Once a participant has completed the assessment for their category (100 questions for Class 9–12 or 120 questions for After Graduate and Job Seeker) and viewed or downloaded the category-specific result, the service is considered fully rendered and consumed. Job Seeker results are descriptive reflections, not psychological or employability ratings.
               </li>
               <li>
               <strong>Change of Mind:</strong> The first 10 questions are available as a free trial so students can review the format before purchasing any paid item. Please contact support for refund requests covered by this policy.

@@ -1,0 +1,2160 @@
+{
+  "module_id": "jobseekers_module6",
+  "module_number": 6,
+  "module_name": "Job Search Strategy & Action Plan",
+  "tagline": "Sirf job dhoondhna nahi, sahi direction mein aage badhna.",
+  "language": "hi-Latn",
+  "question_count": 20,
+  "options_per_question": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "sections": [
+    {
+      "name": "Practical Job Search",
+      "question_ids": [
+        "JSM6_Q01",
+        "JSM6_Q02",
+        "JSM6_Q03",
+        "JSM6_Q04",
+        "JSM6_Q05",
+        "JSM6_Q06",
+        "JSM6_Q07",
+        "JSM6_Q08",
+        "JSM6_Q09",
+        "JSM6_Q10",
+        "JSM6_Q11",
+        "JSM6_Q12",
+        "JSM6_Q13",
+        "JSM6_Q14",
+        "JSM6_Q15"
+      ]
+    },
+    {
+      "name": "Psychological Reflection",
+      "question_ids": [
+        "JSM6_Q16",
+        "JSM6_Q17",
+        "JSM6_Q18",
+        "JSM6_Q19",
+        "JSM6_Q20"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "JSM6_Q01",
+      "question": "Jab aap job dhoondhna shuru karte hain, to sabse pehle aapka dhyan kis taraf jaata hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni qualification ke hisaab se jobs dekhna",
+          "response_mapping": {
+            "response_id": "JSM6_Q01:A",
+            "dimension_tags": [
+              "Job search direction",
+              "Career exploration"
+            ],
+            "response_theme_codes": [
+              "qualification_led_search"
+            ],
+            "selected_response_text": "Apni qualification ke hisaab se jobs dekhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni skills se milte-julte roles dhoondhna",
+          "response_mapping": {
+            "response_id": "JSM6_Q01:B",
+            "dimension_tags": [
+              "Job search direction",
+              "Career exploration"
+            ],
+            "response_theme_codes": [
+              "skill_led_search"
+            ],
+            "selected_response_text": "Apni skills se milte-julte roles dhoondhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Salary aur location ko compare karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q01:C",
+            "dimension_tags": [
+              "Job search direction",
+              "Career exploration"
+            ],
+            "response_theme_codes": [
+              "practical_conditions_priority"
+            ],
+            "selected_response_text": "Salary aur location ko compare karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Pehle samajhna ki kis field mein opportunities hain",
+          "response_mapping": {
+            "response_id": "JSM6_Q01:D",
+            "dimension_tags": [
+              "Job search direction",
+              "Career exploration"
+            ],
+            "response_theme_codes": [
+              "field_opportunity_exploration"
+            ],
+            "selected_response_text": "Pehle samajhna ki kis field mein opportunities hain",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Jahan se achha learning experience mile, wahan explore karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q01:E",
+            "dimension_tags": [
+              "Job search direction",
+              "Career exploration"
+            ],
+            "response_theme_codes": [
+              "learning_led_exploration"
+            ],
+            "selected_response_text": "Jahan se achha learning experience mile, wahan explore karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Job search direction",
+        "Career exploration"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q02",
+      "question": "Koi job achhi lagti hai, lekin uski requirements mein kuch skills aapko nahi aati. Aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Phir bhi apply karne ke baare mein sochta/sochti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q02:A",
+            "dimension_tags": [
+              "Skills gap awareness",
+              "Adaptability"
+            ],
+            "response_theme_codes": [
+              "apply_while_assessing_gaps"
+            ],
+            "selected_response_text": "Phir bhi apply karne ke baare mein sochta/sochti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Missing skills ki list banata/banati hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q02:B",
+            "dimension_tags": [
+              "Skills gap awareness",
+              "Adaptability"
+            ],
+            "response_theme_codes": [
+              "identify_skill_gaps"
+            ],
+            "selected_response_text": "Missing skills ki list banata/banati hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Pehle un skills ko seekhne ki koshish karta/karti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q02:C",
+            "dimension_tags": [
+              "Skills gap awareness",
+              "Adaptability"
+            ],
+            "response_theme_codes": [
+              "learn_before_applying"
+            ],
+            "selected_response_text": "Pehle un skills ko seekhne ki koshish karta/karti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Kisi experienced person se role ke baare mein poochhta/poochhti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q02:D",
+            "dimension_tags": [
+              "Skills gap awareness",
+              "Adaptability"
+            ],
+            "response_theme_codes": [
+              "seek_role_context"
+            ],
+            "selected_response_text": "Kisi experienced person se role ke baare mein poochhta/poochhti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Dekhta/dekhti hoon ki meri existing skills kitni match karti hain",
+          "response_mapping": {
+            "response_id": "JSM6_Q02:E",
+            "dimension_tags": [
+              "Skills gap awareness",
+              "Adaptability"
+            ],
+            "response_theme_codes": [
+              "assess_transferable_skills"
+            ],
+            "selected_response_text": "Dekhta/dekhti hoon ki meri existing skills kitni match karti hain",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Skills gap awareness",
+        "Adaptability"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q03",
+      "question": "Jab aap kisi vacancy ko dekhte hain, to kaunsi baat aapko sabse zyada clarity deti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kaam ki responsibilities",
+          "response_mapping": {
+            "response_id": "JSM6_Q03:A",
+            "dimension_tags": [
+              "Role evaluation",
+              "Career priorities"
+            ],
+            "response_theme_codes": [
+              "responsibility_led_role_review"
+            ],
+            "selected_response_text": "Kaam ki responsibilities",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Required skills aur qualification",
+          "response_mapping": {
+            "response_id": "JSM6_Q03:B",
+            "dimension_tags": [
+              "Role evaluation",
+              "Career priorities"
+            ],
+            "response_theme_codes": [
+              "requirements_led_role_review"
+            ],
+            "selected_response_text": "Required skills aur qualification",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Salary, location aur work timings",
+          "response_mapping": {
+            "response_id": "JSM6_Q03:C",
+            "dimension_tags": [
+              "Role evaluation",
+              "Career priorities"
+            ],
+            "response_theme_codes": [
+              "conditions_led_role_review"
+            ],
+            "selected_response_text": "Salary, location aur work timings",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Company aur team ke baare mein information",
+          "response_mapping": {
+            "response_id": "JSM6_Q03:D",
+            "dimension_tags": [
+              "Role evaluation",
+              "Career priorities"
+            ],
+            "response_theme_codes": [
+              "employer_and_team_research"
+            ],
+            "selected_response_text": "Company aur team ke baare mein information",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Is role mein future growth ke chances",
+          "response_mapping": {
+            "response_id": "JSM6_Q03:E",
+            "dimension_tags": [
+              "Role evaluation",
+              "Career priorities"
+            ],
+            "response_theme_codes": [
+              "growth_led_role_review"
+            ],
+            "selected_response_text": "Is role mein future growth ke chances",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Role evaluation",
+        "Career priorities"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q04",
+      "question": "Resume banate waqt aapko sabse zyada dikkat kis baat mein hoti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni skills ko sahi words mein likhne mein",
+          "response_mapping": {
+            "response_id": "JSM6_Q04:A",
+            "dimension_tags": [
+              "Resume readiness",
+              "Self-presentation"
+            ],
+            "response_theme_codes": [
+              "skills_articulation_support"
+            ],
+            "selected_response_text": "Apni skills ko sahi words mein likhne mein",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G03"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Experience na hone par kya likhein, yeh samajhne mein",
+          "response_mapping": {
+            "response_id": "JSM6_Q04:B",
+            "dimension_tags": [
+              "Resume readiness",
+              "Self-presentation"
+            ],
+            "response_theme_codes": [
+              "early_career_resume_support"
+            ],
+            "selected_response_text": "Experience na hone par kya likhein, yeh samajhne mein",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G03"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Resume ko short aur clear rakhne mein",
+          "response_mapping": {
+            "response_id": "JSM6_Q04:C",
+            "dimension_tags": [
+              "Resume readiness",
+              "Self-presentation"
+            ],
+            "response_theme_codes": [
+              "resume_clarity_priority"
+            ],
+            "selected_response_text": "Resume ko short aur clear rakhne mein",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G03"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Har job ke liye resume ko relevant banane mein",
+          "response_mapping": {
+            "response_id": "JSM6_Q04:D",
+            "dimension_tags": [
+              "Resume readiness",
+              "Self-presentation"
+            ],
+            "response_theme_codes": [
+              "resume_tailoring_support"
+            ],
+            "selected_response_text": "Har job ke liye resume ko relevant banane mein",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G03"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Samajhne mein ki recruiter ko sabse important kya lagega",
+          "response_mapping": {
+            "response_id": "JSM6_Q04:E",
+            "dimension_tags": [
+              "Resume readiness",
+              "Self-presentation"
+            ],
+            "response_theme_codes": [
+              "recruiter_expectation_clarity"
+            ],
+            "selected_response_text": "Samajhne mein ki recruiter ko sabse important kya lagega",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G03"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Resume readiness",
+        "Self-presentation"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q05",
+      "question": "Agar ek hi din mein kai jobs ke liye apply karna ho, to aap kaise manage karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo opportunities pehle milti hain, unmein apply karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q05:A",
+            "dimension_tags": [
+              "Application planning",
+              "Prioritisation"
+            ],
+            "response_theme_codes": [
+              "broad_application_start"
+            ],
+            "selected_response_text": "Jo opportunities pehle milti hain, unmein apply karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Har job ki requirements dekh kar apply karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q05:B",
+            "dimension_tags": [
+              "Application planning",
+              "Prioritisation"
+            ],
+            "response_theme_codes": [
+              "requirements_check_before_apply"
+            ],
+            "selected_response_text": "Har job ki requirements dekh kar apply karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Ek list bana kar applications track karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q05:C",
+            "dimension_tags": [
+              "Application planning",
+              "Prioritisation"
+            ],
+            "response_theme_codes": [
+              "application_tracking"
+            ],
+            "selected_response_text": "Ek list bana kar applications track karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Pehle best-match jobs par focus karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q05:D",
+            "dimension_tags": [
+              "Application planning",
+              "Prioritisation"
+            ],
+            "response_theme_codes": [
+              "best_match_prioritisation"
+            ],
+            "selected_response_text": "Pehle best-match jobs par focus karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Apne time aur available information ke hisaab se plan banaunga/banaungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q05:E",
+            "dimension_tags": [
+              "Application planning",
+              "Prioritisation"
+            ],
+            "response_theme_codes": [
+              "time_aware_application_plan"
+            ],
+            "selected_response_text": "Apne time aur available information ke hisaab se plan banaunga/banaungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Application planning",
+        "Prioritisation"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q06",
+      "question": "Aapne application bhej di, lekin kai din tak reply nahi aaya. Aapke liye natural next step kya hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kuch waqt aur wait karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q06:A",
+            "dimension_tags": [
+              "Follow-up habits",
+              "Persistence"
+            ],
+            "response_theme_codes": [
+              "patient_follow_up_timing"
+            ],
+            "selected_response_text": "Kuch waqt aur wait karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni doosri applications par focus karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q06:B",
+            "dimension_tags": [
+              "Follow-up habits",
+              "Persistence"
+            ],
+            "response_theme_codes": [
+              "parallel_search_continuation"
+            ],
+            "selected_response_text": "Apni doosri applications par focus karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Suitable time par polite follow-up karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q06:C",
+            "dimension_tags": [
+              "Follow-up habits",
+              "Persistence"
+            ],
+            "response_theme_codes": [
+              "polite_follow_up"
+            ],
+            "selected_response_text": "Suitable time par polite follow-up karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Check karunga/karungi ki application sahi submit hui thi",
+          "response_mapping": {
+            "response_id": "JSM6_Q06:D",
+            "dimension_tags": [
+              "Follow-up habits",
+              "Persistence"
+            ],
+            "response_theme_codes": [
+              "submission_confirmation"
+            ],
+            "selected_response_text": "Check karunga/karungi ki application sahi submit hui thi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Is experience se seekh kar apna search process improve karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q06:E",
+            "dimension_tags": [
+              "Follow-up habits",
+              "Persistence"
+            ],
+            "response_theme_codes": [
+              "process_improvement_after_wait"
+            ],
+            "selected_response_text": "Is experience se seekh kar apna search process improve karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G05"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Follow-up habits",
+        "Persistence"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q07",
+      "question": "Interview ka naam sunte hi aapke dimaag mein sabse pehle kya aata hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mujhe apne answers achhe se prepare karne chahiye",
+          "response_mapping": {
+            "response_id": "JSM6_Q07:A",
+            "dimension_tags": [
+              "Interview preparation",
+              "Self-awareness"
+            ],
+            "response_theme_codes": [
+              "answer_preparation"
+            ],
+            "selected_response_text": "Mujhe apne answers achhe se prepare karne chahiye",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apne experience aur skills ke examples ready karne chahiye",
+          "response_mapping": {
+            "response_id": "JSM6_Q07:B",
+            "dimension_tags": [
+              "Interview preparation",
+              "Self-awareness"
+            ],
+            "response_theme_codes": [
+              "evidence_example_preparation"
+            ],
+            "selected_response_text": "Apne experience aur skills ke examples ready karne chahiye",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Company aur role ko samajhna chahiye",
+          "response_mapping": {
+            "response_id": "JSM6_Q07:C",
+            "dimension_tags": [
+              "Interview preparation",
+              "Self-awareness"
+            ],
+            "response_theme_codes": [
+              "role_research_preparation"
+            ],
+            "selected_response_text": "Company aur role ko samajhna chahiye",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Practice karne se confidence badhega",
+          "response_mapping": {
+            "response_id": "JSM6_Q07:D",
+            "dimension_tags": [
+              "Interview preparation",
+              "Self-awareness"
+            ],
+            "response_theme_codes": [
+              "practice_for_confidence"
+            ],
+            "selected_response_text": "Practice karne se confidence badhega",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhna chahiye ki mujhe kis baat ki tension hai",
+          "response_mapping": {
+            "response_id": "JSM6_Q07:E",
+            "dimension_tags": [
+              "Interview preparation",
+              "Self-awareness"
+            ],
+            "response_theme_codes": [
+              "name_interview_concern"
+            ],
+            "selected_response_text": "Pehle samajhna chahiye ki mujhe kis baat ki tension hai",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Interview preparation",
+        "Self-awareness"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q08",
+      "question": "Interview mein aisa sawal aa jaaye jiska jawab turant yaad na aaye, to aap kya karna pasand karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Thoda waqt lekar sochunga/sochungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q08:A",
+            "dimension_tags": [
+              "Interview coping",
+              "Communication"
+            ],
+            "response_theme_codes": [
+              "pause_to_think"
+            ],
+            "selected_response_text": "Thoda waqt lekar sochunga/sochungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jo relevant jaanta/jaanti hoon, usse jawab shuru karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q08:B",
+            "dimension_tags": [
+              "Interview coping",
+              "Communication"
+            ],
+            "response_theme_codes": [
+              "answer_from_known_information"
+            ],
+            "selected_response_text": "Jo relevant jaanta/jaanti hoon, usse jawab shuru karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Sawal ko dobara clarify karne ki request karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q08:C",
+            "dimension_tags": [
+              "Interview coping",
+              "Communication"
+            ],
+            "response_theme_codes": [
+              "clarify_question"
+            ],
+            "selected_response_text": "Sawal ko dobara clarify karne ki request karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Imaandari se bataunga/bataungi ki is par aur seekhna hai",
+          "response_mapping": {
+            "response_id": "JSM6_Q08:D",
+            "dimension_tags": [
+              "Interview coping",
+              "Communication"
+            ],
+            "response_theme_codes": [
+              "honest_learning_gap"
+            ],
+            "selected_response_text": "Imaandari se bataunga/bataungi ki is par aur seekhna hai",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Practice mein aise sawalon ko include karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q08:E",
+            "dimension_tags": [
+              "Interview coping",
+              "Communication"
+            ],
+            "response_theme_codes": [
+              "practice_unfamiliar_questions"
+            ],
+            "selected_response_text": "Practice mein aise sawalon ko include karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Interview coping",
+        "Communication"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q09",
+      "question": "Agar interview ke baad aapko lage ki kuch answers aur achhe ho sakte the, to aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo achha hua aur jo improve ho sakta hai, dono note karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q09:A",
+            "dimension_tags": [
+              "Reflection",
+              "Interview improvement"
+            ],
+            "response_theme_codes": [
+              "balanced_interview_review"
+            ],
+            "selected_response_text": "Jo achha hua aur jo improve ho sakta hai, dono note karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Agle interview ke liye answers practice karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q09:B",
+            "dimension_tags": [
+              "Reflection",
+              "Interview improvement"
+            ],
+            "response_theme_codes": [
+              "answer_rehearsal"
+            ],
+            "selected_response_text": "Agle interview ke liye answers practice karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Kisi trusted person se feedback loonga/loongi",
+          "response_mapping": {
+            "response_id": "JSM6_Q09:C",
+            "dimension_tags": [
+              "Reflection",
+              "Interview improvement"
+            ],
+            "response_theme_codes": [
+              "feedback_request"
+            ],
+            "selected_response_text": "Kisi trusted person se feedback loonga/loongi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Agli opportunity par focus karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q09:D",
+            "dimension_tags": [
+              "Reflection",
+              "Interview improvement"
+            ],
+            "response_theme_codes": [
+              "next_opportunity_focus"
+            ],
+            "selected_response_text": "Agli opportunity par focus karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Pehle apne experience ko calmly samajhunga/samajhungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q09:E",
+            "dimension_tags": [
+              "Reflection",
+              "Interview improvement"
+            ],
+            "response_theme_codes": [
+              "calm_experience_reflection"
+            ],
+            "selected_response_text": "Pehle apne experience ko calmly samajhunga/samajhungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G06"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Reflection",
+        "Interview improvement"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q10",
+      "question": "Agar aapko job rejection milta hai, to aapka pehla response aksar kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Thoda bura lagta hai, phir aage badhne ki koshish karta/karti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q10:A",
+            "dimension_tags": [
+              "Resilience",
+              "Self-reflection"
+            ],
+            "response_theme_codes": [
+              "acknowledge_and_resume"
+            ],
+            "selected_response_text": "Thoda bura lagta hai, phir aage badhne ki koshish karta/karti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G07"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Samajhne ki koshish karta/karti hoon ki kya improve kar sakta/sakti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q10:B",
+            "dimension_tags": [
+              "Resilience",
+              "Self-reflection"
+            ],
+            "response_theme_codes": [
+              "improvement_review"
+            ],
+            "selected_response_text": "Samajhne ki koshish karta/karti hoon ki kya improve kar sakta/sakti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G07"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Apni doosri applications par focus karta/karti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q10:C",
+            "dimension_tags": [
+              "Resilience",
+              "Self-reflection"
+            ],
+            "response_theme_codes": [
+              "parallel_application_focus"
+            ],
+            "selected_response_text": "Apni doosri applications par focus karta/karti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G07"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Feedback mil sake to usse seekhna chahta/chahti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q10:D",
+            "dimension_tags": [
+              "Resilience",
+              "Self-reflection"
+            ],
+            "response_theme_codes": [
+              "feedback_for_learning"
+            ],
+            "selected_response_text": "Feedback mil sake to usse seekhna chahta/chahti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G07"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Thoda break lekar fresh mind se dobara shuru karta/karti hoon",
+          "response_mapping": {
+            "response_id": "JSM6_Q10:E",
+            "dimension_tags": [
+              "Resilience",
+              "Self-reflection"
+            ],
+            "response_theme_codes": [
+              "rest_then_restart"
+            ],
+            "selected_response_text": "Thoda break lekar fresh mind se dobara shuru karta/karti hoon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G07"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Resilience",
+        "Self-reflection"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q11",
+      "question": "Job search ke saath koi nayi skill seekhni ho, to aap kaise decide karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo jobs mein baar-baar required dikh rahi ho",
+          "response_mapping": {
+            "response_id": "JSM6_Q11:A",
+            "dimension_tags": [
+              "Skill development",
+              "Career planning"
+            ],
+            "response_theme_codes": [
+              "market_demand_skill_choice"
+            ],
+            "selected_response_text": "Jo jobs mein baar-baar required dikh rahi ho",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jo meri current skills ko strong banaye",
+          "response_mapping": {
+            "response_id": "JSM6_Q11:B",
+            "dimension_tags": [
+              "Skill development",
+              "Career planning"
+            ],
+            "response_theme_codes": [
+              "build_on_existing_skills"
+            ],
+            "selected_response_text": "Jo meri current skills ko strong banaye",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Jise main practical projects mein use kar sakun",
+          "response_mapping": {
+            "response_id": "JSM6_Q11:C",
+            "dimension_tags": [
+              "Skill development",
+              "Career planning"
+            ],
+            "response_theme_codes": [
+              "project_based_learning"
+            ],
+            "selected_response_text": "Jise main practical projects mein use kar sakun",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Jiske liye reliable learning resources milte hon",
+          "response_mapping": {
+            "response_id": "JSM6_Q11:D",
+            "dimension_tags": [
+              "Skill development",
+              "Career planning"
+            ],
+            "response_theme_codes": [
+              "reliable_resource_selection"
+            ],
+            "selected_response_text": "Jiske liye reliable learning resources milte hon",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Jo mere long-term career direction se match karti ho",
+          "response_mapping": {
+            "response_id": "JSM6_Q11:E",
+            "dimension_tags": [
+              "Skill development",
+              "Career planning"
+            ],
+            "response_theme_codes": [
+              "career_direction_skill_choice"
+            ],
+            "selected_response_text": "Jo mere long-term career direction se match karti ho",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G02"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Skill development",
+        "Career planning"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q12",
+      "question": "Kisi company ya job vacancy par bharosa karne se pehle aap kya check karna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Company ki official website aur details",
+          "response_mapping": {
+            "response_id": "JSM6_Q12:A",
+            "dimension_tags": [
+              "Job-search safety",
+              "Information evaluation"
+            ],
+            "response_theme_codes": [
+              "official_employer_check"
+            ],
+            "selected_response_text": "Company ki official website aur details",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Job description aur responsibilities",
+          "response_mapping": {
+            "response_id": "JSM6_Q12:B",
+            "dimension_tags": [
+              "Job-search safety",
+              "Information evaluation"
+            ],
+            "response_theme_codes": [
+              "role_description_review"
+            ],
+            "selected_response_text": "Job description aur responsibilities",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Vacancy ka source aur recruiter ki authenticity",
+          "response_mapping": {
+            "response_id": "JSM6_Q12:C",
+            "dimension_tags": [
+              "Job-search safety",
+              "Information evaluation"
+            ],
+            "response_theme_codes": [
+              "recruiter_authenticity_check"
+            ],
+            "selected_response_text": "Vacancy ka source aur recruiter ki authenticity",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Salary, location aur process ki clarity",
+          "response_mapping": {
+            "response_id": "JSM6_Q12:D",
+            "dimension_tags": [
+              "Job-search safety",
+              "Information evaluation"
+            ],
+            "response_theme_codes": [
+              "process_clarity_check"
+            ],
+            "selected_response_text": "Salary, location aur process ki clarity",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Available information ko compare karke decision lena",
+          "response_mapping": {
+            "response_id": "JSM6_Q12:E",
+            "dimension_tags": [
+              "Job-search safety",
+              "Information evaluation"
+            ],
+            "response_theme_codes": [
+              "cross_source_verification"
+            ],
+            "selected_response_text": "Available information ko compare karke decision lena",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G04"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Job-search safety",
+        "Information evaluation"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q13",
+      "question": "Agar aapke paas roz job search ke liye limited time ho, to aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek fixed time slot rakhunga/rakhungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q13:A",
+            "dimension_tags": [
+              "Time management",
+              "Consistency"
+            ],
+            "response_theme_codes": [
+              "fixed_search_routine"
+            ],
+            "selected_response_text": "Ek fixed time slot rakhunga/rakhungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Roz kuch relevant vacancies shortlist karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q13:B",
+            "dimension_tags": [
+              "Time management",
+              "Consistency"
+            ],
+            "response_theme_codes": [
+              "vacancy_shortlisting"
+            ],
+            "selected_response_text": "Roz kuch relevant vacancies shortlist karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Applications aur follow-ups ki list maintain karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q13:C",
+            "dimension_tags": [
+              "Time management",
+              "Consistency"
+            ],
+            "response_theme_codes": [
+              "application_follow_up_tracking"
+            ],
+            "selected_response_text": "Applications aur follow-ups ki list maintain karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Job search aur skill learning ke beech time divide karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q13:D",
+            "dimension_tags": [
+              "Time management",
+              "Consistency"
+            ],
+            "response_theme_codes": [
+              "search_learning_time_balance"
+            ],
+            "selected_response_text": "Job search aur skill learning ke beech time divide karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Har hafte progress dekh kar plan adjust karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q13:E",
+            "dimension_tags": [
+              "Time management",
+              "Consistency"
+            ],
+            "response_theme_codes": [
+              "weekly_plan_review"
+            ],
+            "selected_response_text": "Har hafte progress dekh kar plan adjust karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Time management",
+        "Consistency"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q14",
+      "question": "Aapko ek achhi opportunity milti hai, lekin location ya work timings aapke liye challenging hain. Aap kaise sochenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pehle practical difficulties samajhunga/samajhungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q14:A",
+            "dimension_tags": [
+              "Opportunity fit",
+              "Decision making"
+            ],
+            "response_theme_codes": [
+              "practical_constraint_review"
+            ],
+            "selected_response_text": "Pehle practical difficulties samajhunga/samajhungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Salary aur growth ke saath overall fit compare karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q14:B",
+            "dimension_tags": [
+              "Opportunity fit",
+              "Decision making"
+            ],
+            "response_theme_codes": [
+              "whole_role_fit_comparison"
+            ],
+            "selected_response_text": "Salary aur growth ke saath overall fit compare karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Possible alternatives ya flexibility ke baare mein poochhunga/poochhungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q14:C",
+            "dimension_tags": [
+              "Opportunity fit",
+              "Decision making"
+            ],
+            "response_theme_codes": [
+              "flexibility_discussion"
+            ],
+            "selected_response_text": "Possible alternatives ya flexibility ke baare mein poochhunga/poochhungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apni family aur personal responsibilities ko consider karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q14:D",
+            "dimension_tags": [
+              "Opportunity fit",
+              "Decision making"
+            ],
+            "response_theme_codes": [
+              "personal_responsibility_check"
+            ],
+            "selected_response_text": "Apni family aur personal responsibilities ko consider karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Pros aur cons likh kar decision loonga/loongi",
+          "response_mapping": {
+            "response_id": "JSM6_Q14:E",
+            "dimension_tags": [
+              "Opportunity fit",
+              "Decision making"
+            ],
+            "response_theme_codes": [
+              "pros_cons_decision"
+            ],
+            "selected_response_text": "Pros aur cons likh kar decision loonga/loongi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G01"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Opportunity fit",
+        "Decision making"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q15",
+      "question": "Agle 7 din mein job search ko aage badhane ke liye aapko kaunsa step sabse useful lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Resume ko improve karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q15:A",
+            "dimension_tags": [
+              "Action planning",
+              "Career readiness"
+            ],
+            "response_theme_codes": [
+              "resume_improvement_priority"
+            ],
+            "selected_response_text": "Resume ko improve karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Relevant vacancies shortlist karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q15:B",
+            "dimension_tags": [
+              "Action planning",
+              "Career readiness"
+            ],
+            "response_theme_codes": [
+              "vacancy_shortlist_priority"
+            ],
+            "selected_response_text": "Relevant vacancies shortlist karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Interview answers practice karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q15:C",
+            "dimension_tags": [
+              "Action planning",
+              "Career readiness"
+            ],
+            "response_theme_codes": [
+              "interview_practice_priority"
+            ],
+            "selected_response_text": "Interview answers practice karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Ek useful job-related skill par kaam karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q15:D",
+            "dimension_tags": [
+              "Action planning",
+              "Career readiness"
+            ],
+            "response_theme_codes": [
+              "skill_practice_priority"
+            ],
+            "selected_response_text": "Ek useful job-related skill par kaam karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Weekly plan bana kar applications aur follow-ups track karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q15:E",
+            "dimension_tags": [
+              "Action planning",
+              "Career readiness"
+            ],
+            "response_theme_codes": [
+              "weekly_tracking_priority"
+            ],
+            "selected_response_text": "Weekly plan bana kar applications aur follow-ups track karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Action planning",
+        "Career readiness"
+      ],
+      "section": "Practical Job Search",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q16",
+      "question": "Kabhi aisa hota hai ki aap mehnat to kar rahe hote hain, lekin agla step kya hona chahiye, yeh clear nahi hota. Aise waqt mein aapko kya sabse zyada help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kisi experienced person se baat karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q16:A",
+            "dimension_tags": [
+              "Guidance preferences",
+              "Planning support"
+            ],
+            "response_theme_codes": [
+              "mentor_guidance_preference"
+            ],
+            "selected_response_text": "Kisi experienced person se baat karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Apni situation ko likh kar samajhna",
+          "response_mapping": {
+            "response_id": "JSM6_Q16:B",
+            "dimension_tags": [
+              "Guidance preferences",
+              "Planning support"
+            ],
+            "response_theme_codes": [
+              "written_self_reflection"
+            ],
+            "selected_response_text": "Apni situation ko likh kar samajhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Ek clear step-by-step plan milna",
+          "response_mapping": {
+            "response_id": "JSM6_Q16:C",
+            "dimension_tags": [
+              "Guidance preferences",
+              "Planning support"
+            ],
+            "response_theme_codes": [
+              "stepwise_plan_preference"
+            ],
+            "selected_response_text": "Ek clear step-by-step plan milna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apne jaise logon ke experiences padhna",
+          "response_mapping": {
+            "response_id": "JSM6_Q16:D",
+            "dimension_tags": [
+              "Guidance preferences",
+              "Planning support"
+            ],
+            "response_theme_codes": [
+              "peer_experience_preference"
+            ],
+            "selected_response_text": "Apne jaise logon ke experiences padhna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Thoda waqt lekar khud options compare karna",
+          "response_mapping": {
+            "response_id": "JSM6_Q16:E",
+            "dimension_tags": [
+              "Guidance preferences",
+              "Planning support"
+            ],
+            "response_theme_codes": [
+              "self_directed_comparison"
+            ],
+            "selected_response_text": "Thoda waqt lekar khud options compare karna",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Guidance preferences",
+        "Planning support"
+      ],
+      "section": "Psychological Reflection",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q17",
+      "question": "Sochiye, aapko apne career ke liye ek achhi guide milti hai jisme resume, interviews, skills aur job search ke practical steps hain. Aap uska use kaise karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jab koi specific problem aaye, tab relevant section dekhunga/dekhungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q17:A",
+            "dimension_tags": [
+              "Structured learning",
+              "Practical guidance"
+            ],
+            "response_theme_codes": [
+              "problem_led_guide_use"
+            ],
+            "selected_response_text": "Jab koi specific problem aaye, tab relevant section dekhunga/dekhungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Puri guide ko samajh kar apna plan banaunga/banaungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q17:B",
+            "dimension_tags": [
+              "Structured learning",
+              "Practical guidance"
+            ],
+            "response_theme_codes": [
+              "structured_guide_to_plan"
+            ],
+            "selected_response_text": "Puri guide ko samajh kar apna plan banaunga/banaungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Har hafte ek-do suggestions implement karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q17:C",
+            "dimension_tags": [
+              "Structured learning",
+              "Practical guidance"
+            ],
+            "response_theme_codes": [
+              "weekly_guide_implementation"
+            ],
+            "selected_response_text": "Har hafte ek-do suggestions implement karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Apni situation se relevant points select karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q17:D",
+            "dimension_tags": [
+              "Structured learning",
+              "Practical guidance"
+            ],
+            "response_theme_codes": [
+              "selective_relevant_guide_use"
+            ],
+            "selected_response_text": "Apni situation se relevant points select karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Pehle guide ki usefulness aur reliability check karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q17:E",
+            "dimension_tags": [
+              "Structured learning",
+              "Practical guidance"
+            ],
+            "response_theme_codes": [
+              "check_guide_reliability"
+            ],
+            "selected_response_text": "Pehle guide ki usefulness aur reliability check karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Structured learning",
+        "Practical guidance"
+      ],
+      "section": "Psychological Reflection",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q18",
+      "question": "Jab career ke important decisions saamne hote hain, to aapko kis tarah ki guidance sabse valuable lagti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo confusion ko simple steps mein tod de",
+          "response_mapping": {
+            "response_id": "JSM6_Q18:A",
+            "dimension_tags": [
+              "Career decision support",
+              "Self-directed learning"
+            ],
+            "response_theme_codes": [
+              "stepwise_clarity_preference"
+            ],
+            "selected_response_text": "Jo confusion ko simple steps mein tod de",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Jo meri strengths aur improvement areas samajhne mein help kare",
+          "response_mapping": {
+            "response_id": "JSM6_Q18:B",
+            "dimension_tags": [
+              "Career decision support",
+              "Self-directed learning"
+            ],
+            "response_theme_codes": [
+              "strengths_and_gaps_reflection"
+            ],
+            "selected_response_text": "Jo meri strengths aur improvement areas samajhne mein help kare",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Jo real examples aur practical exercises de",
+          "response_mapping": {
+            "response_id": "JSM6_Q18:C",
+            "dimension_tags": [
+              "Career decision support",
+              "Self-directed learning"
+            ],
+            "response_theme_codes": [
+              "example_and_exercise_preference"
+            ],
+            "selected_response_text": "Jo real examples aur practical exercises de",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Jo options ke benefits aur limitations explain kare",
+          "response_mapping": {
+            "response_id": "JSM6_Q18:D",
+            "dimension_tags": [
+              "Career decision support",
+              "Self-directed learning"
+            ],
+            "response_theme_codes": [
+              "tradeoff_explanation_preference"
+            ],
+            "selected_response_text": "Jo options ke benefits aur limitations explain kare",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Jo mujhe khud informed decision lene mein madad kare",
+          "response_mapping": {
+            "response_id": "JSM6_Q18:E",
+            "dimension_tags": [
+              "Career decision support",
+              "Self-directed learning"
+            ],
+            "response_theme_codes": [
+              "informed_autonomy_preference"
+            ],
+            "selected_response_text": "Jo mujhe khud informed decision lene mein madad kare",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Career decision support",
+        "Self-directed learning"
+      ],
+      "section": "Psychological Reflection",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q19",
+      "question": "Agar aapko apni career journey ke liye ek personal reference guide rakhni ho, jise zaroorat ke waqt dobara khol sakein, to aap usmein kya chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Resume aur application ke practical templates",
+          "response_mapping": {
+            "response_id": "JSM6_Q19:A",
+            "dimension_tags": [
+              "Resource needs",
+              "Career preparation"
+            ],
+            "response_theme_codes": [
+              "resume_template_preference"
+            ],
+            "selected_response_text": "Resume aur application ke practical templates",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Interview preparation aur sample practice questions",
+          "response_mapping": {
+            "response_id": "JSM6_Q19:B",
+            "dimension_tags": [
+              "Resource needs",
+              "Career preparation"
+            ],
+            "response_theme_codes": [
+              "interview_workbook_preference"
+            ],
+            "selected_response_text": "Interview preparation aur sample practice questions",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Skills improve karne ke liye action plan",
+          "response_mapping": {
+            "response_id": "JSM6_Q19:C",
+            "dimension_tags": [
+              "Resource needs",
+              "Career preparation"
+            ],
+            "response_theme_codes": [
+              "skill_plan_preference"
+            ],
+            "selected_response_text": "Skills improve karne ke liye action plan",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Career decisions aur job search ko organise karne ke steps",
+          "response_mapping": {
+            "response_id": "JSM6_Q19:D",
+            "dimension_tags": [
+              "Resource needs",
+              "Career preparation"
+            ],
+            "response_theme_codes": [
+              "organising_workflow_preference"
+            ],
+            "selected_response_text": "Career decisions aur job search ko organise karne ke steps",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Upar ki sabhi cheezein, clearly organised form mein",
+          "response_mapping": {
+            "response_id": "JSM6_Q19:E",
+            "dimension_tags": [
+              "Resource needs",
+              "Career preparation"
+            ],
+            "response_theme_codes": [
+              "combined_reference_preference"
+            ],
+            "selected_response_text": "Upar ki sabhi cheezein, clearly organised form mein",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Resource needs",
+        "Career preparation"
+      ],
+      "section": "Psychological Reflection",
+      "required": true,
+      "allow_skip": false
+    },
+    {
+      "id": "JSM6_Q20",
+      "question": "Agar aapka koi dost bhi job search ko lekar confused ho aur use aapke test se apni direction samajhne mein help mil sakti ho, to aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Test ka link share karunga/karungi, agar use useful lage",
+          "response_mapping": {
+            "response_id": "JSM6_Q20:A",
+            "dimension_tags": [
+              "Referral willingness",
+              "Peer support"
+            ],
+            "response_theme_codes": [
+              "voluntary_link_sharing"
+            ],
+            "selected_response_text": "Test ka link share karunga/karungi, agar use useful lage",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "B",
+          "text": "Pehle apna experience bata kar use decide karne dunga/dungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q20:B",
+            "dimension_tags": [
+              "Referral willingness",
+              "Peer support"
+            ],
+            "response_theme_codes": [
+              "experience_first_sharing"
+            ],
+            "selected_response_text": "Pehle apna experience bata kar use decide karne dunga/dungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "C",
+          "text": "Use bataunga/bataungi ki test reflection ke liye hai, guarantee nahi",
+          "response_mapping": {
+            "response_id": "JSM6_Q20:C",
+            "dimension_tags": [
+              "Referral willingness",
+              "Peer support"
+            ],
+            "response_theme_codes": [
+              "limits_transparency"
+            ],
+            "selected_response_text": "Use bataunga/bataungi ki test reflection ke liye hai, guarantee nahi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "D",
+          "text": "Uske career concern ke hisaab se resource share karunga/karungi",
+          "response_mapping": {
+            "response_id": "JSM6_Q20:D",
+            "dimension_tags": [
+              "Referral willingness",
+              "Peer support"
+            ],
+            "response_theme_codes": [
+              "tailored_resource_sharing"
+            ],
+            "selected_response_text": "Uske career concern ke hisaab se resource share karunga/karungi",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        },
+        {
+          "id": "E",
+          "text": "Test aur relevant guidance dono ke baare mein bataunga/bataungi, bina pressure ke",
+          "response_mapping": {
+            "response_id": "JSM6_Q20:E",
+            "dimension_tags": [
+              "Referral willingness",
+              "Peer support"
+            ],
+            "response_theme_codes": [
+              "nonpressured_resource_sharing"
+            ],
+            "selected_response_text": "Test aur relevant guidance dono ke baare mein bataunga/bataungi, bina pressure ke",
+            "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+            "score": null,
+            "guidebook_resource_id": "G08"
+          }
+        }
+      ],
+      "dimension_tags": [
+        "Referral willingness",
+        "Peer support"
+      ],
+      "section": "Psychological Reflection",
+      "required": true,
+      "allow_skip": false
+    }
+  ],
+  "popup": {
+    "module_id": "jobseekers_module6",
+    "module_name": "Job Search Strategy & Action Plan",
+    "title": "Aapka Agla Kadam Aapke Haath Mein Hai!",
+    "message": "Aapne Job Seekers assessment complete kar liya hai. Apne answers ko samajhiye, ek practical step chuniye aur dheere-dheere aage badhiye. Agar aapko aur structure chahiye, to additional career guidance explore kar sakte hain. Aur agar yeh test kisi dost ke kaam aa sakta hai, to aap ise share bhi kar sakte hain.",
+    "duration_seconds": 10,
+    "dismissible": true,
+    "primary_action": {
+      "label": "View My Career Reflection",
+      "action": "view_career_reflection"
+    },
+    "secondary_actions": [
+      {
+        "label": "Explore Career Guide",
+        "action": "open_career_guide"
+      },
+      {
+        "label": "Share Test",
+        "action": "share_assessment"
+      }
+    ],
+    "display_rules": {
+      "show_on": "module_completion",
+      "show_once_per_completion": true,
+      "auto_dismiss": true
+    },
+    "ethical_notes": [
+      "Do not pressure users to purchase or share.",
+      "Keep basic assessment results available without purchase.",
+      "Do not tie scores or career recommendations to purchases or referrals."
+    ]
+  },
+  "answer_option_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "scoring": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "purpose": "Reflective guidance and action planning, not a validated psychometric score.",
+    "reporting": "Use answer patterns to suggest practical next steps; do not guarantee employment or infer fixed personality types."
+  },
+  "option_mapping_policy": {
+    "level": "question_and_option",
+    "method": "selected_response_evidence_with_option_specific_behavior_codes",
+    "scoring": false,
+    "interpretation_limit": "Self-report only; no validated psychometric score, diagnosis, job-fit rating, or hiring decision."
+  }
+}

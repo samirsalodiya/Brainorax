@@ -25,6 +25,17 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const requestedClass = params.get("class");
+    const classByQuery: Record<string, string> = {
+      "9": "9", "10": "10", "11": "11", "12": "12",
+      graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
+    };
+    if (requestedClass && classByQuery[requestedClass.toLowerCase()]) {
+      setClassGrade(classByQuery[requestedClass.toLowerCase()]);
+    }
+  }, [params]);
+
+  useEffect(() => {
     let active = true;
     api<{ user: { role: string } | null }>("/api/me?view=identity")
       .then(({ user }) => {
@@ -172,9 +183,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   onChange={(e) => setClassGrade(e.target.value)}
                   className={inputClass + " cursor-pointer"}
                 >
-                  {["9", "10", "11", "12", "After Graduate"].map((c) => (
+                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      {c === "After Graduate" ? c : `Class ${c}`}
+                      {["After Graduate", "Job Seeker Career Discovery"].includes(c) ? c : `Class ${c}`}
                     </option>
                   ))}
                 </select>
@@ -182,7 +193,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
               {/* School / college name */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                {classGrade === "After Graduate" ? "College / Institute Name" : "School Name"}
+                {["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
                 <input
                   type="text"
                   value={schoolName}

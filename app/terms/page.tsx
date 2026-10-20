@@ -43,7 +43,7 @@ export default function TermsPage() {
               By accessing or using the <strong>Brainorax AI Platform</strong> (&ldquo;Brainorax&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) via website, mobile interface, or associated APIs, you agree to comply with and be bound by these Terms and Conditions.
             </p>
             <p>
-              Our platform provides exploratory assessments and career guidance specifically tailored for Class 9–10 (Stream Lab) and Class 11–12 (Career Lab) students. Students under 18 should use the service with a parent or legal guardian&apos;s review and involvement. Signup does not currently verify guardian consent.
+              Our platform provides exploratory assessments for Class 9–10 and Class 11–12 students, After Graduate participants, and Job Seeker Career Discovery participants. Student results are guidance only. Students under 18 should use the service with a parent or legal guardian&apos;s review and involvement. Signup does not currently verify guardian consent.
             </p>
             <p>
               Brainorax is a digital product of <strong>Zodark Digital</strong>, a Micro Enterprise registered under the Ministry of Micro, Small &amp; Medium Enterprises (MSME), Government of India, with Udyam Registration Number <strong>UDYAM-GJ-11-0061559</strong>, having its registered office at Block 27, Nandanvan Society, Joshipara, Junagadh, Gujarat — 362001, India.
@@ -70,10 +70,10 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Free trial:</strong> The first 10 questions are available without upfront payment. {offerActive ? "Until 20 November 2026, the full assessment and report are also free." : `The full assessment and report cost ₹${assessmentPrice}.`}
+                <strong>Assessment and result:</strong> {offerActive ? "Until 20 November 2026, the full assessment and report are free." : `The full assessment and report cost ₹${assessmentPrice}.`} Class 9–12 assessments have 100 questions; After Graduate and Job Seeker assessments have 120 questions.
               </li>
               <li>
-                <strong>Full assessment:</strong> The assessment contains 100 questions and provides a downloadable result report. Current price: <strong>₹{assessmentPrice}</strong>.
+                <strong>Result interpretation:</strong> Job Seeker results reflect selected responses. They are not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction.
               </li>
               <li>
                 <strong>Career Guidebook:</strong> Available for <strong>₹{guidePrice}</strong>.

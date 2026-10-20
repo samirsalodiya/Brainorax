@@ -97,8 +97,10 @@ export function getUserReferralCode(
   return `${prefix}${suffix}`;
 }
 
-export function trackFromClass(classGrade: string): "junior" | "senior" | "graduate" {
-  if (classGrade.trim().toLowerCase() === "after graduate") return "graduate";
+export function trackFromClass(classGrade: string): "junior" | "senior" | "graduate" | "jobseeker" {
+  const category = classGrade.trim().toLowerCase();
+  if (category === "after graduate") return "graduate";
+  if (category === "job seeker career discovery" || category === "job seeker") return "jobseeker";
   const n = Number(classGrade);
   return n >= 11 ? "senior" : "junior";
 }

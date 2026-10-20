@@ -11,7 +11,66 @@ import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
-import type { Assessment, GraduateProfile, User } from "@/lib/types";
+import type { Assessment, GraduateProfile, JobSeekerProfile, User } from "@/lib/types";
+
+function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
+  user: User; assessment: Assessment; profile: JobSeekerProfile; lang: string; pdfLoading: boolean; onDownload: () => void;
+}) {
+  const [translations, setTranslations] = useState<string[]>([]);
+  const strings = [
+    "Job Seeker Career Discovery Report", "Your answer-based reflection", profile.disclaimer,
+    "Module reflections", "Answered", "Skipped", "Selected answer evidence", "Suggested guidebook resources",
+    "Practical next actions", "These are optional starting points. Choose what fits your situation and available time.",
+    "Brainorax · Job Seeker Career Discovery", "No non-skipped answers recorded in this module.",
+    ...profile.modules.flatMap((module) => [module.title, ...module.observations.slice(0, 4).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, ...item.themes])]),
+    ...profile.priorities.map((item) => `${item.label} · ${item.evidenceCount} response${item.evidenceCount === 1 ? "" : "s"}`),
+    ...profile.nextActions,
+    "Optional support note",
+    "If a topic from the optional reflection module feels personally heavy, you may choose to speak with someone you trust, a mentor, counsellor, or qualified professional. This is an optional support suggestion, not an emergency or mental-health assessment.",
+  ];
+  const [translationReady, setTranslationReady] = useState(lang === "hinglish");
+  useEffect(() => {
+    let active = true;
+    if (lang === "hinglish") { setTranslations([]); setTranslationReady(true); return; }
+    setTranslationReady(false);
+    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
+      .then((response) => response.json())
+      .then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setTranslationReady(data.translations.length === strings.length); } })
+      .catch(() => { if (active) setTranslationReady(true); });
+    return () => { active = false; };
+  // Profile data is immutable after the assessment has been completed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessment.id, lang]);
+  const t = (index: number) => translations[index] || strings[index] || "";
+  let cursor = 12;
+  const modules = profile.modules.map((module) => {
+    const titleIndex = cursor++;
+    const observations = module.observations.slice(0, 4).map((observation) => {
+      const promptIndex = cursor++;
+      const answerIndex = cursor++;
+      const themeIndexes = observation.themes.map(() => cursor++);
+      return { observation, promptIndex, answerIndex, themeIndexes };
+    });
+    return { module, titleIndex, observations };
+  });
+  const resourcesStart = cursor;
+  const actionsStart = resourcesStart + profile.priorities.length;
+  const supportStart = actionsStart + profile.nextActions.length;
+
+  return <AppShell name={user.name} role={user.role}>
+    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div>
+      <div className="flex flex-wrap items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice()} →`}</Link></div>
+    </div>
+    <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
+      <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(10)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header>
+      <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section>
+      <section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, titleIndex, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(titleIndex)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20 · {t(5)}: {module.skipped}/20</p><div className="mt-3 space-y-3">{observations.map(({ observation, promptIndex, answerIndex, themeIndexes }) => <div key={observation.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(promptIndex)}</p><p className="mt-1 text-sm text-indigo-700">{t(answerIndex)}</p>{themeIndexes.length > 0 && <p className="mt-1 text-xs text-slate-500">{themeIndexes.map((index) => t(index)).join(" · ")}</p>}</div>)}{!observations.length && <p className="text-sm text-slate-500">{t(11)}</p>}</div></div>)}</div></section>
+      <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(7)}</h3><ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{profile.priorities.map((item, index) => <li key={item.resourceId}>{t(resourcesStart + index)}</li>)}</ul><h3 className="mt-5 text-lg font-black">{t(8)}</h3><p className="mt-1 text-sm">{t(9)}</p><ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">{profile.nextActions.map((_, index) => <li key={index}>{t(actionsStart + index)}</li>)}</ol></section>
+      {profile.supportPrompt && <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed"><h3 className="font-black">{t(supportStart)}</h3><p className="mt-2">{t(supportStart + 1)}</p></section>}
+    </article>
+  </AppShell>;
+}
 
 function GraduateReportView({
   user,
@@ -201,11 +260,11 @@ function ReportInner() {
   useEffect(() => {
     api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
+      setUser(d.user);
       if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
         setNoReport(true);
         return;
       }
-      setUser(d.user);
       setAssessment(d.assessment);
     });
   }, [router]);
@@ -286,7 +345,7 @@ function ReportInner() {
           <div className="space-y-3">
             {[
               { n: 1, icon: "✅", color: "from-emerald-500 to-teal-400", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20", time: "Done!", title: "Account Created", desc: "You are already logged in. Great start!" },
-              { n: 2, icon: "⚡", color: "from-indigo-600 to-cyan-500", badge: "bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border-indigo-500/20", time: "100 questions", title: "Complete the Assessment", desc: "Answer questions about your interests and preferences. Results are exploratory guidance, not a psychological diagnosis." },
+              { n: 2, icon: "⚡", color: "from-indigo-600 to-cyan-500", badge: "bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border-indigo-500/20", time: user?.classGrade === "After Graduate" || user?.classGrade === "Job Seeker Career Discovery" ? "120 questions" : "100 questions", title: "Complete the Assessment", desc: user?.classGrade === "Job Seeker Career Discovery" ? "Answer six modules about job preferences and preparation. Your result reflects selected responses; it is not a diagnosis, skill test, or hiring prediction." : "Answer questions about your interests and preferences. Results are exploratory guidance, not a psychological diagnosis." },
               { n: 3, icon: "📥", color: "from-purple-600 to-pink-500", badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20", time: "After completion", title: "View Your Result", desc: "Review your personalized result in your account and download the available result PDF." },
             ].map((s) => (
               <div key={s.n} className="flex items-start gap-3.5 rounded-2xl p-4 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 shadow-sm">
@@ -322,7 +381,7 @@ function ReportInner() {
 
           {/* Reassurance */}
           <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
-            🔒 Your data is safe · Free to start · No payment needed for first 10 questions
+            🔒 Your data is safe · {user?.classGrade === "Job Seeker Career Discovery" ? "Job Seeker result is free during the launch offer" : "Free to start during the launch offer"}
           </p>
         </div>
       </div>
@@ -346,6 +405,10 @@ function ReportInner() {
         onDownload={handlePdfDownload}
       />
     );
+  }
+
+  if (assessment.track === "jobseeker" && assessment.report.jobSeekerProfile) {
+    return <JobSeekerReportView user={user} assessment={assessment} profile={assessment.report.jobSeekerProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
   }
 
   const r = assessment.report;
