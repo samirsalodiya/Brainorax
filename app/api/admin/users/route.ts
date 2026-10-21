@@ -26,11 +26,29 @@ export async function DELETE(request: NextRequest) {
     return error;
   };
 
-  // Remove dependent personal/account records first so a failed cleanup never
-  // leaves a deleted user with orphaned assessment or referral data.
+  // Break the optional payment/assessment link in both directions before
+  // deleting either table; some production schemas enforce these as FKs.
+  const { error: unlinkAssessmentsError } = await supabase
+    .from("assessments")
+    .update({ payment_id: null })
+    .eq("user_id", userId);
+  if (unlinkAssessmentsError) {
+    console.error("Admin user deletion could not unlink assessments:", unlinkAssessmentsError.message);
+    return NextResponse.json({ error: "Could not prepare the user's assessment records for deletion." }, { status: 500 });
+  }
+  const { error: unlinkPaymentsError } = await supabase
+    .from("payments")
+    .update({ assessment_id: null })
+    .eq("user_id", userId);
+  if (unlinkPaymentsError) {
+    console.error("Admin user deletion could not unlink payments:", unlinkPaymentsError.message);
+    return NextResponse.json({ error: "Could not prepare the user's payment records for deletion." }, { status: 500 });
+  }
+
+  // Remove dependent personal/account records before deleting the user row.
   const dependentDeletes: Array<[string, string, string]> = [
-    ["assessments", "user_id", userId],
     ["payments", "user_id", userId],
+    ["assessments", "user_id", userId],
     ["payouts", "user_id", userId],
     ["referrals", "referrer_user_id", userId],
     ["referrals", "referred_user_id", userId],
@@ -45,7 +63,7 @@ export async function DELETE(request: NextRequest) {
     const error = await deleteRows(table, column, value);
     if (error) {
       console.error(`Admin user deletion stopped at ${table}:`, error.message);
-      return NextResponse.json({ error: "Account cleanup failed. The user record was retained." }, { status: 500 });
+      return NextResponse.json({ error: `Account cleanup stopped at ${table}; the user record is still registered.` }, { status: 500 });
     }
   }
 
