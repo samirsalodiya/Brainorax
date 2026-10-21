@@ -1,5 +1,8 @@
 -- Enforce one Brainorax account per normalized mobile number and email.
 -- Stop safely if legacy duplicates need review; do not delete or merge user data automatically.
+alter table public.users
+  add column if not exists email text;
+
 do $$
 begin
   if exists (
