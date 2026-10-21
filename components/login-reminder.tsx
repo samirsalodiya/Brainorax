@@ -66,7 +66,7 @@ export function LoginReminder() {
 
   return (
     <div className="fixed inset-0 z-[100] flex min-h-dvh items-center justify-center bg-slate-950/35 p-4 backdrop-blur-[10px]" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="login-reminder-title" className="relative flex h-[3in] w-[3in] max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] flex-col justify-center overflow-y-auto rounded-2xl border border-indigo-200 bg-white p-5 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+      <div role="dialog" aria-modal="true" aria-labelledby="login-reminder-title" style={{ width: "min(4in, calc(100vw - 2rem), calc(100dvh - 2rem))", height: "min(4in, calc(100vw - 2rem), calc(100dvh - 2rem))" }} className="relative flex shrink-0 flex-col justify-center overflow-hidden rounded-2xl border border-indigo-200 bg-white p-5 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
         <button type="button" onClick={dismiss} aria-label="Close reminder" className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
         <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xl dark:bg-indigo-950">👋</div>
         <h2 id="login-reminder-title" className="pr-6 text-base font-black">Save your progress</h2>
