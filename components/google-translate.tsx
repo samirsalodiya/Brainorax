@@ -86,7 +86,7 @@ export function GoogleTranslate() {
       container.dataset.initialized = "true";
 
       const savedLanguage = localStorage.getItem("brainorax_lang_v4") || "en";
-      window.setTimeout(() => syncGoogleTranslate(savedLanguage, true), 500);
+      window.setTimeout(() => syncGoogleTranslate(savedLanguage), 500);
     } catch {
       // The selector can retry initialization when the Google script is ready.
     }
@@ -98,7 +98,7 @@ export function GoogleTranslate() {
 
   useEffect(() => {
     const language = localStorage.getItem("brainorax_lang_v4") || "en";
-    const timer = window.setTimeout(() => syncGoogleTranslate(language, true), 400);
+    const timer = window.setTimeout(() => syncGoogleTranslate(language), 400);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 

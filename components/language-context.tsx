@@ -17,7 +17,7 @@ const LanguageContext = createContext<LanguageContextType>({
 
 let pendingTranslationInterval: number | null = null;
 
-export function syncGoogleTranslate(targetCode: string, force = false) {
+export function syncGoogleTranslate(targetCode: string) {
   if (typeof window === "undefined") return;
   if (pendingTranslationInterval !== null) {
     window.clearInterval(pendingTranslationInterval);
@@ -47,7 +47,10 @@ export function syncGoogleTranslate(targetCode: string, force = false) {
     attempts++;
     const select = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
     if (select) {
-      if (select.value !== target || force) {
+      // Google Translate rewrites the full document. Re-dispatching `change`
+      // when the language is already selected can trigger expensive repeat
+      // translation passes and make larger pages unresponsive.
+      if (select.value !== target) {
         select.value = target;
         select.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -90,9 +93,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    // Reapply even when the hidden Google selector already carries this value;
-    // React-rendered sections can appear after the previous translation pass.
-    syncGoogleTranslate(code, true);
+    syncGoogleTranslate(code);
   };
 
   const t = (key: string): string => {
