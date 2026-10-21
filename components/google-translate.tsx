@@ -69,7 +69,12 @@ declare global {
 export function GoogleTranslate() {
   const pathname = usePathname();
   const { lang } = useLanguage();
+  // The landing page is a large, interactive React tree. Google's full-page
+  // DOM rewrite races React updates there and can stall the browser main thread.
+  // Its interactive landing-page copy uses the app's dictionary/API translations.
+  const translateWholePage = pathname !== "/";
   const initializeGoogleTranslate = useCallback(() => {
+    if (window.location.pathname === "/") return;
     try {
       const translateElement = window.google?.translate?.TranslateElement;
       const container = document.getElementById("google_translate_element");
@@ -93,14 +98,16 @@ export function GoogleTranslate() {
   }, []);
 
   useEffect(() => {
+    if (!translateWholePage) return;
     initializeGoogleTranslate();
-  }, [initializeGoogleTranslate]);
+  }, [initializeGoogleTranslate, translateWholePage]);
 
   useEffect(() => {
+    if (!translateWholePage) return;
     const language = localStorage.getItem("brainorax_lang_v4") || "en";
     const timer = window.setTimeout(() => syncGoogleTranslate(language), 400);
     return () => window.clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, translateWholePage]);
 
   useEffect(() => {
     if (lang !== "hinglish") return;
@@ -134,7 +141,7 @@ export function GoogleTranslate() {
   return (
     <>
       {/* Offscreen container for Google Translate element so it initializes properly */}
-      <div
+      {translateWholePage ? <div
         id="google_translate_element"
         style={{
           position: "fixed",
@@ -147,13 +154,13 @@ export function GoogleTranslate() {
           zIndex: -1,
         }}
         aria-hidden="true"
-      />
-      <Script
+      /> : null}
+      {translateWholePage ? <Script
         id="google-translate-script"
         strategy="afterInteractive"
         src="https://translate.google.com/translate_a/element.js"
         onReady={initializeGoogleTranslate}
-      />
+      /> : null}
     </>
   );
 }

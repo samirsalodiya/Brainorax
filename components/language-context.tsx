@@ -19,6 +19,9 @@ let pendingTranslationInterval: number | null = null;
 
 export function syncGoogleTranslate(targetCode: string) {
   if (typeof window === "undefined") return;
+  // The landing page deliberately uses app-managed translations instead of
+  // Google's whole-document DOM rewrite, which can freeze its React carousel.
+  if (window.location.pathname === "/") return;
   if (pendingTranslationInterval !== null) {
     window.clearInterval(pendingTranslationInterval);
     pendingTranslationInterval = null;
