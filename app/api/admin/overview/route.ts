@@ -8,7 +8,13 @@ export async function GET() {
     return NextResponse.json({ error: "Admin only" }, { status: 403 });
   }
   const data = await withDb((db) => ({
-    users: db.users,
+    users: db.users
+      .map((user) => {
+        const safeUser = { ...user };
+        delete safeUser.pin;
+        return safeUser;
+      })
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
     payments: db.payments,
     referrals: db.referrals,
     payouts: db.payouts,

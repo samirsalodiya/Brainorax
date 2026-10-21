@@ -246,7 +246,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             </label>
           ) : null}
 
-          {(mode === "signup" || needPin) && (
+          {(mode === "signup" || mode === "login" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               4-Digit Security PIN {mode === "signup" ? "(Set your own)" : ""}
               <input
@@ -258,7 +258,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
                 className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
                 placeholder="4-digit PIN"
-                required={mode === "signup" || needPin}
+                required
               />
             </label>
           )}
@@ -314,6 +314,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               ? "Continue to school details →"
               : mode === "signup"
               ? "Create Account & Login →"
+              : mode === "login"
+              ? "Verify PIN & Login →"
               : "Login to Dashboard →"}
           </button>
         </form>

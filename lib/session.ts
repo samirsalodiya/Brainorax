@@ -37,7 +37,6 @@ export async function getSessionUser(): Promise<User | null> {
     schoolName: data.school_name ?? undefined,
     city: data.city ?? undefined,
     role: data.role,
-    pin: data.pin ?? undefined,
     referralCode: data.referral_code ?? "",
     referredByCode: data.referred_by_code ?? undefined,
     walletBalance: Number(data.wallet_balance ?? 0),

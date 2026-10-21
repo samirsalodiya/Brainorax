@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       // Signup flow
       if (isSignup || !user) {
         if (!user && !isSignup) {
-          return { error: "Account not found with this mobile number. Please Signup first.", needSignup: true };
+          return { error: "This number is not registered. Please sign up first." };
         }
         if (user && isSignup) {
           return { error: "An account already exists with this mobile number. Please Login instead." };
@@ -117,34 +117,26 @@ export async function POST(req: NextRequest) {
         return { user };
       }
 
-      // Existing User Login flow: Check device & security PIN
+      // Require the account Security PIN on every login, including trusted devices.
       const trusted = user.trustedDevices || (user.deviceId ? [user.deviceId] : []);
-      const isKnownDevice = deviceId && (trusted.includes(deviceId) || user.deviceId === deviceId);
-
-      // If known/same device -> direct 1-click login!
-      if (isKnownDevice) {
-        if (deviceId && !trusted.includes(deviceId)) {
-          user.trustedDevices = [...trusted, deviceId];
-        }
-        user.ip = ip;
-        return { user };
-      }
-
-      // Untrusted/New Device detected!
       const expectedPin = user.pin || "1234";
 
       if (!pin) {
         return {
           needPin: true,
-          message: "🔒 Security Check: New Device Detected. Enter your 4-Digit Security PIN to enter.",
+          message: "Enter your 4-digit Security PIN to continue.",
         };
+      }
+
+      if (!/^\d{4}$/.test(pin)) {
+        return { error: "Enter a valid 4-digit Security PIN." };
       }
 
       if (pin !== expectedPin) {
         return { error: "Incorrect Security PIN. Please try again." };
       }
 
-      // PIN matched! Bind new device to user profile
+      // PIN matched; remember this device after verification.
       if (deviceId) {
         user.trustedDevices = Array.from(new Set([...trusted, deviceId]));
         user.deviceId = deviceId;
@@ -166,7 +158,7 @@ export async function POST(req: NextRequest) {
     }
 
     await setSession(result.user.id);
-    return NextResponse.json({ ok: true, user: result.user });
+    return NextResponse.json({ ok: true, user: { id: result.user.id, role: result.user.role } });
   } catch (err) {
     console.error("Auth verify error:", err);
     return NextResponse.json(
