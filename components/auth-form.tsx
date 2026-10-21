@@ -19,6 +19,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
   const [signupStep, setSignupStep] = useState<1 | 2>(1);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
@@ -249,17 +250,37 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           {(mode === "signup" || mode === "login" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               4-Digit Security PIN {mode === "signup" ? "(Set your own)" : ""}
-              <input
-                type="password"
-                inputMode="numeric"
-                pattern="[0-9]{4}"
-                maxLength={4}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
-                placeholder="4-digit PIN"
-                required
-              />
+              <span className="relative mt-1.5 block">
+                <input
+                  type={showPin ? "text" : "password"}
+                  inputMode="numeric"
+                  pattern="[0-9]{4}"
+                  maxLength={4}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 pr-12 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                  placeholder="4-digit PIN"
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((visible) => !visible)}
+                  aria-label={showPin ? "Hide Security PIN" : "Show Security PIN"}
+                  aria-pressed={showPin}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
+                >
+                  {showPin ? (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.2 9.5 6.2a1.8 1.8 0 010 1.6 12 12 0 01-3 3.7M6.2 6.2A12.5 12.5 0 002.5 11.2a1.8 1.8 0 000 1.6c1 2 4.5 6.2 9.5 6.2 1 0 2-.2 2.9-.5" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                  )}
+                </button>
+              </span>
             </label>
           )}
 
