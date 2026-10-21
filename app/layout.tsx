@@ -8,6 +8,7 @@ import { MouseFx } from "@/components/mouse-fx";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { LoginReminder } from "@/components/login-reminder";
+import { WhatsAppChannelWidget } from "@/components/whatsapp-channel-widget";
 import Script from "next/script";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -110,6 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <MobileBottomNav />
             <PwaInstallPrompt />
             <LoginReminder />
+            <WhatsAppChannelWidget />
           </LanguageProvider>
         </ThemeProvider>
       </body>
