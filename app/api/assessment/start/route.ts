@@ -48,11 +48,16 @@ export async function POST(req: NextRequest) {
   } else {
     const track = trackFromClass(user.classGrade);
     const allTrackQuestions = ALL_QUESTIONS.filter((question) => question.track === track).map((question) => question.id);
-    // Graduate modules stay in author-defined order so each 20-question module
-    // and its completion guidance remains together.
-    const questionIds = track === "graduate" || track === "jobseeker" || track === "workingprofessional" || track === "businessowner" || track === "parents"
-      ? allTrackQuestions
-      : [...shuffle(allTrackQuestions.slice(0, 10)), ...shuffle(allTrackQuestions.slice(10))];
+    // Shuffle question order within Module 1 for every track while keeping the
+    // module boundary intact. Persist this per-assessment order so refreshes and
+    // resumes keep the same questions in the same positions. Preserve the
+    // existing randomized order for the remaining school-track questions.
+    const questionIds = [
+      ...shuffle(allTrackQuestions.slice(0, 20)),
+      ...(track === "junior" || track === "senior"
+        ? shuffle(allTrackQuestions.slice(20))
+        : allTrackQuestions.slice(20)),
+    ];
     const assessmentId = id();
     const row = {
       id: assessmentId,
