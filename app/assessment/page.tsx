@@ -124,6 +124,7 @@ function AssessmentInner() {
   const [regClass, setRegClass] = useState("10");
   const [regPhone, setRegPhone] = useState("");
   const [regEmail, setRegEmail] = useState("");
+  const [regPin, setRegPin] = useState("");
   const [regSchool, setRegSchool] = useState("");
   const [regDistrict, setRegDistrict] = useState("");
   const [regState, setRegState] = useState("");
@@ -223,6 +224,7 @@ function AssessmentInner() {
           classGrade: regClass,
           phone: regPhone,
           email: regEmail,
+          pin: regPin,
           ...(SCHOOL_CLASSES.has(regClass)
             ? { schoolName: regSchool.trim(), city: `${regDistrict.trim()}, ${regState}` }
             : {}),
@@ -757,6 +759,20 @@ function AssessmentInner() {
                       onChange={(e) => setRegEmail(e.target.value)}
                       placeholder="you@example.com"
                       className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">4-Digit Security PIN (Set your own) *</label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      pattern="[0-9]{4}"
+                      maxLength={4}
+                      required
+                      value={regPin}
+                      onChange={(e) => setRegPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                      placeholder="Create a 4-digit PIN"
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                     />
                   </div>
                 </>

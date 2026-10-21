@@ -17,10 +17,12 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [email, setEmail] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [city, setCity] = useState("");
+  const [state, setState] = useState("");
   const [pin, setPin] = useState("");
+  const [signupStep, setSignupStep] = useState<1 | 2>(1);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
-  const [ref, setRef] = useState(params.get("ref")?.toUpperCase() || "");
+  const ref = params.get("ref")?.toUpperCase() || "";
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -56,10 +58,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
+  const needsSchoolDetails = ["9", "10", "11", "12"].includes(classGrade);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (mode === "signup" && needsSchoolDetails && signupStep === 1) {
+      setSignupStep(2);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -80,8 +87,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           name,
           classGrade,
           email,
-          schoolName,
-          city,
+          ...(needsSchoolDetails ? { schoolName, city: `${city.trim()}, ${state}` } : {}),
           referredByCode: ref,
           deviceId: deviceId(),
           pin,
@@ -163,6 +169,11 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === "signup" && needsSchoolDetails ? (
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">
+              Part {signupStep} of 2 · {signupStep === 1 ? "Basic details" : "School details"}
+            </p>
+          ) : null}
           {mode === "signup" ? (
             <>
               {/* Full Name */}
@@ -183,7 +194,10 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 Category
                 <select
                   value={classGrade}
-                  onChange={(e) => setClassGrade(e.target.value)}
+                  onChange={(e) => {
+                    setClassGrade(e.target.value);
+                    setSignupStep(1);
+                  }}
                   className={inputClass + " cursor-pointer"}
                 >
                   {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].map((c) => (
@@ -194,44 +208,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 </select>
               </label>
 
-              {/* School / college name */}
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                {["Working Professionals", "Business Owners"].includes(classGrade) ? "Company / Organization Name" : ["After Graduate", "Job Seeker Career Discovery"].includes(classGrade) ? "College / Institute / Organization Name" : "School Name"}
-                <input
-                  type="text"
-                  value={schoolName}
-                  onChange={(e) => setSchoolName(e.target.value)}
-                  className={inputClass}
-                  placeholder="E.g. DPS Ahmedabad"
-                  required
-                />
-              </label>
-
-              {/* City */}
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                City
-                <input
-                  type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className={inputClass}
-                  placeholder="E.g. Ahmedabad"
-                  required
-                />
-              </label>
-
-              {/* Email */}
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                Email ID
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={inputClass}
-                  placeholder="E.g. student@gmail.com"
-                  required
-                />
-              </label>
             </>
           ) : null}
 
@@ -256,32 +232,74 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             />
           </label>
 
+          {mode === "signup" ? (
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              Email ID
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+                placeholder="E.g. student@gmail.com"
+                required
+              />
+            </label>
+          ) : null}
+
           {(mode === "signup" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               4-Digit Security PIN {mode === "signup" ? "(Set your own)" : ""}
               <input
                 type="password"
+                inputMode="numeric"
+                pattern="[0-9]{4}"
                 maxLength={4}
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
                 className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
                 placeholder="4-digit PIN"
-                required={needPin}
+                required={mode === "signup" || needPin}
               />
             </label>
           )}
 
-          {mode === "signup" ? (
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              Referral Code (Optional)
-              <input
-                type="text"
-                value={ref}
-                onChange={(e) => setRef(e.target.value.toUpperCase())}
-                className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-semibold tracking-widest text-indigo-600 dark:text-cyan-400 placeholder:text-slate-400 placeholder:font-normal uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
-                placeholder="E.g. ABC12X"
-              />
-            </label>
+          {mode === "signup" && needsSchoolDetails && signupStep === 2 ? (
+            <>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                School Name
+                <input
+                  type="text"
+                  value={schoolName}
+                  onChange={(e) => setSchoolName(e.target.value)}
+                  className={inputClass}
+                  placeholder="E.g. DPS Ahmedabad"
+                  required
+                />
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                City / District
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className={inputClass}
+                  placeholder="E.g. Junagadh"
+                  required
+                />
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                State / Union Territory
+                <select value={state} onChange={(e) => setState(e.target.value)} className={inputClass} required>
+                  <option value="">Select your state</option>
+                  {["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"].map((stateName) => (
+                    <option key={stateName} value={stateName}>{stateName}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" onClick={() => setSignupStep(1)} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200">
+                ← Back to basic details
+              </button>
+            </>
           ) : null}
 
           <button
@@ -292,6 +310,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               ? "Authenticating…"
               : needPin
               ? "Verify PIN & Login"
+              : mode === "signup" && needsSchoolDetails && signupStep === 1
+              ? "Continue to school details →"
               : mode === "signup"
               ? "Create Account & Login →"
               : "Login to Dashboard →"}

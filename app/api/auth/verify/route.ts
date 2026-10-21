@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
+import { generateReferralCode } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,6 +21,12 @@ export async function POST(req: NextRequest) {
 
     if (phone.length !== 10) {
       return NextResponse.json({ error: "Valid 10-digit mobile number required" }, { status: 400 });
+    }
+    if (isSignup && !/^\d{4}$/.test(pin)) {
+      return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
+    }
+    if (isSignup && ["9", "10", "11", "12"].includes(classGrade) && (!schoolName || !city.includes(", "))) {
+      return NextResponse.json({ error: "School name, city/district, and state are required for Class 9–12" }, { status: 400 });
     }
 
     const result = await withDb(async (db) => {
@@ -77,7 +84,10 @@ export async function POST(req: NextRequest) {
           schoolName: schoolName || undefined,
           city: city || undefined,
           role: "student",
-          referralCode: "",
+          referralCode: generateReferralCode(
+            name,
+            new Set(db.users.map((existingUser) => existingUser.referralCode).filter(Boolean)),
+          ),
           referredByCode: referredByCode || undefined,
           walletBalance: 0,
           referralCount: 0,
