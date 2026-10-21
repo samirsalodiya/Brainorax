@@ -1314,8 +1314,8 @@ function AssessmentInner() {
                   />
                   <h2
                     translate={lang === "hinglish" ? "no" : "yes"}
-                    className={`relative z-10 font-medium text-white leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
-                    style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "14px" }}
+                    className={`relative z-10 font-medium text-white text-base md:text-sm leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                    style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                   >
                     {displayQuestionText}
                   </h2>
@@ -1403,8 +1403,8 @@ function AssessmentInner() {
                           </span>
                           <span
                             translate={lang === "hinglish" ? "no" : "yes"}
-                            className={`font-normal text-slate-100 leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "14px" }}
+                            className={`font-normal text-slate-100 text-base md:text-sm leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                            style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                           >
                             {displayOptionText}
                           </span>
