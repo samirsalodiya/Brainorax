@@ -1,5 +1,6 @@
-﻿const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const DIGITS = "0123456789";
+﻿import { randomInt } from "node:crypto";
+
+const REFERRAL_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const OFFER_END_DATE = "2026-11-21T00:00:00+05:30";
 
@@ -7,27 +8,38 @@ export function isLaunchOfferActive(now = new Date()): boolean {
   return now.getTime() < new Date(OFFER_END_DATE).getTime();
 }
 
-export function generateReferralCode(name: string, existing: Set<string>): string {
-  const cleanName = (name || "").replace(/[^a-zA-Z]/g, "").toUpperCase();
-  const namePrefix = (cleanName.slice(0, 2) + "XX").slice(0, 2);
-
-  for (let attempt = 0; attempt < 100; attempt++) {
-    let alpha3 = "";
-    for (let i = 0; i < 3; i++) {
-      alpha3 += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+export function generateReferralCode(_name: string, existing: Set<string>): string {
+  const normalizedExisting = new Set([...existing].map((code) => code.trim().toUpperCase()));
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let code = "";
+    for (let i = 0; i < 12; i++) {
+      code += REFERRAL_ALPHABET[randomInt(REFERRAL_ALPHABET.length)];
     }
-
-    let num3 = "";
-    for (let i = 0; i < 3; i++) {
-      num3 += DIGITS[Math.floor(Math.random() * DIGITS.length)];
-    }
-
-    const code = `${namePrefix}${alpha3}${num3}`;
-
-    if (!existing.has(code)) return code;
+    if (!normalizedExisting.has(code)) return code;
   }
+  throw new Error("Could not generate a unique referral code. Please retry.");
+}
 
-  return `${namePrefix}${Date.now().toString(36).slice(-6).toUpperCase()}`;
+export function isReferralCodeUniqueConflict(error: unknown): boolean {
+  const message = error instanceof Error
+    ? error.message
+    : typeof error === "object" && error !== null && "message" in error
+      ? String((error as { message?: unknown }).message ?? "")
+      : String(error ?? "");
+  return message.includes("users_referral_code_unique_idx");
+}
+
+export async function retryReferralCodeCollision<T>(operation: () => Promise<T>, attempts = 10): Promise<T> {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!isReferralCodeUniqueConflict(error) || attempt === attempts - 1) throw error;
+      // A concurrent signup claimed this code after our snapshot. Rerun the
+      // operation so it reads current codes and generates another one.
+    }
+  }
+  throw new Error("Could not generate a unique referral code. Please retry.");
 }
 
 export const SHARE_TEXT = (code: string) =>
@@ -80,21 +92,8 @@ export const GUIDE_PRICE = GUIDE_OFFER_PRICE;
 export function getUserReferralCode(
   user: { name?: string; id?: string; referralCode?: string } | null | undefined,
 ): string {
-  if (!user) return "BX84200";
-  if (user.referralCode) return user.referralCode;
-
-  const prefix =
-    (user.name || "Brainorax Student")
-      .replace(/[^a-zA-Z]/g, "")
-      .slice(0, 2)
-      .toUpperCase() || "BX";
-
-  const suffix = (user.id || "842")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .slice(-4)
-    .toUpperCase();
-
-  return `${prefix}${suffix}`;
+  if (user?.referralCode) return user.referralCode;
+  return generateReferralCode("", new Set());
 }
 
 export function trackFromClass(classGrade: string): "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional" | "businessowner" | "parents" {

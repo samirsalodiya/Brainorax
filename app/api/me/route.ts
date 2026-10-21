@@ -7,6 +7,7 @@ import {
   WITHDRAW_MIN_WALLET,
   generateReferralCode,
   trackFromClass,
+  retryReferralCodeCollision,
 } from "@/lib/referral";
 
 export async function GET(request: NextRequest) {
@@ -81,10 +82,28 @@ export async function GET(request: NextRequest) {
 
   // Keep legacy referral-code creation behavior, while fetching only this small column.
   if (hasCompletedAssessment && !dbUser.referralCode) {
-    const { data: codeRows } = await supabase.from("users").select("referral_code").not("referral_code", "is", null);
-    const existingCodes = new Set((codeRows ?? []).map((item) => item.referral_code).filter(Boolean));
-    dbUser.referralCode = generateReferralCode(dbUser.name, existingCodes);
-    await supabase.from("users").update({ referral_code: dbUser.referralCode }).eq("id", user.id);
+    dbUser.referralCode = await retryReferralCodeCollision(async () => {
+      const { data: codeRows, error: readError } = await supabase.from("users").select("referral_code").not("referral_code", "is", null);
+      if (readError) throw new Error(readError.message);
+      const existingCodes = new Set((codeRows ?? []).map((item) => item.referral_code).filter(Boolean));
+      const candidate = generateReferralCode(dbUser.name, existingCodes);
+      const { data: updatedUser, error: updateError } = await supabase
+        .from("users")
+        .update({ referral_code: candidate })
+        .eq("id", user.id)
+        .is("referral_code", null)
+        .select("referral_code")
+        .maybeSingle();
+      if (updateError) throw new Error(updateError.message);
+      if (updatedUser?.referral_code) return updatedUser.referral_code;
+      const { data: latestUser, error: latestError } = await supabase
+        .from("users")
+        .select("referral_code")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (latestError) throw new Error(latestError.message);
+      return latestUser?.referral_code || candidate;
+    });
   }
 
   const referredIds = [...new Set(referrals.map((item) => item.referredUserId))];

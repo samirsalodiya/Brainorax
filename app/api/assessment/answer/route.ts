@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/session";
 import { withDb, iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
-import { generateReferralCode, getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
+import { generateReferralCode, getAssessmentPrice, isLaunchOfferActive, retryReferralCodeCollision } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     optionId: string;
   };
 
-  const result = await withDb((db) => {
+  const result = await retryReferralCodeCollision(() => withDb((db) => {
     const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);
     if (!a) return { error: "Not found", status: 404 };
     if (a.status !== "in_progress") return { assessment: a };
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       }
     }
     return { assessment: a };
-  });
+  }));
 
   if ("error" in result) {
     return NextResponse.json({ error: result.error, needPay: result.needPay }, { status: result.status || 400 });

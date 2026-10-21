@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
-import { generateReferralCode } from "@/lib/referral";
+import { generateReferralCode, isReferralCodeUniqueConflict, retryReferralCodeCollision } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,7 +34,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "School name, city/district, and state are required for Class 9–12" }, { status: 400 });
     }
 
-    const result = await withDb(async (db) => {
+    let assignReferralCode = true;
+    const verifyAccount = () => withDb(async (db) => {
       let user = db.users.find((u) => u.phone === phone);
 
       // Signup flow
@@ -97,10 +98,9 @@ export async function POST(req: NextRequest) {
           schoolName: schoolName || undefined,
           city: city || undefined,
           role: "student",
-          referralCode: generateReferralCode(
-            name,
-            new Set(db.users.map((existingUser) => existingUser.referralCode).filter(Boolean)),
-          ),
+          referralCode: assignReferralCode
+            ? generateReferralCode(name, new Set(db.users.map((existingUser) => existingUser.referralCode).filter(Boolean)))
+            : "",
           referredByCode: referredByCode || undefined,
           walletBalance: 0,
           referralCount: 0,
@@ -157,6 +157,18 @@ export async function POST(req: NextRequest) {
       user.ip = ip;
       return { user };
     });
+
+    let result;
+    try {
+      result = await retryReferralCodeCollision(verifyAccount);
+    } catch (error) {
+      if (!isReferralCodeUniqueConflict(error)) throw error;
+      // Referral codes are optional to account creation. If repeated code
+      // collisions persist, create the account without a code; it can receive
+      // one later after assessment completion.
+      assignReferralCode = false;
+      result = await verifyAccount();
+    }
 
     if ("needPin" in result && result.needPin) {
       return NextResponse.json(result, { status: 200 });

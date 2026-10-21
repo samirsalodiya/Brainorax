@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
-import { generateReferralCode } from "@/lib/referral";
+import { generateReferralCode, retryReferralCodeCollision } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   if (!school) {
     return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
   }
-  const principal = await withDb((db) => {
+  const principal = await retryReferralCodeCollision(() => withDb((db) => {
     let u = db.users.find((x) => x.role === "school" && x.schoolId === school.id);
     if (!u) {
       const codes = new Set(db.users.map((x) => x.referralCode));
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       db.users.push(u);
     }
     return u;
-  });
+  }));
   await setSession(principal.id);
   return NextResponse.json({ ok: true, school });
 }
