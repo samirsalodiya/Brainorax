@@ -24,6 +24,9 @@ export async function POST(req: NextRequest) {
     if (phone.length !== 10) {
       return NextResponse.json({ error: "Valid 10-digit mobile number required" }, { status: 400 });
     }
+    if (isSignup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Enter a valid email address to create your account." }, { status: 400 });
+    }
     if (isSignup && !/^\d{4}$/.test(pin)) {
       return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
     }
@@ -40,7 +43,11 @@ export async function POST(req: NextRequest) {
           return { error: "This number is not registered. Please sign up first." };
         }
         if (user && isSignup) {
-          return { error: "An account already exists with this mobile number. Please Login instead." };
+          return { error: "This mobile number is already registered. Please log in or use a different number." };
+        }
+        const emailOwner = db.users.find((existingUser) => existingUser.email?.trim().toLowerCase() === email);
+        if (emailOwner) {
+          return { error: "This email address is already registered. Please log in or use a different email." };
         }
 
         if (!name || !classGrade) {
@@ -166,9 +173,16 @@ export async function POST(req: NextRequest) {
     await setSession(result.user.id);
     return NextResponse.json({ ok: true, user: { id: result.user.id, role: result.user.role } });
   } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message.includes("users_phone_unique_idx")) {
+      return NextResponse.json({ error: "This mobile number is already registered. Please log in or use a different number." }, { status: 409 });
+    }
+    if (message.includes("users_email_lower_unique_idx")) {
+      return NextResponse.json({ error: "This email address is already registered. Please log in or use a different email." }, { status: 409 });
+    }
     console.error("Auth verify error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Authentication process failed" },
+      { error: message || "Authentication process failed" },
       { status: 500 }
     );
   }
