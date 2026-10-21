@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, user: { id: result.user.id, role: result.user.role } });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
-    if (message.includes("users_phone_unique_idx")) {
+    if (message.includes("users_phone_digits_unique_idx") || message.includes("users_phone_unique_idx")) {
       return NextResponse.json({ error: "This mobile number is already registered. Please log in or use a different number." }, { status: 409 });
     }
     if (message.includes("users_email_lower_unique_idx")) {
