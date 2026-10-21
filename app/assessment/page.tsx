@@ -19,6 +19,17 @@ import { BUSINESS_OWNER_MODULE_META } from "@/lib/business-owner-question-bank";
 import { PARENTS_MODULE_META } from "@/lib/parents-question-bank";
 import type { Assessment, Question, User } from "@/lib/types";
 
+const SCHOOL_STATES = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat",
+  "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
+  "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+  "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh",
+  "Lakshadweep", "Puducherry",
+];
+const SCHOOL_CLASSES = new Set(["9", "10", "11", "12"]);
+
 const MILESTONE_DATA: Record<
   number,
   {
@@ -100,17 +111,23 @@ function AssessmentInner() {
   const [retestOpen, setRetestOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // Show the quick-start form immediately; session lookup continues in the background.
+  const [loading, setLoading] = useState(false);
   const [freeCode, setFreeCode] = useState("");
   const [freeCodeError, setFreeCodeError] = useState("");
   const [freeCodeLoading, setFreeCodeLoading] = useState(false);
 
   // Authentication & Quick Start Onboarding State - Default false; loading guard shows spinner first
-  const [needAuth, setNeedAuth] = useState(false);
+  const [needAuth, setNeedAuth] = useState(true);
   const [authMode, setAuthMode] = useState<"register" | "login">("register");
   const [regName, setRegName] = useState("");
   const [regClass, setRegClass] = useState("10");
   const [regPhone, setRegPhone] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regSchool, setRegSchool] = useState("");
+  const [regDistrict, setRegDistrict] = useState("");
+  const [regState, setRegState] = useState("");
+  const [regStep, setRegStep] = useState<1 | 2>(1);
   const [regRef, setRegRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [authError, setAuthError] = useState("");
   const [module4ConsentError, setModule4ConsentError] = useState("");
@@ -174,13 +191,14 @@ function AssessmentInner() {
   useEffect(() => {
     (async () => {
       try {
-        const me = await api<{ user: User | null }>("/api/me");
+        const me = await api<{ user: User | null }>("/api/me?view=identity");
         if (!me.user) {
           setNeedAuth(true);
           setLoading(false);
           return;
         }
         setUser(me.user);
+        setNeedAuth(false);
         await startAssessmentFlow();
       } catch {
         setNeedAuth(true);
@@ -192,6 +210,10 @@ function AssessmentInner() {
   async function handleQuickRegister(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
+    if (SCHOOL_CLASSES.has(regClass) && regStep === 1) {
+      setRegStep(2);
+      return;
+    }
     setAuthSubmitting(true);
     try {
       const res = await api<{ user?: User; needPin?: boolean; message?: string }>("/api/auth/verify", {
@@ -200,6 +222,10 @@ function AssessmentInner() {
           name: regName,
           classGrade: regClass,
           phone: regPhone,
+          email: regEmail,
+          ...(SCHOOL_CLASSES.has(regClass)
+            ? { schoolName: regSchool.trim(), city: `${regDistrict.trim()}, ${regState}` }
+            : {}),
           referredByCode: regRef,
           deviceId: deviceId(),
           isSignup: true,
@@ -242,31 +268,6 @@ function AssessmentInner() {
       }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setAuthSubmitting(false);
-    }
-  }
-
-  async function handleDemoLogin(phone: string) {
-    setAuthError("");
-    setAuthSubmitting(true);
-    try {
-      const res = await api<{ user?: User }>("/api/auth/verify", {
-        method: "POST",
-        body: JSON.stringify({
-          phone,
-          deviceId: deviceId(),
-          isSignup: false,
-          pin: "1234",
-        }),
-      });
-      if (res.user) {
-        setUser(res.user);
-        setNeedAuth(false);
-        await startAssessmentFlow();
-      }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Demo login failed");
     } finally {
       setAuthSubmitting(false);
     }
@@ -691,68 +692,119 @@ function AssessmentInner() {
 
           {authMode === "register" ? (
             <form onSubmit={handleQuickRegister} className="mt-5 space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  placeholder="e.g. Aarav Sharma"
-                  className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                />
-              </div>
+              {SCHOOL_CLASSES.has(regClass) ? (
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">
+                  Part {regStep} of 2 {regStep === 1 ? "· Basic details" : "· School details"}
+                </p>
+              ) : null}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Category / Grade *
-                  </label>
-                  <select
-                    value={regClass}
-                    onChange={(e) => setRegClass(e.target.value)}
-                    className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
+              {regStep === 1 ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      placeholder="e.g. Aarav Sharma"
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Category / Grade *</label>
+                      <select
+                        value={regClass}
+                        onChange={(e) => {
+                          setRegClass(e.target.value);
+                          setRegStep(1);
+                        }}
+                        className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
+                      >
+                        <option value="9">Class 9 (Stream Lab)</option>
+                        <option value="10">Class 10 (Stream Lab)</option>
+                        <option value="11">Class 11 (Career Lab)</option>
+                        <option value="12">Class 12 (Career Lab)</option>
+                        <option value="After Graduate">After Graduate (Career Lab)</option>
+                        <option value="Job Seeker Career Discovery">Job Seeker Career Discovery</option>
+                        <option value="Working Professionals">Working Professionals</option>
+                        <option value="Business Owners">Business Owners</option>
+                        <option value="Parents">Parents</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Mobile (WhatsApp) *</label>
+                      <input
+                        type="tel"
+                        required
+                        value={regPhone}
+                        onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        placeholder="10-digit number"
+                        className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Email ID *</label>
+                    <input
+                      type="email"
+                      required
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">School Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={regSchool}
+                      onChange={(e) => setRegSchool(e.target.value)}
+                      placeholder="Enter your school name"
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">City / District *</label>
+                    <input
+                      type="text"
+                      required
+                      value={regDistrict}
+                      onChange={(e) => setRegDistrict(e.target.value)}
+                      placeholder="Enter your city or district"
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">State / Union Territory *</label>
+                    <select
+                      required
+                      value={regState}
+                      onChange={(e) => setRegState(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
+                    >
+                      <option value="">Select your state</option>
+                      {SCHOOL_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRegStep(1)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200"
                   >
-                    <option value="9">Class 9 (Stream Lab)</option>
-                    <option value="10">Class 10 (Stream Lab)</option>
-                    <option value="11">Class 11 (Career Lab)</option>
-                    <option value="12">Class 12 (Career Lab)</option>
-                    <option value="After Graduate">After Graduate (Career Lab)</option>
-                    <option value="Job Seeker Career Discovery">Job Seeker Career Discovery</option>
-                    <option value="Working Professionals">Working Professionals</option>
-                    <option value="Business Owners">Business Owners</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Mobile (WhatsApp) *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    placeholder="10-digit number"
-                    className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400">
-                  Referral Code (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={regRef}
-                  onChange={(e) => setRegRef(e.target.value.toUpperCase())}
-                  placeholder="6-character code"
-                  className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2 text-xs font-mono uppercase text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                />
-              </div>
+                    ← Back to basic details
+                  </button>
+                </>
+              )}
 
               <button
                 type="submit"
@@ -763,7 +815,7 @@ function AssessmentInner() {
                   <span>Starting Lab…</span>
                 ) : (
                   <>
-                    <span>🚀 Start 10 Free Questions Now</span>
+                    <span>{SCHOOL_CLASSES.has(regClass) && regStep === 1 ? "Continue to school details →" : "🚀 Start 10 Free Questions Now"}</span>
                   </>
                 )}
               </button>
@@ -810,28 +862,6 @@ function AssessmentInner() {
             </button>
           </div>
 
-          {/* Rapid 1-Tap Demo Student Testing */}
-          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center font-heading">
-              ⚡ Quick Demo Testing (1-Tap Test)
-            </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("9876543210")}
-                className="glass-pill rounded-xl px-2.5 py-2 text-[11px] font-bold text-indigo-700 dark:text-cyan-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all text-center cursor-pointer border border-indigo-200/50 dark:border-indigo-900/50"
-              >
-                👤 Riya (Class 10 Stream)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("9876543211")}
-                className="glass-pill rounded-xl px-2.5 py-2 text-[11px] font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition-all text-center cursor-pointer border border-purple-200/50 dark:border-purple-900/50"
-              >
-                👤 Arjun (Class 12 Career)
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     );

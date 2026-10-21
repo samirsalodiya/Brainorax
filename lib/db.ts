@@ -378,6 +378,14 @@ async function _withDb<T>(fn: (db: Database) => Promise<T> | T): Promise<T> {
     supabase.from("free_codes").select("*"),
   ]);
 
+  const readError = [
+    usersRes, assessmentsRes, paymentsRes, referralsRes, payoutsRes, schoolsRes,
+    schoolStudentsRes, otpsRes, fraudFlagsRes, reviewsRes, freeCodesRes,
+  ].find((result) => result.error)?.error;
+  if (readError) {
+    throw new Error(`Database read failed: ${readError.message}`);
+  }
+
   const db: Database = {
     users: (usersRes.data ?? []).map(toUser),
     assessments: (assessmentsRes.data ?? []).map(toAssessment),
@@ -423,7 +431,10 @@ async function upsertDiff<T extends object & { id?: string }>(
   });
 
   if (toUpsert.length > 0) {
-    await supabase.from(table).upsert(toUpsert.map(toRow));
+    const { error } = await supabase.from(table).upsert(toUpsert.map(toRow));
+    if (error) {
+      throw new Error(`Database write failed for ${table}: ${error.message}`);
+    }
   }
 
   // Delete rows removed from the array (e.g. consumed OTPs)
