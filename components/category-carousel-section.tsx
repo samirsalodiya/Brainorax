@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/language-context";
 
 const SLIDES = [
   {
@@ -62,6 +63,32 @@ const SLIDES = [
 
 export function CategoryCarouselSection() {
   const [current, setCurrent] = useState(0);
+  const { lang } = useLanguage();
+  const [translatedSlides, setTranslatedSlides] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    if (lang === "en") {
+      setTranslatedSlides([]);
+      return;
+    }
+
+    const source = SLIDES.flatMap((slide) => [slide.label, slide.punchline, slide.alt, slide.cta]);
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: source, target: lang }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (active && Array.isArray(data.translations) && data.translations.length === source.length) {
+          setTranslatedSlides(data.translations);
+        }
+      })
+      .catch(() => { if (active) setTranslatedSlides([]); });
+
+    return () => { active = false; };
+  }, [lang]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -70,6 +97,9 @@ export function CategoryCarouselSection() {
 
     return () => window.clearInterval(timer);
   }, []);
+
+  const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
+    translatedSlides[slideIndex * 4 + fieldIndex] || fallback;
 
   useEffect(() => {
     SLIDES.forEach(({ image }) => {
@@ -96,7 +126,7 @@ export function CategoryCarouselSection() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={slide.image}
-              alt={current === index ? slide.alt : ""}
+              alt={current === index ? localized(index, 2, slide.alt) : ""}
               className="absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: slide.position }}
               loading={index === 0 ? "eager" : "lazy"}
@@ -119,20 +149,20 @@ export function CategoryCarouselSection() {
           >
             <div className="max-w-[min(620px,76vw)] pb-5 text-white">
               <p className="mb-4 text-[14.4px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[16.8px]">
-                {slide.label}
+                {localized(index, 0, slide.label)}
               </p>
               <h1
                 className="animate-category-copy max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
                 style={{ fontSize: "clamp(26px, 3vw, 42px)" }}
               >
-                {slide.punchline}
+                {localized(index, 1, slide.punchline)}
               </h1>
               <Link
                 href={slide.href}
                 tabIndex={current === index ? 0 : -1}
                 className="mt-3.5 inline-flex min-h-5 min-w-20 items-center justify-center rounded-full bg-amber-100 px-2.5 py-1 text-[10.5px] font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xs"
               >
-                {slide.cta}
+                {localized(index, 3, slide.cta)}
               </Link>
             </div>
           </div>

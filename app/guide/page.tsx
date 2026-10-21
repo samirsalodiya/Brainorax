@@ -13,6 +13,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, getUserReferralCode } from "@/lib/referral";
+import { waitForTranslationIdle } from "@/lib/translation-client";
 import { useLanguage } from "@/components/language-context";
 import type { Assessment, CareerRec, CareerReport, User } from "@/lib/types";
 
@@ -167,7 +168,7 @@ async function downloadGuidePdf(lang: string, userName: string) {
 
   try {
     if (!pages.length) throw new Error("no pages");
-    if (lang !== "en") await new Promise((resolve) => window.setTimeout(resolve, 1200));
+    await waitForTranslationIdle(lang, pages);
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
       import("jspdf"),

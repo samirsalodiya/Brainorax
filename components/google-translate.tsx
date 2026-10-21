@@ -108,7 +108,7 @@ export function GoogleTranslate() {
     const translateNode = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         const parent = node.parentElement;
-        if (!parent || parent.closest("header, footer, nav, [translate='no'], .notranslate, #google_translate_element")) return;
+        if (!parent || parent.closest("[translate='no'], .notranslate, #google_translate_element")) return;
         const text = node.textContent || "";
         if (/[\u0900-\u097F]/.test(text)) node.textContent = transliterateHinglish(text);
         return;

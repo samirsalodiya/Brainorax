@@ -391,11 +391,6 @@ function AssessmentInner() {
   useEffect(() => {
     if (!q) return;
 
-    if (lang === "hinglish") {
-      setTranslatedContent(null);
-      return;
-    }
-
     const cacheKey = `${lang}:${q.id}`;
     if (transCache.current[cacheKey]) {
       setTranslatedContent(transCache.current[cacheKey]);

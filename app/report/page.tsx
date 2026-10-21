@@ -11,15 +11,16 @@ import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
+import { waitForTranslationIdle } from "@/lib/translation-client";
 import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
   const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "hinglish");
+  const [ready, setReady] = useState(lang === "en");
   useEffect(() => {
     let active = true;
-    if (lang === "hinglish") { setTranslations([]); setReady(true); return; }
+    if (lang === "en") { setTranslations([]); setReady(true); return; }
     setReady(false);
     fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) }).then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } }).catch(() => { if (active) setReady(true); });
     return () => { active = false; };
@@ -38,10 +39,10 @@ function BusinessOwnerReportView({ user, assessment, profile, lang, pdfLoading, 
 }) {
   const strings = ["Business Owners Reflection Report", "Selected answer samples (up to 5 per module)", profile.disclaimer, "Module reflections", "Answered", "Reflection topics", "Prompt", "Your chosen next steps", "These are the actions you selected in the final question of each module. They are not a purchase commitment.", "Brainorax · Business Owners", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`])]), ...profile.nextActions];
   const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "hinglish");
+  const [ready, setReady] = useState(lang === "en");
   useEffect(() => {
     let active = true;
-    if (lang === "hinglish") { setTranslations([]); setReady(true); return; }
+    if (lang === "en") { setTranslations([]); setReady(true); return; }
     setReady(false);
     fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
       .then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } })
@@ -70,10 +71,10 @@ function WorkingProfessionalReportView({ user, assessment, profile, lang, pdfLoa
 }) {
   const strings = ["Working Professionals Career Discovery Report", "Your response themes", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Priority themes", "Suggested next actions", "These are reflection prompts. Choose steps that fit your circumstances.", "Brainorax · Working Professionals", ...profile.modules.flatMap((module) => [module.title, ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, ...item.themes])]), ...profile.priorities.map((item) => `${item.label} · ${item.count} response signals`), ...profile.nextActions];
   const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "hinglish");
+  const [ready, setReady] = useState(lang === "en");
   useEffect(() => {
     let active = true;
-    if (lang === "hinglish") { setTranslations([]); setReady(true); return; }
+    if (lang === "en") { setTranslations([]); setReady(true); return; }
     setReady(false);
     fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
       .then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } })
@@ -115,10 +116,10 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
     "Optional support note",
     "If a topic from the optional reflection module feels personally heavy, you may choose to speak with someone you trust, a mentor, counsellor, or qualified professional. This is an optional support suggestion, not an emergency or mental-health assessment.",
   ];
-  const [translationReady, setTranslationReady] = useState(lang === "hinglish");
+  const [translationReady, setTranslationReady] = useState(lang === "en");
   useEffect(() => {
     let active = true;
-    if (lang === "hinglish") { setTranslations([]); setTranslationReady(true); return; }
+    if (lang === "en") { setTranslations([]); setTranslationReady(true); return; }
     setTranslationReady(false);
     fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
       .then((response) => response.json())
@@ -179,7 +180,7 @@ function GraduateReportView({
   onDownload: () => void;
 }) {
   const [translations, setTranslations] = useState<string[]>([]);
-  const [translationReady, setTranslationReady] = useState(lang === "hinglish");
+  const [translationReady, setTranslationReady] = useState(lang === "en");
   const flatText = [
     "After Graduate Career Discovery Report",
     "Your response themes",
@@ -199,7 +200,7 @@ function GraduateReportView({
 
   useEffect(() => {
     let active = true;
-    if (lang === "hinglish") {
+    if (lang === "en") {
       setTranslations([]);
       setTranslationReady(true);
       return;
@@ -365,9 +366,9 @@ function ReportInner() {
     try {
       // Capture the translated report that the student is currently viewing.
       // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
-      await new Promise((resolve) => window.setTimeout(resolve, lang === "en" ? 0 : 1200));
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
       if (!report) throw new Error("Report content is unavailable");
+      await waitForTranslationIdle(lang, [report]);
 
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas-pro"),

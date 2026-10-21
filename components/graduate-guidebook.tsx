@@ -84,7 +84,7 @@ export function GraduateGuidebook({
 
   useEffect(() => {
     let active = true;
-    if (lang === "en" || lang === "hinglish") {
+    if (lang === "en") {
       setTranslations([]);
       return;
     }
@@ -159,7 +159,7 @@ export function GraduateGuidebook({
       <style jsx global>{`@media print { @page { size: A4 portrait; margin: 12mm; } .no-print { display:none !important; } .graduate-guide-pages { max-width:100% !important; } .graduate-guide-page { break-after:page; page-break-after:always; box-shadow:none !important; margin:0 !important; min-height:260mm !important; } }`}</style>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">After Graduate</p><h1 className="text-2xl font-black text-slate-900 dark:text-white">Career Guidebook</h1></div>
-        <div className="flex items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={downloading || (lang !== "en" && lang !== "hinglish" && translations.length !== sourceTexts.length)} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{downloading ? "Preparing PDF…" : "Download guide PDF"}</button></div>
+        <div className="flex items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={downloading || (lang !== "en" && translations.length !== sourceTexts.length)} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{downloading ? "Preparing PDF…" : "Download guide PDF"}</button></div>
       </div>
       <div className="graduate-guide-pages mx-auto max-w-4xl space-y-6">
         {pages.map((page, pageIndex) => {

@@ -90,7 +90,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    syncGoogleTranslate(code);
+    // Reapply even when the hidden Google selector already carries this value;
+    // React-rendered sections can appear after the previous translation pass.
+    syncGoogleTranslate(code, true);
   };
 
   const t = (key: string): string => {

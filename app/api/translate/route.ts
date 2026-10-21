@@ -3,39 +3,59 @@ import { NextRequest, NextResponse } from "next/server";
 // Server-side in-memory translation cache for instant response
 const cache = new Map<string, string>();
 
-async function transliterateToHindi(text: string): Promise<string> {
-  try {
-    const url = `https://inputtools.google.com/request?text=${encodeURIComponent(
-      text
-    )}&itc=hi-t-i0-und&num=1`;
-    const res = await fetch(url);
-    if (!res.ok) return text;
-    const data = await res.json();
-    if (data && data[0] === "SUCCESS" && data[1]?.[0]?.[1]?.[0]) {
-      return data[1][0][1][0];
+const DEVANAGARI_CONSONANTS: Record<string, string> = {
+  क: "k", ख: "kh", ग: "g", घ: "gh", ङ: "ng", च: "ch", छ: "chh", ज: "j", झ: "jh", ञ: "ny",
+  ट: "t", ठ: "th", ड: "d", ढ: "dh", ण: "n", त: "t", थ: "th", द: "d", ध: "dh", न: "n",
+  प: "p", फ: "ph", ब: "b", भ: "bh", म: "m", य: "y", र: "r", ल: "l", व: "v", श: "sh", ष: "sh", स: "s", ह: "h",
+};
+const DEVANAGARI_VOWELS: Record<string, string> = { अ: "a", आ: "aa", इ: "i", ई: "ee", उ: "u", ऊ: "oo", ऋ: "ri", ए: "e", ऐ: "ai", ओ: "o", औ: "au" };
+const DEVANAGARI_MATRAS: Record<string, string> = { "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au" };
+
+function romanizeHindi(text: string): string {
+  let result = "";
+  let pendingConsonant = false;
+  for (const character of text) {
+    if (DEVANAGARI_CONSONANTS[character]) {
+      result += `${DEVANAGARI_CONSONANTS[character]}a`;
+      pendingConsonant = true;
+    } else if (DEVANAGARI_VOWELS[character]) {
+      result += DEVANAGARI_VOWELS[character];
+      pendingConsonant = false;
+    } else if (DEVANAGARI_MATRAS[character]) {
+      if (pendingConsonant) result = result.slice(0, -1);
+      result += DEVANAGARI_MATRAS[character];
+      pendingConsonant = false;
+    } else if (character === "्") {
+      if (pendingConsonant) result = result.slice(0, -1);
+      pendingConsonant = false;
+    } else if (character === "ं" || character === "ँ") {
+      result += "n";
+      pendingConsonant = false;
+    } else if (character === "ः") {
+      result += "h";
+      pendingConsonant = false;
+    } else if (character === "़" || character === "‍" || character === "‌") {
+      continue;
+    } else {
+      result += character;
+      pendingConsonant = false;
     }
-  } catch {
-    // fallback below
   }
-  return text;
+  return result;
 }
 
 async function translateSingle(text: string, targetLang: string): Promise<string> {
   if (!text || !text.trim()) return text;
-  if (targetLang === "hinglish") return text;
-
   const cacheKey = `${targetLang}:${text}`;
   if (cache.has(cacheKey)) {
     return cache.get(cacheKey)!;
   }
 
-  // If Hindi requested from Roman Hinglish, convert to pure Devanagari
-  if (targetLang === "hi") {
-    const devanagari = await transliterateToHindi(text);
-    if (devanagari && devanagari !== text) {
-      cache.set(cacheKey, devanagari);
-      return devanagari;
-    }
+  if (targetLang === "hinglish") {
+    const hindi = await translateSingle(text, "hi");
+    const hinglish = romanizeHindi(hindi);
+    cache.set(cacheKey, hinglish);
+    return hinglish;
   }
 
   try {
@@ -74,10 +94,6 @@ export async function POST(req: NextRequest) {
 
     if (!Array.isArray(texts) || !target) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
-    }
-
-    if (target === "hinglish") {
-      return NextResponse.json({ translations: texts });
     }
 
     const translations = await Promise.all(
