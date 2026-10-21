@@ -11,6 +11,8 @@ export async function POST(req: NextRequest) {
     const name = String(body.name || "").trim();
     const classGrade = String(body.classGrade || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
+    const marketingConsent = body.marketingConsent === true;
+    const partnerSharingConsent = body.partnerSharingConsent === true;
     const schoolName = String(body.schoolName || "").trim();
     const city = String(body.city || "").trim();
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
@@ -81,6 +83,10 @@ export async function POST(req: NextRequest) {
           whatsapp: whatsapp || phone,
           classGrade,
           email: email || undefined,
+          marketingConsent,
+          ...(marketingConsent ? { marketingConsentAt: iso(), marketingConsentVersion: "signup-consent-v1" } : {}),
+          partnerSharingConsent,
+          ...(partnerSharingConsent ? { partnerSharingConsentAt: iso(), partnerSharingConsentVersion: "signup-consent-v1" } : {}),
           schoolName: schoolName || undefined,
           city: city || undefined,
           role: "student",

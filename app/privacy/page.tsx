@@ -37,7 +37,7 @@ export default function PrivacyPage() {
               At <strong>Brainorax AI</strong>, a product of <strong>Zodark Digital</strong>, protecting the privacy, identity, and academic choices of our students is our highest priority. We believe educational and psychometric data should be treated with the utmost confidentiality.
             </p>
             <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-300 text-xs md:text-sm font-semibold">
-              🛡️ Zero Data Selling Guarantee: We strictly DO NOT sell, rent, or monetize your personal or assessment data to coaching institutes, credit bureaus, or commercial telemarketers.
+              🛡️ We do not currently sell personal or assessment data. Optional partner-sharing consent at signup is not permission to share data with an unnamed recipient: before any external commercial sharing, we will identify the recipient, data and purpose and ask for specific consent.
             </div>
           </section>
 
@@ -61,6 +61,9 @@ export default function PrivacyPage() {
                 <strong>Technical Diagnostics:</strong> IP address, browser type, and device identifiers collected automatically to prevent referral fraud.
               </li>
             </ul>
+            <p>
+              Optional signup choices let you request Brainorax offers and indicate interest in relevant partner services. Neither choice is required to register. You can withdraw a choice by contacting <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a>. We will not share personal data with an external commercial partner based only on a general signup checkbox; the specific recipient, data and purpose will be shown and separately confirmed first.
+            </p>
           </section>
 
           {/* Section 3 */}

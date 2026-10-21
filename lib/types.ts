@@ -21,6 +21,12 @@ export interface User {
   whatsapp?: string;
   classGrade: string;
   email?: string;
+  marketingConsent?: boolean;
+  marketingConsentAt?: string;
+  marketingConsentVersion?: string;
+  partnerSharingConsent?: boolean;
+  partnerSharingConsentAt?: string;
+  partnerSharingConsentVersion?: string;
   schoolName?: string;
   city?: string;
   role: UserRole;

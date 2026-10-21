@@ -15,6 +15,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [partnerSharingConsent, setPartnerSharingConsent] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
@@ -90,6 +92,10 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           email,
           ...(needsSchoolDetails ? { schoolName, city: `${city.trim()}, ${state}` } : {}),
           referredByCode: ref,
+          ...(mode === "signup" ? {
+            marketingConsent,
+            partnerSharingConsent,
+          } : {}),
           deviceId: deviceId(),
           pin,
           isSignup: mode === "signup",
@@ -245,6 +251,29 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 required
               />
             </label>
+          ) : null}
+
+          {mode === "signup" && !needsSchoolDetails ? (
+            <div className="space-y-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              <label className="flex cursor-pointer items-start gap-2.5 normal-case tracking-normal">
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(event) => setMarketingConsent(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600"
+                />
+                <span>Send me Brainorax offers on WhatsApp/SMS/email (optional; opt out via support).</span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2.5 normal-case tracking-normal">
+                <input
+                  type="checkbox"
+                  checked={partnerSharingConsent}
+                  onChange={(event) => setPartnerSharingConsent(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600"
+                />
+                <span>I agree to share my details with relevant partners for related services (optional; withdraw via support).</span>
+              </label>
+            </div>
           ) : null}
 
           {(mode === "signup" || mode === "login" || needPin) && (
