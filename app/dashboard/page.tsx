@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ShareBar } from "@/components/share-bar";
 import { RetestModal } from "@/components/retest-modal";
+import { AccountTools } from "@/components/account-tools";
 import { useLanguage } from "@/components/language-context";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
@@ -188,6 +189,8 @@ export default function DashboardPage() {
             {t("dash_whatsapp_cta")} <span className="ml-2" aria-hidden="true">→</span>
           </a>
         </section>
+
+        <AccountTools />
 
         <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
           <div className="flex flex-wrap items-end justify-between gap-2">
