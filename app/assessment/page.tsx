@@ -1312,7 +1312,7 @@ function AssessmentInner() {
                   <h2
                     translate={lang === "hinglish" ? "no" : "yes"}
                     className={`relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
-                    style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+                    style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.65, wordSpacing: "0.04em" }}
                   >
                     {displayQuestionText}
                   </h2>
@@ -1391,17 +1391,17 @@ function AssessmentInner() {
                         <div className="flex items-center gap-2.5 sm:gap-3 w-full relative z-10">
                           <span
                             translate="no"
-                            className={`notranslate text-sm sm:text-base md:text-lg font-black shrink-0 ${
+                            className={`notranslate text-base font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+                            style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px" }}
                           >
                             {letter}:
                           </span>
                           <span
                             translate={lang === "hinglish" ? "no" : "yes"}
-                            className={`font-normal text-slate-100 text-base leading-snug flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+                            className={`font-normal text-slate-100 text-base leading-relaxed flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                            style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.6, wordSpacing: "0.04em" }}
                           >
                             {displayOptionText}
                           </span>
