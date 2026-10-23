@@ -13,16 +13,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [name, setName] = useState("");
   const [classGrade, setClassGrade] = useState("10");
   const [phone, setPhone] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [email, setEmail] = useState("");
-  const [marketingConsent, setMarketingConsent] = useState(false);
-  const [partnerSharingConsent, setPartnerSharingConsent] = useState(false);
-  const [schoolName, setSchoolName] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
-  const [signupStep, setSignupStep] = useState<1 | 2>(1);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
   const ref = params.get("ref")?.toUpperCase() || "";
@@ -61,15 +53,10 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
-  const needsSchoolDetails = ["9", "10", "11", "12"].includes(classGrade);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (mode === "signup" && needsSchoolDetails && signupStep === 1) {
-      setSignupStep(2);
-      return;
-    }
     setLoading(true);
 
     try {
@@ -86,16 +73,10 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         method: "POST",
         body: JSON.stringify({
           phone,
-          whatsapp: whatsapp || phone,
+          whatsapp: phone,
           name,
           classGrade,
-          email,
-          ...(needsSchoolDetails ? { schoolName, city: `${city.trim()}, ${state}` } : {}),
           referredByCode: ref,
-          ...(mode === "signup" ? {
-            marketingConsent,
-            partnerSharingConsent,
-          } : {}),
           deviceId: deviceId(),
           pin,
           isSignup: mode === "signup",
@@ -118,7 +99,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
             ? requestedNext
             : "/dashboard";
-          router.replace(mode === "signup" && ["Business Owners", "Parents"].includes(classGrade) ? "/assessment" : safeNext);
+          router.replace(mode === "signup" ? "/assessment" : safeNext);
         }
       }
     } catch (err) {
@@ -176,11 +157,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          {mode === "signup" && needsSchoolDetails ? (
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">
-              Part {signupStep} of 2 · {signupStep === 1 ? "Basic details" : "School details"}
-            </p>
-          ) : null}
           {mode === "signup" ? (
             <>
               {/* Full Name */}
@@ -203,7 +179,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   value={classGrade}
                   onChange={(e) => {
                     setClassGrade(e.target.value);
-                    setSignupStep(1);
                   }}
                   className={inputClass + " cursor-pointer"}
                 >
@@ -238,43 +213,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               required
             />
           </label>
-
-          {mode === "signup" ? (
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              Email ID
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={inputClass}
-                placeholder="E.g. student@gmail.com"
-                required
-              />
-            </label>
-          ) : null}
-
-          {mode === "signup" && !needsSchoolDetails ? (
-            <div className="space-y-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              <label className="flex cursor-pointer items-start gap-2.5 normal-case tracking-normal">
-                <input
-                  type="checkbox"
-                  checked={marketingConsent}
-                  onChange={(event) => setMarketingConsent(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600"
-                />
-                <span>Send me Brainorax offers on WhatsApp/SMS/email (optional; opt out via support).</span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-2.5 normal-case tracking-normal">
-                <input
-                  type="checkbox"
-                  checked={partnerSharingConsent}
-                  onChange={(event) => setPartnerSharingConsent(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600"
-                />
-                <span>I agree to share my details with relevant partners for related services (optional; withdraw via support).</span>
-              </label>
-            </div>
-          ) : null}
 
           {(mode === "signup" || mode === "login" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -313,45 +251,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             </label>
           )}
 
-          {mode === "signup" && needsSchoolDetails && signupStep === 2 ? (
-            <>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                School Name
-                <input
-                  type="text"
-                  value={schoolName}
-                  onChange={(e) => setSchoolName(e.target.value)}
-                  className={inputClass}
-                  placeholder="E.g. DPS Ahmedabad"
-                  required
-                />
-              </label>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                City / District
-                <input
-                  type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className={inputClass}
-                  placeholder="E.g. Junagadh"
-                  required
-                />
-              </label>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                State / Union Territory
-                <select value={state} onChange={(e) => setState(e.target.value)} className={inputClass} required>
-                  <option value="">Select your state</option>
-                  {["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"].map((stateName) => (
-                    <option key={stateName} value={stateName}>{stateName}</option>
-                  ))}
-                </select>
-              </label>
-              <button type="button" onClick={() => setSignupStep(1)} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200">
-                ← Back to basic details
-              </button>
-            </>
-          ) : null}
-
           <button
             disabled={loading}
             className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25 mt-2 cursor-pointer"
@@ -360,8 +259,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               ? "Authenticating…"
               : needPin
               ? "Verify PIN & Login"
-              : mode === "signup" && needsSchoolDetails && signupStep === 1
-              ? "Continue to school details →"
               : mode === "signup"
               ? "Create Account & Login →"
               : mode === "login"

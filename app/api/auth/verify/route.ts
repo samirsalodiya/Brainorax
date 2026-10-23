@@ -24,14 +24,8 @@ export async function POST(req: NextRequest) {
     if (phone.length !== 10) {
       return NextResponse.json({ error: "Valid 10-digit mobile number required" }, { status: 400 });
     }
-    if (isSignup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: "Enter a valid email address to create your account." }, { status: 400 });
-    }
     if (isSignup && !/^\d{4}$/.test(pin)) {
       return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
-    }
-    if (isSignup && ["9", "10", "11", "12"].includes(classGrade) && (!schoolName || !city.includes(", "))) {
-      return NextResponse.json({ error: "School name, city/district, and state are required for Class 9–12" }, { status: 400 });
     }
 
     let assignReferralCode = true;
@@ -46,7 +40,7 @@ export async function POST(req: NextRequest) {
         if (user && isSignup) {
           return { error: "This mobile number is already registered. Please log in or use a different number." };
         }
-        const emailOwner = db.users.find((existingUser) => existingUser.email?.trim().toLowerCase() === email);
+        const emailOwner = email ? db.users.find((existingUser) => existingUser.email?.trim().toLowerCase() === email) : undefined;
         if (emailOwner) {
           return { error: "This email address is already registered. Please log in or use a different email." };
         }

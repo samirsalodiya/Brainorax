@@ -22,17 +22,6 @@ import {
 } from "@/lib/assessment-ui-meta";
 import type { Assessment, Question, User } from "@/lib/types";
 
-const SCHOOL_STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat",
-  "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
-  "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
-  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
-  "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh",
-  "Lakshadweep", "Puducherry",
-];
-const SCHOOL_CLASSES = new Set(["9", "10", "11", "12"]);
-
 const MILESTONE_DATA: Record<
   number,
   {
@@ -127,12 +116,8 @@ function AssessmentInner() {
   const [regName, setRegName] = useState("");
   const [regClass, setRegClass] = useState("10");
   const [regPhone, setRegPhone] = useState("");
-  const [regEmail, setRegEmail] = useState("");
   const [regPin, setRegPin] = useState("");
-  const [regSchool, setRegSchool] = useState("");
-  const [regDistrict, setRegDistrict] = useState("");
-  const [regState, setRegState] = useState("");
-  const [regStep, setRegStep] = useState<1 | 2>(1);
+  const [regShowPin, setRegShowPin] = useState(false);
   const [regRef, setRegRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [authError, setAuthError] = useState("");
   const [module4ConsentError, setModule4ConsentError] = useState("");
@@ -234,10 +219,6 @@ function AssessmentInner() {
   async function handleQuickRegister(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
-    if (SCHOOL_CLASSES.has(regClass) && regStep === 1) {
-      setRegStep(2);
-      return;
-    }
     setAuthSubmitting(true);
     try {
       const res = await api<{ user?: User; needPin?: boolean; message?: string }>("/api/auth/verify", {
@@ -246,11 +227,7 @@ function AssessmentInner() {
           name: regName,
           classGrade: regClass,
           phone: regPhone,
-          email: regEmail,
           pin: regPin,
-          ...(SCHOOL_CLASSES.has(regClass)
-            ? { schoolName: regSchool.trim(), city: `${regDistrict.trim()}, ${regState}` }
-            : {}),
           referredByCode: regRef,
           deviceId: deviceId(),
           isSignup: true,
@@ -741,14 +718,7 @@ function AssessmentInner() {
 
           {authMode === "register" ? (
             <form onSubmit={handleQuickRegister} className="mt-5 space-y-3.5">
-              {SCHOOL_CLASSES.has(regClass) ? (
-                <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">
-                  Part {regStep} of 2 {regStep === 1 ? "· Basic details" : "· School details"}
-                </p>
-              ) : null}
-
-              {regStep === 1 ? (
-                <>
+              <>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Full Name *</label>
                     <input
@@ -768,7 +738,6 @@ function AssessmentInner() {
                         value={regClass}
                         onChange={(e) => {
                           setRegClass(e.target.value);
-                          setRegStep(1);
                         }}
                         className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
                       >
@@ -798,76 +767,25 @@ function AssessmentInner() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Email ID *</label>
-                    <input
-                      type="email"
-                      required
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">4-Digit Security PIN (Set your own) *</label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      pattern="[0-9]{4}"
-                      maxLength={4}
-                      required
-                      value={regPin}
-                      onChange={(e) => setRegPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                      placeholder="Create a 4-digit PIN"
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                    />
+                    <div className="relative mt-1">
+                      <input
+                        type={regShowPin ? "text" : "password"}
+                        inputMode="numeric"
+                        pattern="[0-9]{4}"
+                        maxLength={4}
+                        required
+                        value={regPin}
+                        onChange={(e) => setRegPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                        placeholder="Create a 4-digit PIN"
+                        className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 pr-12 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                      />
+                      <button type="button" onClick={() => setRegShowPin((visible) => !visible)} aria-label={regShowPin ? "Hide Security PIN" : "Show Security PIN"} className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-500">
+                        {regShowPin ? "Hide" : "Show"}
+                      </button>
+                    </div>
                   </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">School Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={regSchool}
-                      onChange={(e) => setRegSchool(e.target.value)}
-                      placeholder="Enter your school name"
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">City / District *</label>
-                    <input
-                      type="text"
-                      required
-                      value={regDistrict}
-                      onChange={(e) => setRegDistrict(e.target.value)}
-                      placeholder="Enter your city or district"
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">State / Union Territory *</label>
-                    <select
-                      required
-                      value={regState}
-                      onChange={(e) => setRegState(e.target.value)}
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
-                    >
-                      <option value="">Select your state</option>
-                      {SCHOOL_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
-                    </select>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setRegStep(1)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200"
-                  >
-                    ← Back to basic details
-                  </button>
-                </>
-              )}
+              </>
 
               <button
                 type="submit"
@@ -878,7 +796,7 @@ function AssessmentInner() {
                   <span>Starting Lab…</span>
                 ) : (
                   <>
-                    <span>{SCHOOL_CLASSES.has(regClass) && regStep === 1 ? "Continue to school details →" : "🚀 Start 10 Free Questions Now"}</span>
+                    <span>🚀 Start Your Category Test</span>
                   </>
                 )}
               </button>
