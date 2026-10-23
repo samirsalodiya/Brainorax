@@ -8,7 +8,7 @@ export function MobileBottomNav() {
   const pathname = usePathname();
 
   // Don't show bottom dock in admin panel
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
 
   const tabs = [
     {

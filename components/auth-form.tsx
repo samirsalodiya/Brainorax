@@ -139,12 +139,14 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           </Link>
         </div>
 
-        <div className="flex items-center justify-between">
-          <Logo />
-          <ThemeToggle />
-        </div>
+        {mode === "login" ? (
+          <div className="flex items-center justify-between">
+            <Logo />
+            <ThemeToggle />
+          </div>
+        ) : null}
 
-        <h1 className="mt-6 text-2xl font-extrabold font-heading text-slate-900 dark:text-white">
+        <h1 className={`${mode === "signup" ? "mt-2 sm:mt-4" : "mt-6"} text-2xl font-extrabold font-heading text-slate-900 dark:text-white`}>
           {mode === "signup" ? "Start your Mind Capture" : "Welcome Back"}
         </h1>
 

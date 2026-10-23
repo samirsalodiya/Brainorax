@@ -8,7 +8,7 @@ export function WhatsAppChannelWidget() {
   const pathname = usePathname();
 
   // Keep the floating channel link out of the admin workspace.
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
 
   return (
     <a

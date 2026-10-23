@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -11,6 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
 type WidgetState = "hidden" | "tab" | "expanded";
 
 export function PwaInstallPrompt() {
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [widgetState, setWidgetState] = useState<WidgetState>("hidden");
   const [isIos, setIsIos] = useState(false);
@@ -86,7 +88,7 @@ export function PwaInstallPrompt() {
     setWidgetState("expanded");
   };
 
-  if (isStandalone || widgetState === "hidden") return null;
+  if (pathname === "/signup" || isStandalone || widgetState === "hidden") return null;
 
   return (
     <>
