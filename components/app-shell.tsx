@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
-import { LanguageSelector } from "./language-selector";
 
 export function AppShell({
   children,
@@ -64,12 +63,6 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden sm:block">
-              <LanguageSelector />
-            </div>
-            <div className="sm:hidden">
-              <LanguageSelector compact />
-            </div>
             <ThemeToggle />
             <button
               onClick={logout}

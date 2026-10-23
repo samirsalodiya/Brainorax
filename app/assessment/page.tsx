@@ -9,6 +9,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
+import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import {
@@ -103,7 +104,8 @@ function AssessmentInner() {
   const router = useRouter();
   const params = useSearchParams();
   const forceNew = params.get("new") === "1";
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
+  const [lang, setLang] = useState<LanguageCode>("en");
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -150,7 +152,26 @@ function AssessmentInner() {
     options: Record<string, string>;
     section?: string;
   } | null>(null);
+  const [translationStatus, setTranslationStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const transCache = useRef<Record<string, { question: string; options: Record<string, string>; section?: string }>>({});
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("brainorax_assessment_lang_v1") as LanguageCode | null;
+      if (saved && SUPPORTED_LANGUAGES.some((language) => language.code === saved)) setLang(saved);
+    } catch {
+      // Keep English as the default if browser storage is unavailable.
+    }
+  }, []);
+
+  function setAssessmentLanguage(code: LanguageCode) {
+    setLang(code);
+    try {
+      localStorage.setItem("brainorax_assessment_lang_v1", code);
+    } catch {
+      // The selected language still applies for this session.
+    }
+  }
 
   async function startAssessmentFlow() {
     setLoading(true);
@@ -391,25 +412,46 @@ function AssessmentInner() {
 
   // Synchronize translation of Question & Options whenever Question or Language changes
   useEffect(() => {
-    if (!q) return;
+    if (!q) {
+      setTranslationStatus("idle");
+      return;
+    }
 
+    setTranslatedContent(null);
     const cacheKey = `${lang}:${q.id}`;
     if (transCache.current[cacheKey]) {
       setTranslatedContent(transCache.current[cacheKey]);
+      setTranslationStatus("ready");
       return;
     }
 
     let isCurrent = true;
+    const controller = new AbortController();
+    const translationTimeout = window.setTimeout(() => controller.abort(), 15000);
+    setTranslationStatus("loading");
     const textsToTranslate = [q.questionText, ...q.options.map((o) => o.text), q.categoryGroup || ""];
 
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texts: textsToTranslate, target: lang }),
+      signal: controller.signal,
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Translation request failed");
+        return res.json();
+      })
       .then((data) => {
-      if (!isCurrent || !data.translations || data.translations.length < q.options.length + 2) return;
+      window.clearTimeout(translationTimeout);
+      if (!isCurrent) return;
+      if (!Array.isArray(data.translations) || data.translations.length < q.options.length + 2) {
+        setTranslationStatus("error");
+        return;
+      }
+      if (data.translationFailed) {
+        setTranslationStatus("error");
+        return;
+      }
         const resObj = {
           question: data.translations[0],
         options: Object.fromEntries(q.options.map((option, index) => [option.id, data.translations[index + 1]])),
@@ -417,13 +459,19 @@ function AssessmentInner() {
         };
         transCache.current[cacheKey] = resObj;
         setTranslatedContent(resObj);
+        setTranslationStatus("ready");
       })
       .catch((err) => {
-        console.error("Translation fetch error:", err);
+        window.clearTimeout(translationTimeout);
+        if (!isCurrent) return;
+        if (err.name !== "AbortError") console.error("Translation fetch error:", err);
+        setTranslationStatus("error");
       });
 
     return () => {
       isCurrent = false;
+      window.clearTimeout(translationTimeout);
+      controller.abort();
     };
   }, [q, lang]);
 
@@ -460,7 +508,7 @@ function AssessmentInner() {
   }, [assessment?.track, milestone]);
 
   async function handleNext() {
-    if (!assessment || !q || !selectedOption || saving) return;
+    if (!assessment || !q || !selectedOption || saving || translationStatus === "loading") return;
 
     if (idx >= 10 && !assessment.paymentId && !isLaunchOfferActive()) {
       setPayModalOpen(true);
@@ -629,7 +677,9 @@ function AssessmentInner() {
 
   const displayQuestionText =
     translatedContent?.question ||
-    (lang === "en"
+    (lang === "en" && translationStatus === "loading"
+      ? "Preparing question in English…"
+      : lang === "en"
       ? q?.questionText
       : lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
@@ -663,7 +713,7 @@ function AssessmentInner() {
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-indigo-100/60 dark:border-indigo-900/40">
             <Logo size="responsive" />
             <div className="flex items-center gap-2">
-              <LanguageSelector compact />
+              <LanguageSelector compact value={lang} onChange={setAssessmentLanguage} />
               <ThemeToggle />
             </div>
           </div>
@@ -1275,10 +1325,12 @@ function AssessmentInner() {
                     {t("q_free_trial")} ({10 - idx} {t("q_left")})
                   </span>
                 ) : null}
+                {translationStatus === "loading" ? <span role="status" className="text-[10px] font-semibold text-slate-500">{lang === "en" ? "Preparing English…" : "Translating…"}</span> : null}
+                {translationStatus === "error" ? <span role="status" className="text-[10px] font-semibold text-amber-600">Translation unavailable; showing original text.</span> : null}
               </div>
 
               <div className="flex items-center gap-2">
-                <LanguageSelector compact />
+                <LanguageSelector compact value={lang} onChange={setAssessmentLanguage} />
               </div>
             </div>
 
@@ -1310,8 +1362,8 @@ function AssessmentInner() {
                     }}
                   />
                   <h2
-                    translate={lang === "hinglish" ? "no" : "yes"}
-                    className={`relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                    translate="no"
+                    className="notranslate relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text"
                     style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.65, wordSpacing: "0.04em" }}
                   >
                     {displayQuestionText}
@@ -1331,7 +1383,9 @@ function AssessmentInner() {
 
                 const displayOptionText =
                   translatedContent?.options?.[o.id] ||
-                  (isL4
+                  (lang === "en" && translationStatus === "loading"
+                    ? "…"
+                    : isL4
                     ? t(optionLabelKey)
                     : lang === "en"
                     ? o.text
@@ -1399,8 +1453,8 @@ function AssessmentInner() {
                             {letter}:
                           </span>
                           <span
-                            translate={lang === "hinglish" ? "no" : "yes"}
-                            className={`font-normal text-slate-100 text-base leading-relaxed flex-1 select-text ${lang === "hinglish" ? "notranslate" : ""}`}
+                            translate="no"
+                            className="notranslate font-normal text-slate-100 text-base leading-relaxed flex-1 select-text"
                             style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.6, wordSpacing: "0.04em" }}
                           >
                             {displayOptionText}
@@ -1429,7 +1483,7 @@ function AssessmentInner() {
               </button>
 
               <button
-                disabled={!selectedOption || saving}
+                disabled={!selectedOption || saving || translationStatus === "loading"}
                 onClick={handleNext}
                 className="btn-primary px-6 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-extrabold shadow-xl shadow-indigo-500/30 disabled:opacity-40 disabled:transform-none disabled:shadow-none cursor-pointer flex items-center gap-2 transform active:scale-95 transition-all"
               >

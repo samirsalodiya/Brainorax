@@ -100,7 +100,14 @@ export async function POST(req: NextRequest) {
       texts.map((t) => translateSingle(t, target))
     );
 
-    return NextResponse.json({ translations });
+    const allUnchanged = translations.every((translated, index) =>
+      translated.trim().toLocaleLowerCase() === texts[index].trim().toLocaleLowerCase(),
+    );
+    const containsRomanizedHindi = texts.some((text) =>
+      /\b(aapko|aap|kya|kaise|hai|hain|mein|karunga|karenge|chununga|kyunki|hoga|hoon)\b/i.test(text),
+    );
+
+    return NextResponse.json({ translations, translationFailed: allUnchanged && containsRomanizedHindi });
   } catch (err) {
     console.error("API /api/translate error:", err);
     return NextResponse.json({ error: "Translation failed" }, { status: 500 });

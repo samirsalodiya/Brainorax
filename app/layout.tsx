@@ -3,7 +3,6 @@ import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme";
 import { LanguageProvider } from "@/components/language-context";
-import { GoogleTranslate } from "@/components/google-translate";
 import { MouseFx } from "@/components/mouse-fx";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
@@ -102,10 +101,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body translate="yes" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
+      <body translate="no" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
         <ThemeProvider>
           <LanguageProvider>
-            <GoogleTranslate />
             <MouseFx />
             {children}
             <MobileBottomNav />

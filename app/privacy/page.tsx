@@ -74,7 +74,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-2">
               <li>Generating category-specific guidance: exploratory student insights or a descriptive Job Seeker reflection based on selected answers.</li>
               <li>Computing stream fitness (Science PCM/PCB, Commerce, Arts/Humanities, Technical Diploma) and top 3 career tracks.</li>
-              <li>Generating a result report PDF in the selected language and, where available, connecting responses to relevant guidebook worksheets.</li>
+              <li>Generating an English result report PDF and, where available, connecting responses to relevant guidebook worksheets.</li>
               <li>Tracking referral credits and executing UPI payouts upon reaching the 10-referral threshold.</li>
               <li>Displaying user reviews upon voluntary submission and administrative moderation.</li>
               <li>Processing secure digital payments via Razorpay payment gateway.</li>
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
               7. Cookies &amp; Tracking
             </h2>
             <p>
-              We use essential session cookies to maintain login state and prevent fraud. We do not use advertising cookies or share tracking data with third-party ad networks. Google Translate integration uses its own cookies for language preference, governed by Google&apos;s Privacy Policy.
+              We use essential session cookies to maintain login state and prevent fraud. We do not use advertising cookies or share tracking data with third-party ad networks. Website content stays in English; the assessment can translate questions and answers when a user selects another language.
             </p>
           </section>
 
