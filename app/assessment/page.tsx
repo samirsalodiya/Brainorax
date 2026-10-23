@@ -118,16 +118,17 @@ function AssessmentInner() {
   const [regPhone, setRegPhone] = useState("");
   const [regPin, setRegPin] = useState("");
   const [regShowPin, setRegShowPin] = useState(false);
-  const [regMarketingConsent, setRegMarketingConsent] = useState(false);
+  const [regDataUseConsent, setRegDataUseConsent] = useState(false);
   const [regRef, setRegRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [authError, setAuthError] = useState("");
   const [module4ConsentError, setModule4ConsentError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
-  const quickSignupComplete = regName.trim().length > 0 && regPhone.length === 10 && /^\d{4}$/.test(regPin);
+  const quickSignupComplete = regName.trim().length > 0 && regPhone.length === 10 && /^\d{4}$/.test(regPin) && regDataUseConsent;
   const quickSignupHints = [
     !regName.trim() ? "Full name" : "",
     regPhone.length !== 10 ? `WhatsApp number (${Math.max(0, 10 - regPhone.length)} digits remaining)` : "",
     !/^\d{4}$/.test(regPin) ? `4-digit PIN (${Math.max(0, 4 - regPin.length)} digits remaining)` : "",
+    !regDataUseConsent ? "confirm data use" : "",
   ].filter(Boolean);
 
   // 20-Question Milestone Popup State
@@ -235,7 +236,7 @@ function AssessmentInner() {
           classGrade: regClass,
           phone: regPhone,
           pin: regPin,
-          marketingConsent: regMarketingConsent,
+          dataUseConsent: regDataUseConsent,
           referredByCode: regRef,
           deviceId: deviceId(),
           isSignup: true,
@@ -799,8 +800,8 @@ function AssessmentInner() {
                   </div>
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-[10px] leading-4 text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" checked={regMarketingConsent} onChange={(event) => setRegMarketingConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
-                  <span>Send me Brainorax updates and offers via WhatsApp/SMS/email (optional; unsubscribe anytime).</span>
+                  <input type="checkbox" required checked={regDataUseConsent} onChange={(event) => setRegDataUseConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+                  <span>I agree that Brainorax may use my registration details and assessment answers to prepare my report and related guidance, as described in the <Link href="/privacy" className="font-bold text-indigo-600 underline dark:text-cyan-300">Privacy Policy</Link>. This does not authorize selling or sharing my data with partners.</span>
                 </label>
                 <p aria-live="polite" className="min-h-4 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
                   {quickSignupHints.length ? `Complete: ${quickSignupHints.join(" · ")}` : "All required details are complete."}

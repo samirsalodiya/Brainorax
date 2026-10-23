@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p>
-              Optional signup choices let you request Brainorax offers and indicate interest in relevant partner services. Neither choice is required to register. You can withdraw a choice by contacting <a href="mailto:support@brainorax.com" className="text-indigo-600 dark:text-cyan-400 font-bold hover:underline">support@brainorax.com</a>. We will not share personal data with an external commercial partner based only on a general signup checkbox; the specific recipient, data and purpose will be shown and separately confirmed first.
+              The required signup acknowledgement records that registration details and assessment answers may be used to prepare and deliver your report and related guidance. It is not permission to sell or share your data with external partners. Any separate partner sharing would require specific information about the recipient, data and purpose and a separate choice.
             </p>
           </section>
 

@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const marketingConsent = body.marketingConsent === true;
     const partnerSharingConsent = body.partnerSharingConsent === true;
+    const dataUseConsent = body.dataUseConsent === true;
     const schoolName = String(body.schoolName || "").trim();
     const city = String(body.city || "").trim();
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
@@ -26,6 +27,9 @@ export async function POST(req: NextRequest) {
     }
     if (isSignup && !/^\d{4}$/.test(pin)) {
       return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
+    }
+    if (isSignup && !dataUseConsent) {
+      return NextResponse.json({ error: "Please confirm how Brainorax uses registration and assessment data to create your report." }, { status: 400 });
     }
 
     let assignReferralCode = true;
@@ -89,6 +93,9 @@ export async function POST(req: NextRequest) {
           ...(marketingConsent ? { marketingConsentAt: iso(), marketingConsentVersion: "signup-consent-v1" } : {}),
           partnerSharingConsent,
           ...(partnerSharingConsent ? { partnerSharingConsentAt: iso(), partnerSharingConsentVersion: "signup-consent-v1" } : {}),
+          dataUseConsent,
+          dataUseConsentAt: iso(),
+          dataUseConsentVersion: "signup-data-use-v1",
           schoolName: schoolName || undefined,
           city: city || undefined,
           role: "student",

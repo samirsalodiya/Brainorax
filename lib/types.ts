@@ -27,6 +27,9 @@ export interface User {
   partnerSharingConsent?: boolean;
   partnerSharingConsentAt?: string;
   partnerSharingConsentVersion?: string;
+  dataUseConsent?: boolean;
+  dataUseConsentAt?: string;
+  dataUseConsentVersion?: string;
   schoolName?: string;
   city?: string;
   role: UserRole;
