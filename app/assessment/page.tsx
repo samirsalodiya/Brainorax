@@ -11,12 +11,14 @@ import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
 import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
-import { SECTION_META } from "@/lib/questions";
-import { GRADUATE_MODULE_META } from "@/lib/graduate-question-bank";
-import { JOB_SEEKER_MODULE_META } from "@/lib/jobseeker-question-bank";
-import { WORKING_PROFESSIONAL_MODULE_META } from "@/lib/working-professional-question-bank";
-import { BUSINESS_OWNER_MODULE_META } from "@/lib/business-owner-question-bank";
-import { PARENTS_MODULE_META } from "@/lib/parents-question-bank";
+import {
+  SECTION_META,
+  GRADUATE_MODULE_META,
+  JOB_SEEKER_MODULE_META,
+  WORKING_PROFESSIONAL_MODULE_META,
+  BUSINESS_OWNER_MODULE_META,
+  PARENTS_MODULE_META,
+} from "@/lib/assessment-ui-meta";
 import type { Assessment, Question, User } from "@/lib/types";
 
 const SCHOOL_STATES = [
