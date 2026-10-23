@@ -27,6 +27,7 @@ export async function GET() {
       track: a.track,
       status: a.status,
       currentIndex: a.currentIndex,
+      totalQuestions: a.questionIds.length,
       scoresJson: a.scoresJson,
       report: a.report
         ? {

@@ -15,6 +15,7 @@ type AssessmentSummary = {
   track: Track;
   status: "in_progress" | "completed";
   currentIndex: number;
+  totalQuestions?: number;
   scoresJson?: Record<string, any>;
   report?: {
     topStreams?: string[];
@@ -46,6 +47,35 @@ type ActiveModule =
   | "freecodes"
   | "blogs";
 
+const STUDENT_CATEGORIES = [
+  { value: "9", label: "Class 9" },
+  { value: "10", label: "Class 10" },
+  { value: "11", label: "Class 11" },
+  { value: "12", label: "Class 12" },
+  { value: "After Graduate", label: "After Graduate" },
+  { value: "Job Seeker Career Discovery", label: "Job Seeker" },
+  { value: "Working Professionals", label: "Working Professional" },
+  { value: "Business Owners", label: "Business Owner" },
+  { value: "Parents", label: "Parent" },
+] as const;
+
+function categoryLabel(classGrade: string) {
+  return STUDENT_CATEGORIES.find((category) => category.value === classGrade)?.label || classGrade || "Uncategorized";
+}
+
+function categoryForTrack(track: Track) {
+  const trackLabels: Record<Track, string> = {
+    junior: "Class 9–10",
+    senior: "Class 11–12",
+    graduate: "After Graduate",
+    jobseeker: "Job Seeker",
+    workingprofessional: "Working Professional",
+    businessowner: "Business Owner",
+    parents: "Parent",
+  };
+  return trackLabels[track];
+}
+
 
 export default function AdminPage() {
   const router = useRouter();
@@ -57,6 +87,10 @@ export default function AdminPage() {
   // Filters & Search
   const [userSearch, setUserSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
+  const [userAssessmentFilter, setUserAssessmentFilter] = useState("all");
+  const [userConsentFilter, setUserConsentFilter] = useState("all");
+  const [joinedFrom, setJoinedFrom] = useState("");
+  const [joinedTo, setJoinedTo] = useState("");
   const [paymentSearch, setPaymentSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -269,9 +303,46 @@ export default function AdminPage() {
         u.referralCode.toLowerCase().includes(userSearch.toLowerCase());
       const matchClass =
         classFilter === "all" ? true : u.classGrade === classFilter;
-      return matchSearch && matchClass;
+      const userAssessments = (data.assessments || []).filter((assessment) => assessment.userId === u.id);
+      const latestAssessment = userAssessments.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+      const matchAssessment = userAssessmentFilter === "all"
+        || (userAssessmentFilter === "not_started" && !latestAssessment)
+        || latestAssessment?.status === userAssessmentFilter;
+      const consentStatus = !u.dataUseConsentAt ? "not_recorded" : u.dataUseConsent ? "agreed" : "not_agreed";
+      const matchConsent = userConsentFilter === "all" || consentStatus === userConsentFilter;
+      const joinedAt = Date.parse(u.createdAt);
+      const matchJoinedFrom = !joinedFrom || joinedAt >= Date.parse(`${joinedFrom}T00:00:00`);
+      const matchJoinedTo = !joinedTo || joinedAt < Date.parse(`${joinedTo}T00:00:00`) + 86400000;
+      return matchSearch && matchClass && matchAssessment && matchConsent && matchJoinedFrom && matchJoinedTo;
     });
-  }, [data?.users, userSearch, classFilter]);
+  }, [data?.users, data?.assessments, userSearch, classFilter, userAssessmentFilter, userConsentFilter, joinedFrom, joinedTo]);
+
+  const categoryMetrics = useMemo(() => {
+    if (!data) return [];
+    return STUDENT_CATEGORIES.map(({ value, label }) => {
+      const users = data.users.filter((user) => user.classGrade === value);
+      const userIds = new Set(users.map((user) => user.id));
+      const assessments = (data.assessments || []).filter((assessment) => userIds.has(assessment.userId));
+      const completed = assessments.filter((assessment) => assessment.status === "completed");
+      const successfulPayments = data.payments.filter((payment) => payment.status === "success" && userIds.has(payment.userId));
+      const convertedUserIds = new Set(successfulPayments.map((payment) => payment.userId));
+      const successfulRevenue = successfulPayments.reduce((sum, payment) => sum + payment.amount, 0);
+      const guidePurchases = successfulPayments.filter((payment) => payment.kind === "guide" || payment.kind === "combo").length;
+      return {
+        value,
+        label,
+        enrolled: users.length,
+        started: assessments.length,
+        completed: completed.length,
+        inProgress: assessments.filter((assessment) => assessment.status === "in_progress").length,
+        reportPending: completed.filter((assessment) => !assessment.report).length,
+        paidUsers: convertedUserIds.size,
+        conversionRate: users.length ? Math.round((convertedUserIds.size / users.length) * 100) : 0,
+        revenue: successfulRevenue,
+        guidePurchases,
+      };
+    }).filter((metric) => metric.enrolled > 0 || metric.started > 0 || metric.revenue > 0);
+  }, [data]);
 
   const filteredPayments = useMemo(() => {
     if (!data?.payments) return [];
@@ -683,6 +754,48 @@ export default function AdminPage() {
           {/* MODULE: OVERVIEW HUB (4-Card layout including User Reviews) */}
           {activeTab === "overview" && (
             <div className="space-y-6">
+              <section className="rounded-2xl bg-[#0d1322] border border-slate-800 p-5 shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
+                  <div>
+                    <h4 className="text-lg font-black text-white font-heading">Category performance</h4>
+                    <p className="text-xs text-slate-400 mt-1">Registrations, assessment progress, report readiness and paid conversion by audience.</p>
+                  </div>
+                  <span className="text-[11px] text-slate-500">Successful payment records only</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[850px] text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                        <th className="py-3 px-3">Category</th><th className="py-3 px-3">Enrolled</th>
+                        <th className="py-3 px-3">Started</th><th className="py-3 px-3">Completed</th>
+                        <th className="py-3 px-3">In progress</th><th className="py-3 px-3">Report pending</th>
+                        <th className="py-3 px-3">Paid users</th><th className="py-3 px-3">Conversion</th>
+                        <th className="py-3 px-3">Revenue</th><th className="py-3 px-3">Guide buys</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {categoryMetrics.map((metric) => (
+                        <tr key={metric.value} className="hover:bg-slate-800/30">
+                          <td className="py-3 px-3 font-bold text-white">{metric.label}</td>
+                          <td className="py-3 px-3">{metric.enrolled}</td>
+                          <td className="py-3 px-3">{metric.started}</td>
+                          <td className="py-3 px-3 text-emerald-300">{metric.completed}</td>
+                          <td className="py-3 px-3 text-amber-300">{metric.inProgress}</td>
+                          <td className="py-3 px-3">{metric.reportPending ? <span className="text-rose-300">{metric.reportPending}</span> : "0"}</td>
+                          <td className="py-3 px-3">{metric.paidUsers}</td>
+                          <td className="py-3 px-3">{metric.conversionRate}%</td>
+                          <td className="py-3 px-3 font-bold text-cyan-300">₹{metric.revenue.toLocaleString("en-IN")}</td>
+                          <td className="py-3 px-3">{metric.guidePurchases}</td>
+                        </tr>
+                      ))}
+                      {!categoryMetrics.length && <tr><td colSpan={10} className="py-8 text-center text-slate-500">No category activity yet.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                {categoryMetrics.some((metric) => metric.reportPending > 0) && (
+                  <p className="mt-3 text-[11px] text-amber-300">Completed assessments without a saved report are flagged above for review.</p>
+                )}
+              </section>
               <div
                 className="grid gap-5"
                 style={{
@@ -860,7 +973,7 @@ export default function AdminPage() {
                     Student Registrations ({filteredUsers.length})
                   </h4>
                   <p className="text-xs text-slate-400">
-                    Filter students by grade, search by name, or view individual assessment details.
+                    Filter by audience, registration date, assessment progress and recorded data-use consent.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -876,12 +989,41 @@ export default function AdminPage() {
                     onChange={(e) => setClassFilter(e.target.value)}
                     className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400 cursor-pointer"
                   >
-                    <option value="all">All Grades</option>
-                    <option value="9">Class 9</option>
-                    <option value="10">Class 10</option>
-                    <option value="11">Class 11</option>
-                    <option value="12">Class 12</option>
+                    <option value="all">All Categories</option>
+                    {STUDENT_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
                   </select>
+                  <select
+                    value={userAssessmentFilter}
+                    onChange={(e) => setUserAssessmentFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400 cursor-pointer"
+                  >
+                    <option value="all">All Assessment Status</option>
+                    <option value="not_started">Not Started</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                  <select
+                    value={userConsentFilter}
+                    onChange={(e) => setUserConsentFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400 cursor-pointer"
+                  >
+                    <option value="all">All Consent Records</option>
+                    <option value="agreed">Data-use consent agreed</option>
+                    <option value="not_agreed">Consent not agreed</option>
+                    <option value="not_recorded">Consent not recorded</option>
+                  </select>
+                  <label className="flex items-center gap-2 text-[11px] text-slate-400">From
+                    <input type="date" value={joinedFrom} onChange={(e) => setJoinedFrom(e.target.value)} className="px-2 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                  </label>
+                  <label className="flex items-center gap-2 text-[11px] text-slate-400">To
+                    <input type="date" value={joinedTo} onChange={(e) => setJoinedTo(e.target.value)} className="px-2 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                  </label>
+                  <button
+                    onClick={() => { setUserSearch(""); setClassFilter("all"); setUserAssessmentFilter("all"); setUserConsentFilter("all"); setJoinedFrom(""); setJoinedTo(""); }}
+                    className="px-3 py-2 rounded-xl text-xs text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700"
+                  >
+                    Clear filters
+                  </button>
                   <button
                     onClick={() => exportCSV("users")}
                     className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition-all cursor-pointer"
@@ -891,13 +1033,16 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              <p className="mb-3 text-[11px] text-slate-500">Started and completed figures count assessment attempts; paid users count each person once.</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-heading">
                       <th className="py-3 px-3">Student Name</th>
                       <th className="py-3 px-3">Contact</th>
-                      <th className="py-3 px-3">Grade</th>
+                      <th className="py-3 px-3">Category</th>
+                      <th className="py-3 px-3">Assessment</th>
+                      <th className="py-3 px-3">Data-use consent</th>
                       <th className="py-3 px-3">Referral Code</th>
                       <th className="py-3 px-3">Wallet</th>
                       <th className="py-3 px-3">Referrals</th>
@@ -921,7 +1066,18 @@ export default function AdminPage() {
                         <td className="py-3 px-3 text-slate-300 font-mono">{u.phone}</td>
                         <td className="py-3 px-3">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                            Class {u.classGrade}
+                            {categoryLabel(u.classGrade)}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3">
+                          {(() => {
+                            const latest = [...(data.assessments || [])].filter((assessment) => assessment.userId === u.id).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+                            return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${latest?.status === "completed" ? "bg-emerald-500/15 text-emerald-300" : latest ? "bg-amber-500/15 text-amber-300" : "bg-slate-700/60 text-slate-400"}`}>{latest?.status === "completed" ? "Completed" : latest ? "In progress" : "Not started"}</span>;
+                          })()}
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${!u.dataUseConsentAt ? "bg-slate-700/60 text-slate-400" : u.dataUseConsent ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                            {!u.dataUseConsentAt ? "Not recorded" : u.dataUseConsent ? "Agreed" : "Not agreed"}
                           </span>
                         </td>
                         <td className="py-3 px-3 font-mono font-bold text-cyan-400">
@@ -956,7 +1112,7 @@ export default function AdminPage() {
                     ))}
                     {!filteredUsers.length && (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-slate-500">
+                        <td colSpan={9} className="py-8 text-center text-slate-500">
                           No matching students found.
                         </td>
                       </tr>
@@ -1724,8 +1880,8 @@ export default function AdminPage() {
                       <span className="font-bold text-white">
                         {userAssess
                           ? userAssess.status === "completed"
-                            ? "Completed 100/100 Questions"
-                            : `In Progress (${userAssess.currentIndex}/100)`
+                            ? `Completed ${userAssess.totalQuestions || 100}/${userAssess.totalQuestions || 100} Questions`
+                            : `In Progress (${userAssess.currentIndex}/${userAssess.totalQuestions || 100})`
                           : "Not Started"}
                       </span>
                       <span
@@ -1738,6 +1894,12 @@ export default function AdminPage() {
                         {userAssess?.status || "unattempted"}
                       </span>
                     </div>
+                    {userAssess && (
+                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Assessment audience</span>
+                        <span className="font-semibold text-cyan-300">{categoryForTrack(userAssess.track)}</span>
+                      </div>
+                    )}
 
                     {userAssess?.report && (
                       <div className="mt-3 pt-3 border-t border-slate-800/80 space-y-1.5">
@@ -1758,6 +1920,25 @@ export default function AdminPage() {
                   </div>
                 );
               })()}
+
+              <div className="p-4 rounded-xl bg-[#090d18] border border-slate-800 space-y-2">
+                <p className="text-[10px] text-slate-500 font-bold uppercase">Consent records</p>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span>Assessment data use</span>
+                  <span className={inspectedUser.dataUseConsentAt ? (inspectedUser.dataUseConsent ? "text-emerald-300" : "text-rose-300") : "text-slate-500"}>
+                    {!inspectedUser.dataUseConsentAt ? "Not recorded" : inspectedUser.dataUseConsent ? "Agreed" : "Not agreed"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span>Marketing updates</span>
+                  <span className={inspectedUser.marketingConsent ? "text-emerald-300" : "text-slate-500"}>{inspectedUser.marketingConsent ? "Opted in" : "Not opted in"}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span>Partner sharing</span>
+                  <span className={inspectedUser.partnerSharingConsent ? "text-emerald-300" : "text-slate-500"}>{inspectedUser.partnerSharingConsent ? "Opted in" : "Not opted in"}</span>
+                </div>
+                {inspectedUser.dataUseConsentAt && <p className="text-[10px] text-slate-500">Recorded {new Date(inspectedUser.dataUseConsentAt).toLocaleString()} · {inspectedUser.dataUseConsentVersion || "version not recorded"}</p>}
+              </div>
 
               <div className="p-3 rounded-xl bg-[#090d18] border border-slate-800 text-[11px] text-slate-400 space-y-1">
                 <p>
