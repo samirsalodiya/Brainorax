@@ -118,10 +118,17 @@ function AssessmentInner() {
   const [regPhone, setRegPhone] = useState("");
   const [regPin, setRegPin] = useState("");
   const [regShowPin, setRegShowPin] = useState(false);
+  const [regMarketingConsent, setRegMarketingConsent] = useState(false);
   const [regRef, setRegRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [authError, setAuthError] = useState("");
   const [module4ConsentError, setModule4ConsentError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
+  const quickSignupComplete = regName.trim().length > 0 && regPhone.length === 10 && /^\d{4}$/.test(regPin);
+  const quickSignupHints = [
+    !regName.trim() ? "Full name" : "",
+    regPhone.length !== 10 ? `WhatsApp number (${Math.max(0, 10 - regPhone.length)} digits remaining)` : "",
+    !/^\d{4}$/.test(regPin) ? `4-digit PIN (${Math.max(0, 4 - regPin.length)} digits remaining)` : "",
+  ].filter(Boolean);
 
   // 20-Question Milestone Popup State
   const [milestone, setMilestone] = useState<number | null>(null);
@@ -228,6 +235,7 @@ function AssessmentInner() {
           classGrade: regClass,
           phone: regPhone,
           pin: regPin,
+          marketingConsent: regMarketingConsent,
           referredByCode: regRef,
           deviceId: deviceId(),
           isSignup: true,
@@ -684,10 +692,10 @@ function AssessmentInner() {
 
   if (needAuth) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 aptora-grid">
-        <div className="w-full max-w-lg pop-in glass rounded-[32px] p-6 sm:p-8 shadow-2xl relative overflow-hidden border border-indigo-100 dark:border-indigo-900/60 bg-white/90 dark:bg-slate-900/90">
+      <div className="flex min-h-screen flex-col items-center justify-center px-3 py-3 sm:px-4 sm:py-8 aptora-grid">
+        <div className="w-full max-w-2xl pop-in glass rounded-[28px] p-4 sm:rounded-[32px] sm:p-8 shadow-2xl relative overflow-hidden border border-indigo-100 dark:border-indigo-900/60 bg-white/90 dark:bg-slate-900/90">
           {/* Top Header */}
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-indigo-100/60 dark:border-indigo-900/40">
+          <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-4 border-b border-indigo-100/60 dark:border-indigo-900/40">
             <Logo size="responsive" />
             <div className="flex items-center gap-2">
               <LanguageSelector compact value={lang} onChange={setAssessmentLanguage} />
@@ -696,17 +704,17 @@ function AssessmentInner() {
           </div>
 
           {/* Free Trial Badge */}
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="mt-3 sm:mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] sm:text-xs font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             🎉 10 Free Trial Questions · Zero Fee
           </div>
 
-          <h1 className="mt-3 text-2xl sm:text-3xl font-black font-heading text-slate-900 dark:text-white leading-tight">
+          <h1 className="mt-2 sm:mt-3 text-xl sm:text-3xl font-black font-heading text-slate-900 dark:text-white leading-tight">
             {authMode === "register" ? "Start Free Mind Capture Test" : "Welcome Back · Quick Login"}
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             {authMode === "register"
-              ? "Enter your details below to immediately begin your scientific stream & career discovery test."
+              ? "Enter your details below to begin the assessment for your selected category."
               : "Enter your registered mobile number to continue your saved assessment."}
           </p>
 
@@ -717,8 +725,9 @@ function AssessmentInner() {
           ) : null}
 
           {authMode === "register" ? (
-            <form onSubmit={handleQuickRegister} className="mt-5 space-y-3.5">
+            <form onSubmit={handleQuickRegister} className="mt-3 sm:mt-5 space-y-2 sm:space-y-3.5">
               <>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Full Name *</label>
                     <input
@@ -727,19 +736,18 @@ function AssessmentInner() {
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
                       placeholder="e.g. Aarav Sharma"
-                      className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                      className="mt-1 w-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
+                  <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Category / Grade *</label>
                       <select
                         value={regClass}
                         onChange={(e) => {
                           setRegClass(e.target.value);
                         }}
-                        className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
+                        className="mt-1 w-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-2 py-2 sm:px-3 sm:py-2.5 text-[10px] sm:text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 cursor-pointer"
                       >
                         <option value="9">Class 9 (Stream Lab)</option>
                         <option value="10">Class 10 (Stream Lab)</option>
@@ -751,19 +759,23 @@ function AssessmentInner() {
                         <option value="Business Owners">Business Owners</option>
                         <option value="Parents">Parents</option>
                       </select>
-                    </div>
+                  </div>
+                </div>
 
-                    <div>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Mobile (WhatsApp) *</label>
                       <input
                         type="tel"
+                        inputMode="numeric"
+                        pattern="[0-9]{10}"
+                        maxLength={10}
                         required
                         value={regPhone}
                         onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                         placeholder="10-digit number"
-                        className="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                        className="mt-1 w-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2 sm:px-3 sm:py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                       />
-                    </div>
                   </div>
 
                   <div>
@@ -778,19 +790,27 @@ function AssessmentInner() {
                         value={regPin}
                         onChange={(e) => setRegPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
                         placeholder="Create a 4-digit PIN"
-                        className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-4 py-2.5 pr-12 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                        className="w-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-3 py-2 sm:px-4 sm:py-2.5 pr-12 text-xs sm:text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                       />
                       <button type="button" onClick={() => setRegShowPin((visible) => !visible)} aria-label={regShowPin ? "Hide Security PIN" : "Show Security PIN"} className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-bold text-slate-500">
                         {regShowPin ? "Hide" : "Show"}
                       </button>
                     </div>
                   </div>
+                </div>
+                <label className="flex cursor-pointer items-start gap-2 text-[10px] leading-4 text-slate-600 dark:text-slate-300">
+                  <input type="checkbox" checked={regMarketingConsent} onChange={(event) => setRegMarketingConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+                  <span>Send me Brainorax updates and offers via WhatsApp/SMS/email (optional; unsubscribe anytime).</span>
+                </label>
+                <p aria-live="polite" className="min-h-4 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                  {quickSignupHints.length ? `Complete: ${quickSignupHints.join(" · ")}` : "All required details are complete."}
+                </p>
               </>
 
               <button
                 type="submit"
-                disabled={authSubmitting}
-                className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 cursor-pointer"
+                disabled={authSubmitting || !quickSignupComplete}
+                className="btn-primary w-full py-2.5 sm:py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {authSubmitting ? (
                   <span>Starting Lab…</span>

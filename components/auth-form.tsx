@@ -15,6 +15,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
   const ref = params.get("ref")?.toUpperCase() || "";
@@ -53,6 +54,13 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
+  const normalizedPhone = phone.replace(/\D/g, "");
+  const signupComplete = name.trim().length > 0 && classGrade.length > 0 && normalizedPhone.length === 10 && /^\d{4}$/.test(pin);
+  const signupHints = [
+    !name.trim() ? "Full name" : "",
+    normalizedPhone.length !== 10 ? `WhatsApp number (${Math.max(0, 10 - normalizedPhone.length)} digits remaining)` : "",
+    !/^\d{4}$/.test(pin) ? `4-digit PIN (${Math.max(0, 4 - pin.length)} digits remaining)` : "",
+  ].filter(Boolean);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +84,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           whatsapp: phone,
           name,
           classGrade,
+          ...(mode === "signup" ? { marketingConsent } : {}),
           referredByCode: ref,
           deviceId: deviceId(),
           pin,
@@ -110,8 +119,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-10 aptora-grid">
-      <div className="w-full max-w-md pop-in glass rounded-[32px] p-8 shadow-2xl relative overflow-hidden">
+    <div className="flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 aptora-grid">
+      <div className="w-full max-w-xl pop-in glass rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href="/"
@@ -156,9 +165,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3 sm:mt-5 sm:space-y-4">
           {mode === "signup" ? (
-            <>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
               {/* Full Name */}
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 Full Name
@@ -166,7 +175,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className={inputClass}
+                  className={inputClass + " px-3 py-2.5"}
                   placeholder="E.g. Samir Kumar"
                   required
                 />
@@ -180,7 +189,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                   onChange={(e) => {
                     setClassGrade(e.target.value);
                   }}
-                  className={inputClass + " cursor-pointer"}
+                  className={inputClass + " cursor-pointer px-3 py-2.5"}
                 >
                   {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
@@ -190,10 +199,11 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 </select>
               </label>
 
-            </>
+            </div>
           ) : null}
 
           {/* WhatsApp Number (both login & signup) */}
+          <div className={mode === "signup" ? "grid grid-cols-2 gap-3" : ""}>
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             <span className="flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
@@ -204,8 +214,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             <input
               type="tel"
               inputMode="numeric"
-              pattern="[0-9]*"
+              pattern="[0-9]{10}"
               maxLength={10}
+              minLength={10}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all"
@@ -250,9 +261,23 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               </span>
             </label>
           )}
+          </div>
+
+          {mode === "signup" ? (
+            <>
+              <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-4 text-slate-600 dark:text-slate-300">
+                <input type="checkbox" checked={marketingConsent} onChange={(event) => setMarketingConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+                <span>Send me Brainorax updates and offers via WhatsApp/SMS/email (optional; unsubscribe anytime).</span>
+              </label>
+              <p aria-live="polite" className="min-h-4 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                {signupHints.length ? `Complete: ${signupHints.join(" · ")}` : "All required details are complete."}
+              </p>
+            </>
+          ) : null}
 
           <button
-            disabled={loading}
+            disabled={loading || (mode === "signup" && !signupComplete)}
+            aria-disabled={loading || (mode === "signup" && !signupComplete)}
             className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25 mt-2 cursor-pointer"
           >
             {loading
