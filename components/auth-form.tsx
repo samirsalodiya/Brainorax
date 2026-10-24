@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, deviceId } from "@/lib/auth-client";
-
-const Logo = dynamic(() => import("@/components/logo").then((module) => module.Logo));
-const ThemeToggle = dynamic(() => import("@/components/theme").then((module) => module.ThemeToggle));
 
 type AuthQuery = {
   class?: string | string[];
@@ -145,13 +141,6 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
             ×
           </Link>
         </div>
-
-        {mode === "login" ? (
-          <div className="flex items-center justify-between">
-            <Logo />
-            <ThemeToggle />
-          </div>
-        ) : null}
 
         <h1 className={`${mode === "signup" ? "mt-2 sm:mt-4" : "mt-6"} text-2xl font-extrabold font-heading text-slate-900 dark:text-white`}>
           {mode === "signup" ? "Start your Mind Capture" : "Welcome Back"}
