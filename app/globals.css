@@ -83,6 +83,24 @@ h1, h2, h3, h4, .font-heading {
     radial-gradient(ellipse 60% 40% at 50% 100%, rgba(124, 58, 237, 0.1), transparent);
 }
 
+/* Keep the mobile signup ad landing page quick to paint on low-end phones. */
+@media (max-width: 767px) {
+  .signup-auth-backdrop {
+    background-image: none;
+  }
+
+  .signup-auth-card {
+    animation: none;
+    background-color: rgba(255, 255, 255, 0.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .dark .signup-auth-card {
+    background-color: rgba(15, 23, 42, 0.97);
+  }
+}
+
 .dark .aptora-grid {
   background-image:
     radial-gradient(ellipse 90% 60% at 15% -10%, rgba(99, 102, 241, 0.28), transparent 70%),

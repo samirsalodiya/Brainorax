@@ -127,8 +127,8 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 aptora-grid">
-      <div className="w-full max-w-xl pop-in glass rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden">
+    <div className={`flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 ${mode === "signup" ? "signup-auth-backdrop" : "aptora-grid"}`}>
+      <div className={`w-full max-w-xl ${mode === "signup" ? "signup-auth-card" : "pop-in glass"} rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden`}>
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href="/"
