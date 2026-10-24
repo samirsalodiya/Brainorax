@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
+import { AdminDemoQuestionCustomizer } from "@/components/admin-demo-question-customizer";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -45,7 +46,8 @@ type ActiveModule =
   | "schools"
   | "reviews"
   | "freecodes"
-  | "blogs";
+  | "blogs"
+  | "demo";
 
 const STUDENT_CATEGORIES = [
   { value: "9", label: "Class 9" },
@@ -437,6 +439,7 @@ export default function AdminPage() {
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
+                { id: "demo", label: "Demo Question Studio", icon: "📱", badge: "5 Qs" },
               ].map((m) => {
                 const active = activeTab === m.id;
                 return (
@@ -1815,6 +1818,7 @@ export default function AdminPage() {
           )}
 
           {activeTab === "blogs" && <AdminBlogManager />}
+          {activeTab === "demo" && <AdminDemoQuestionCustomizer />}
         </div>
       </main>
 
