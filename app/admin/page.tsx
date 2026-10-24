@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
-import { AdminDemoQuestionCustomizer } from "@/components/admin-demo-question-customizer";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -46,8 +45,7 @@ type ActiveModule =
   | "schools"
   | "reviews"
   | "freecodes"
-  | "blogs"
-  | "demo";
+  | "blogs";
 
 const STUDENT_CATEGORIES = [
   { value: "9", label: "Class 9" },
@@ -439,13 +437,13 @@ export default function AdminPage() {
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
-                { id: "demo", label: "Demo Question Studio", icon: "📱", badge: "5 Qs" },
+                { id: "assessment-studio", label: "Demo Question Studio", icon: "📱", badge: "5 Qs" },
               ].map((m) => {
-                const active = activeTab === m.id;
+                const active = m.id !== "assessment-studio" && activeTab === m.id;
                 return (
                   <button
                     key={m.id}
-                    onClick={() => setActiveTab(m.id as ActiveModule)}
+                    onClick={() => m.id === "assessment-studio" ? router.push("/admin/assessment") : setActiveTab(m.id as ActiveModule)}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       active
                         ? "bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 shadow-md shadow-indigo-950"
@@ -1818,7 +1816,6 @@ export default function AdminPage() {
           )}
 
           {activeTab === "blogs" && <AdminBlogManager />}
-          {activeTab === "demo" && <AdminDemoQuestionCustomizer />}
         </div>
       </main>
 
