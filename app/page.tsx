@@ -1,18 +1,17 @@
-"use client";
-
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { useLanguage } from "@/components/language-context";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
 import { ASSESSMENT_REGULAR_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
+
+const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
 
 // Paste YouTube embed or Loom embed URL here when available.
 const GUIDE_VIDEO_URL = "";
 
 export default function Home() {
-  const { t } = useLanguage();
   const launchOfferActive = isLaunchOfferActive();
   const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
