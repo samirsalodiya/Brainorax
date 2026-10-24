@@ -2,41 +2,52 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, deviceId } from "@/lib/auth-client";
 
 const Logo = dynamic(() => import("@/components/logo").then((module) => module.Logo));
 const ThemeToggle = dynamic(() => import("@/components/theme").then((module) => module.ThemeToggle));
 
-export function AuthForm({ mode }: { mode: "signup" | "login" }) {
+type AuthQuery = {
+  class?: string | string[];
+  ref?: string | string[];
+  next?: string | string[];
+};
+
+function firstQueryValue(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+const classByQuery: Record<string, string> = {
+  "9": "9", "10": "10", "11": "11", "12": "12",
+  graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
+  workingprofessional: "Working Professionals",
+  businessowner: "Business Owners",
+  parents: "Parents",
+};
+
+export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query?: AuthQuery }) {
   const router = useRouter();
-  const params = useSearchParams();
+  const requestedClass = firstQueryValue(query.class)?.toLowerCase();
+  const requestedNext = firstQueryValue(query.next);
   const [name, setName] = useState("");
-  const [classGrade, setClassGrade] = useState("10");
+  const [classGrade, setClassGrade] = useState(() => classByQuery[requestedClass || ""] || "10");
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [dataUseConsent, setDataUseConsent] = useState(false);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
-  const ref = params.get("ref")?.toUpperCase() || "";
+  const ref = firstQueryValue(query.ref)?.toUpperCase() || "";
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const requestedClass = params.get("class");
-    const classByQuery: Record<string, string> = {
-      "9": "9", "10": "10", "11": "11", "12": "12",
-      graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
-      workingprofessional: "Working Professionals",
-      businessowner: "Business Owners",
-      parents: "Parents",
-    };
-    if (requestedClass && classByQuery[requestedClass.toLowerCase()]) {
-      setClassGrade(classByQuery[requestedClass.toLowerCase()]);
+    if (requestedClass && classByQuery[requestedClass]) {
+      setClassGrade(classByQuery[requestedClass]);
     }
-  }, [params]);
+  }, [requestedClass]);
 
   useEffect(() => {
     let active = true;
@@ -44,15 +55,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       .then(({ user }) => {
         if (!active || !user) return;
         const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
-        const requestedNext = mode === "login" ? params.get("next") : null;
-        const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
-          ? requestedNext
+        const loginNext = mode === "login" ? requestedNext : null;
+        const safeNext = loginNext && loginNext.startsWith("/") && !loginNext.startsWith("//") && !loginNext.includes("\\") && loginNext !== "/login" && loginNext !== "/signup"
+          ? loginNext
           : destination;
         router.replace(user.role === "student" ? safeNext : destination);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [mode, params, router]);
+  }, [mode, requestedNext, router]);
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
@@ -101,9 +112,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         if (res.user.role === "admin") router.push("/admin");
         else if (res.user.role === "school") router.push("/school/dashboard");
         else {
-          const requestedNext = mode === "login" ? params.get("next") : null;
-          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
-            ? requestedNext
+          const loginNext = mode === "login" ? requestedNext : null;
+          const safeNext = loginNext && loginNext.startsWith("/") && !loginNext.startsWith("//") && !loginNext.includes("\\") && loginNext !== "/login" && loginNext !== "/signup"
+            ? loginNext
             : "/dashboard";
           router.replace(mode === "signup" ? "/assessment" : safeNext);
         }
