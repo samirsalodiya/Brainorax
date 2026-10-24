@@ -13,6 +13,13 @@ export function LoginReminder() {
   const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
+    // This reminder is for saving assessment progress; avoid a session request
+    // on public marketing pages where there is no in-progress test to save.
+    if (!pathname?.startsWith("/assessment")) {
+      setOpen(false);
+      return;
+    }
+
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const authPages = pathname === "/login" || pathname.startsWith("/login/") || pathname === "/signup" || pathname.startsWith("/signup/");

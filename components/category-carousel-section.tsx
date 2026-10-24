@@ -101,13 +101,6 @@ export function CategoryCarouselSection() {
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
     translatedSlides[slideIndex * 4 + fieldIndex] || fallback;
 
-  useEffect(() => {
-    SLIDES.forEach(({ image }) => {
-      const preload = new window.Image();
-      preload.src = image;
-    });
-  }, []);
-
   return (
     <section
       className="w-full"
@@ -123,15 +116,18 @@ export function CategoryCarouselSection() {
             }`}
             aria-hidden={current !== index}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={slide.image}
-              alt={current === index ? localized(index, 2, slide.alt) : ""}
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ objectPosition: slide.position }}
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
+            {current === index && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={slide.image}
+                alt={localized(index, 2, slide.alt)}
+                className="absolute inset-0 h-full w-full object-cover"
+                style={{ objectPosition: slide.position }}
+                loading="eager"
+                fetchPriority={index === 0 ? "high" : "auto"}
+                decoding="async"
+              />
+            )}
           </div>
         ))}
 
@@ -152,7 +148,7 @@ export function CategoryCarouselSection() {
                 {localized(index, 0, slide.label)}
               </p>
               <h1
-                className="animate-category-copy max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
+                className="max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
                 style={{ fontSize: "clamp(26px, 3vw, 42px)" }}
               >
                 {localized(index, 1, slide.punchline)}

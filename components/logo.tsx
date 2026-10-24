@@ -38,7 +38,7 @@ export function Logo({
     <Link
       href={href}
       translate="no"
-      className={`notranslate relative inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-2xl no-underline group focus:outline-none transition-all duration-300 hover:scale-[1.02] shrink-0 ${className}`}
+      className={`brainorax-logo notranslate relative inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-2xl no-underline group focus:outline-none transition-all duration-300 hover:scale-[1.02] shrink-0 ${className}`}
       aria-label="Brainorax - Discover Your Potential"
       style={{
         backdropFilter: "blur(12px)",
@@ -47,7 +47,7 @@ export function Logo({
     >
       {/* Dynamic 4-Second Glass Shimmer Light Beam */}
       <span
-        className="pointer-events-none absolute inset-0 z-20 rounded-2xl overflow-hidden"
+        className="brainorax-logo-shimmer pointer-events-none absolute inset-0 z-20 rounded-2xl overflow-hidden"
         aria-hidden="true"
       >
         <span
@@ -69,7 +69,7 @@ export function Logo({
 
       {/* Floating Logo Content Wrapper */}
       <div
-        className="relative z-10 flex items-center gap-2.5"
+        className="brainorax-logo-content relative z-10 flex items-center gap-2.5"
         style={{
           animation: "brainoraxFloat 4s ease-in-out infinite",
         }}
@@ -281,6 +281,12 @@ export function Logo({
           50% {
             transform: translateY(-2px);
           }
+        }
+
+        @media (max-width: 767px) {
+          .brainorax-logo { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+          .brainorax-logo-content { animation: none !important; }
+          .brainorax-logo-shimmer { display: none !important; }
         }
       `}</style>
     </Link>

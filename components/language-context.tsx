@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { DICTIONARY, LanguageCode } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/languages";
+import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
 
 interface LanguageContextType {
   lang: LanguageCode;
@@ -19,7 +20,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value: LanguageContextType = {
     lang: "en",
     setLang: (_code: LanguageCode) => {},
-    t: (key) => DICTIONARY.en[key] || key,
+    t: (key) => ENGLISH_DICTIONARY[key] || key,
   };
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
