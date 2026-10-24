@@ -26,15 +26,28 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
 
   useEffect(() => {
     let active = true;
-    api<{ user: { role: string } | null }>("/api/me?view=identity")
-      .then(({ user }) => {
-        if (!active || !user) return;
-        const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
-        setAccountDestination(destination);
-        if (pathname === "/") router.replace(destination);
-      })
-      .catch(() => {});
-    return () => { active = false; };
+    const refreshAccount = () => {
+      api<{ user: { role: string } | null }>("/api/me?view=identity")
+        .then(({ user }) => {
+          if (!active) return;
+          if (!user) {
+            setAccountDestination("");
+            return;
+          }
+          const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
+          setAccountDestination(destination);
+          if (pathname === "/") router.replace(destination);
+        })
+        .catch(() => {
+          if (active) setAccountDestination("");
+        });
+    };
+    refreshAccount();
+    window.addEventListener("brainorax:authenticated", refreshAccount);
+    return () => {
+      active = false;
+      window.removeEventListener("brainorax:authenticated", refreshAccount);
+    };
   }, [pathname, router]);
 
   // Transparent when at very top of page
@@ -120,6 +133,11 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
             <div className="hidden sm:block"><LanguageSelector /></div>
             <div className="sm:hidden"><LanguageSelector compact /></div>
             <ThemeToggle />
+            {!accountDestination ? (
+              <Link href="/login" className={`inline-flex whitespace-nowrap rounded-full border border-white/55 px-2 py-2 text-[10px] font-extrabold transition-all duration-200 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-3 sm:text-xs md:text-sm ${navText}`}>
+                Login
+              </Link>
+            ) : null}
             <Link href={accountDestination || "/signup"} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
               {accountDestination ? "Dashboard" : "Register"}
             </Link>
