@@ -9,6 +9,7 @@ const SLIDES = [
     label: "Class 9–10 Students",
     punchline: "Confused about your next step? Find a direction that fits you.",
     image: "/images/carousel/students-class-9-10.webp",
+    mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
     alt: "Student thinking about her future while studying",
     href: "/signup?class=9",
     cta: "Explore Class 9–10",
@@ -18,6 +19,7 @@ const SLIDES = [
     label: "Class 11–12 Students",
     punchline: "Not sure which career to choose? Find a path that fits your strengths.",
     image: "/images/carousel/students-class-11-12.webp",
+    mobileImage: "/images/carousel/students-class-11-12-mobile.webp",
     alt: "Class 11 and 12 student considering her future",
     href: "/signup?class=11",
     cta: "Explore Class 11–12",
@@ -27,6 +29,7 @@ const SLIDES = [
     label: "Parents",
     punchline: "Help your child choose with more clarity and confidence.",
     image: "/images/carousel/parents-family.webp",
+    mobileImage: "/images/carousel/parents-family-mobile.webp",
     alt: "Parents supporting their child's education and career choices",
     href: "/signup?class=9",
     cta: "Explore student guidance",
@@ -36,6 +39,7 @@ const SLIDES = [
     label: "Job Seekers",
     punchline: "Find a career path that matches your strengths.",
     image: "/images/carousel/job-seekers.webp",
+    mobileImage: "/images/carousel/job-seekers-mobile.webp",
     alt: "A job seeker planning a career path",
     href: "/signup?class=jobseeker",
     cta: "Explore your next step",
@@ -45,6 +49,7 @@ const SLIDES = [
     label: "Working Professionals",
     punchline: "Plan your next career move with confidence.",
     image: "/images/carousel/working-professionals.webp",
+    mobileImage: "/images/carousel/working-professionals-mobile.webp",
     alt: "A working professional planning career growth",
     href: "/signup",
     cta: "Explore your next step",
@@ -54,6 +59,7 @@ const SLIDES = [
     label: "Business Owners",
     punchline: "Discover the strengths that can move your business forward.",
     image: "/images/carousel/slide-6.webp",
+    mobileImage: "/images/carousel/slide-6-mobile.webp",
     alt: "Business owner reviewing plans for future growth",
     href: "/signup",
     cta: "Explore your next step",
@@ -117,16 +123,19 @@ export function CategoryCarouselSection() {
             aria-hidden={current !== index}
           >
             {current === index && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={slide.image}
-                alt={localized(index, 2, slide.alt)}
-                className="absolute inset-0 h-full w-full object-cover"
-                style={{ objectPosition: slide.position }}
-                loading="eager"
-                fetchPriority={index === 0 ? "high" : "auto"}
-                decoding="async"
-              />
+              <picture className="absolute inset-0 block h-full w-full">
+                <source media="(max-width: 767px)" srcSet={slide.mobileImage} type="image/webp" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.image}
+                  alt={localized(index, 2, slide.alt)}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: slide.position }}
+                  loading="eager"
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  decoding="async"
+                />
+              </picture>
             )}
           </div>
         ))}
