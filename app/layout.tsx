@@ -2,12 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme";
-import { LanguageProvider } from "@/components/language-context";
-import { MouseFx } from "@/components/mouse-fx";
-import { MobileBottomNav } from "@/components/mobile-bottom-nav";
-import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
-import { LoginReminder } from "@/components/login-reminder";
-import { WhatsAppChannelWidget } from "@/components/whatsapp-channel-widget";
+import { RouteGlobalWidgets } from "@/components/route-global-widgets";
+import { RouteLanguageProvider } from "@/components/route-language-provider";
 import Script from "next/script";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -103,14 +99,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body translate="no" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
         <ThemeProvider>
-          <LanguageProvider>
-            <MouseFx />
+          <RouteLanguageProvider>
             {children}
-            <MobileBottomNav />
-            <PwaInstallPrompt />
-            <LoginReminder />
-            <WhatsAppChannelWidget />
-          </LanguageProvider>
+            <RouteGlobalWidgets />
+          </RouteLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

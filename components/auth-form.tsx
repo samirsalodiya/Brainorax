@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
+
+const Logo = dynamic(() => import("@/components/logo").then((module) => module.Logo));
+const ThemeToggle = dynamic(() => import("@/components/theme").then((module) => module.ThemeToggle));
 
 export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const router = useRouter();
