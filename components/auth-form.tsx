@@ -237,7 +237,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
 
           {(mode === "signup" || mode === "login" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              4-Digit Security PIN {mode === "signup" ? "(Set your own)" : ""}
+              {mode === "signup" ? "Create your own PIN for future logins" : "4-Digit Security PIN"}
               <span className="relative mt-1.5 block">
                 <input
                   type={showPin ? "text" : "password"}
