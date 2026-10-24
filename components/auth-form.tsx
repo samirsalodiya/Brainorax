@@ -58,12 +58,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
   const normalizedPhone = phone.replace(/\D/g, "");
   const signupComplete = name.trim().length > 0 && classGrade.length > 0 && normalizedPhone.length === 10 && /^\d{4}$/.test(pin) && dataUseConsent;
-  const signupHints = [
-    !name.trim() ? "Full name" : "",
-    normalizedPhone.length !== 10 ? `WhatsApp number (${Math.max(0, 10 - normalizedPhone.length)} digits remaining)` : "",
-    !/^\d{4}$/.test(pin) ? `4-digit PIN (${Math.max(0, 4 - pin.length)} digits remaining)` : "",
-    !dataUseConsent ? "confirm data use" : "",
-  ].filter(Boolean);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -274,9 +268,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
                 <input type="checkbox" required checked={dataUseConsent} onChange={(event) => setDataUseConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
                 <span>I agree that Brainorax may use my registration details and assessment answers to prepare my report and related guidance, as described in the <Link href="/privacy" className="font-bold text-indigo-600 underline dark:text-cyan-300">Privacy Policy</Link>. This does not authorize selling or sharing my data with partners.</span>
               </label>
-              <p aria-live="polite" className="min-h-4 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
-                {signupHints.length ? `Complete: ${signupHints.join(" · ")}` : "All required details are complete."}
-              </p>
             </>
           ) : null}
 
