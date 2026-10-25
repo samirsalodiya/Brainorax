@@ -78,52 +78,65 @@ export function DemoAssessment() {
 
   return (
     <main className="min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-3 pb-28 pt-5 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
-      <section className="mx-auto w-full max-w-5xl" aria-label="Brainorax demo assessment">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[.15em] text-indigo-700 dark:text-cyan-300 sm:text-xs">{words.demo}</p>
-            <h1 className="mt-1 font-heading text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-3xl">Try the assessment</h1>
-          </div>
-          <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/80 p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900/80" aria-label="Demo language">
-            <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"} className={`min-h-9 rounded-full px-3 text-xs font-extrabold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>English</button>
-            <button type="button" onClick={() => setLanguage("hinglish")} aria-pressed={language === "hinglish"} className={`min-h-9 rounded-full px-3 text-xs font-extrabold ${language === "hinglish" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>Hinglish</button>
-          </div>
+      <section className="mx-auto w-full max-w-4xl" aria-label="Brainorax demo assessment">
+        <div className="mb-2.5 sm:mb-3.5">
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{words.demo}</p>
+          <h1 className="mt-0.5 font-heading text-xl font-black tracking-tight text-slate-950 dark:text-white sm:text-2xl md:text-3xl"><span>{answered}/10 </span>{words.completed}</h1>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-slate-200/70 p-0.5 shadow-inner dark:bg-slate-800 sm:h-2.5" role="progressbar" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answered}>
+          <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-400 transition-all duration-300" style={{ width: `${answered * 10}%` }} />
+        </div>
+        <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, segment) => {
+            const segmentProgress = Math.max(0, Math.min(100, ((answered - segment * 2) / 2) * 100));
+            return <div key={segment} className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${segmentProgress}%` }} /></div>;
+          })}
         </div>
 
-        <div className="rounded-[1.6rem] border border-white/80 bg-white/75 p-4 shadow-xl shadow-indigo-950/5 backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-950/60 sm:p-7">
-          <div className="mb-2 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-black uppercase tracking-widest text-indigo-700 dark:text-cyan-300">{words.question} {index + 1} {words.of} 10</p>
-              <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{answered}/10 {words.completed}</p>
+        <div className="mt-4 sm:mt-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2 md:px-4">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 sm:text-xs">{words.question} {index + 1} {words.of} 10</span>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 sm:text-[10px]">Free demo · {10 - index} left</span>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">Free demo</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answered}>
-            <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-400 transition-all duration-300" style={{ width: `${answered * 10}%` }} />
-          </div>
-
-          <div className="my-5 p-[2px] shadow-[0_0_18px_rgba(245,158,11,0.22)] sm:my-7" style={{ background: "linear-gradient(90deg,#d97706,#fef08a 50%,#d97706)", clipPath: "polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)" }}>
-            <div className="flex min-h-24 items-center justify-center bg-[#080e1e] px-7 py-5 text-center sm:min-h-28 sm:px-14" style={{ clipPath: "polygon(17px 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,17px 100%,0 50%)" }}>
-              <h2 className="max-w-3xl text-base font-medium leading-relaxed text-white sm:text-lg">{question.question[language]}</h2>
+            <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/90 p-0.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/90" aria-label="Demo language">
+              <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"} className={`min-h-8 rounded-full px-3 text-[11px] font-extrabold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>EN English</button>
+              <button type="button" onClick={() => setLanguage("hinglish")} aria-pressed={language === "hinglish"} className={`min-h-8 rounded-full px-3 text-[11px] font-extrabold ${language === "hinglish" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>Hinglish</button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+          <div className="relative my-2 flex w-full items-center justify-center sm:my-3">
+            <div className="w-full p-[2px] drop-shadow-[0_0_12px_rgba(245,158,11,0.24)]" style={{ background: "linear-gradient(90deg,#d97706,#fbbf24 50%,#d97706)", clipPath: "polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)" }}>
+              <div className="flex min-h-20 items-center justify-center bg-[#080e1e] px-7 py-4 text-center sm:min-h-24 sm:px-12" style={{ clipPath: "polygon(17px 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,17px 100%,0 50%)" }}>
+                <h2 className="max-w-3xl text-base font-medium leading-relaxed text-white" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: 16, lineHeight: 1.65, wordSpacing: "0.04em" }}>{question.question[language]}</h2>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-2.5 md:gap-3.5">
             {question.answers[language].map((answer, answerIndex) => {
               const letter = String.fromCharCode(65 + answerIndex);
               const active = selected[index] === answerIndex;
               return (
-                <button key={letter} type="button" aria-pressed={active} onClick={() => chooseAnswer(answerIndex)} className={`flex min-h-14 items-center gap-3 px-4 py-3 text-left text-sm font-semibold transition-colors sm:min-h-16 sm:text-base ${active ? "bg-indigo-950 text-white ring-2 ring-amber-400" : "bg-[#090e1c] text-white hover:bg-[#151b33]"}`} style={{ clipPath: "polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)" }}>
-                  <b className="shrink-0 text-cyan-300">{letter}:</b><span>{answer}</span>
+                <button key={letter} type="button" aria-pressed={active} onClick={() => chooseAnswer(answerIndex)} className="group relative w-full cursor-pointer text-left transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                  <span className={`block w-full p-[1.5px] transition-all duration-200 ${active ? "drop-shadow-[0_0_10px_rgba(245,158,11,0.4)]" : "group-hover:drop-shadow-[0_0_8px_rgba(245,158,11,0.22)]"}`} style={{ background: active ? "linear-gradient(90deg,#d97706,#fbbf24 50%,#d97706)" : "linear-gradient(90deg,#1e293b,#3b4252 50%,#1e293b)", clipPath: "polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)" }}>
+                    <span className={`relative flex min-h-[3.25rem] w-full items-center justify-between gap-3 px-5 py-2.5 transition-colors sm:min-h-[3.5rem] sm:px-7 ${active ? "bg-[#1f1d54]" : "bg-[#090e1c] group-hover:bg-[#0f172a]"}`} style={{ clipPath: "polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)" }}>
+                      <span className="flex w-full items-center gap-2.5 sm:gap-3">
+                        <b className={`shrink-0 text-base font-black ${active ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"}`}>{letter}:</b>
+                        <span className="flex-1 text-base font-normal leading-relaxed text-slate-100" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: 16, lineHeight: 1.6, wordSpacing: "0.04em" }}>{answer}</span>
+                      </span>
+                      {active ? <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950 shadow-md">✓</span> : null}
+                    </span>
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-700 sm:mt-6">
-            <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-11 rounded-full px-4 text-sm font-extrabold text-slate-600 disabled:opacity-35 dark:text-slate-300">{words.back}</button>
+          <div className="mt-4 flex items-center justify-between border-t border-slate-200/60 pt-3 dark:border-slate-800/60 sm:mt-6 sm:pt-4">
+            <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-11 cursor-pointer rounded-full px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition-all hover:bg-slate-200/60 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800">{words.back}</button>
             <span className="hidden text-xs font-bold text-slate-400 sm:block">{words.note}</span>
-            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-11 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/20 disabled:cursor-not-allowed disabled:opacity-45">{index === QUESTIONS.length - 1 ? words.finish : words.next}</button>
+            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-11 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45">{index === QUESTIONS.length - 1 ? words.finish : words.next}</button>
           </div>
           <p className="mt-3 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">{words.note}</p>
         </div>
