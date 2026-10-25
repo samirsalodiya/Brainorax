@@ -29,14 +29,7 @@ export function SiteFooter() {
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
               Explore stream choices for Classes 9–10, career directions for Classes 11–12 and graduates, and practical job-search guidance for job seekers.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                <span>🛡️</span> Student Career Guidance
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-                <span>🏅</span> Govt. MSME Registered
-              </span>
-            </div>
+
           </div>
 
           {/* Quick Platform Links */}
