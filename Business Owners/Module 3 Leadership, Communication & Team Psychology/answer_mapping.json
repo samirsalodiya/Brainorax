@@ -1,0 +1,12 @@
+{
+  "module_id": "BO3",
+  "answer_options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "storage_format": "Store the selected option ID (A-E) against the question ID.",
+  "scoring": "No numerical or valenced score is defined in this package. Preserve selections for review and descriptive reflection only."
+}

@@ -1,0 +1,17 @@
+{
+  "popup_id": "BO4_COMPLETION",
+  "module_id": "BO4",
+  "title": "Aapne Apne Relationship Patterns Ko Explore Kiya!",
+  "message": "Module 4 complete karne ke liye shukriya. Aapne trust, boundaries, difficult conversations aur relationships mein apne responses par reflect kiya. Har relationship aur situation alag hoti hai; apne patterns ko pehchanna aapko thoughtful next steps choose karne mein madad kar sakta hai. Agla module aapko apni business direction aur future priorities par reflect karne mein madad karega.",
+  "display_duration_seconds": 10,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "Continue to Module 5",
+    "action": "continue_to_module_5"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

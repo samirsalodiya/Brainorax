@@ -1,0 +1,7 @@
+BRAINORAX PARENTS MODULE 2 — STRUCTURAL QA
+PASS: 20 questions with stable IDs and five A–E options.
+PASS: Common JSON/CSV schema and shared response instruction.
+PASS: 6 result themes cover all question IDs exactly once.
+PASS: 100 selected-option reflection records; no scoring or diagnosis.
+LIMITATION: Legacy workbook and ZIP exports were not regenerated from this canonical data.
+LIMITATION: Reflection copy is not clinical validation.

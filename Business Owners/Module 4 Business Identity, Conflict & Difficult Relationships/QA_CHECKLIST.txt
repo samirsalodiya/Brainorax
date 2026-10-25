@@ -1,0 +1,12 @@
+BRAINORAX BUSINESS OWNERS MODULE 4 — QA CHECKLIST
+
+PASS: Exactly 20 unique questions (BO4_Q01 through BO4_Q20).
+PASS: Each question has exactly five options in A, B, C, D, E order.
+PASS: JSON, CSV and workbook question texts/options derived from the same source data.
+PASS: Result mapping references only question IDs present in the question bank.
+PASS: Popup config has BO4_COMPLETION, 10-second display, auto-dismiss and dismissible settings.
+PASS: Primary CTA action continue_to_module_5; secondary action review_answers.
+PASS: Answer mapping option IDs and question ID pattern match the question bank.
+PASS: No numerical or clinically validated psychometric score is claimed.
+NOTE: The continue_to_module_5 route/action must be implemented by the integrating application.
+NOTE: Psychological self-reflection content; not a clinical assessment or diagnosis.

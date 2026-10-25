@@ -1,0 +1,81 @@
+{
+  "module_id": "BO4",
+  "mapping_type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme_id": "BO4_THEME_01",
+      "theme": "Trust and expectations",
+      "question_ids": [
+        "BO4_Q01",
+        "BO4_Q02",
+        "BO4_Q04"
+      ],
+      "reflection_prompt": "Aap trust aur expectations ko kaise samajhte aur communicate karte hain?"
+    },
+    {
+      "theme_id": "BO4_THEME_02",
+      "theme": "Autonomy and shared decisions",
+      "question_ids": [
+        "BO4_Q03"
+      ],
+      "reflection_prompt": "Advice aur apni judgement ke beech balance aapke liye kaisa rehta hai?"
+    },
+    {
+      "theme_id": "BO4_THEME_03",
+      "theme": "Disagreement and communication",
+      "question_ids": [
+        "BO4_Q05",
+        "BO4_Q07",
+        "BO4_Q08"
+      ],
+      "reflection_prompt": "Misunderstanding ya difficult conversation ke waqt aap kaun se patterns notice karte hain?"
+    },
+    {
+      "theme_id": "BO4_THEME_04",
+      "theme": "Boundaries and personal capacity",
+      "question_ids": [
+        "BO4_Q06",
+        "BO4_Q09",
+        "BO4_Q10",
+        "BO4_Q18"
+      ],
+      "reflection_prompt": "Apni needs, time aur support dene ki capacity ko aap kaise express karte hain?"
+    },
+    {
+      "theme_id": "BO4_THEME_05",
+      "theme": "Recognition, comparison and disappointment",
+      "question_ids": [
+        "BO4_Q11",
+        "BO4_Q13",
+        "BO4_Q16"
+      ],
+      "reflection_prompt": "Recognition, comparison aur disappointment aapke responses ko kaise influence kar sakte hain?"
+    },
+    {
+      "theme_id": "BO4_THEME_06",
+      "theme": "Fairness, reciprocity and conflict repair",
+      "question_ids": [
+        "BO4_Q12",
+        "BO4_Q14",
+        "BO4_Q15"
+      ],
+      "reflection_prompt": "Relationships mein fairness, responsibility aur repair ko aap kaise approach karte hain?"
+    },
+    {
+      "theme_id": "BO4_THEME_07",
+      "theme": "Repeated patterns and relationship growth",
+      "question_ids": [
+        "BO4_Q17",
+        "BO4_Q19",
+        "BO4_Q20"
+      ],
+      "reflection_prompt": "Kaun si relationship habit ko aap agle 30 din mein consciously observe karna chahenge?"
+    }
+  ],
+  "interpretation_guardrails": [
+    "Do not label answers as good/bad or healthy/unhealthy by default.",
+    "Do not infer clinical diagnoses or personality disorders.",
+    "Do not calculate validated psychometric scores from these mappings.",
+    "Use responses as prompts for self-reflection, not definitive conclusions."
+  ]
+}

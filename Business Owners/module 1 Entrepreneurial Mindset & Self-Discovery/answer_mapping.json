@@ -1,0 +1,17 @@
+{
+  "module_id": "business_owners_module_1",
+  "answer_storage_key": "assessment.answers[question_id]",
+  "stored_value": "selected option ID, e.g. BO1_Q01_a",
+  "validation": {
+    "required_questions": 20,
+    "allowed_option_codes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "single_select_per_question": true
+  },
+  "scoring_policy": "No numeric weights or diagnostic labels defined; use only a separately approved scoring specification."
+}

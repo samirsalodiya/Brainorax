@@ -1,0 +1,12 @@
+QA CHECKLIST — BO3
+Questions: 20 (expected 20)
+Unique question IDs: 20 (expected 20)
+Question ID range: BO3_Q01 to BO3_Q20
+Options per question: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] (expected all 5)
+Option IDs: all questions use A,B,C,D,E in order
+Popup ID: BO3_COMPLETION
+Primary CTA action: continue_to_module_4
+Secondary CTA action: review_answers
+Result themes: 7
+Mapping references valid question IDs: True
+Scoring guardrail: descriptive only; no validated score or clinical diagnosis

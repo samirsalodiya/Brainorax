@@ -1,0 +1,21 @@
+{
+  "module_id": "jobseekers_module5",
+  "module_name": "Work Style & Leadership",
+  "title": "Aapne Apna Work Style Explore Kiya!",
+  "message": "Module 5 complete karne ke liye shukriya. Aapne dekha ki aap planning, teamwork, decisions aur learning ko kis tarah approach karte hain. In answers ko apne aap ko samajhne ka ek starting point samjhein—koi ek style sabke liye best nahi hota. Chhota break lijiye; agla module practical job-search action plan par focus karega.",
+  "duration_seconds": 8,
+  "dismissible": true,
+  "primary_action": {
+    "label": "Continue to Module 6",
+    "action": "continue_to_next_module"
+  },
+  "secondary_action": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  },
+  "display_rules": {
+    "show_on": "module_completion",
+    "show_once_per_completion": true,
+    "auto_dismiss": true
+  }
+}

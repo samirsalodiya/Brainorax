@@ -1,0 +1,16 @@
+{
+  "id": "BO6_COMPLETION",
+  "title": "Aapne Apni Growth Journey Par Reflect Kiya!",
+  "message": "Module 6 complete karne ke liye shukriya. Aapne apni learning preferences, practical action aur business growth ke liye useful support par reflect kiya. Apni priorities ko organize karna aur relevant guidance ko zaroorat ke waqt refer kar pana aapko apne next steps par thoughtfully kaam karne mein madad kar sakta hai.",
+  "duration_ms": 10000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "View My Growth Resources",
+    "action_id": "view_growth_resources"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action_id": "review_answers"
+  }
+}

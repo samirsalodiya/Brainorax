@@ -1,0 +1,21 @@
+{
+  "module_id": "working_professionals_module2",
+  "importance": [
+    "Reflect on common workplace pressure situations and preferred responses.",
+    "Explore planning, adaptability, feedback, support-seeking and recovery preferences.",
+    "Offer practical, non-judgmental next steps."
+  ],
+  "reporting_guidance": [
+    "Use neutral phrases such as “your answers suggest” and “you may find it useful”.",
+    "Do not infer mental-health conditions or fixed personality traits.",
+    "Offer 1–3 practical actions grounded in answers.",
+    "Allow answer review before report generation.",
+    "Do not use this module alone for hiring, promotion or rejection."
+  ],
+  "quality_checks": [
+    "Verify all 20 questions have five options A–E.",
+    "Store option IDs against stable question IDs.",
+    "Test resume state, completion popup and Module 3 navigation.",
+    "Do not claim clinical or psychometric validation."
+  ]
+}

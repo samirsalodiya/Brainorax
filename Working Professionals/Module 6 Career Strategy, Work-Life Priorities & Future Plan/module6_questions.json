@@ -1,0 +1,680 @@
+{
+  "schema_version": "1.0",
+  "platform": "Brainorax",
+  "module_id": "working_professionals_module6",
+  "module_title": "Career Strategy, Work-Life Priorities & Future Plan",
+  "audience": "Working Professionals",
+  "question_count": 20,
+  "option_codes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "assessment_note": "Reflective self-report questions; not a clinical or diagnostic instrument.",
+  "questions": [
+    {
+      "id": "WP6_Q01",
+      "order": 1,
+      "text": "When you think about your career’s future, what feeling comes up first?",
+      "options": [
+        {
+          "id": "WP6_Q01_a",
+          "code": "A",
+          "text": "I feel curious about the possibilities ahead."
+        },
+        {
+          "id": "WP6_Q01_b",
+          "code": "B",
+          "text": "I feel motivated, but I need a clearer direction."
+        },
+        {
+          "id": "WP6_Q01_c",
+          "code": "C",
+          "text": "I feel unsure because several paths seem possible."
+        },
+        {
+          "id": "WP6_Q01_d",
+          "code": "D",
+          "text": "I feel concerned about whether I am progressing enough."
+        },
+        {
+          "id": "WP6_Q01_e",
+          "code": "E",
+          "text": "I prefer to focus on today rather than think too far ahead."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q02",
+      "order": 2,
+      "text": "When two career options both seem promising, how do you usually decide?",
+      "options": [
+        {
+          "id": "WP6_Q02_a",
+          "code": "A",
+          "text": "I compare how each fits my values and long-term goals."
+        },
+        {
+          "id": "WP6_Q02_b",
+          "code": "B",
+          "text": "I look for practical evidence, such as skills needed and opportunities."
+        },
+        {
+          "id": "WP6_Q02_c",
+          "code": "C",
+          "text": "I discuss the options with people whose judgment I trust."
+        },
+        {
+          "id": "WP6_Q02_d",
+          "code": "D",
+          "text": "I may delay the decision until one option feels safer."
+        },
+        {
+          "id": "WP6_Q02_e",
+          "code": "E",
+          "text": "I try a small step toward each option before deciding."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q03",
+      "order": 3,
+      "text": "If your career progress feels stuck for a while, what is your most likely response?",
+      "options": [
+        {
+          "id": "WP6_Q03_a",
+          "code": "A",
+          "text": "I review what I can change and choose one next step."
+        },
+        {
+          "id": "WP6_Q03_b",
+          "code": "B",
+          "text": "I look for feedback to understand what is holding me back."
+        },
+        {
+          "id": "WP6_Q03_c",
+          "code": "C",
+          "text": "I keep working steadily and give the situation more time."
+        },
+        {
+          "id": "WP6_Q03_d",
+          "code": "D",
+          "text": "I start questioning whether I chose the right direction."
+        },
+        {
+          "id": "WP6_Q03_e",
+          "code": "E",
+          "text": "I find it difficult to act until I feel more confident."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q04",
+      "order": 4,
+      "text": "How do you usually respond when an important career decision involves uncertainty?",
+      "options": [
+        {
+          "id": "WP6_Q04_a",
+          "code": "A",
+          "text": "I gather enough information, then make a considered choice."
+        },
+        {
+          "id": "WP6_Q04_b",
+          "code": "B",
+          "text": "I seek advice and compare the possible outcomes."
+        },
+        {
+          "id": "WP6_Q04_c",
+          "code": "C",
+          "text": "I prefer a smaller, reversible step before committing."
+        },
+        {
+          "id": "WP6_Q04_d",
+          "code": "D",
+          "text": "I tend to choose the more predictable option."
+        },
+        {
+          "id": "WP6_Q04_e",
+          "code": "E",
+          "text": "I may postpone the decision while I think it through."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q05",
+      "order": 5,
+      "text": "When progress toward a long-term goal is slower than expected, what helps you most?",
+      "options": [
+        {
+          "id": "WP6_Q05_a",
+          "code": "A",
+          "text": "Breaking the goal into smaller milestones."
+        },
+        {
+          "id": "WP6_Q05_b",
+          "code": "B",
+          "text": "Checking whether my approach needs to change."
+        },
+        {
+          "id": "WP6_Q05_c",
+          "code": "C",
+          "text": "Remembering why the goal matters to me."
+        },
+        {
+          "id": "WP6_Q05_d",
+          "code": "D",
+          "text": "Talking through the frustration with someone I trust."
+        },
+        {
+          "id": "WP6_Q05_e",
+          "code": "E",
+          "text": "Taking a short pause and returning when I feel ready."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q06",
+      "order": 6,
+      "text": "When work demands compete with your personal priorities, what do you usually do?",
+      "options": [
+        {
+          "id": "WP6_Q06_a",
+          "code": "A",
+          "text": "Decide what matters most and communicate my limits."
+        },
+        {
+          "id": "WP6_Q06_b",
+          "code": "B",
+          "text": "Try to balance both, even if it takes careful planning."
+        },
+        {
+          "id": "WP6_Q06_c",
+          "code": "C",
+          "text": "Handle the most urgent work first, then revisit personal plans."
+        },
+        {
+          "id": "WP6_Q06_d",
+          "code": "D",
+          "text": "I find it hard to say no, so work often takes over."
+        },
+        {
+          "id": "WP6_Q06_e",
+          "code": "E",
+          "text": "Ask for help or negotiate priorities when possible."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q07",
+      "order": 7,
+      "text": "If work repeatedly takes time away from rest or relationships, how do you tend to react?",
+      "options": [
+        {
+          "id": "WP6_Q07_a",
+          "code": "A",
+          "text": "I review my routine and make a specific adjustment."
+        },
+        {
+          "id": "WP6_Q07_b",
+          "code": "B",
+          "text": "I discuss the pattern with the people affected."
+        },
+        {
+          "id": "WP6_Q07_c",
+          "code": "C",
+          "text": "I accept it temporarily when there is a clear short-term reason."
+        },
+        {
+          "id": "WP6_Q07_d",
+          "code": "D",
+          "text": "I feel conflicted but struggle to change the pattern."
+        },
+        {
+          "id": "WP6_Q07_e",
+          "code": "E",
+          "text": "I look for a different way to organize or share the workload."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q08",
+      "order": 8,
+      "text": "How do you respond when a career opportunity conflicts with something important to your values?",
+      "options": [
+        {
+          "id": "WP6_Q08_a",
+          "code": "A",
+          "text": "I pause and decide whether the trade-off is acceptable."
+        },
+        {
+          "id": "WP6_Q08_b",
+          "code": "B",
+          "text": "I ask questions to understand the situation more clearly."
+        },
+        {
+          "id": "WP6_Q08_c",
+          "code": "C",
+          "text": "I discuss the conflict with someone I trust."
+        },
+        {
+          "id": "WP6_Q08_d",
+          "code": "D",
+          "text": "I may accept it for practical reasons while feeling uneasy."
+        },
+        {
+          "id": "WP6_Q08_e",
+          "code": "E",
+          "text": "I am likely to decline if the conflict feels too significant."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q09",
+      "order": 9,
+      "text": "When you think about financial uncertainty during a career change, what is your usual approach?",
+      "options": [
+        {
+          "id": "WP6_Q09_a",
+          "code": "A",
+          "text": "I work out a realistic budget and transition plan."
+        },
+        {
+          "id": "WP6_Q09_b",
+          "code": "B",
+          "text": "I explore options that let me reduce risk gradually."
+        },
+        {
+          "id": "WP6_Q09_c",
+          "code": "C",
+          "text": "I seek reliable information before choosing a direction."
+        },
+        {
+          "id": "WP6_Q09_d",
+          "code": "D",
+          "text": "The uncertainty can make me postpone action."
+        },
+        {
+          "id": "WP6_Q09_e",
+          "code": "E",
+          "text": "I consider the risk alongside my longer-term priorities."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q10",
+      "order": 10,
+      "text": "If you have several important goals at the same time, how do you handle them?",
+      "options": [
+        {
+          "id": "WP6_Q10_a",
+          "code": "A",
+          "text": "Rank them and focus on the most important one first."
+        },
+        {
+          "id": "WP6_Q10_b",
+          "code": "B",
+          "text": "Set time blocks or milestones for each goal."
+        },
+        {
+          "id": "WP6_Q10_c",
+          "code": "C",
+          "text": "Choose based on deadlines and changing circumstances."
+        },
+        {
+          "id": "WP6_Q10_d",
+          "code": "D",
+          "text": "I can feel pulled in different directions and lose focus."
+        },
+        {
+          "id": "WP6_Q10_e",
+          "code": "E",
+          "text": "Ask which goals still matter and let go of some."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q11",
+      "order": 11,
+      "text": "What most often affects whether you follow through on a career goal?",
+      "options": [
+        {
+          "id": "WP6_Q11_a",
+          "code": "A",
+          "text": "Having a clear plan and a realistic deadline."
+        },
+        {
+          "id": "WP6_Q11_b",
+          "code": "B",
+          "text": "Having regular feedback or accountability."
+        },
+        {
+          "id": "WP6_Q11_c",
+          "code": "C",
+          "text": "Seeing progress and knowing the goal still matters."
+        },
+        {
+          "id": "WP6_Q11_d",
+          "code": "D",
+          "text": "Unexpected responsibilities disrupting my routine."
+        },
+        {
+          "id": "WP6_Q11_e",
+          "code": "E",
+          "text": "Uncertainty about the best next step."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q12",
+      "order": 12,
+      "text": "When a major change happens unexpectedly at work, what is your first instinct?",
+      "options": [
+        {
+          "id": "WP6_Q12_a",
+          "code": "A",
+          "text": "Understand what has changed and update my plan."
+        },
+        {
+          "id": "WP6_Q12_b",
+          "code": "B",
+          "text": "Find out what is expected of me and clarify priorities."
+        },
+        {
+          "id": "WP6_Q12_c",
+          "code": "C",
+          "text": "Talk with colleagues to understand different perspectives."
+        },
+        {
+          "id": "WP6_Q12_d",
+          "code": "D",
+          "text": "Take time to adjust before making a big decision."
+        },
+        {
+          "id": "WP6_Q12_e",
+          "code": "E",
+          "text": "Look for opportunities the change might create."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q13",
+      "order": 13,
+      "text": "If you feel confused about your next career move, what would you most likely do first?",
+      "options": [
+        {
+          "id": "WP6_Q13_a",
+          "code": "A",
+          "text": "Write down my strengths, priorities, and possible directions."
+        },
+        {
+          "id": "WP6_Q13_b",
+          "code": "B",
+          "text": "Research roles and skills that interest me."
+        },
+        {
+          "id": "WP6_Q13_c",
+          "code": "C",
+          "text": "Talk with a mentor, colleague, or trusted adviser."
+        },
+        {
+          "id": "WP6_Q13_d",
+          "code": "D",
+          "text": "Continue with my current path until things become clearer."
+        },
+        {
+          "id": "WP6_Q13_e",
+          "code": "E",
+          "text": "Try a small project or learning activity to test an option."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q14",
+      "order": 14,
+      "text": "When you commit to a long-term career plan, what helps you stay committed?",
+      "options": [
+        {
+          "id": "WP6_Q14_a",
+          "code": "A",
+          "text": "A clear connection between the plan and my values."
+        },
+        {
+          "id": "WP6_Q14_b",
+          "code": "B",
+          "text": "Milestones that show whether I am making progress."
+        },
+        {
+          "id": "WP6_Q14_c",
+          "code": "C",
+          "text": "Flexibility to adjust the plan as I learn more."
+        },
+        {
+          "id": "WP6_Q14_d",
+          "code": "D",
+          "text": "Support or encouragement from people I trust."
+        },
+        {
+          "id": "WP6_Q14_e",
+          "code": "E",
+          "text": "Regularly reminding myself why I chose the plan."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q15",
+      "order": 15,
+      "text": "How often do you deliberately review whether your career direction still fits you?",
+      "options": [
+        {
+          "id": "WP6_Q15_a",
+          "code": "A",
+          "text": "Regularly, with time set aside to reflect."
+        },
+        {
+          "id": "WP6_Q15_b",
+          "code": "B",
+          "text": "When I reach a milestone or face a major change."
+        },
+        {
+          "id": "WP6_Q15_c",
+          "code": "C",
+          "text": "When I feel dissatisfied or notice a recurring problem."
+        },
+        {
+          "id": "WP6_Q15_d",
+          "code": "D",
+          "text": "Not often; daily responsibilities usually take priority."
+        },
+        {
+          "id": "WP6_Q15_e",
+          "code": "E",
+          "text": "I think about it, but I rarely turn those thoughts into a review."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q16",
+      "order": 16,
+      "text": "After seeing your assessment results, what kind of next step would be most useful to you?",
+      "options": [
+        {
+          "id": "WP6_Q16_a",
+          "code": "A",
+          "text": "A structured career guidebook with exercises and a step-by-step roadmap."
+        },
+        {
+          "id": "WP6_Q16_b",
+          "code": "B",
+          "text": "A short summary of my results that I can reflect on first."
+        },
+        {
+          "id": "WP6_Q16_c",
+          "code": "C",
+          "text": "Independent research using free articles and resources."
+        },
+        {
+          "id": "WP6_Q16_d",
+          "code": "D",
+          "text": "A conversation with a mentor or career professional."
+        },
+        {
+          "id": "WP6_Q16_e",
+          "code": "E",
+          "text": "Time to think before choosing any next step."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q17",
+      "order": 17,
+      "text": "How useful would a career guidebook be if it included reflection worksheets, practical exercises, and a personal action roadmap?",
+      "options": [
+        {
+          "id": "WP6_Q17_a",
+          "code": "A",
+          "text": "Very useful—I would like a structured way to put insights into action."
+        },
+        {
+          "id": "WP6_Q17_b",
+          "code": "B",
+          "text": "Useful, especially if the exercises are easy to follow."
+        },
+        {
+          "id": "WP6_Q17_c",
+          "code": "C",
+          "text": "Possibly useful; I would want to see a sample first."
+        },
+        {
+          "id": "WP6_Q17_d",
+          "code": "D",
+          "text": "I may prefer guidance tailored to my individual situation."
+        },
+        {
+          "id": "WP6_Q17_e",
+          "code": "E",
+          "text": "Not especially useful for me right now."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q18",
+      "order": 18,
+      "text": "Before deciding whether to buy a career guidebook, what would matter most to you?",
+      "options": [
+        {
+          "id": "WP6_Q18_a",
+          "code": "A",
+          "text": "Clear, practical exercises and an actionable roadmap."
+        },
+        {
+          "id": "WP6_Q18_b",
+          "code": "B",
+          "text": "Credible, transparent information about what the guide can and cannot do."
+        },
+        {
+          "id": "WP6_Q18_c",
+          "code": "C",
+          "text": "Sample pages so I can judge the quality and relevance."
+        },
+        {
+          "id": "WP6_Q18_d",
+          "code": "D",
+          "text": "A fair price that fits my needs and budget."
+        },
+        {
+          "id": "WP6_Q18_e",
+          "code": "E",
+          "text": "Understanding whether I need a paid guide at all."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q19",
+      "order": 19,
+      "text": "Suppose the Brainorax Career Guidebook includes worksheets, skill-building steps, and a career action roadmap, with its contents and price shown clearly. What would you prefer to do?",
+      "options": [
+        {
+          "id": "WP6_Q19_a",
+          "code": "A",
+          "text": "View the details and consider purchasing it."
+        },
+        {
+          "id": "WP6_Q19_b",
+          "code": "B",
+          "text": "Read the sample pages before deciding."
+        },
+        {
+          "id": "WP6_Q19_c",
+          "code": "C",
+          "text": "Review my free assessment results first."
+        },
+        {
+          "id": "WP6_Q19_d",
+          "code": "D",
+          "text": "Use free guidance for now and reconsider later."
+        },
+        {
+          "id": "WP6_Q19_e",
+          "code": "E",
+          "text": "Skip the guidebook because I am not interested right now."
+        }
+      ]
+    },
+    {
+      "id": "WP6_Q20",
+      "order": 20,
+      "text": "What would you like to do about the Brainorax Career Guidebook now?",
+      "options": [
+        {
+          "id": "WP6_Q20_a",
+          "code": "A",
+          "text": "Buy the Career Guidebook now, after reviewing its price and contents."
+        },
+        {
+          "id": "WP6_Q20_b",
+          "code": "B",
+          "text": "View the book details and price before deciding."
+        },
+        {
+          "id": "WP6_Q20_c",
+          "code": "C",
+          "text": "Preview sample pages before making a decision."
+        },
+        {
+          "id": "WP6_Q20_d",
+          "code": "D",
+          "text": "Consider purchasing it later."
+        },
+        {
+          "id": "WP6_Q20_e",
+          "code": "E",
+          "text": "Continue without purchasing the book."
+        }
+      ]
+    }
+  ],
+  "popup": {
+    "popup_id": "WP6_COMPLETION",
+    "title": "Aapne Apne Career Future Par Gaur Kiya!",
+    "message": "Module 6 complete karne ke liye shukriya. Aapne apne career goals, life priorities aur future planning ke baare mein socha. Ab apne assessment results ko review karke ek practical next step choose karein. Agar aapko structured roadmap aur exercises chahiye, to Career Guidance Guidebook ke contents aur price explore kar sakte hain.",
+    "duration_seconds": 10,
+    "auto_dismiss": true,
+    "dismissible": true,
+    "primary_cta": {
+      "label": "Review My Career Results",
+      "action": "review_results"
+    },
+    "secondary_cta": {
+      "label": "Explore Career Guidebook",
+      "action": "view_guidebook_details"
+    }
+  },
+  "purchase_flow_rules": [
+    "Selecting a purchase-intent answer is not a purchase.",
+    "Only mark an order as purchased after the payment provider confirms successful payment and the order is recorded.",
+    "Before checkout, show the current price, included content, applicable terms, and a clear confirmation step.",
+    "Do not block free assessment results if the user declines or postpones the guidebook."
+  ]
+}

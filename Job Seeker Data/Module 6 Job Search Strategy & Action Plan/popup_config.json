@@ -1,0 +1,32 @@
+{
+  "module_id": "jobseekers_module6",
+  "module_name": "Job Search Strategy & Action Plan",
+  "title": "Aapka Agla Kadam Aapke Haath Mein Hai!",
+  "message": "Aapne Job Seekers assessment complete kar liya hai. Apne answers ko samajhiye, ek practical step chuniye aur dheere-dheere aage badhiye. Agar aapko aur structure chahiye, to additional career guidance explore kar sakte hain. Aur agar yeh test kisi dost ke kaam aa sakta hai, to aap ise share bhi kar sakte hain.",
+  "duration_seconds": 10,
+  "dismissible": true,
+  "primary_action": {
+    "label": "View My Career Reflection",
+    "action": "view_career_reflection"
+  },
+  "secondary_actions": [
+    {
+      "label": "Explore Career Guide",
+      "action": "open_career_guide"
+    },
+    {
+      "label": "Share Test",
+      "action": "share_assessment"
+    }
+  ],
+  "display_rules": {
+    "show_on": "module_completion",
+    "show_once_per_completion": true,
+    "auto_dismiss": true
+  },
+  "ethical_notes": [
+    "Do not pressure users to purchase or share.",
+    "Keep basic assessment results available without purchase.",
+    "Do not tie scores or career recommendations to purchases or referrals."
+  ]
+}

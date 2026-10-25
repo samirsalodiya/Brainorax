@@ -1,0 +1,24 @@
+{
+  "module_id": "jobseekers_module4",
+  "consent_version": "1.1",
+  "required_before_start": true,
+  "title": "Module 4 shuru karne se pehle",
+  "message": "Is module mein personal experiences aur support preferences par sawal hain. Har sawal optional hai; aap skip kar sakte hain ya module chhod sakte hain. Jawab self-reflection aur practical career guidance ke liye hain, diagnosis/treatment, job eligibility ya employer screening ke liye nahi. Continue karne se pehle Privacy Policy dekh sakte hain.",
+  "agree_label": "Samajh gaya/gayi, continue karein",
+  "decline_label": "Abhi nahi",
+  "decline_action": "return_without_starting_module",
+  "record_fields": [
+    "user_id",
+    "module_id",
+    "consent_version",
+    "choice",
+    "consented_at"
+  ],
+  "skip_policy": {
+    "all_questions_optional": true,
+    "skip_value": "SKIP",
+    "skip_label": "Is sawal ko skip karna chahta/chahti hoon",
+    "completion_rule": "Har question answered ya explicitly skipped ho.",
+    "skip_is_answer": false
+  }
+}

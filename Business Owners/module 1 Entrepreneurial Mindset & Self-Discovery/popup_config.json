@@ -1,0 +1,15 @@
+{
+  "title": "Aapne Apni Entrepreneurial Thinking Ko Explore Kiya!",
+  "message": "Aapne Module 1 complete kar liya hai. Apne business ke peeche ki motivation, apni strengths aur challenges ko samajhne ke liye waqt nikalna ek useful step hai. Aapke answers aapko apni thinking par reflect karne mein madad kar sakte hain. Agla module business pressure aur emotional resilience ko explore karega.",
+  "duration_seconds": 10,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "Continue to Module 2",
+    "action": "continue_to_module_2"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

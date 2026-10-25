@@ -1,0 +1,527 @@
+{
+  "module_id": "BO5",
+  "module_title": "Business Vision, Priorities & Future Direction",
+  "question_count": 20,
+  "questions": [
+    {
+      "id": "BO5_Q01",
+      "question": "Jab aap apne business ke future ke baare mein sochte hain, toh kaunsi achievement aapko sabse zyada personally meaningful lagti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne kaam se financial independence build karna."
+        },
+        {
+          "id": "B",
+          "text": "Apne field mein ek pehchaan banana."
+        },
+        {
+          "id": "C",
+          "text": "Aisa business banana jo logon ke liye useful ho."
+        },
+        {
+          "id": "D",
+          "text": "Apne time aur life par zyada control paana."
+        },
+        {
+          "id": "E",
+          "text": "Apni situation ke hisaab se in sabka apna importance hai."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q02",
+      "question": "Maan lijiye aapka business financially stable hai, lekin uski growth ab dheemi ho gayi hai. Aap is situation ko kaise dekh sakte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Stability bhi ek meaningful achievement hai."
+        },
+        {
+          "id": "B",
+          "text": "Main naye goals dhoondhna chahunga."
+        },
+        {
+          "id": "C",
+          "text": "Main check karunga ki business abhi bhi meri priorities ko support karta hai ya nahi."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe lag sakta hai ki main apni potential ka poora use nahi kar raha."
+        },
+        {
+          "id": "E",
+          "text": "Main decide karne se pehle samajhna chahunga ki mujhe aage kya chahiye."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q03",
+      "question": "Agar doosre log aapke business ko successful maanein, lekin aap khud usse satisfied na hon, toh aap kis baat par reflect karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya meri personal expectations realistic aur clear hain?"
+        },
+        {
+          "id": "B",
+          "text": "Kya main doosron ke standards ko apne standards se compare kar raha hoon?"
+        },
+        {
+          "id": "C",
+          "text": "Kya business meri important personal priorities ko poora kar raha hai?"
+        },
+        {
+          "id": "D",
+          "text": "Kya mujhe apne goals ya working style mein kuch badlav chahiye?"
+        },
+        {
+          "id": "E",
+          "text": "Main apni dissatisfaction ko samajhne ke liye waqt loonga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q04",
+      "question": "Agar aapko business mein ek aisi achievement mil jaaye jiska aapne pehle sapna dekha tha, toh uske baad aapki soch kis taraf ja sakti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main us achievement ko enjoy karna aur appreciate karna chahunga."
+        },
+        {
+          "id": "B",
+          "text": "Main apne liye ek naya goal set karunga."
+        },
+        {
+          "id": "C",
+          "text": "Main sochunga ki ab meri personal priorities kya honi chahiye."
+        },
+        {
+          "id": "D",
+          "text": "Main dekhunga ki is achievement se meri life mein kya badla hai."
+        },
+        {
+          "id": "E",
+          "text": "Main situation ke hisaab se decide karunga ki aage kya meaningful hai."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q05",
+      "question": "Jab aap apne business ke paanch saal baad ke roop ki kalpana karte hain, toh aapko sabse zyada kis cheez mein interest hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Business ka size aur reach kitni badh sakti hai."
+        },
+        {
+          "id": "B",
+          "text": "Business ki quality aur reputation kaisi ho sakti hai."
+        },
+        {
+          "id": "C",
+          "text": "Business mere bina kitna independently operate kar sakta hai."
+        },
+        {
+          "id": "D",
+          "text": "Business ka customers ya community par kya impact ho sakta hai."
+        },
+        {
+          "id": "E",
+          "text": "Future ki possibilities mujhe inmein se kai directions mein sochne par majboor karti hain."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q06",
+      "question": "Agar aapko apne business ka future ek sentence mein describe karna ho, toh aapke liye sabse natural approach kya hogi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main ek clear destination describe karunga."
+        },
+        {
+          "id": "B",
+          "text": "Main batana chahunga ki business kin values par chalega."
+        },
+        {
+          "id": "C",
+          "text": "Main batana chahunga ki business logon ki life mein kya difference laayega."
+        },
+        {
+          "id": "D",
+          "text": "Main apne liye aur business ke liye kaisi life chahta hoon, woh describe karunga."
+        },
+        {
+          "id": "E",
+          "text": "Main abhi ek final sentence ke bajaye broad direction batana prefer karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q07",
+      "question": "Jab aapko koi aisi opportunity dikhti hai jo aapke current business se kaafi alag hai, toh aapka pehla thought kya ho sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya yeh mere long-term vision ke saath fit hoti hai?"
+        },
+        {
+          "id": "B",
+          "text": "Kya yeh mujhe kuch naya seekhne ka mauka degi?"
+        },
+        {
+          "id": "C",
+          "text": "Kya isse main apni current direction se bhatak sakta hoon?"
+        },
+        {
+          "id": "D",
+          "text": "Kya main future mein is opportunity ko miss karne ka regret karunga?"
+        },
+        {
+          "id": "E",
+          "text": "Main opportunity ko samajhne ke baad hi apna reaction decide karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q08",
+      "question": "Agar aapka business future mein aapki original imagination se bilkul alag shape le le, toh aap us change ko kaise interpret kar sakte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yeh meri adaptability aur learning ka result ho sakta hai."
+        },
+        {
+          "id": "B",
+          "text": "Main check karunga ki main apni original intention se kitna door aaya hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main naye direction mein milne wali possibilities explore karunga."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe pehle disappointment ho sakti hai, phir main situation ko samajhunga."
+        },
+        {
+          "id": "E",
+          "text": "Main outcome aur apni current priorities ke basis par us change ko evaluate karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q09",
+      "question": "Maan lijiye aapke paas do options hain: ek predictable progress deta hai aur doosra uncertain hai lekin aapke liye zyada meaningful hai. Aap kaise sochenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main predictable progress ko preference doonga."
+        },
+        {
+          "id": "B",
+          "text": "Main meaningful option ko explore karna chahunga."
+        },
+        {
+          "id": "C",
+          "text": "Main dono options ko combine karne ki possibility dekhunga."
+        },
+        {
+          "id": "D",
+          "text": "Main pehle samajhunga ki uncertainty ko handle karne ki meri capacity kitni hai."
+        },
+        {
+          "id": "E",
+          "text": "Main apne current goals aur circumstances ke hisaab se choose karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q10",
+      "question": "Agar aapke business ka ek goal aapke personal life goal ke saath conflict karne lage, toh aapki tendency kya hogi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main business goal ko continue rakhkar personal goal ko adjust karunga."
+        },
+        {
+          "id": "B",
+          "text": "Main personal goal ko protect karne ke liye business plan revise karunga."
+        },
+        {
+          "id": "C",
+          "text": "Main dono goals ke liye ek naya arrangement dhoondhunga."
+        },
+        {
+          "id": "D",
+          "text": "Main pehle decide karunga ki is phase mein kaunsa goal zyada important hai."
+        },
+        {
+          "id": "E",
+          "text": "Main conflict ko samajhne ke baad hi koi commitment karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q11",
+      "question": "Jab aapke saamne ek saath kai promising ideas aa jaate hain, toh aap kis approach ki taraf naturally badhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo idea sabse zyada important goal ko support kare, usse choose karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main sabhi ideas ko explore karke possibilities samajhna chahta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main ek idea par focus karke baaki ko baad ke liye rakhta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main doosron ke feedback se apni priorities clear karta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main available time, resources aur circumstances ko dekhkar choose karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q12",
+      "question": "Agar aapko pata chale ki aapka koi long-term goal ab aapke liye utna important nahi raha, toh aap kya kar sakte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main goal ko revise karke apni current priorities ke saath align karunga."
+        },
+        {
+          "id": "B",
+          "text": "Main pehle samajhunga ki meri priorities kyun badli hain."
+        },
+        {
+          "id": "C",
+          "text": "Main goal ko kuch waqt aur dunga, phir decision loonga."
+        },
+        {
+          "id": "D",
+          "text": "Main goal chhodne ke bajaye usse poora karne ki koshish karunga."
+        },
+        {
+          "id": "E",
+          "text": "Main us goal ki value aur usmein lagaye gaye effort dono ko consider karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q13",
+      "question": "Jab aap apne business ki growth ke baare mein sochte hain, toh aapko kis tarah ka future sabse appealing lag sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tezi se expand hota hua business."
+        },
+        {
+          "id": "B",
+          "text": "Dheere-dheere lekin consistently improve hota business."
+        },
+        {
+          "id": "C",
+          "text": "Chhota ya focused business jo high-quality work ke liye jaana jaaye."
+        },
+        {
+          "id": "D",
+          "text": "Aisa business jo apne operating model ko badalte circumstances ke saath adapt kar sake."
+        },
+        {
+          "id": "E",
+          "text": "Growth ka ideal form business aur meri personal priorities par depend karta hai."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q14",
+      "question": "Agar aapko business ko grow karne ke liye apni current working style badalni pade, toh aapka response kya ho sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main change ko growth ka natural part maanunga."
+        },
+        {
+          "id": "B",
+          "text": "Main pehle samajhna chahunga ki meri current style mein kya preserve karna zaroori hai."
+        },
+        {
+          "id": "C",
+          "text": "Main changes ko gradually adopt karna prefer karunga."
+        },
+        {
+          "id": "D",
+          "text": "Agar change meri identity ya values se conflict kare, toh main hesitate kar sakta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main proposed change aur uske impact ko samajhkar decide karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q15",
+      "question": "Agar aapko future mein apne business se ek nayi direction choose karni pade, toh kis cheez se aapko clarity mil sakti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne long-term goals ko dobara dekhne se."
+        },
+        {
+          "id": "B",
+          "text": "Customers aur market se milne wale signals ko samajhne se."
+        },
+        {
+          "id": "C",
+          "text": "Apni strengths aur interests ko evaluate karne se."
+        },
+        {
+          "id": "D",
+          "text": "Trusted logon ke perspectives sunne se."
+        },
+        {
+          "id": "E",
+          "text": "Kuch chhote experiments karke real experience lene se."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q16",
+      "question": "Jab future ka koi important decision turant clear nahi hota, toh aap uncertainty ke saath kaise deal karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main available information collect karke clarity build karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main kuch possibilities open rakhkar wait karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main chhota step leta hoon aur usse milne wali learning dekhta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main decision ke possible consequences ko compare karta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main accept karta hoon ki kuch decisions mein complete certainty milna mushkil hai."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q17",
+      "question": "Agar aapko apne business ke future ke liye ek important cheez sacrifice karni pade, toh aap kis basis par decide karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kaunsi cheez mere long-term vision ke liye sabse zaroori hai."
+        },
+        {
+          "id": "B",
+          "text": "Kis sacrifice ka impact main realistically handle kar sakta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Kaunsa choice meri important values ke saath fit hota hai."
+        },
+        {
+          "id": "D",
+          "text": "Kaunsa option future mein zyada possibilities open rakhega."
+        },
+        {
+          "id": "E",
+          "text": "Main decision se affected sabhi important factors ko compare karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q18",
+      "question": "Jab aap apne business ke future ke baare mein doosron ki expectations sunte hain, toh aap unhe kaise process karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main unki baat ko input samajhkar apni direction khud decide karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main dekhta hoon ki unki expectations meri priorities se kitni match karti hain."
+        },
+        {
+          "id": "C",
+          "text": "Main useful suggestions ko apne plans mein include karne ki possibility dekhta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi doosron ki expectations meri apni direction ko unclear kar sakti hain."
+        },
+        {
+          "id": "E",
+          "text": "Main person aur situation ke hisaab se feedback ko evaluate karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q19",
+      "question": "Agar aapko ek saal baad apni progress dekhkar khud se ek sawal poochhna ho, toh kaunsa sawal aapke liye meaningful hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya main apne important goals ki taraf badha?"
+        },
+        {
+          "id": "B",
+          "text": "Kya maine apni priorities ko apne actions mein reflect kiya?"
+        },
+        {
+          "id": "C",
+          "text": "Kya maine naye experiences se kuch useful seekha?"
+        },
+        {
+          "id": "D",
+          "text": "Kya meri business direction meri desired life ke saath compatible rahi?"
+        },
+        {
+          "id": "E",
+          "text": "Kya maine apni progress ko fair aur realistic tareeke se evaluate kiya?"
+        }
+      ]
+    },
+    {
+      "id": "BO5_Q20",
+      "question": "Agle 30 din mein apne business ke future ko lekar aap kis reflection activity par focus karna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne liye success ka meaning likhna."
+        },
+        {
+          "id": "B",
+          "text": "Apne top three long-term priorities identify karna."
+        },
+        {
+          "id": "C",
+          "text": "Ek aise goal ko review karna jo ab shayad relevant nahi raha."
+        },
+        {
+          "id": "D",
+          "text": "Ek future opportunity ko explore karna jise main pehle consider nahi kar raha tha."
+        },
+        {
+          "id": "E",
+          "text": "Apni current direction ko samajhne ke liye apni taraf se koi activity choose karna."
+        }
+      ]
+    }
+  ]
+}

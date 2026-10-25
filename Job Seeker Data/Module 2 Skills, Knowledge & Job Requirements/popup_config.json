@@ -1,0 +1,8 @@
+{
+  "trigger": "module_completed",
+  "duration_seconds": 10,
+  "title": "Aap Strong Ho!",
+  "message": "Module 2 complete! Aapki skills aur strengths ka snapshot ban gaya hai. Ek chhota break lijiye, agla module job search ki taiyari par hai.",
+  "dismissible": true,
+  "auto_dismiss": true
+}

@@ -1,0 +1,65 @@
+{
+  "type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme": "Pressure response and prioritization",
+      "question_ids": [
+        "BO2_Q01",
+        "BO2_Q15"
+      ]
+    },
+    {
+      "theme": "Financial uncertainty and outcome expectations",
+      "question_ids": [
+        "BO2_Q02",
+        "BO2_Q06"
+      ]
+    },
+    {
+      "theme": "Responsibility, support and capacity",
+      "question_ids": [
+        "BO2_Q03",
+        "BO2_Q07",
+        "BO2_Q14"
+      ]
+    },
+    {
+      "theme": "Customer loss, criticism and accountability",
+      "question_ids": [
+        "BO2_Q04",
+        "BO2_Q09",
+        "BO2_Q10"
+      ]
+    },
+    {
+      "theme": "Recurring thoughts and emotional recovery",
+      "question_ids": [
+        "BO2_Q05",
+        "BO2_Q13",
+        "BO2_Q16"
+      ]
+    },
+    {
+      "theme": "Family, personal life and boundaries",
+      "question_ids": [
+        "BO2_Q08",
+        "BO2_Q12",
+        "BO2_Q18"
+      ]
+    },
+    {
+      "theme": "Resilience, learning and coping habits",
+      "question_ids": [
+        "BO2_Q11",
+        "BO2_Q17",
+        "BO2_Q19",
+        "BO2_Q20"
+      ]
+    }
+  ],
+  "guardrails": [
+    "Themes are organizational aids, not validated psychometric scales.",
+    "Do not infer mental-health diagnoses or fixed personality labels.",
+    "Do not assign numeric weights without an approved, validated scoring specification."
+  ]
+}

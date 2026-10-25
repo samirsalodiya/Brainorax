@@ -1,0 +1,8 @@
+{
+  "trigger": "module_completed",
+  "duration_seconds": 10,
+  "title": "Bahut Badhiya!",
+  "message": "Module 3 complete! Aapki job-search taiyari ka picture ban gaya hai. Jo abhi kamzor hai, wo practice se sudhar sakta hai. Ek chhota break lijiye, agle module mein kaam ke basics dekhenge.",
+  "dismissible": true,
+  "auto_dismiss": true
+}

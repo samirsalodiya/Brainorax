@@ -1,0 +1,68 @@
+{
+  "module_id": "BO6",
+  "interpretation_type": "descriptive_reflection_themes",
+  "clinical_or_validated_score": false,
+  "themes": [
+    {
+      "theme_id": "BO6_THEME_1",
+      "name": "Problem awareness and reflection",
+      "question_ids": [
+        "BO6_Q01",
+        "BO6_Q04",
+        "BO6_Q12"
+      ]
+    },
+    {
+      "theme_id": "BO6_THEME_2",
+      "name": "Prioritization and follow-through",
+      "question_ids": [
+        "BO6_Q02",
+        "BO6_Q03",
+        "BO6_Q11"
+      ]
+    },
+    {
+      "theme_id": "BO6_THEME_3",
+      "name": "Learning and practical application",
+      "question_ids": [
+        "BO6_Q05",
+        "BO6_Q06",
+        "BO6_Q07",
+        "BO6_Q08"
+      ]
+    },
+    {
+      "theme_id": "BO6_THEME_4",
+      "name": "Progress review and adaptation",
+      "question_ids": [
+        "BO6_Q09",
+        "BO6_Q10",
+        "BO6_Q14",
+        "BO6_Q15"
+      ]
+    },
+    {
+      "theme_id": "BO6_THEME_5",
+      "name": "Feedback and growth support",
+      "question_ids": [
+        "BO6_Q13"
+      ]
+    },
+    {
+      "theme_id": "BO6_THEME_6",
+      "name": "Structured guidance and resource preferences",
+      "question_ids": [
+        "BO6_Q16",
+        "BO6_Q17",
+        "BO6_Q18",
+        "BO6_Q19",
+        "BO6_Q20"
+      ]
+    }
+  ],
+  "notes": [
+    "Themes summarize areas for reflection, not diagnoses or validated psychometric scores.",
+    "Questions BO6_Q16–BO6_Q20 explore preferred guidance/resource features and do not indicate a purchase commitment.",
+    "Confirm purchases only from verified payment/order records."
+  ]
+}

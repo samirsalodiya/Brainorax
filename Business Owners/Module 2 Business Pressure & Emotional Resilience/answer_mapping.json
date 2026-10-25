@@ -1,0 +1,17 @@
+{
+  "module_id": "business_owners_module_2",
+  "answer_storage_key": "assessment.answers[question_id]",
+  "stored_value": "selected option ID, e.g. BO2_Q01_a",
+  "validation": {
+    "required_questions": 20,
+    "allowed_option_codes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "single_select_per_question": true
+  },
+  "scoring_policy": "No validated numeric weights or diagnostic labels are defined in this package."
+}

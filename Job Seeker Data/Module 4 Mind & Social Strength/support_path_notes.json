@@ -1,0 +1,55 @@
+{
+  "purpose": "Reflective self-awareness and practical support preferences; not a clinical assessment.",
+  "tags": [
+    "pressure_and_uncertainty",
+    "rejection_and_self_belief",
+    "family_and_social_pressure",
+    "trust_and_boundaries",
+    "conflict_and_anger",
+    "connection_and_support",
+    "habits_and_self_management",
+    "personal_strengths",
+    "decisions_and_uncertainty"
+  ],
+  "result_rules": [
+    "No total score, clinical label, diagnosis, or mental-health risk classification.",
+    "Report only the user selected answer and its item dimension/response theme as a current self-report; do not infer a stable trait or cause.",
+    "Summarize a repeated pattern only when at least two answered items support it; show the supporting question IDs.",
+    "Treat skipped items as missing by choice, not as low scores or negative signals.",
+    "Offer optional practical reflection/support resources without pressure; do not infer an emergency or clinical condition.",
+    "Never use answers for hiring, screening, employability ranking, candidate rejection, diagnosis, or treatment.",
+    "Explain privacy and retention before collection; capture affirmative consent before the first item.",
+    "Do not disclose answers to employers or third parties without an appropriate lawful basis and consent."
+  ],
+  "support_path": {
+    "general_message": "Agar yeh topic aapke liye personal ya bhaari lag raha hai, toh aap kisi bharosemand insaan se baat kar sakte hain. Aapko sab kuch akele handle karna zaroori nahi.",
+    "low_support_message": "Aap chahein toh kisi trusted friend, family member, mentor, counsellor ya qualified professional se baat karne ka ek chhota step choose kar sakte hain.",
+    "helpline_policy": "Kisi helpline number ko publish karne se pehle current details aur official source verify karein.",
+    "emergency_policy": "Is module ke answers ko emergency ya risk assessment na samjhein; urgent safety flow ko separately qualified review ki zarurat hogi."
+  },
+  "prelaunch_review": [
+    "Qualified psychologist/counsellor se wording aur support pathways review karwayein.",
+    "Usability testing se check karein ki questions respectful aur manageable lagte hain.",
+    "Privacy policy mein consent, access, retention aur deletion define karein.",
+    "Production se pehle report interpretations ko pilot test karein."
+  ],
+  "module_consent": {
+    "required_before_start": true,
+    "consent_version": "1.1",
+    "decline_action": "return_without_starting_module",
+    "record_fields": [
+      "user_id",
+      "module_id",
+      "consent_version",
+      "choice",
+      "consented_at"
+    ]
+  },
+  "skip_policy": {
+    "all_questions_optional": true,
+    "skip_value": "SKIP",
+    "skip_is_answer": false,
+    "skipped_answer_behavior": "Exclude from interpretation and response-theme aggregation.",
+    "completion_rule": "Each item answered or explicitly skipped."
+  }
+}

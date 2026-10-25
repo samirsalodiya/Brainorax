@@ -1,0 +1,18 @@
+{
+  "module_id": "working_professionals_module3",
+  "show_on": "module_completion",
+  "title": "Aapne Apne Communication Style Par Gaur Kiya!",
+  "message": "Module 3 complete karne ke liye shukriya. Aapne apni communication, teamwork aur workplace relationships ke baare mein socha. Doosron ko samajhna aur apni baat clear rakhna practice ke saath improve ho sakta hai. Chhota break lijiye—agla module leadership, ownership aur decision-making ko explore karega.",
+  "duration_seconds": 8,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "show_once_per_completion": true,
+  "primary_cta": {
+    "label": "Continue to Module 4",
+    "action": "continue_to_next_module"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

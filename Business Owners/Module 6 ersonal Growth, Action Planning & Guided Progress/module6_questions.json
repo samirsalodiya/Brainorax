@@ -1,0 +1,527 @@
+{
+  "module_id": "BO6",
+  "module_title": "Personal Growth, Action Planning & Guided Progress",
+  "question_count": 20,
+  "questions": [
+    {
+      "id": "BO6_Q01",
+      "question": "Jab aapko apne business mein improvement ki zaroorat mehsoos hoti hai, toh aap aam taur par sabse pehle kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main khud situation ko analyse karke possible solutions likhta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main kisi experienced person se perspective leta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main chhota sa change karke uska result observe karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main pehle problem ko aur clearly samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main situation ke hisaab se in approaches ko combine karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q02",
+      "question": "Agar aapke paas business improve karne ke kai ideas hon, lekin un par kaam karne ka time limited ho, toh aap kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main sabse important idea choose karke us par focus karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main ideas ko small steps mein divide karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main jis idea ko lekar sabse motivated hoon, usse shuru karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main pehle decide karta hoon ki kaunsa idea realistically implement ho sakta hai."
+        },
+        {
+          "id": "E",
+          "text": "Main apni current responsibilities aur available time dekhkar choose karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q03",
+      "question": "Jab aap koi nayi habit ya working method shuru karte hain, toh use continue karne mein kya sabse zyada help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek clear routine aur fixed schedule."
+        },
+        {
+          "id": "B",
+          "text": "Progress ko regularly dekh pana."
+        },
+        {
+          "id": "C",
+          "text": "Kisi trusted person ke saath progress discuss karna."
+        },
+        {
+          "id": "D",
+          "text": "Apne goal ka meaningful hona."
+        },
+        {
+          "id": "E",
+          "text": "Habit aur situation ke hisaab se alag support kaam karta hai."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q04",
+      "question": "Jab aap kisi problem ka solution samajh jaate hain, lekin implementation phir bhi delay hota hai, toh aap kis cheez ko examine karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya next step clearly defined hai?"
+        },
+        {
+          "id": "B",
+          "text": "Kya meri current responsibilities zyada time le rahi hain?"
+        },
+        {
+          "id": "C",
+          "text": "Kya mujhe solution ko lekar abhi bhi kuch doubts hain?"
+        },
+        {
+          "id": "D",
+          "text": "Kya mujhe implementation ke liye kisi additional resource ya support ki zaroorat hai?"
+        },
+        {
+          "id": "E",
+          "text": "Main pehle apne delay ka actual reason samajhne ki koshish karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q05",
+      "question": "Agar aap apni business journey ke pichhle ek saal ko review karein, toh aapko sabse zyada kis cheez se learning mil sakti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo goals achieve hue aur jo complete nahi ho paaye."
+        },
+        {
+          "id": "B",
+          "text": "Difficult decisions aur unke consequences."
+        },
+        {
+          "id": "C",
+          "text": "Mere behaviour aur working habits mein aaye changes."
+        },
+        {
+          "id": "D",
+          "text": "Doosron se mili feedback aur practical experiences."
+        },
+        {
+          "id": "E",
+          "text": "In sab ko saath mein dekhkar apni progress samajhna."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q06",
+      "question": "Jab aap kisi unfamiliar business challenge ko samajhna chahte hain, toh kaunsa learning format aapko sabse useful lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Clear explanations aur step-by-step instructions."
+        },
+        {
+          "id": "B",
+          "text": "Realistic examples aur case studies."
+        },
+        {
+          "id": "C",
+          "text": "Checklists aur practical worksheets."
+        },
+        {
+          "id": "D",
+          "text": "Kisi experienced person ke saath discussion."
+        },
+        {
+          "id": "E",
+          "text": "Challenge ke hisaab se different formats ka combination."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q07",
+      "question": "Agar aapko koi useful concept samajh aa jaaye, toh aap use apne business mein apply karne ke liye kya prefer karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pehle ek small experiment karna."
+        },
+        {
+          "id": "B",
+          "text": "Ek practical action plan banana."
+        },
+        {
+          "id": "C",
+          "text": "Apni current situation se concept ko compare karna."
+        },
+        {
+          "id": "D",
+          "text": "Kisi knowledgeable person se implementation discuss karna."
+        },
+        {
+          "id": "E",
+          "text": "Concept aur circumstances ke hisaab se apna approach choose karna."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q08",
+      "question": "Jab aapko kisi topic ke baare mein bahut saari information milti hai, toh aapko clarity paane mein kya help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Information ko priority ke hisaab se arrange karna."
+        },
+        {
+          "id": "B",
+          "text": "Main points ka short summary banana."
+        },
+        {
+          "id": "C",
+          "text": "Relevant information ko real examples se connect karna."
+        },
+        {
+          "id": "D",
+          "text": "Ek clear sequence mein next steps dekhna."
+        },
+        {
+          "id": "E",
+          "text": "Topic ke nature ke hisaab se information ko organize karna."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q09",
+      "question": "Agar aap ek important business skill improve karna chahte hain, toh aap progress ko kaise pehchanna pasand karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne actions aur habits mein visible changes se."
+        },
+        {
+          "id": "B",
+          "text": "Specific goals complete hone se."
+        },
+        {
+          "id": "C",
+          "text": "Difficult situations ko handle karne mein aayi improvement se."
+        },
+        {
+          "id": "D",
+          "text": "Feedback aur practical outcomes se."
+        },
+        {
+          "id": "E",
+          "text": "Multiple indicators ko saath mein dekhkar."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q10",
+      "question": "Jab koi naya approach pehli baar expected result nahi deta, toh aapka natural next step kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main approach ko adjust karke dobara try karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main samajhta hoon ki kaunsi assumption galat ho sakti thi."
+        },
+        {
+          "id": "C",
+          "text": "Main kisi alternative approach ke baare mein seekhta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main decide karta hoon ki is approach par aur time dena meaningful hai ya nahi."
+        },
+        {
+          "id": "E",
+          "text": "Main result, cost aur circumstances ke basis par next step choose karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q11",
+      "question": "Jab aap apne liye koi development goal set karte hain, toh use follow through karne mein kya help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Goal ko chhote milestones mein divide karna."
+        },
+        {
+          "id": "B",
+          "text": "Progress review karne ke liye regular time rakhna."
+        },
+        {
+          "id": "C",
+          "text": "Goal ko kisi trusted person ke saath share karna."
+        },
+        {
+          "id": "D",
+          "text": "Goal ko apni daily responsibilities ke saath connect karna."
+        },
+        {
+          "id": "E",
+          "text": "Goal ke nature ke hisaab se apna tracking method choose karna."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q12",
+      "question": "Agar aapko apni growth ke liye help chahiye ho, lekin aapko exact problem identify karna mushkil lag raha ho, toh aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main apni current challenges ko likhkar patterns identify karunga."
+        },
+        {
+          "id": "B",
+          "text": "Main kisi trusted person se apni situation discuss karunga."
+        },
+        {
+          "id": "C",
+          "text": "Main different possibilities explore karke dekhoonga ki kya relevant lagta hai."
+        },
+        {
+          "id": "D",
+          "text": "Main apne recent decisions aur outcomes ko review karunga."
+        },
+        {
+          "id": "E",
+          "text": "Main pehle ek broad overview banaunga aur phir specific area choose karunga."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q13",
+      "question": "Jab aap kisi goal par kaam kar rahe hote hain, toh aapko kis type ka feedback sabse useful lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Clear feedback ki kya improve karna hai."
+        },
+        {
+          "id": "B",
+          "text": "Examples jo better approach ko explain karein."
+        },
+        {
+          "id": "C",
+          "text": "Aise questions jo mujhe khud solution sochne mein help karein."
+        },
+        {
+          "id": "D",
+          "text": "Progress ke saath practical next steps."
+        },
+        {
+          "id": "E",
+          "text": "Goal aur situation ke hisaab se different feedback styles."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q14",
+      "question": "Agar aapko lage ki aap apni growth mein stuck ho gaye hain, toh aap kis direction mein explore karna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni current habits aur routine ko review karna."
+        },
+        {
+          "id": "B",
+          "text": "Koi missing skill ya knowledge identify karna."
+        },
+        {
+          "id": "C",
+          "text": "Apni priorities aur available time dobara assess karna."
+        },
+        {
+          "id": "D",
+          "text": "Kisi naye perspective ya structured learning approach ko explore karna."
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhna ki stagnation ka main reason kya hai."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q15",
+      "question": "Jab aap apni progress compare karte hain, toh kaunsa comparison aapko sabse meaningful lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni current situation ko apni pichhli situation se compare karna."
+        },
+        {
+          "id": "B",
+          "text": "Apne stated goals aur actual actions ko compare karna."
+        },
+        {
+          "id": "C",
+          "text": "Apne expectations aur practical outcomes ko compare karna."
+        },
+        {
+          "id": "D",
+          "text": "Apne experiences se seekhe gaye lessons ko review karna."
+        },
+        {
+          "id": "E",
+          "text": "Main comparison se zyada apni present priorities par focus karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q16",
+      "question": "Agar aapko apni business journey ke important areas ko ek jagah review karne ka mauka mile, toh aapko sabse zyada kis cheez ki usefulness mehsoos hogi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni strengths aur development areas ka organized overview."
+        },
+        {
+          "id": "B",
+          "text": "Apni priorities ko practical goals mein convert karne ka framework."
+        },
+        {
+          "id": "C",
+          "text": "Different business situations par reflect karne ke guided questions."
+        },
+        {
+          "id": "D",
+          "text": "Apni progress ko waqt ke saath review karne ka reference."
+        },
+        {
+          "id": "E",
+          "text": "Mujhe inmein se kuch cheezein useful lagengi, lekin meri needs par depend karega."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q17",
+      "question": "Maan lijiye aapko apni business challenges ke liye ek structured guide milti hai. Kaunsi cheez use aapke liye genuinely useful bana sakti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Concepts ko simple language mein explain kiya gaya ho."
+        },
+        {
+          "id": "B",
+          "text": "Har topic ke saath realistic examples diye gaye hon."
+        },
+        {
+          "id": "C",
+          "text": "Reflection questions aur practical exercises hon."
+        },
+        {
+          "id": "D",
+          "text": "Step-by-step action plans aur review checklists hon."
+        },
+        {
+          "id": "E",
+          "text": "Content meri actual situation se relevant ho aur main use apne hisaab se adapt kar sakoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q18",
+      "question": "Jab aap kisi important business decision par dobara sochna chahte hain, toh kis tarah ka resource aapke liye sabse convenient ho sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek organized guide jise zaroorat ke waqt dobara refer kar sakoon."
+        },
+        {
+          "id": "B",
+          "text": "Ek short checklist jo decision ke important points yaad dilaye."
+        },
+        {
+          "id": "C",
+          "text": "Relevant examples aur alternative approaches ka collection."
+        },
+        {
+          "id": "D",
+          "text": "Ek workbook jahan main apne answers aur action steps note kar sakoon."
+        },
+        {
+          "id": "E",
+          "text": "Main topic aur situation ke hisaab se alag resources use karna prefer karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q19",
+      "question": "Agar aapko apne business ke different areas par kaam karne ke liye ek complete learning resource explore karne ka mauka mile, toh aap sabse pehle kya jaan-na chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya usmein meri current challenges se related topics hain?"
+        },
+        {
+          "id": "B",
+          "text": "Kya usmein clear action steps aur practical exercises hain?"
+        },
+        {
+          "id": "C",
+          "text": "Kya main apni pace par use padh aur apply kar sakta hoon?"
+        },
+        {
+          "id": "D",
+          "text": "Kya usmein examples, worksheets aur progress-review tools included hain?"
+        },
+        {
+          "id": "E",
+          "text": "Kya uski overall content aur format meri learning needs ke saath fit hoti hai?"
+        }
+      ]
+    },
+    {
+      "id": "BO6_Q20",
+      "question": "Agle kuch mahino mein apni business growth par kaam karne ke liye aap kis tarah ka support sabse meaningful samjhenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne thoughts aur goals ko organize karne ke liye ek structured framework."
+        },
+        {
+          "id": "B",
+          "text": "Challenges ko samajhne aur possible next steps explore karne ke liye guided exercises."
+        },
+        {
+          "id": "C",
+          "text": "Apni progress track karne aur zaroorat par dobara refer karne ke liye ek organized resource."
+        },
+        {
+          "id": "D",
+          "text": "Apni situation ke hisaab se relevant examples aur practical tools ka collection."
+        },
+        {
+          "id": "E",
+          "text": "Pehle apni priorities clear karna, phir decide karna ki kis type ka support useful hoga."
+        }
+      ]
+    }
+  ]
+}

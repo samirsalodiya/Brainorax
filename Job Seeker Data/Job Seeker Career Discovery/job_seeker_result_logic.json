@@ -1,0 +1,154 @@
+{
+  "category": "Job Seeker Career Discovery",
+  "version": "result-guidebook-draft-1.0",
+  "status": "review_draft",
+  "language": "Hinglish master; localize only after content review",
+  "result_promise": "A practical summary of the user’s own selected answers and preparation priorities; no job, interview, salary, aptitude, diagnosis, or psychometric-validity claim.",
+  "source_modules": [
+    {
+      "module": 1,
+      "questions": 20,
+      "role": "interest and work-preference exploration"
+    },
+    {
+      "module": 2,
+      "questions": 20,
+      "role": "self-reported skills and support needs"
+    },
+    {
+      "module": 3,
+      "questions": 20,
+      "role": "job-search material preparation status"
+    },
+    {
+      "module": 4,
+      "questions": 20,
+      "role": "sensitive coping/support reflection; consent and skips required"
+    },
+    {
+      "module": 5,
+      "questions": 20,
+      "role": "work-style scenario choices"
+    },
+    {
+      "module": 6,
+      "questions": 20,
+      "role": "job-search action preferences"
+    }
+  ],
+  "option_mapping_contract": {
+    "store": [
+      "module_id",
+      "question_id",
+      "option_id",
+      "response_id",
+      "selected_option_text",
+      "dimension_or_theme_codes",
+      "guidebook_resource_ids"
+    ],
+    "skip": "Store SKIP separately, omit it from summaries, and never treat it as a low score.",
+    "interpretation": "Use \"you selected/reported\" wording. Do not infer stable traits, causes, competence, employability, diagnosis, or likely hiring outcomes.",
+    "validation": "No norms, weighting, cutoff, reliability, validity, or total score is available; do not call this a validated psychometric test."
+  },
+  "report_sections": [
+    {
+      "id": "R1",
+      "title": "Your answers at a glance",
+      "logic": "Show answered/eligible counts by module; exclude Module 4 skipped items from any count."
+    },
+    {
+      "id": "R2",
+      "title": "Interests and work preferences",
+      "logic": "Summarize Module 1 selected tags as exploration clues; show the chosen options behind each clue; no career match score."
+    },
+    {
+      "id": "R3",
+      "title": "Skills and support you reported",
+      "logic": "Separate Module 2 self-reported strengths from explicit practice/help preferences; do not call either objectively tested proficiency."
+    },
+    {
+      "id": "R4",
+      "title": "Job-search preparation snapshot",
+      "logic": "Use Module 3 readiness answers to link only to relevant resume/application/interview worksheets; display supporting answers."
+    },
+    {
+      "id": "R5",
+      "title": "Work and reflection choices",
+      "logic": "Group Modules 4-5 selected answers by their item dimension and option-specific response theme. Quote or faithfully paraphrase; show which item supports each observation. No mental-health inference."
+    },
+    {
+      "id": "R6",
+      "title": "Your next job-search actions",
+      "logic": "Combine Module 6 choices with Module 3 preparation needs to offer up to three user-editable next actions. Do not present live jobs unless a verified current feed exists."
+    },
+    {
+      "id": "R7",
+      "title": "A seven-day plan",
+      "logic": "Start from the user’s selected Module 6 Q15 priority; let the user edit days and workload."
+    }
+  ],
+  "aggregation_rules": {
+    "overall_score": null,
+    "rank_order": false,
+    "occupation_recommendation": false,
+    "minimum_evidence": "Never describe a pattern as recurring unless at least two answered items directly support it; list supporting question IDs. Otherwise show as a single answer reflection.",
+    "conflict_handling": "Show differing selections in context; do not force a single label.",
+    "module4": "Only run after affirmative consent. Consent decline means no module session. Allow SKIP on all 20 items; retain a separate skip state; no response theme for SKIP. If an answer expresses need for support, offer a neutral optional support/resource panel and no crisis inference."
+  },
+  "guidebook_resources": [
+    {
+      "id": "G01",
+      "name": "Role direction and decision worksheet"
+    },
+    {
+      "id": "G02",
+      "name": "Skill-gap and learning plan"
+    },
+    {
+      "id": "G03",
+      "name": "Resume evidence builder"
+    },
+    {
+      "id": "G04",
+      "name": "Vacancy and employer verification checklist"
+    },
+    {
+      "id": "G05",
+      "name": "Application tracker and follow-up planner"
+    },
+    {
+      "id": "G06",
+      "name": "Interview practice workbook"
+    },
+    {
+      "id": "G07",
+      "name": "Wellbeing, boundaries and support reflection"
+    },
+    {
+      "id": "G08",
+      "name": "Seven-day action planner and weekly review"
+    }
+  ],
+  "guidebook_offer_policy": "Guidebook adds reusable worksheets and practice. Keep the basic answer-backed report accessible without purchase; never use Module 6 interest in guides to pressure purchase.",
+  "data_dependencies": [
+    "All six Job Seeker modules must be integrated under stable IDs.",
+    "Preserve selected option IDs and source version in stored responses.",
+    "Module 4 consent must be captured before its first sensitive item.",
+    "The app must implement explicit SKIP handling; JSON flags alone do not enforce UI or API behavior.",
+    "Live jobs require a separately verified, permitted source and freshness metadata."
+  ],
+  "official_sources": [
+    {
+      "name": "National Career Service",
+      "url": "https://www.ncs.gov.in/",
+      "checked_on": "2026-10-20",
+      "supported_note": "Official job/career services portal; states no charge at registration, job application, or interview processing."
+    },
+    {
+      "name": "National Cyber Crime Reporting Portal",
+      "url": "https://cybercrime.gov.in/",
+      "checked_on": "2026-10-20",
+      "supported_note": "Official portal for cybercrime reporting; lists 1930 for online financial fraud."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Brainorax Business Owners Module 1 QA
+
+[PASS] 20 questions: 20
+[PASS] 5 options per question: True
+[PASS] unique question IDs: True
+[PASS] popup duration/dismissibility: True
+[PASS] result themes: 7
+
+This package contains question content and integration mapping, not application source code or a validated psychometric scoring model.

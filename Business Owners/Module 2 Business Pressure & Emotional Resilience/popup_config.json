@@ -1,0 +1,16 @@
+{
+  "popup_id": "BO2_COMPLETION",
+  "title": "Aapne Business Pressure Ko Samajhne Ke Liye Waqt Nikala!",
+  "message": "Module 2 complete karne ke liye shukriya. Aapne business responsibilities, setbacks aur pressure ke dauraan apne responses par gaur kiya. Har business phase alag hota hai; apni habits ko pehchanna aapko practical next steps choose karne mein madad kar sakta hai. Agla module leadership, communication aur team relationships ko explore karega.",
+  "duration_seconds": 10,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "Continue to Module 3",
+    "action": "continue_to_module_3"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

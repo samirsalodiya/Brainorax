@@ -1,0 +1,60 @@
+Meri recommendation hai ki Brainorax ko sirf Job Readiness Assessment nahi, balki Job Discovery + Application Assistance System banana chahiye.
+Ek baat clear rakhenge: Brainorax har candidate ko job milne ki guarantee nahi de sakta. Lekin hum uske liye relevant vacancies dhoondhne, eligibility samajhne, resume taiyar karne, applications track karne aur interview preparation mein real help de sakte hain.
+Brainorax job seeker ko job paane mein kaise help karega?
+
+1. Relevant jobs dhoondhkar dikhana
+Candidate apni qualification, skills, preferred city, remote/on-site preference aur expected salary enter karega. Brainorax uske liye relevant job openings aur official application links dikhayega.
+
+2. Har job ke liye eligibility match
+Har opening ke saamne batayenge ki candidate ki qualification aur skills requirements se kitni match karti hain, kya missing hai aur apply karne se pehle kya check karna chahiye.
+
+3. Job-specific resume aur application
+Candidate ke asli experience aur skills ke basis par resume improve karne, application message aur cover letter banane mein help. Fake experience ya skills add nahi karenge.
+
+4. Daily job-search action plan
+Candidate ko daily targets milenge: relevant jobs shortlist karna, quality applications bhejna, follow-up karna aur application status update karna.
+
+5. Interview tak support
+Mock interview, common questions, answer practice, interview preparation checklist aur company ke baare mein research karne ki guidance.
+
+6. Job scam se bachav
+Registration fees, suspicious offers, fake recruiters aur personal information maangne wale messages ke warning signs samjhayenge. Har vacancy ki authenticity alag se verify karni hogi.
+
+Jobs aayengi kahan se?
+Brainorax ko real vacancies dikhane ke liye job sources connect karne honge. Shuruaat mein:
+- National Career Service aur company ke official career pages.
+- Aise job boards jinke feeds, APIs ya permitted links available hon.
+- Internship, apprenticeship aur fresher opportunities ke relevant sources.
+- Candidate ke target employers ki career pages.
+Important: Sirf assessment complete karne se real-time job listings apne aap nahi aayengi. Iske liye permitted data sources, job-search integrations ya verified links implement karne honge. Har listing ke saath source aur posting date dikhana bhi useful hoga.
+Ek candidate ka actual journey
+01
+
+120-question assessment
+Candidate ki preferences aur job readiness samjho.
+02
+
+Personal job profile
+Education, skills, location, salary aur job type record karo.
+
+
+03
+
+Relevant job shortlist
+Matching openings, eligibility aur apply links dikhao.
+
+
+04
+
+Apply with confidence
+Resume improve karo, application submit karne mein guide karo.
+
+
+05
+
+Track until next step
+Applications, follow-ups, interviews aur learning gaps track karo.
+
+
+
+Is tarah PDF report bhi candidate ko sirf score nahi degi; usmein uske liye job-search links section, resume checklist, application tracker aur weekly action plan bhi hoga. Jahan live vacancy integration available nahi hogi, wahan hum saaf batayenge ki candidate ko external source par khud apply karna hai.

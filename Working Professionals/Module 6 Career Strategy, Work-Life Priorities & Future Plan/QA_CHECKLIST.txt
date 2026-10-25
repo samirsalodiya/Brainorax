@@ -1,0 +1,10 @@
+Brainorax Working Professionals — Module 6 QA
+
+[PASS] Question count: 20 questions
+[PASS] Options per question: True (A–E)
+[PASS] Unique IDs: True
+[PASS] Q16–Q20 are guidebook-related
+[PASS] Popup is dismissible and set to 10 seconds
+[PASS] Purchase intent is not treated as confirmed purchase
+
+Scope: question content and integration mappings only; no application source code or validated psychometric scoring model included.

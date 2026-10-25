@@ -1,0 +1,16 @@
+BRAINORAX BUSINESS OWNERS — MODULE 6 QA CHECKLIST
+
+Module: Personal Growth, Action Planning & Guided Progress
+Question IDs: BO6_Q01–BO6_Q20
+
+Checks performed:
+- Exactly 20 unique question IDs.
+- Every question has exactly five options A, B, C, D, E.
+- JSON and CSV question counts and IDs match.
+- Popup ID and CTA action IDs are consistent across configuration files.
+- Result mapping references valid question IDs; all 20 questions are covered by themes.
+- Excel contains Questions, Popup Config, Answer Mapping, and Result Mapping sheets.
+- Guide/resource preference questions do not count as purchase confirmation.
+- ZIP integrity test performed after packaging.
+
+Important: themes are descriptive reflection categories, not a clinically validated psychometric instrument. Purchases must be confirmed through verified payment/order records.

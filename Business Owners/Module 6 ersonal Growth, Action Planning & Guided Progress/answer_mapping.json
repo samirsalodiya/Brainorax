@@ -1,0 +1,18 @@
+{
+  "module_id": "BO6",
+  "answer_storage_format": {
+    "question_id": "string",
+    "selected_option_id": "A|B|C|D|E"
+  },
+  "validation_rules": [
+    "Exactly 20 unique question IDs BO6_Q01 through BO6_Q20",
+    "Each question must have exactly five unique option IDs A through E",
+    "Store the selected option ID; do not infer clinical or validated psychological scores",
+    "Do not treat guidebook/resource preferences as a purchase or payment confirmation"
+  ],
+  "popup_id": "BO6_COMPLETION",
+  "cta_action_ids": [
+    "view_growth_resources",
+    "review_answers"
+  ]
+}

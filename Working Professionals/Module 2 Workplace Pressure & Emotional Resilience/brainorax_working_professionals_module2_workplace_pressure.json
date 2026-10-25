@@ -1,0 +1,656 @@
+{
+  "module_id": "working_professionals_module2",
+  "category": "Working Professionals",
+  "module_number": 2,
+  "module_name": "Workplace Pressure & Emotional Resilience",
+  "tagline": "Pressure ke beech khud ko samajhna, aage badhne ki ek strength hai.",
+  "language": "hi-Latn",
+  "question_count": 20,
+  "options_per_question": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "questions": [
+    {
+      "id": "WPM2_Q01",
+      "question": "Jab ek hi waqt mein kai important tasks saamne aa jaate hain, to aap aam taur par kaise shuru karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sabse urgent task ko pehle handle karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Tasks ko list karke priority decide karta/karti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Pehle samajhta/samajhti hoon ki kis task ka doosron par asar hai"
+        },
+        {
+          "id": "D",
+          "text": "Ek task complete karke agle par jaata/jaati hoon"
+        },
+        {
+          "id": "E",
+          "text": "Situation ke hisaab se apna approach badalta/badalti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Pressure awareness",
+        "Prioritisation"
+      ]
+    },
+    {
+      "id": "WPM2_Q02",
+      "question": "Agar deadline paas ho aur kaam expected speed se na chal raha ho, to aapka natural response kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kaam ko chhote steps mein divide karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Dekhta/dekhti hoon ki time kahan lag raha hai"
+        },
+        {
+          "id": "C",
+          "text": "Zaroorat par kisi se support ya clarification leta/leti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Pehle sabse important part complete karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Apna plan aur priorities dobara evaluate karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Time management",
+        "Problem solving"
+      ]
+    },
+    {
+      "id": "WPM2_Q03",
+      "question": "Jab din bhar unexpected changes hote rahein, to aapko sabse zyada kis cheez se help milti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek clear priority list"
+        },
+        {
+          "id": "B",
+          "text": "Situation ke saath flexible rehna"
+        },
+        {
+          "id": "C",
+          "text": "Team se regular communication"
+        },
+        {
+          "id": "D",
+          "text": "Thoda waqt lekar naye plan ko samajhna"
+        },
+        {
+          "id": "E",
+          "text": "Jo mere control mein hai, us par focus karna"
+        }
+      ],
+      "dimension_tags": [
+        "Adaptability",
+        "Work planning"
+      ]
+    },
+    {
+      "id": "WPM2_Q04",
+      "question": "Agar aapko ek saath kai log urgent kaam ke liye contact karein, to aap kaise respond karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sabki urgency samajhkar order decide karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Apni current commitments clear karta/karti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Zaroorat par realistic deadline discuss karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Ek request par focus karke phir doosri handle karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Pehle dekhta/dekhti hoon ki kis matter mein immediate action zaroori hai"
+        }
+      ],
+      "dimension_tags": [
+        "Prioritisation",
+        "Communication"
+      ]
+    },
+    {
+      "id": "WPM2_Q05",
+      "question": "Jab kaam ka pressure badhta hai, to aap apne work style mein sabse pehle kya notice karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main tasks aur priorities ko zyada organise karne lagta/lagti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Main jaldi decision lene ki koshish karta/karti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Main zyada clarification ya confirmation chahta/chahti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Main distractions kam karke focus badhata/badhati hoon"
+        },
+        {
+          "id": "E",
+          "text": "Main situation ko samajhkar apna response choose karne ki koshish karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Self-awareness",
+        "Pressure response"
+      ]
+    },
+    {
+      "id": "WPM2_Q06",
+      "question": "Agar manager ya colleague aapke kaam mein improvement point bataye, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Feedback ko note karke relevant change karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Example maangta/maangti hoon taaki baat clear ho"
+        },
+        {
+          "id": "C",
+          "text": "Pehle feedback ka context samajhta/samajhti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Useful points ko next task mein apply karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Thoda waqt lekar decide karta/karti hoon ki kaise improve karna hai"
+        }
+      ],
+      "dimension_tags": [
+        "Feedback response",
+        "Learning orientation"
+      ]
+    },
+    {
+      "id": "WPM2_Q07",
+      "question": "Agar aapse work-related mistake ho jaaye, to aapka pehla step kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mistake correct karne ki koshish karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Uska impact samajhta/samajhti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Zaroori logon ko update karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Samajhta/samajhti hoon ki aisa kaise hua"
+        },
+        {
+          "id": "E",
+          "text": "Correction aur learning dono ke liye plan banata/banati hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Accountability",
+        "Reflection"
+      ]
+    },
+    {
+      "id": "WPM2_Q08",
+      "question": "Jab kisi important decision ka outcome clear na ho, to aap kaise aage badhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Available information compare karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Kisi experienced person ka perspective leta/leti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Possible risks aur alternatives likhta/likhti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Chhota, manageable next step choose karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Pehle identify karta/karti hoon ki aur kaunsi information chahiye"
+        }
+      ],
+      "dimension_tags": [
+        "Decision making",
+        "Uncertainty management"
+      ]
+    },
+    {
+      "id": "WPM2_Q09",
+      "question": "Agar aapki mehnat ke baad bhi result expected na aaye, to aap kya karne ki taraf jhukte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apna approach review karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Feedback ya suggestions leta/leti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Thoda break lekar fresh perspective se dekhta/dekhti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Jo kaam kar raha tha, us par consistency rakhta/rakhti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Naya approach try karne ki possibility explore karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Persistence",
+        "Adaptability"
+      ]
+    },
+    {
+      "id": "WPM2_Q10",
+      "question": "Jab kisi important meeting ya task se pehle uncertainty mehsoos ho, to aapko kya sabse zyada help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Preparation aur rehearsal"
+        },
+        {
+          "id": "B",
+          "text": "Relevant information ko dobara check karna"
+        },
+        {
+          "id": "C",
+          "text": "Apne main points ko note karna"
+        },
+        {
+          "id": "D",
+          "text": "Kisi trusted colleague se discuss karna"
+        },
+        {
+          "id": "E",
+          "text": "Situation ke hisaab se adjust karne ke liye ready rehna"
+        }
+      ],
+      "dimension_tags": [
+        "Preparation",
+        "Uncertainty management"
+      ]
+    },
+    {
+      "id": "WPM2_Q11",
+      "question": "Ek demanding workday ke baad dobara fresh feel karne mein aapko kya help karta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Thoda quiet time aur rest"
+        },
+        {
+          "id": "B",
+          "text": "Walk, exercise ya koi physical activity"
+        },
+        {
+          "id": "C",
+          "text": "Family ya friends ke saath waqt"
+        },
+        {
+          "id": "D",
+          "text": "Agle din ke tasks organise karke kaam se disconnect hona"
+        },
+        {
+          "id": "E",
+          "text": "Apni energy ke hisaab se different activities choose karna"
+        }
+      ],
+      "dimension_tags": [
+        "Recovery preferences",
+        "Self-management"
+      ]
+    },
+    {
+      "id": "WPM2_Q12",
+      "question": "Agar aapko lage ki workload available time se zyada hai, to aap kya karna prefer karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Priorities discuss karke tasks arrange karna"
+        },
+        {
+          "id": "B",
+          "text": "Available time ke hisaab se plan banana"
+        },
+        {
+          "id": "C",
+          "text": "Zaroorat par help ya resources request karna"
+        },
+        {
+          "id": "D",
+          "text": "Pehle dekhna ki kaunse tasks simplify ho sakte hain"
+        },
+        {
+          "id": "E",
+          "text": "Apni capacity aur deadlines ko clearly communicate karna"
+        }
+      ],
+      "dimension_tags": [
+        "Workload management",
+        "Communication"
+      ]
+    },
+    {
+      "id": "WPM2_Q13",
+      "question": "Jab aapko kisi kaam mein support ki zaroorat hoti hai, to aap kaise approach karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pehle khud possible solutions try karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Specific question ke saath help maangta/maangti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Kisi trusted colleague se perspective leta/leti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Task urgent ho to jaldi support leta/leti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Task aur person ko dekhkar decide karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Support seeking",
+        "Judgement"
+      ]
+    },
+    {
+      "id": "WPM2_Q14",
+      "question": "Agar work messages ya requests aapke personal time mein aane lagein, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Urgency samajhkar decide karta/karti hoon ki abhi respond karna hai ya nahi"
+        },
+        {
+          "id": "B",
+          "text": "Apni availability aur response time clear karta/karti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Agar possible ho to requests ko next work period ke liye plan karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Team expectations ko samajhne ke liye discussion karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Situation aur responsibilities ke hisaab se boundary set karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Work boundaries",
+        "Communication"
+      ]
+    },
+    {
+      "id": "WPM2_Q15",
+      "question": "Agar kisi colleague ke saath disagreement ki wajah se kaam difficult ho raha ho, to aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Issue par calmly direct conversation karunga/karungi"
+        },
+        {
+          "id": "B",
+          "text": "Pehle unka perspective samajhne ki koshish karunga/karungi"
+        },
+        {
+          "id": "C",
+          "text": "Shared goal aur practical solution par focus karunga/karungi"
+        },
+        {
+          "id": "D",
+          "text": "Apni baat examples ke saath clear karunga/karungi"
+        },
+        {
+          "id": "E",
+          "text": "Zaroorat par neutral person se help loonga/loongi"
+        }
+      ],
+      "dimension_tags": [
+        "Conflict management",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "WPM2_Q16",
+      "question": "Jab aapko lagta hai ki work pressure kaafi time se chal raha hai, to aapka next step kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni workload aur priorities review karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Kisi trusted person se baat karta/karti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Routine mein rest aur recovery ke liye waqt rakhta/rakhti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Manager se workload ya expectations discuss karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Pehle identify karta/karti hoon ki sabse zyada pressure kis cheez se aa raha hai"
+        }
+      ],
+      "dimension_tags": [
+        "Self-awareness",
+        "Support and recovery"
+      ]
+    },
+    {
+      "id": "WPM2_Q17",
+      "question": "Agar kisi project ka plan achanak badal jaaye, to aap kaise react karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nayi requirements samajhkar plan update karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Pehle clarify karta/karti hoon ki change kyun hua"
+        },
+        {
+          "id": "C",
+          "text": "Team ke saath revised priorities discuss karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Jo kaam abhi bhi useful hai, use continue karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Situation ke hisaab se step-by-step adjust karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Adaptability",
+        "Planning"
+      ]
+    },
+    {
+      "id": "WPM2_Q18",
+      "question": "Jab aapko kisi challenging phase se guzarna padta hai, to aapko apni progress ka pata kaise chalta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jab main ek-ek task complete karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Jab main pehle se better decisions leta/leti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Jab main help ya feedback ko effectively use karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Jab difficult situation ke baad routine mein wapas aa pata/pati hoon"
+        },
+        {
+          "id": "E",
+          "text": "Jab main samajh pata/pati hoon ki mere liye kya kaam karta hai"
+        }
+      ],
+      "dimension_tags": [
+        "Resilience reflection",
+        "Progress awareness"
+      ]
+    },
+    {
+      "id": "WPM2_Q19",
+      "question": "Agar aap apne workplace pressure ko handle karne ke liye ek nayi habit develop karna chahein, to kya choose karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Daily priorities set karna"
+        },
+        {
+          "id": "B",
+          "text": "Short breaks aur recovery time plan karna"
+        },
+        {
+          "id": "C",
+          "text": "Expectations aur deadlines ko clearly communicate karna"
+        },
+        {
+          "id": "D",
+          "text": "Feedback aur difficult situations se learning note karna"
+        },
+        {
+          "id": "E",
+          "text": "Apni progress ko har week review karna"
+        }
+      ],
+      "dimension_tags": [
+        "Habit building",
+        "Self-management"
+      ]
+    },
+    {
+      "id": "WPM2_Q20",
+      "question": "Agle 30 din mein apne work-life ko thoda more manageable banane ke liye aap kya karna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni priorities aur workload ko better organise karna"
+        },
+        {
+          "id": "B",
+          "text": "Ek healthy recovery routine develop karna"
+        },
+        {
+          "id": "C",
+          "text": "Help aur feedback maangne mein zyada comfortable hona"
+        },
+        {
+          "id": "D",
+          "text": "Work boundaries aur availability clear karna"
+        },
+        {
+          "id": "E",
+          "text": "Apne liye ek realistic improvement plan banana"
+        }
+      ],
+      "dimension_tags": [
+        "Action planning",
+        "Work-life management"
+      ]
+    }
+  ],
+  "popup": {
+    "module_id": "working_professionals_module2",
+    "module_name": "Workplace Pressure & Emotional Resilience",
+    "title": "Aapne Apne Response Style Par Gaur Kiya!",
+    "message": "Module 2 complete karne ke liye shukriya. Aapne pressure, changing priorities aur difficult work situations ko handle karne ke apne tareeqon par socha. Har situation alag hoti hai, aur apne liye useful approaches pehchanna ek practical step hai. Chhota break lijiye—agla module communication, workplace relationships aur teamwork ko explore karega.",
+    "duration_seconds": 8,
+    "dismissible": true,
+    "primary_action": {
+      "label": "Continue to Module 3",
+      "action": "continue_to_next_module"
+    },
+    "secondary_action": {
+      "label": "Review My Answers",
+      "action": "review_answers"
+    },
+    "display_rules": {
+      "show_on": "module_completion",
+      "show_once_per_completion": true,
+      "auto_dismiss": true
+    },
+    "accessibility": {
+      "announce_as": "polite",
+      "keyboard_dismiss": true
+    }
+  },
+  "answer_option_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "scoring": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "purpose": "Reflective self-awareness, not a clinical stress test or validated psychometric score.",
+    "recommended_use": "Use response patterns for neutral summaries and practical suggestions; do not diagnose or label users as weak or unsuitable."
+  }
+}

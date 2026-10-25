@@ -1,0 +1,16 @@
+{
+  "id": "BO5_COMPLETION",
+  "title": "Aapne Apni Future Direction Par Reflect Kiya!",
+  "message": "Module 5 complete karne ke liye shukriya. Aapne apne business ke future, personal priorities aur success ke meaning par reflect kiya. Aapki direction samay ke saath badal sakti hai; apni priorities ko samajhna aapko zyada thoughtful next steps choose karne mein madad kar sakta hai.",
+  "duration_ms": 10000,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "Continue to Module 6",
+    "action": "continue_to_module_6"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

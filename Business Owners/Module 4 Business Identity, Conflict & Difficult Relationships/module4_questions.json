@@ -1,0 +1,530 @@
+{
+  "module_id": "BO4",
+  "module_name": "Business Identity, Conflict & Difficult Relationships",
+  "audience": "Business Owners",
+  "language": "Hinglish (Roman script)",
+  "question_count": 20,
+  "options_per_question": 5,
+  "questions": [
+    {
+      "question_id": "BO4_Q01",
+      "question_text": "Jab aapko lagta hai ki koi business partner ya close colleague aapki expectations par khara nahi utar raha, toh aapki pehli reaction kya hoti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main pehle samajhna chahta hoon ki expectations clear thi ya nahi."
+        },
+        {
+          "option_id": "B",
+          "text": "Main unse directly baat karna pasand karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main kuch waqt deta hoon aur pattern observe karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Mujhe disappointment hoti hai aur trust par asar pad sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Main issue ki seriousness aur past experience ke hisaab se react karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q02",
+      "question_text": "Jab koi aapki help karta hai aur baad mein us help ka zikr karta hai, toh aapko kaisa lag sakta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main uski contribution ko naturally appreciate karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Mujhe lagta hai ki help ke saath expectations bhi judi hui thi."
+        },
+        {
+          "option_id": "C",
+          "text": "Main samajhna chahta hoon ki woh kis context mein baat kar raha hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Mujhe uncomfortable lag sakta hai agar help ko pressure banaya jaaye."
+        },
+        {
+          "option_id": "E",
+          "text": "Mera response hamare relationship aur situation par depend karta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q03",
+      "question_text": "Agar aapko kisi important decision mein apne close person ki advice aur apni soch mein se choose karna pade, toh aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main advice ko seriously consider karke apna decision leta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main apni judgement par zyada bharosa karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main dono perspectives ko combine karne ka tareeka dhoondhta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Relationship hurt na ho, is baat ka bhi pressure mehsoos kar sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decision ke consequences aur available evidence ko priority deta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q04",
+      "question_text": "Jab kisi ne pehle aapka trust toda ho aur ab dobara trust build karna chahta ho, toh aapka approach kya hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main gradual progress aur consistent actions dekhna chahta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main open conversation ke through issue clear karna chahta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main maaf kar sakta hoon, lekin boundaries maintain karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Mere liye pehle jaisa trust wapas lana mushkil ho sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Main breach ki seriousness aur saamne wale ke behaviour ko dekhkar decide karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q05",
+      "question_text": "Jab aap kisi apne se disagree karte hain aur aapko lagta hai ki woh aapko samajh nahi raha, toh aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apni baat alag tareeke se samjhane ki koshish karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle uski baat samajhne ke liye questions poochhta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main conversation ko baad mein continue karna prefer karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Frustration mein main apni baat par aur strongly tik sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main relationship aur issue ki importance ke hisaab se approach badalta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q06",
+      "question_text": "Agar aapko kisi close person ko “no” kehna ho, toh sabse challenging cheez kya ho sakti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni reason clearly explain karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Saamne wale ki disappointment accept karna."
+        },
+        {
+          "option_id": "C",
+          "text": "Apni needs ko bina guilt ke priority dena."
+        },
+        {
+          "option_id": "D",
+          "text": "Mere liye “no” kehna aam taur par manageable hota hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Difficulty is baat par depend karti hai ki request kisne aur kyun ki hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q07",
+      "question_text": "Jab koi aapki baat ko galat samajhkar aapke intentions par sawaal uthata hai, toh aapki tendency kya hoti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main facts aur apna intention clarify karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle jaanne ki koshish karta hoon ki misunderstanding kahan hui."
+        },
+        {
+          "option_id": "C",
+          "text": "Main chahta hoon ki waqt ke saath mere actions meri baat clear karein."
+        },
+        {
+          "option_id": "D",
+          "text": "Mujhe hurt ho sakta hai aur main turant apna defence karne lagta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main saamne wale ke saath relationship aur situation ke hisaab se respond karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q08",
+      "question_text": "Agar koi difficult conversation baar-baar postpone ho rahi ho, toh aap apne behaviour mein kya notice kar sakte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main sahi waqt aur words dhoondh raha hota hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main conflict badhne ki possibility se bachna chahta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main doosre ka response samajhne ke liye mentally prepare kar raha hota hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main uncomfortable topic ko avoid karne lagta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decide karta hoon ki conversation kitni urgent aur useful hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q09",
+      "question_text": "Jab business ki wajah se aapke personal time par baar-baar demands aati hain, toh aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apna time aur availability clearly communicate karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main zaroorat ke waqt adjust karta hoon aur baad mein balance banata hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main requests accept kar leta hoon, chahe mera schedule disturb ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Repeated demands se frustration ya resentment ho sakta hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Main urgency, responsibility aur personal commitments ko saath mein dekhta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q10",
+      "question_text": "Jab koi aapki personal boundary cross karta hai, toh aapki pehli tendency kya hoti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main usi waqt calmly boundary explain karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle situation ko samajhkar phir baat karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni availability ya involvement kam kar deta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main pehle tolerate karta hoon, phir ek point par strongly react kar sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main boundary ki seriousness aur relationship ke context ke hisaab se respond karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q11",
+      "question_text": "Jab aapko lagta hai ki aapki mehnat ko close log samajh nahi rahe, toh aap kya mehsoos kar sakte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main unhe apni responsibilities aur challenges samjhana chahta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main apni mehnat ko unki recognition se alag rakhne ki koshish karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe appreciation ki kami mehsoos ho sakti hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apni feelings share karne ke bajaye unhe andar rakh sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Mera response relationship aur us waqt ke stress par depend karta hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q12",
+      "question_text": "Agar aap kisi relationship mein baar-baar compromise kar rahe hon, toh aap kis baat par reflect karna chahenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kya compromise dono taraf se ho raha hai?"
+        },
+        {
+          "option_id": "B",
+          "text": "Kya main apni needs clearly express kar raha hoon?"
+        },
+        {
+          "option_id": "C",
+          "text": "Kya yeh compromise mere important values ke saath fit hota hai?"
+        },
+        {
+          "option_id": "D",
+          "text": "Kya main disagreement se bachne ke liye apni baat chhod deta hoon?"
+        },
+        {
+          "option_id": "E",
+          "text": "Main har situation ko alag dekhkar decide karta hoon ki kya fair hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q13",
+      "question_text": "Jab kisi close person ki success aapse pehle aa jaati hai, toh aapki natural feeling kya ho sakti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main unki success se genuinely khush hota hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main khush hota hoon aur apni progress par bhi reflect karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni current situation se comparison karne lag sakta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Mixed feelings ho sakti hain, bhale hi main unke liye khush hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Meri reaction relationship aur meri current expectations par depend karti hai."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q14",
+      "question_text": "Agar aapko lage ki koi person sirf zaroorat ke waqt aapse contact karta hai, toh aap kaise respond karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main relationship ke pattern par openly baat karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main uski situation samajhne ki koshish karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni availability aur help ki limits set karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main hurt feel karke dheere-dheere distance bana sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main past interactions aur current context dekhkar decide karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q15",
+      "question_text": "Jab kisi conflict mein aapko apni galti ka hissa nazar aata hai, toh aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apna hissa accept karke apology ya correction karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle poori situation samajhta hoon, phir apni responsibility leta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni galti accept karta hoon, lekin doosre ka hissa bhi discuss karna chahta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Kabhi-kabhi apni galti accept karna emotionally difficult hota hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Main conflict ki nature aur dono taraf ke actions ke hisaab se respond karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q16",
+      "question_text": "Jab aap kisi person se disappointed hote hain, toh aapke behaviour mein kya change aa sakta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main directly apni disappointment explain karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main expectations ko revise karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main kuch waqt aur space lena pasand karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main emotionally distance bana sakta hoon bina turant explain kiye."
+        },
+        {
+          "option_id": "E",
+          "text": "Main relationship aur issue ki importance ke hisaab se react karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q17",
+      "question_text": "Jab aap kisi relationship mein baar-baar ek hi tarah ka conflict experience karte hain, toh aap kis cheez ko explore karna chahenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Kya similar expectations baar-baar conflict create kar rahi hain?"
+        },
+        {
+          "option_id": "B",
+          "text": "Kya meri communication ya reaction mein koi repeated pattern hai?"
+        },
+        {
+          "option_id": "C",
+          "text": "Kya boundaries aur responsibilities clearly defined hain?"
+        },
+        {
+          "option_id": "D",
+          "text": "Kya main kisi important issue ko resolve karne ke bajaye avoid kar raha hoon?"
+        },
+        {
+          "option_id": "E",
+          "text": "Main har conflict ko uske unique context mein samajhna chahta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q18",
+      "question_text": "Jab koi aapse emotionally support maangta hai, lekin aap khud already busy ya stressed hain, toh aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main jitna possible ho utna support dene ki koshish karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main honestly batata hoon ki abhi kitna time ya attention de sakta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main baad mein baat karne ka specific waqt suggest karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main support dene ki koshish mein apni capacity se zyada commit kar sakta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main urgency, apni capacity aur relationship ki needs ko balance karta hoon."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q19",
+      "question_text": "Aapke liye kisi difficult relationship ko healthy direction mein le jaane ka sabse meaningful sign kya hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Difficult topics par bina unnecessary fear ke baat kar pana."
+        },
+        {
+          "option_id": "B",
+          "text": "Dono taraf se boundaries aur commitments ka respect hona."
+        },
+        {
+          "option_id": "C",
+          "text": "Disagreement ke baad bhi mutual respect bana rehna."
+        },
+        {
+          "option_id": "D",
+          "text": "Expectations aur responsibilities ka zyada clear hona."
+        },
+        {
+          "option_id": "E",
+          "text": "Relationship mein trust, respect aur flexibility ka combination."
+        }
+      ]
+    },
+    {
+      "question_id": "BO4_Q20",
+      "question_text": "Agle 30 din mein aap apne relationships mein kis habit ko consciously observe karna chahenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni needs aur boundaries ko clearly express karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Disagreement ke waqt doosre ka perspective sunna."
+        },
+        {
+          "option_id": "C",
+          "text": "Difficult conversations ko unnecessary postpone na karna."
+        },
+        {
+          "option_id": "D",
+          "text": "Disappointment ya hurt ke waqt apni reaction ko samajhna."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne liye koi aur relationship habit choose karna."
+        }
+      ]
+    }
+  ]
+}

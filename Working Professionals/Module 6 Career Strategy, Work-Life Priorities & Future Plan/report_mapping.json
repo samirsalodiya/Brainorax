@@ -1,0 +1,59 @@
+{
+  "module_id": "working_professionals_module6",
+  "report_inputs": "All 20 selected option IDs, keyed by question ID.",
+  "suggested_reflection_themes": [
+    {
+      "theme": "Career direction and decision approach",
+      "questions": [
+        "WP6_Q01",
+        "WP6_Q02",
+        "WP6_Q03",
+        "WP6_Q04",
+        "WP6_Q13",
+        "WP6_Q15"
+      ]
+    },
+    {
+      "theme": "Persistence and adapting plans",
+      "questions": [
+        "WP6_Q05",
+        "WP6_Q11",
+        "WP6_Q12",
+        "WP6_Q14"
+      ]
+    },
+    {
+      "theme": "Work-life priorities and values",
+      "questions": [
+        "WP6_Q06",
+        "WP6_Q07",
+        "WP6_Q08"
+      ]
+    },
+    {
+      "theme": "Planning and goal follow-through",
+      "questions": [
+        "WP6_Q09",
+        "WP6_Q10",
+        "WP6_Q14",
+        "WP6_Q15"
+      ]
+    },
+    {
+      "theme": "Guidebook usefulness and purchase preference",
+      "questions": [
+        "WP6_Q16",
+        "WP6_Q17",
+        "WP6_Q18",
+        "WP6_Q19",
+        "WP6_Q20"
+      ]
+    }
+  ],
+  "interpretation_guardrails": [
+    "Themes are organizational aids, not validated psychometric scales.",
+    "Do not infer mental-health diagnoses or personality labels.",
+    "Do not assign scoring weights without an approved, validated scoring specification.",
+    "Guidebook purchase intent is not a career aptitude score and must not affect free assessment results."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "module_number": 4,
+  "module_name": "Mind & Social Strength",
+  "trigger": "After successful completion of Job Seekers Module 4",
+  "duration_seconds": 10,
+  "title": "Aapne Apne Liye Ek Kadam Liya!",
+  "message": "Aapne Module 4 complete kar liya! Apne reactions, support aur personal strengths par gaur karna aage badhne ka ek kadam hai. Har cheez ek din mein solve karna zaroori nahi. Ek chhota break lijiye—agla module aapko practical next steps ki taraf le jayega.",
+  "dismissible": true,
+  "next_action_label": "Continue to Module 5"
+}

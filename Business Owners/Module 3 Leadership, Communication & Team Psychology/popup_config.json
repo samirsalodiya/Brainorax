@@ -1,0 +1,21 @@
+{
+  "id": "BO3_COMPLETION",
+  "module_id": "BO3",
+  "title": "Aapne Apni Leadership Style Ko Explore Kiya!",
+  "message": "Module 3 complete karne ke liye shukriya. Aapne trust, communication, team relationships aur decision-making ke dauraan apne responses par reflect kiya. Har team aur business ki situation alag hoti hai; apne patterns ko pehchanna aapko practical next steps choose karne mein madad kar sakta hai. Agla module business identity, trust, expectations aur difficult conversations mein aapke responses ko explore karega.",
+  "duration_seconds": 10,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "buttons": [
+    {
+      "label": "Continue to Module 4",
+      "action": "continue_to_module_4",
+      "primary": true
+    },
+    {
+      "label": "Review My Answers",
+      "action": "review_answers",
+      "primary": false
+    }
+  ]
+}

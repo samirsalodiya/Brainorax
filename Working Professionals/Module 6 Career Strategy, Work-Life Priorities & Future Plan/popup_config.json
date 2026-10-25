@@ -1,0 +1,16 @@
+{
+  "popup_id": "WP6_COMPLETION",
+  "title": "Aapne Apne Career Future Par Gaur Kiya!",
+  "message": "Module 6 complete karne ke liye shukriya. Aapne apne career goals, life priorities aur future planning ke baare mein socha. Ab apne assessment results ko review karke ek practical next step choose karein. Agar aapko structured roadmap aur exercises chahiye, to Career Guidance Guidebook ke contents aur price explore kar sakte hain.",
+  "duration_seconds": 10,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "primary_cta": {
+    "label": "Review My Career Results",
+    "action": "review_results"
+  },
+  "secondary_cta": {
+    "label": "Explore Career Guidebook",
+    "action": "view_guidebook_details"
+  }
+}

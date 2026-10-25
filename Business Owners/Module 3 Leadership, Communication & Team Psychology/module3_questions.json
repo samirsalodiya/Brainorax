@@ -1,0 +1,567 @@
+{
+  "module_id": "BO3",
+  "module_title": "Leadership, Communication & Team Psychology",
+  "audience": "Business Owners",
+  "questions": [
+    {
+      "id": "BO3_Q01",
+      "question": "Jab aap team ke kisi member ko important responsibility dete hain, toh aapke mann mein sabse pehle kya aata hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main unhe apne tareeke se kaam karne ki jagah deta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main shuru mein expectations aur process clearly samjhana chahta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main beech-beech mein progress check karna pasand karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Mere liye responsibility dena aasaan hai, lekin control chhodna mushkil ho sakta hai."
+        },
+        {
+          "id": "E",
+          "text": "Mera response kaam ki importance aur us person ke experience par depend karta hai."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q02",
+      "question": "Agar team ka member aapke expected tareeke se alag solution lekar aaye, toh aap aam taur par kaise react karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main pehle uske solution ko samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main apne approach se compare karke dono ke points dekhta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Agar result achha ho sakta hai, toh main naya tareeka try kar sakta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe pehle concern hota hai ki kahin important detail miss na ho gayi ho."
+        },
+        {
+          "id": "E",
+          "text": "Main situation, risk aur available time ke hisaab se decide karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q03",
+      "question": "Jab team ka kaam aapke bina bhi achhe se chalne lagta hai, toh aapko andar se kaisa lag sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Santushti hoti hai ki team independent ban rahi hai."
+        },
+        {
+          "id": "B",
+          "text": "Khushi hoti hai, aur main naye goals par focus karne lagta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main dekhna chahta hoon ki quality aur consistency bani rahe."
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi lagta hai ki meri involvement kam ho rahi hai."
+        },
+        {
+          "id": "E",
+          "text": "Mere emotions is baat par depend karte hain ki business kitna stable hai."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q04",
+      "question": "Agar kisi employee se baar-baar ek hi tarah ki galti ho rahi ho, toh aapki natural tendency kya hoti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main samajhne ki koshish karta hoon ki dikkat kahan aa rahi hai."
+        },
+        {
+          "id": "B",
+          "text": "Main expectations aur consequences dobara clearly batata hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main usse kaam karne ka doosra tareeka sikhane ki koshish karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Meri patience kam ho sakti hai, khaaskar jab pressure zyada ho."
+        },
+        {
+          "id": "E",
+          "text": "Main galti ki seriousness aur uske possible impact ke hisaab se react karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q05",
+      "question": "Jab aapko team ke kisi member ko difficult feedback dena hota hai, toh aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main baat ko seedhe aur clearly rakhna pasand karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main pehle uske perspective ko samajhkar baat shuru karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main sahi waqt ka intezar karta hoon taaki baat achhe se ho sake."
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi main difficult conversation ko postpone kar deta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main feedback dene ka tareeka person aur situation ke hisaab se badalta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q06",
+      "question": "Agar team meeting mein koi aapki baat se openly disagree kare, toh aapko sabse zyada kis cheez ka ehsaas ho sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Curiosity hoti hai ki uske paas kaunsi information hai."
+        },
+        {
+          "id": "B",
+          "text": "Main apni reasoning ko aur clearly explain karna chahta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Agar disagreement respectful ho, toh mujhe usse problem nahi hoti."
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi mujhe lag sakta hai ki meri authority challenge ho rahi hai."
+        },
+        {
+          "id": "E",
+          "text": "Mera reaction disagreement ke tone aur stakes par depend karta hai."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q07",
+      "question": "Jab aapko lagta hai ki team aapki expectations samajh nahi paa rahi, toh aap sabse pehle kya examine karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kya maine apni baat clearly communicate ki thi?"
+        },
+        {
+          "id": "B",
+          "text": "Kya expectations aur deadlines practical thi?"
+        },
+        {
+          "id": "C",
+          "text": "Kya team ko zaroori training ya resources mile the?"
+        },
+        {
+          "id": "D",
+          "text": "Kya logon ne instructions ko seriously liya?"
+        },
+        {
+          "id": "E",
+          "text": "Main pehle team aur apne dono perspectives check karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q08",
+      "question": "Jab koi employee aapko aisi baat batata hai jo sunna uncomfortable ho, toh aapka pehla response kya ho sakta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main pehle poori baat sunna chahta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main facts aur examples samajhna chahta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main turant solution ya next step dhoondhne lagta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Agar baat personal lage, toh main defensive feel kar sakta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main apni initial reaction ko samajhne ke baad jawab dena pasand karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q09",
+      "question": "Agar ek hardworking employee personal difficulties ki wajah se expected performance nahi de paa raha, toh aap kaise sochte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main pehle uski situation samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main support dene ke saath realistic expectations set karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main temporary workload adjustment consider karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe concern hota hai ki doosre team members par extra load na aaye."
+        },
+        {
+          "id": "E",
+          "text": "Main individual needs aur poori team ki fairness dono dekhta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q10",
+      "question": "Jab business mein koi success milti hai, toh aapke liye credit share karna kitna natural hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main openly un logon ko credit deta hoon jinhone contribute kiya."
+        },
+        {
+          "id": "B",
+          "text": "Main team ki contribution ko appreciate karta hoon, saath hi apni responsibility bhi maanta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main individual contribution ko identify karke recognition dena pasand karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Kabhi-kabhi mujhe lagta hai ki owner ki mehnat bhi logon ko samajhni chahiye."
+        },
+        {
+          "id": "E",
+          "text": "Main recognition ka tareeka contribution aur situation ke hisaab se choose karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q11",
+      "question": "Agar aapko pata chale ki aapke decision se team par unexpected negative impact pada, toh aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main impact accept karke correction par focus karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main samajhta hoon ki decision lete waqt kaunsi information missing thi."
+        },
+        {
+          "id": "C",
+          "text": "Main affected team members se feedback leta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main pehle decision ke context ko explain karna chahta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main situation ke hisaab se accountability aur corrective action dono par kaam karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q12",
+      "question": "Jab do team members ke beech conflict ho, toh aapki natural approach kya hoti hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main dono ko alag-alag sunne ke baad discussion karwata hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main unhe khud issue resolve karne ka mauka deta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main facts aur work impact par focus karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Conflict badhne se pehle main jaldi decision lena chahta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main conflict ki seriousness aur relationship dynamics ke hisaab se approach choose karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q13",
+      "question": "Agar team ka koi member aapko bataye ki aapka communication style uske liye difficult hai, toh aap kaise react kar sakte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main examples poochhkar apna style samajhna chahta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main apna intention explain karte hue uska experience bhi sunta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main feedback ko reflect karne ke liye waqt leta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe pehle lag sakta hai ki meri baat galat samjhi gayi hai."
+        },
+        {
+          "id": "E",
+          "text": "Main feedback ki usefulness aur context ko dekhkar decide karta hoon ki kya badalna hai."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q14",
+      "question": "Jab aapko business ka koi important decision lena hota hai, toh team ko kitna involve karna pasand karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main relevant logon se input lekar decision banata hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main opinions leta hoon, lekin final decision khud karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main urgent matters mein khud decide karta hoon aur baad mein explain karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main decision ke impact se affected logon ko involve karna zaroori samajhta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main urgency, confidentiality aur expertise ke hisaab se involvement choose karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q15",
+      "question": "Aapko kab lagta hai ki aap ek leader ke roop mein sabse zyada apne natural self jaise hote hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jab main team ko direction aur clarity de raha hota hoon."
+        },
+        {
+          "id": "B",
+          "text": "Jab main doosron ko grow karne aur independent hone mein help karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Jab main difficult decisions lekar responsibility leta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Jab main team ke ideas ko jodkar milkar solution banata hoon."
+        },
+        {
+          "id": "E",
+          "text": "Mera natural leadership style situation ke saath badalta hai."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q16",
+      "question": "Agar team aapse har chhote decision ki approval maangti hai, toh aap is pattern ko kaise dekhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Shayad decision-making boundaries aur authority clear nahi hain."
+        },
+        {
+          "id": "B",
+          "text": "Ho sakta hai team ko confidence ya experience ki zaroorat ho."
+        },
+        {
+          "id": "C",
+          "text": "Main dekhunga ki meri past responses ne kitni independence encourage ki hai."
+        },
+        {
+          "id": "D",
+          "text": "Mujhe lag sakta hai ki business mein consistency ke liye approvals zaroori hain."
+        },
+        {
+          "id": "E",
+          "text": "Main decision ke risk ke hisaab se approval levels set karna chahta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q17",
+      "question": "Jab aapko lagta hai ki team aapse apni real concerns share nahi karti, toh aap kis possibility par pehle gaur karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Shayad unhe concerns share karne ka sahi mauka nahi milta."
+        },
+        {
+          "id": "B",
+          "text": "Ho sakta hai unhe darr ho ki meri reaction kaisi hogi."
+        },
+        {
+          "id": "C",
+          "text": "Shayad trust build karne ke liye aur consistent communication chahiye."
+        },
+        {
+          "id": "D",
+          "text": "Ho sakta hai kuch concerns unke liye share karna naturally difficult ho."
+        },
+        {
+          "id": "E",
+          "text": "Main assumptions banane ke bajaye team se directly poochhna pasand karunga."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q18",
+      "question": "Jab aap kisi employee ki potential ko uski current performance se zyada dekhte hain, toh aap kya karne ki taraf badhte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main usse challenging responsibility dene ke options dekhta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main uski strengths aur development areas par conversation karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main pehle uski interest aur readiness samajhta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main business ki current needs ke chalte development ko baad ke liye rakh sakta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main potential, readiness aur available support ko saath mein dekhta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q19",
+      "question": "Aapke hisaab se team ke saath trust sabse zyada kis tarah develop hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jo commitments kiye jaate hain, unhe consistently poora karne se."
+        },
+        {
+          "id": "B",
+          "text": "Difficult situations mein fair aur respectful rehne se."
+        },
+        {
+          "id": "C",
+          "text": "Galti aur disagreement par khulkar baat karne ki jagah dene se."
+        },
+        {
+          "id": "D",
+          "text": "Clear expectations aur predictable decisions se."
+        },
+        {
+          "id": "E",
+          "text": "In sab cheezon ke consistent combination se."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    },
+    {
+      "id": "BO3_Q20",
+      "question": "Agle 30 din mein agar aap apni leadership mein ek cheez consciously observe karna chahein, toh woh kya hogi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Main kitna trust karta hoon aur kitni responsibility delegate karta hoon."
+        },
+        {
+          "id": "B",
+          "text": "Main disagreement aur difficult feedback ko kaise handle karta hoon."
+        },
+        {
+          "id": "C",
+          "text": "Main team ke saath fairness, empathy aur accountability kaise balance karta hoon."
+        },
+        {
+          "id": "D",
+          "text": "Main kitni baar doosron ki input lekar apne decisions review karta hoon."
+        },
+        {
+          "id": "E",
+          "text": "Main apne liye koi aur specific leadership habit choose karunga."
+        }
+      ],
+      "response_type": "single_select",
+      "required": true
+    }
+  ]
+}

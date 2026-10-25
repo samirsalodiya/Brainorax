@@ -1,0 +1,25 @@
+{
+  "module_id": "working_professionals_module1",
+  "module_name": "Career Satisfaction & Self-Discovery",
+  "title": "Aapne Apni Career Direction Par Gaur Kiya!",
+  "message": "Module 1 complete karne ke liye shukriya. Aapne apne work experience, motivation, strengths aur future priorities par socha. In answers ko apne aap ko samajhne ka starting point samjhein—koi ek career path sabke liye best nahi hota. Chhota break lijiye; agla module workplace pressure aur emotional resilience ko explore karega.",
+  "duration_seconds": 8,
+  "dismissible": true,
+  "primary_action": {
+    "label": "Continue to Module 2",
+    "action": "continue_to_next_module"
+  },
+  "secondary_action": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  },
+  "display_rules": {
+    "show_on": "module_completion",
+    "show_once_per_completion": true,
+    "auto_dismiss": true
+  },
+  "accessibility": {
+    "announce_as": "polite",
+    "keyboard_dismiss": true
+  }
+}

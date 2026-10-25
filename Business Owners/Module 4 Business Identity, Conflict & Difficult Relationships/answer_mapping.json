@@ -1,0 +1,26 @@
+{
+  "module_id": "BO4",
+  "answer_storage_key": "assessment.answers[question_id]",
+  "question_id_pattern": "BO4_Q01..BO4_Q20",
+  "option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "stored_value_format": "selected option ID string",
+  "validation": {
+    "required_questions": 20,
+    "allowed_options_per_question": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "reject_unknown_question_ids": true,
+    "reject_unknown_option_ids": true
+  },
+  "scoring_note": "No numerical psychological score is defined by this package. Answers support descriptive reflection only."
+}

@@ -1,0 +1,14 @@
+{
+  "module_id": "working_professionals_module3",
+  "status": "template_pending_approved_scoring_spec",
+  "answer_storage": "assessment.answers[question_id] = selected_option_id",
+  "option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "rating_mapping": {},
+  "note": "No dimension weights or rating rules were supplied; connect only to the project-approved scoring specification."
+}

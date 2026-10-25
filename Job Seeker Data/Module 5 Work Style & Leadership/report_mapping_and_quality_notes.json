@@ -1,0 +1,34 @@
+{
+  "reporting_guidance": [
+    "Summarise recurring preferences without ranking a user as a good or bad leader.",
+    "Use neutral language such as “your answers may suggest” and “one area to explore”.",
+    "Offer 1–3 practical actions; do not infer clinical traits or fixed personality types.",
+    "Allow users to review/correct answers before report generation.",
+    "Keep responses private; do not use this module alone for hiring or rejection."
+  ],
+  "quality_checks": [
+    "Test all 20 questions and A–E options on mobile and desktop.",
+    "Store selected option IDs against stable question IDs.",
+    "Test required-field handling and resume state.",
+    "Do not claim psychometric validation without qualified validation."
+  ],
+  "result_mapping_version": "2.0",
+  "report_interpretation_rules": [
+    "Quote or faithfully paraphrase the selected response and identify its question/domain.",
+    "Describe it as a current self-report, not a verified ability, stable personality trait, or employment outcome.",
+    "Use option-specific response theme codes only to organize reflections and guidebook links; they are not scores.",
+    "Call a pattern recurring only when at least two answered items support it and show those question IDs.",
+    "No overall score, diagnosis, occupation match, employability rank, or hiring/rejection recommendation.",
+    "Keep the basic personalized result free; guidebook purchase is optional and cannot unlock or suppress core result content."
+  ],
+  "guidebook_resources": {
+    "G01": "Role direction and decision worksheet",
+    "G02": "Skill-gap and learning plan",
+    "G03": "Resume evidence builder",
+    "G04": "Vacancy and employer verification checklist",
+    "G05": "Application tracker and follow-up planner",
+    "G06": "Interview practice workbook",
+    "G07": "Wellbeing, boundaries and support reflection",
+    "G08": "Seven-day action planner and weekly review"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "module_id": "BO3",
+  "module_title": "Leadership, Communication & Team Psychology",
+  "scoring_policy": "Descriptive reflection themes only. Do not assign A–E good/bad values or produce a validated psychological score. Theme associations are interpretive and are not clinically validated.",
+  "themes": [
+    {
+      "id": "BO3_THEME_1",
+      "name": "Trust, control & delegation",
+      "question_ids": [
+        "BO3_Q01",
+        "BO3_Q02",
+        "BO3_Q03",
+        "BO3_Q16"
+      ],
+      "reflection": "Reflect on how you share responsibility, handle different approaches and encourage team independence."
+    },
+    {
+      "id": "BO3_THEME_2",
+      "name": "Feedback, disagreement & openness",
+      "question_ids": [
+        "BO3_Q05",
+        "BO3_Q06",
+        "BO3_Q08",
+        "BO3_Q13",
+        "BO3_Q17"
+      ],
+      "reflection": "Notice how you respond to uncomfortable feedback, disagreement and concerns raised by others."
+    },
+    {
+      "id": "BO3_THEME_3",
+      "name": "Expectations & communication clarity",
+      "question_ids": [
+        "BO3_Q04",
+        "BO3_Q07"
+      ],
+      "reflection": "Consider how clearly expectations are communicated and how recurring mistakes are explored."
+    },
+    {
+      "id": "BO3_THEME_4",
+      "name": "Empathy, fairness & accountability",
+      "question_ids": [
+        "BO3_Q09",
+        "BO3_Q11",
+        "BO3_Q12"
+      ],
+      "reflection": "Explore how you balance individual circumstances, team needs, conflict resolution and accountability."
+    },
+    {
+      "id": "BO3_THEME_5",
+      "name": "Recognition & leadership identity",
+      "question_ids": [
+        "BO3_Q10",
+        "BO3_Q15"
+      ],
+      "reflection": "Reflect on recognition, responsibility and the leadership situations that feel most natural to you."
+    },
+    {
+      "id": "BO3_THEME_6",
+      "name": "Shared decisions & team development",
+      "question_ids": [
+        "BO3_Q14",
+        "BO3_Q18"
+      ],
+      "reflection": "Consider how you involve people in decisions and support their growth."
+    },
+    {
+      "id": "BO3_THEME_7",
+      "name": "Trust-building & intentional growth",
+      "question_ids": [
+        "BO3_Q19",
+        "BO3_Q20"
+      ],
+      "reflection": "Choose practical leadership habits to observe and strengthen over the next month."
+    }
+  ]
+}

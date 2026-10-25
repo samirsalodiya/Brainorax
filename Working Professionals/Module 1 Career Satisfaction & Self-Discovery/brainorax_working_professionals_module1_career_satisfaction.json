@@ -1,0 +1,656 @@
+{
+  "module_id": "working_professionals_module1",
+  "category": "Working Professionals",
+  "module_number": 1,
+  "module_name": "Career Satisfaction & Self-Discovery",
+  "tagline": "Apne kaam ko samajhiye, apni direction pehchaniye.",
+  "language": "hi-Latn",
+  "question_count": 20,
+  "options_per_question": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "questions": [
+    {
+      "id": "WPM1_Q01",
+      "question": "Kabhi din ke end mein aapko lagta hai ki aaj ka kaam sach mein meaningful tha. Aisa kis wajah se zyada hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jab koi difficult problem solve ho jaati hai"
+        },
+        {
+          "id": "B",
+          "text": "Jab mere kaam se kisi ko real help milti hai"
+        },
+        {
+          "id": "C",
+          "text": "Jab main kuch naya seekhta/seekhti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Jab mera kaam achhe se complete hota hai"
+        },
+        {
+          "id": "E",
+          "text": "Jab mujhe lagta hai ki main apne future ke liye aage badh raha/rahi hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Work satisfaction",
+        "Meaningful contribution"
+      ]
+    },
+    {
+      "id": "WPM1_Q02",
+      "question": "Agar aap apne current work ke baare mein ek cheez badal sakte, to sabse pehle kya badalna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kaam ki nature ya responsibilities"
+        },
+        {
+          "id": "B",
+          "text": "Learning aur growth ke opportunities"
+        },
+        {
+          "id": "C",
+          "text": "Team ka environment aur communication"
+        },
+        {
+          "id": "D",
+          "text": "Salary, recognition ya appreciation"
+        },
+        {
+          "id": "E",
+          "text": "Work timings aur personal life ke liye available time"
+        }
+      ],
+      "dimension_tags": [
+        "Work priorities",
+        "Career satisfaction"
+      ]
+    },
+    {
+      "id": "WPM1_Q03",
+      "question": "Jab aap subah kaam shuru karte hain, to aam taur par aapka mood kis tarah ka hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Naye kaam ko lekar curious aur interested"
+        },
+        {
+          "id": "B",
+          "text": "Routine follow karke kaam complete karne ke liye ready"
+        },
+        {
+          "id": "C",
+          "text": "Aaj kya achieve karna hai, is baat par focused"
+        },
+        {
+          "id": "D",
+          "text": "Kabhi motivated, kabhi thoda tired"
+        },
+        {
+          "id": "E",
+          "text": "Pehle din ki responsibilities samajhkar phir rhythm mein aata/aati hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Work motivation",
+        "Daily work experience"
+      ]
+    },
+    {
+      "id": "WPM1_Q04",
+      "question": "Aapko kab sabse zyada lagta hai ki aap apne kaam mein achha contribution de rahe hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jab meri expertise kisi problem ko solve karti hai"
+        },
+        {
+          "id": "B",
+          "text": "Jab team mere saath milkar achha result deti hai"
+        },
+        {
+          "id": "C",
+          "text": "Jab mujhe independent decision lene ka mauka milta hai"
+        },
+        {
+          "id": "D",
+          "text": "Jab meri mehnat ko notice aur appreciate kiya jaata hai"
+        },
+        {
+          "id": "E",
+          "text": "Jab mujhe pehle se zyada capable mehsoos hota hai"
+        }
+      ],
+      "dimension_tags": [
+        "Strengths",
+        "Contribution preferences"
+      ]
+    },
+    {
+      "id": "WPM1_Q05",
+      "question": "Agar aapka kaam achhe se chal raha ho, lekin andar se kuch missing lagta ho, to aap kis baat par sochenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Shayad mujhe naye challenges chahiye"
+        },
+        {
+          "id": "B",
+          "text": "Shayad main apni skills ka poora use nahi kar raha/rahi"
+        },
+        {
+          "id": "C",
+          "text": "Shayad mujhe apne kaam ka deeper purpose samajhna hai"
+        },
+        {
+          "id": "D",
+          "text": "Shayad meri personal priorities badal rahi hain"
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhna chahunga/chahungi ki exactly kya missing lag raha hai"
+        }
+      ],
+      "dimension_tags": [
+        "Career reflection",
+        "Work meaning"
+      ]
+    },
+    {
+      "id": "WPM1_Q06",
+      "question": "Jab koi difficult task aapke saamne aata hai, to aapka natural response kya hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Problem ko samajhkar logical steps banata/banati hoon"
+        },
+        {
+          "id": "B",
+          "text": "Practical solution try karke dekhta/dekhti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Kisi experienced person se perspective leta/leti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Task ko chhote parts mein divide karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Pehle possible approaches compare karta/karti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Problem solving",
+        "Work approach"
+      ]
+    },
+    {
+      "id": "WPM1_Q07",
+      "question": "Colleagues aam taur par kis tarah ke kaam mein aapse help lena pasand karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kisi problem ka solution dhoondhne mein"
+        },
+        {
+          "id": "B",
+          "text": "Kisi concept ya process ko samajhne mein"
+        },
+        {
+          "id": "C",
+          "text": "Kaam organise karne ya priorities clear karne mein"
+        },
+        {
+          "id": "D",
+          "text": "Team ke saath coordination banane mein"
+        },
+        {
+          "id": "E",
+          "text": "Jab kisi ko practical experience ya honest feedback chahiye ho"
+        }
+      ],
+      "dimension_tags": [
+        "Perceived strengths",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "WPM1_Q08",
+      "question": "Aapko kaam karne ka kaunsa environment sabse natural lagta hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Jahan main independently focus kar sakun"
+        },
+        {
+          "id": "B",
+          "text": "Jahan team ke saath ideas exchange kar sakun"
+        },
+        {
+          "id": "C",
+          "text": "Jahan clear goals aur expectations hon"
+        },
+        {
+          "id": "D",
+          "text": "Jahan naye experiments aur approaches ki freedom ho"
+        },
+        {
+          "id": "E",
+          "text": "Jahan zaroorat ke hisaab se different styles use kar sakun"
+        }
+      ],
+      "dimension_tags": [
+        "Work environment preferences",
+        "Work style"
+      ]
+    },
+    {
+      "id": "WPM1_Q09",
+      "question": "Jab aapko apne kaam par feedback milta hai, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Useful points note karke improvement karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Pehle samajhta/samajhti hoon ki feedback kis context mein diya gaya"
+        },
+        {
+          "id": "C",
+          "text": "Examples poochhta/poochhti hoon taaki baat clear ho"
+        },
+        {
+          "id": "D",
+          "text": "Jo relevant lage, use apne kaam mein apply karta/karti hoon"
+        },
+        {
+          "id": "E",
+          "text": "Feedback par sochne ke liye thoda waqt leta/leti hoon"
+        }
+      ],
+      "dimension_tags": [
+        "Feedback response",
+        "Learning orientation"
+      ]
+    },
+    {
+      "id": "WPM1_Q10",
+      "question": "Agar aapko apni ek professional strength ko aur develop karna ho, to aap kis tarah shuru karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Real projects mein uski practice karke"
+        },
+        {
+          "id": "B",
+          "text": "Course, book ya reliable resource se seekhkar"
+        },
+        {
+          "id": "C",
+          "text": "Kisi experienced person se guidance lekar"
+        },
+        {
+          "id": "D",
+          "text": "Feedback aur progress track karke"
+        },
+        {
+          "id": "E",
+          "text": "Pehle decide karke ki is strength ka use kis goal ke liye karna hai"
+        }
+      ],
+      "dimension_tags": [
+        "Strength development",
+        "Learning approach"
+      ]
+    },
+    {
+      "id": "WPM1_Q11",
+      "question": "Kaam mein aapko long-term motivated rakhne mein kis cheez ka sabse bada role hota hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Naye skills aur knowledge develop karna"
+        },
+        {
+          "id": "B",
+          "text": "Financial stability aur better earning"
+        },
+        {
+          "id": "C",
+          "text": "Meaningful contribution karna"
+        },
+        {
+          "id": "D",
+          "text": "Responsibility aur career growth milna"
+        },
+        {
+          "id": "E",
+          "text": "Achha work environment aur personal balance"
+        }
+      ],
+      "dimension_tags": [
+        "Motivation",
+        "Career values"
+      ]
+    },
+    {
+      "id": "WPM1_Q12",
+      "question": "Agar aapko do opportunities milti hain—ek stable aur doosri mein learning zyada hai— to aap kaise sochenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Stability ko priority dunga/dungi"
+        },
+        {
+          "id": "B",
+          "text": "Learning aur future growth ko zyada importance dunga/dungi"
+        },
+        {
+          "id": "C",
+          "text": "Dono ke practical benefits compare karunga/karungi"
+        },
+        {
+          "id": "D",
+          "text": "Apni current responsibilities aur financial needs dekhunga/dekhungi"
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhunga/samajhungi ki long-term goal ke liye kaunsi fit hai"
+        }
+      ],
+      "dimension_tags": [
+        "Career decision making",
+        "Risk and stability preferences"
+      ]
+    },
+    {
+      "id": "WPM1_Q13",
+      "question": "Jab aapki mehnat ke bawajood recognition nahi milta, to aap kis taraf jhukte hain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne kaam ke results ko clearly communicate karne ki koshish karta/karti hoon"
+        },
+        {
+          "id": "B",
+          "text": "Apni performance aur improvement par focus rakhta/rakhti hoon"
+        },
+        {
+          "id": "C",
+          "text": "Manager se expectations aur feedback discuss karta/karti hoon"
+        },
+        {
+          "id": "D",
+          "text": "Sochta/sochti hoon ki yahan growth ke opportunities kitne hain"
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhta/samajhti hoon ki recognition mere liye kitna important hai"
+        }
+      ],
+      "dimension_tags": [
+        "Recognition needs",
+        "Communication and reflection"
+      ]
+    },
+    {
+      "id": "WPM1_Q14",
+      "question": "Aapke liye successful career ka matlab sabse zyada kya hai?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apne field mein expertise develop karna"
+        },
+        {
+          "id": "B",
+          "text": "Financially secure aur independent hona"
+        },
+        {
+          "id": "C",
+          "text": "Apne kaam se meaningful impact create karna"
+        },
+        {
+          "id": "D",
+          "text": "Responsibility, leadership aur growth paana"
+        },
+        {
+          "id": "E",
+          "text": "Career ke saath personal life ko bhi achhe se manage karna"
+        }
+      ],
+      "dimension_tags": [
+        "Career values",
+        "Success definition"
+      ]
+    },
+    {
+      "id": "WPM1_Q15",
+      "question": "Agar aapko lage ki current role mein learning dheere ho gayi hai, to aapka agla step kya hoga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni current role mein naye challenges dhoondhunga/dhoondhungi"
+        },
+        {
+          "id": "B",
+          "text": "New skills seekhne ka plan banaunga/banaungi"
+        },
+        {
+          "id": "C",
+          "text": "Manager se additional responsibilities discuss karunga/karungi"
+        },
+        {
+          "id": "D",
+          "text": "Apne field mein doosre roles explore karunga/karungi"
+        },
+        {
+          "id": "E",
+          "text": "Pehle samajhunga/samajhungi ki mujhe kis direction mein grow karna hai"
+        }
+      ],
+      "dimension_tags": [
+        "Growth initiative",
+        "Career exploration"
+      ]
+    },
+    {
+      "id": "WPM1_Q16",
+      "question": "Jab aap apne career ke agle 2–3 saal ke baare mein sochte hain, to sabse pehle kya clear karna chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kis type ka role ya responsibility chahiye"
+        },
+        {
+          "id": "B",
+          "text": "Kaunsi skills develop karni hain"
+        },
+        {
+          "id": "C",
+          "text": "Kis level ki financial growth chahiye"
+        },
+        {
+          "id": "D",
+          "text": "Kis tarah ka work environment suit karega"
+        },
+        {
+          "id": "E",
+          "text": "Meri personal priorities ke saath career kaise fit hoga"
+        }
+      ],
+      "dimension_tags": [
+        "Future direction",
+        "Goal clarity"
+      ]
+    },
+    {
+      "id": "WPM1_Q17",
+      "question": "Agar aapko ek aisa career opportunity mile jisme growth ho, lekin kuch uncertainty bhi ho, to aap kya karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Benefits aur risks compare karunga/karungi"
+        },
+        {
+          "id": "B",
+          "text": "Pehle opportunity ke baare mein aur information loonga/loongi"
+        },
+        {
+          "id": "C",
+          "text": "Apni current responsibilities aur resources evaluate karunga/karungi"
+        },
+        {
+          "id": "D",
+          "text": "Kisi trusted ya experienced person se discuss karunga/karungi"
+        },
+        {
+          "id": "E",
+          "text": "Agar learning valuable ho, to manageable risk lene par consider karunga/karungi"
+        }
+      ],
+      "dimension_tags": [
+        "Decision making",
+        "Risk awareness"
+      ]
+    },
+    {
+      "id": "WPM1_Q18",
+      "question": "Kabhi aapko lagta hai ki aap apni potential ke hisaab se aage nahi badh rahe. Aise waqt mein aapko kya sabse zyada help karega?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni strengths aur gaps ko clearly samajhna"
+        },
+        {
+          "id": "B",
+          "text": "Ek realistic career roadmap banana"
+        },
+        {
+          "id": "C",
+          "text": "Kisi mentor ya experienced professional se baat karna"
+        },
+        {
+          "id": "D",
+          "text": "Ek nayi skill ya responsibility par practical kaam karna"
+        },
+        {
+          "id": "E",
+          "text": "Apni priorities aur expectations ko dobara evaluate karna"
+        }
+      ],
+      "dimension_tags": [
+        "Self-reflection",
+        "Career development"
+      ]
+    },
+    {
+      "id": "WPM1_Q19",
+      "question": "Agar aapko apne career ke liye ek personal development plan banana ho, to aap kis approach ko prefer karenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ek clear long-term goal se shuru karna"
+        },
+        {
+          "id": "B",
+          "text": "Agle 30 din ke small actions se shuru karna"
+        },
+        {
+          "id": "C",
+          "text": "Skills aur improvement areas ki list banana"
+        },
+        {
+          "id": "D",
+          "text": "Mentor, feedback ya learning resources include karna"
+        },
+        {
+          "id": "E",
+          "text": "Goal, actions aur progress review ko combine karna"
+        }
+      ],
+      "dimension_tags": [
+        "Planning preferences",
+        "Action orientation"
+      ]
+    },
+    {
+      "id": "WPM1_Q20",
+      "question": "Agle 30 din mein apne professional life ko behtar samajhne ya aage badhane ke liye aap kaunsa ek step lena chahenge?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Apni strengths aur career priorities likhna"
+        },
+        {
+          "id": "B",
+          "text": "Ek important skill par focused learning shuru karna"
+        },
+        {
+          "id": "C",
+          "text": "Apne manager ya mentor se career discussion karna"
+        },
+        {
+          "id": "D",
+          "text": "Apne current role mein ek naya challenge lena"
+        },
+        {
+          "id": "E",
+          "text": "Apne career goals aur next steps ka practical plan banana"
+        }
+      ],
+      "dimension_tags": [
+        "Action planning",
+        "Career self-discovery"
+      ]
+    }
+  ],
+  "popup": {
+    "module_id": "working_professionals_module1",
+    "module_name": "Career Satisfaction & Self-Discovery",
+    "title": "Aapne Apni Career Direction Par Gaur Kiya!",
+    "message": "Module 1 complete karne ke liye shukriya. Aapne apne work experience, motivation, strengths aur future priorities par socha. In answers ko apne aap ko samajhne ka starting point samjhein—koi ek career path sabke liye best nahi hota. Chhota break lijiye; agla module workplace pressure aur emotional resilience ko explore karega.",
+    "duration_seconds": 8,
+    "dismissible": true,
+    "primary_action": {
+      "label": "Continue to Module 2",
+      "action": "continue_to_next_module"
+    },
+    "secondary_action": {
+      "label": "Review My Answers",
+      "action": "review_answers"
+    },
+    "display_rules": {
+      "show_on": "module_completion",
+      "show_once_per_completion": true,
+      "auto_dismiss": true
+    },
+    "accessibility": {
+      "announce_as": "polite",
+      "keyboard_dismiss": true
+    }
+  },
+  "answer_option_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "scoring": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "purpose": "Reflective career self-discovery, not a validated psychometric score.",
+    "recommended_use": "Use response patterns for strengths-first summaries and practical suggestions. Do not infer clinical traits or use for employment screening."
+  }
+}

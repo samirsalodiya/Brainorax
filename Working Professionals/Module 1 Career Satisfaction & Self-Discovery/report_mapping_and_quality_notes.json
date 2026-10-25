@@ -1,0 +1,16 @@
+{
+  "module_id": "working_professionals_module1",
+  "reporting_guidance": [
+    "Summarise work satisfaction, motivation, preferred work style, values and growth priorities using neutral language.",
+    "Use phrases such as your answers suggest, you may prefer, and one area to explore.",
+    "Offer 1–3 practical next steps grounded in answers; do not assign fixed personality labels.",
+    "Allow users to review and correct answers before report generation.",
+    "Keep answers private and do not use this reflection module alone for hiring, promotion, or rejection."
+  ],
+  "quality_checks": [
+    "Verify all 20 questions and A–E options render on mobile and desktop.",
+    "Store option IDs A–E against stable question IDs, not display text.",
+    "Test required fields, resume state, completion popup and next-module navigation.",
+    "Psychometric validation is not claimed; qualified review is recommended before formal assessment claims."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "module_id": "PA3",
+  "selection_type": "single_select",
+  "valid_option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "answer_storage_key": "assessment.answers[question_id]",
+  "default_answer": null,
+  "option_reflection_mapping_file": "option_reflection_mapping.json",
+  "scoring": "none",
+  "validation_rules": [
+    "Store the selected option ID against its stable question ID.",
+    "Unanswered items stay unanswered.",
+    "Option reflections are descriptive prompts, never numeric or clinical scores."
+  ]
+}

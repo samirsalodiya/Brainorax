@@ -1,0 +1,99 @@
+{
+  "module_id": "working_professionals_module1",
+  "module_name": "Career Satisfaction & Self-Discovery",
+  "answer_option_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "question_dimension_mapping": {
+    "WPM1_Q01": [
+      "Work satisfaction",
+      "Meaningful contribution"
+    ],
+    "WPM1_Q02": [
+      "Work priorities",
+      "Career satisfaction"
+    ],
+    "WPM1_Q03": [
+      "Work motivation",
+      "Daily work experience"
+    ],
+    "WPM1_Q04": [
+      "Strengths",
+      "Contribution preferences"
+    ],
+    "WPM1_Q05": [
+      "Career reflection",
+      "Work meaning"
+    ],
+    "WPM1_Q06": [
+      "Problem solving",
+      "Work approach"
+    ],
+    "WPM1_Q07": [
+      "Perceived strengths",
+      "Collaboration"
+    ],
+    "WPM1_Q08": [
+      "Work environment preferences",
+      "Work style"
+    ],
+    "WPM1_Q09": [
+      "Feedback response",
+      "Learning orientation"
+    ],
+    "WPM1_Q10": [
+      "Strength development",
+      "Learning approach"
+    ],
+    "WPM1_Q11": [
+      "Motivation",
+      "Career values"
+    ],
+    "WPM1_Q12": [
+      "Career decision making",
+      "Risk and stability preferences"
+    ],
+    "WPM1_Q13": [
+      "Recognition needs",
+      "Communication and reflection"
+    ],
+    "WPM1_Q14": [
+      "Career values",
+      "Success definition"
+    ],
+    "WPM1_Q15": [
+      "Growth initiative",
+      "Career exploration"
+    ],
+    "WPM1_Q16": [
+      "Future direction",
+      "Goal clarity"
+    ],
+    "WPM1_Q17": [
+      "Decision making",
+      "Risk awareness"
+    ],
+    "WPM1_Q18": [
+      "Self-reflection",
+      "Career development"
+    ],
+    "WPM1_Q19": [
+      "Planning preferences",
+      "Action orientation"
+    ],
+    "WPM1_Q20": [
+      "Action planning",
+      "Career self-discovery"
+    ]
+  },
+  "scoring_policy": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "purpose": "Reflective career self-discovery, not a validated psychometric score.",
+    "recommended_use": "Use response patterns for strengths-first summaries and practical suggestions. Do not infer clinical traits or use for employment screening."
+  }
+}

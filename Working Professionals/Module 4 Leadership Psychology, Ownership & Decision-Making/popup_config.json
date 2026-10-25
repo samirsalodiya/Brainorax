@@ -1,0 +1,18 @@
+{
+  "module_id": "working_professionals_module4",
+  "show_on": "module_completion",
+  "title": "Aapne Apni Leadership Psychology Ko Explore Kiya!",
+  "message": "Aapne decision-making, responsibility aur doosron ke saath kaam karne ke apne patterns par gaur kiya. Apni natural tendencies ko samajhna growth ka ek starting point hai. Agla step hai in insights ko real workplace situations mein observe karna aur useful habits ko develop karna.",
+  "duration_seconds": 8,
+  "auto_dismiss": true,
+  "dismissible": true,
+  "show_once_per_completion": true,
+  "primary_cta": {
+    "label": "Continue to Module 5",
+    "action": "continue_to_next_module"
+  },
+  "secondary_cta": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "module_id": "BO5",
+  "mapping_type": "descriptive_reflection_themes",
+  "scoring_note": "These are descriptive reflection themes, not clinically validated psychometric scores or diagnoses. Do not infer a person is good/bad from any option.",
+  "themes": [
+    {
+      "id": "BO5_THEME_01",
+      "name": "Personal Definition of Success",
+      "question_ids": [
+        "BO5_Q01",
+        "BO5_Q02",
+        "BO5_Q03",
+        "BO5_Q04"
+      ],
+      "reflection": "Explore what personally meaningful success and satisfaction mean to the business owner."
+    },
+    {
+      "id": "BO5_THEME_02",
+      "name": "Future Vision and Aspiration",
+      "question_ids": [
+        "BO5_Q05",
+        "BO5_Q06",
+        "BO5_Q07",
+        "BO5_Q08"
+      ],
+      "reflection": "Reflect on the future they imagine and how they respond when opportunities or outcomes differ from expectations."
+    },
+    {
+      "id": "BO5_THEME_03",
+      "name": "Prioritisation and Trade-offs",
+      "question_ids": [
+        "BO5_Q09",
+        "BO5_Q10",
+        "BO5_Q11",
+        "BO5_Q12"
+      ],
+      "reflection": "Explore how the owner considers competing goals, changing priorities, and opportunity choices."
+    },
+    {
+      "id": "BO5_THEME_04",
+      "name": "Growth Preferences and Adaptation",
+      "question_ids": [
+        "BO5_Q13",
+        "BO5_Q14"
+      ],
+      "reflection": "Reflect on preferred growth patterns and openness to changing working approaches."
+    },
+    {
+      "id": "BO5_THEME_05",
+      "name": "Decision-making Under Uncertainty",
+      "question_ids": [
+        "BO5_Q15",
+        "BO5_Q16",
+        "BO5_Q17"
+      ],
+      "reflection": "Explore how the owner seeks clarity, evaluates uncertainty, and considers trade-offs."
+    },
+    {
+      "id": "BO5_THEME_06",
+      "name": "External Expectations and Progress Reflection",
+      "question_ids": [
+        "BO5_Q18",
+        "BO5_Q19",
+        "BO5_Q20"
+      ],
+      "reflection": "Reflect on how outside expectations are processed and how future progress is reviewed."
+    }
+  ]
+}

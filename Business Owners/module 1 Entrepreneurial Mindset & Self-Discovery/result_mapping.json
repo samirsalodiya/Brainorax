@@ -1,0 +1,65 @@
+{
+  "type": "descriptive_reflection_themes",
+  "themes": [
+    {
+      "theme": "Entrepreneurial identity & motivation",
+      "question_ids": [
+        "BO1_Q01",
+        "BO1_Q02",
+        "BO1_Q11"
+      ]
+    },
+    {
+      "theme": "Idea attachment & customer response",
+      "question_ids": [
+        "BO1_Q04",
+        "BO1_Q05",
+        "BO1_Q13"
+      ]
+    },
+    {
+      "theme": "Ownership, trust & delegation",
+      "question_ids": [
+        "BO1_Q03",
+        "BO1_Q06",
+        "BO1_Q14"
+      ]
+    },
+    {
+      "theme": "Comparison & self-evaluation",
+      "question_ids": [
+        "BO1_Q07",
+        "BO1_Q09",
+        "BO1_Q10"
+      ]
+    },
+    {
+      "theme": "Values & relationships",
+      "question_ids": [
+        "BO1_Q08",
+        "BO1_Q15"
+      ]
+    },
+    {
+      "theme": "Uncertainty & adaptability",
+      "question_ids": [
+        "BO1_Q12",
+        "BO1_Q16",
+        "BO1_Q17"
+      ]
+    },
+    {
+      "theme": "Meaning, reflection & next steps",
+      "question_ids": [
+        "BO1_Q18",
+        "BO1_Q19",
+        "BO1_Q20"
+      ]
+    }
+  ],
+  "guardrails": [
+    "Themes are organizational aids, not validated psychometric scales.",
+    "Do not infer mental-health diagnoses or fixed personality labels.",
+    "Do not assign numeric weights without an approved validated scoring specification."
+  ]
+}

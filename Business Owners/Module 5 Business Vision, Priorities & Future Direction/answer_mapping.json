@@ -1,0 +1,39 @@
+{
+  "module_id": "BO5",
+  "answer_storage": "assessment.answers[questionId] = selected_option_id",
+  "allowed_option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "question_ids": [
+    "BO5_Q01",
+    "BO5_Q02",
+    "BO5_Q03",
+    "BO5_Q04",
+    "BO5_Q05",
+    "BO5_Q06",
+    "BO5_Q07",
+    "BO5_Q08",
+    "BO5_Q09",
+    "BO5_Q10",
+    "BO5_Q11",
+    "BO5_Q12",
+    "BO5_Q13",
+    "BO5_Q14",
+    "BO5_Q15",
+    "BO5_Q16",
+    "BO5_Q17",
+    "BO5_Q18",
+    "BO5_Q19",
+    "BO5_Q20"
+  ],
+  "validation": {
+    "exact_question_count": 20,
+    "exact_options_per_question": 5,
+    "require_one_option_per_question": true
+  },
+  "scoring_note": "No numeric or clinical psychological score is defined by this mapping."
+}

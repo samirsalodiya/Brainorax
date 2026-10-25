@@ -1,0 +1,25 @@
+{
+  "module_id": "working_professionals_module2",
+  "module_name": "Workplace Pressure & Emotional Resilience",
+  "title": "Aapne Apne Response Style Par Gaur Kiya!",
+  "message": "Module 2 complete karne ke liye shukriya. Aapne pressure, changing priorities aur difficult work situations ko handle karne ke apne tareeqon par socha. Har situation alag hoti hai, aur apne liye useful approaches pehchanna ek practical step hai. Chhota break lijiye—agla module communication, workplace relationships aur teamwork ko explore karega.",
+  "duration_seconds": 8,
+  "dismissible": true,
+  "primary_action": {
+    "label": "Continue to Module 3",
+    "action": "continue_to_next_module"
+  },
+  "secondary_action": {
+    "label": "Review My Answers",
+    "action": "review_answers"
+  },
+  "display_rules": {
+    "show_on": "module_completion",
+    "show_once_per_completion": true,
+    "auto_dismiss": true
+  },
+  "accessibility": {
+    "announce_as": "polite",
+    "keyboard_dismiss": true
+  }
+}

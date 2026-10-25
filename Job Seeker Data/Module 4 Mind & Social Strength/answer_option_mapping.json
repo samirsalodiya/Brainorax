@@ -1,0 +1,1353 @@
+{
+  "module_id": "jobseekers_module4",
+  "module_name": "Mind & Social Strength",
+  "mapping_policy": {
+    "descriptive_only": true,
+    "scoring": false,
+    "approved_result_use": "Display selected response evidence and option-specific behavior code; use neutral language.",
+    "no_diagnosis": true,
+    "no_employment_decision": true
+  },
+  "option_level_mappings": {
+    "JSM4Q01": {
+      "A": {
+        "response_id": "JSM4Q01:A",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "structured_problem_mapping"
+        ],
+        "selected_response_text": "Kaagaz par likhta/likhti hoon ki kya zaroori hai aur mere paas kya options hain.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q01:B",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "distraction_strategy"
+        ],
+        "selected_response_text": "Phone ya kisi activity se dhyan hatane ki koshish karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q01:C",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "calming_practice"
+        ],
+        "selected_response_text": "Gehri saans, halka walk ya shaant baithne ki koshish karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q01:D",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "trusted_support_seeking"
+        ],
+        "selected_response_text": "Kisi bharosemand insaan se baat karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q01:E",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "practical_guidance_requested"
+        ],
+        "selected_response_text": "Sochte-sochte waqt nikal jaata hai; mujhe koi practical tareeka chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q02": {
+      "A": {
+        "response_id": "JSM4Q02:A",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "control_and_routine"
+        ],
+        "selected_response_text": "Routine jaari rakhta/rakhti hoon aur jo mere control mein hai woh karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q02:B",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "reassurance_checking"
+        ],
+        "selected_response_text": "Main baar-baar phone ya messages check karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q02:C",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "outcome_thinking"
+        ],
+        "selected_response_text": "Main alag-alag outcomes ke baare mein sochta/sochti rehta/rehti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q02:D",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "social_connection"
+        ],
+        "selected_response_text": "Doston, family ya kisi useful activity ke saath waqt bitata/bitati hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q02:E",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "focus_difficulty_reported"
+        ],
+        "selected_response_text": "Bechaini ke kaaran normal kaam par focus karna mushkil lagta hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q03": {
+      "A": {
+        "response_id": "JSM4Q03:A",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "pause_and_plan"
+        ],
+        "selected_response_text": "Thoda rukkar situation samajhta/samajhti hoon, phir agla step sochta/sochti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q03:B",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "support_seeking"
+        ],
+        "selected_response_text": "Kisi apne se baat karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q03:C",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "immediate_reaction_reported"
+        ],
+        "selected_response_text": "Main turant react kar deta/deti hoon; baad mein sochta/sochti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q03:D",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "private_reflection"
+        ],
+        "selected_response_text": "Kuch waqt akele rehkar baat samajhne ki koshish karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q03:E",
+        "dimension_tags": [
+          "Pressure & uncertainty"
+        ],
+        "response_theme_codes": [
+          "next_step_clarity_requested"
+        ],
+        "selected_response_text": "Kabhi-kabhi samajh nahi aata ki shuruaat kahan se karun.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q04": {
+      "A": {
+        "response_id": "JSM4Q04:A",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "reframe_and_review"
+        ],
+        "selected_response_text": "Yeh process ka hissa ho sakta hai; main strategy review karke aage badhunga/badhungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q04:B",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "application_strategy_review"
+        ],
+        "selected_response_text": "Shayad mujhe target jobs ya application method dobara dekhna chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q04:C",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "self_doubt_reported"
+        ],
+        "selected_response_text": "Kabhi-kabhi lagta hai ki shayad mujh mein hi koi kami hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q04:D",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "restart_difficulty_reported"
+        ],
+        "selected_response_text": "Us waqt aage koshish karna mushkil lag sakta hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q04:E",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "context_dependent_reflection"
+        ],
+        "selected_response_text": "Meri soch situation ke hisaab se badalti rehti hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q05": {
+      "A": {
+        "response_id": "JSM4Q05:A",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "independent_evaluation"
+        ],
+        "selected_response_text": "Baat sunta/sunti hoon, lekin apne plan ko khud evaluate karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q05:B",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "effort_as_response"
+        ],
+        "selected_response_text": "Apni capability dikhane ke liye aur mehnat karne ka mann hota hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q05:C",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "rumination_reported"
+        ],
+        "selected_response_text": "Baat baar-baar yaad aati hai aur focus karna mushkil hota hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q05:D",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "boundary_distance"
+        ],
+        "selected_response_text": "Us insaan se kuch distance bana leta/leti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q05:E",
+        "dimension_tags": [
+          "Rejection & self-belief"
+        ],
+        "response_theme_codes": [
+          "confidence_support_requested"
+        ],
+        "selected_response_text": "Kabhi-kabhi mujhe apne plan aur confidence par support chahiye hota hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q06": {
+      "A": {
+        "response_id": "JSM4Q06:A",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "self_paced_progress"
+        ],
+        "selected_response_text": "Main unki khushi mein shaamil hota/hoti hoon aur apne steps par focus rakhta/rakhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q06:B",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "learn_from_peer"
+        ],
+        "selected_response_text": "Unse ideas lekar apni job search improve karne ki sochta/sochti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q06:C",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "comparison_pressure_reported"
+        ],
+        "selected_response_text": "Mujhe apni progress tez karne ka pressure mehsoos hota hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q06:D",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "progress_comparison_reported"
+        ],
+        "selected_response_text": "Kabhi-kabhi apni progress ko kam samajhne lagta/lagti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q06:E",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "guidance_requested"
+        ],
+        "selected_response_text": "Apni feelings aur next step samajhne ke liye guidance helpful hogi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q07": {
+      "A": {
+        "response_id": "JSM4Q07:A",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "fact_led_decision"
+        ],
+        "selected_response_text": "Main apni priorities aur facts dekhkar decision leta/leti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "B": {
+        "response_id": "JSM4Q07:B",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "listen_then_decide"
+        ],
+        "selected_response_text": "Doosron ki raay sunta/sunti hoon, phir apni situation ke hisaab se decide karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "C": {
+        "response_id": "JSM4Q07:C",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "social_opinion_influence_reported"
+        ],
+        "selected_response_text": "Kabhi-kabhi logon ki raay ke kaaran decision badal deta/deti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "D": {
+        "response_id": "JSM4Q07:D",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "expectation_blocks_action_reported"
+        ],
+        "selected_response_text": "Doosron ki expectations ke kaaran action shuru karna mushkil hota hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "E": {
+        "response_id": "JSM4Q07:E",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "priority_clarity_requested"
+        ],
+        "selected_response_text": "Mujhe apni priorities aur doosron ki expectations ke beech clarity chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      }
+    },
+    "JSM4Q08": {
+      "A": {
+        "response_id": "JSM4Q08:A",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "seek_practical_compromise"
+        ],
+        "selected_response_text": "Dono taraf ki baat samajhkar beech ka practical raasta dhoondhunga/dhoondhungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "B": {
+        "response_id": "JSM4Q08:B",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "hear_concerns_then_discuss"
+        ],
+        "selected_response_text": "Pehle family ki concerns samajhunga/samajhungi, phir apna plan discuss karunga/karungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "C": {
+        "response_id": "JSM4Q08:C",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "assertive_dialogue"
+        ],
+        "selected_response_text": "Apne plan par chalunga/chalungi, lekin baat-cheet ka raasta khula rakhunga/rakhungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "D": {
+        "response_id": "JSM4Q08:D",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "conflict_avoidance_reported"
+        ],
+        "selected_response_text": "Conflict se bachne ke liye apni baat kehna taal deta/deti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "E": {
+        "response_id": "JSM4Q08:E",
+        "dimension_tags": [
+          "Family & social pressure"
+        ],
+        "response_theme_codes": [
+          "communication_help_requested"
+        ],
+        "selected_response_text": "Mujhe apni baat shaanti se rakhne aur options compare karne mein help chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      }
+    },
+    "JSM4Q09": {
+      "A": {
+        "response_id": "JSM4Q09:A",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "clear_financial_boundary"
+        ],
+        "selected_response_text": "Apni financial situation dekhkar saaf aur izzat se jawab dunga/dungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q09:B",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "affordable_help"
+        ],
+        "selected_response_text": "Sirf utni madad karunga/karungi jitni wapas na milne par bhi afford kar sakun.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q09:C",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "difficulty_declining_reported"
+        ],
+        "selected_response_text": "Mana karna awkward lagega, isliye shayad de dunga/de dungi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q09:D",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "indirect_decline"
+        ],
+        "selected_response_text": "Seedha mana karne ke bajaye koi bahana bana sakta/sakti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q09:E",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "boundary_skill_requested"
+        ],
+        "selected_response_text": "Mujhe bina rishta kharab kiye boundary rakhne ka tareeka seekhna hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q10": {
+      "A": {
+        "response_id": "JSM4Q10:A",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "clear_boundary"
+        ],
+        "selected_response_text": "Apni baat saaf rakhta/rakhti hoon aur zarurat par mana kar deta/deti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q10:B",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "limits_before_agreeing"
+        ],
+        "selected_response_text": "Kabhi shaamil hota/hoti hoon, lekin pehle apni limits tay karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q10:C",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "social_pressure_reported"
+        ],
+        "selected_response_text": "Mana karna mushkil lagta hai, isliye kabhi saath chala/chali jaata/jaati hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q10:D",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "alternative_activity"
+        ],
+        "selected_response_text": "Main aise logon aur activities ko balance karne ke liye doosre options dhoondhta/dhoondhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q10:E",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "balance_skill_requested"
+        ],
+        "selected_response_text": "Dosti aur apni priorities ke beech balance banana seekhna chahta/chahti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q11": {
+      "A": {
+        "response_id": "JSM4Q11:A",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "capacity_boundary"
+        ],
+        "selected_response_text": "Shaanti se apni capacity aur limit bata deta/deti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q11:B",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "bounded_help"
+        ],
+        "selected_response_text": "Jitni madad possible ho utni karta/karti hoon, phir limit clear karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q11:C",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "resentment_after_silence_reported"
+        ],
+        "selected_response_text": "Us waqt chup rehta/rehti hoon, lekin baad mein frustration hoti hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q11:D",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "trusted_advisor_consultation"
+        ],
+        "selected_response_text": "Zarurat par kisi senior, mentor ya bharosemand insaan se advice leta/leti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q11:E",
+        "dimension_tags": [
+          "Trust & boundaries"
+        ],
+        "response_theme_codes": [
+          "assertive_practice_requested"
+        ],
+        "selected_response_text": "Mujhe politely mana karne ya responsibility share karne ki practice chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q12": {
+      "A": {
+        "response_id": "JSM4Q12:A",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "calm_assertive_response"
+        ],
+        "selected_response_text": "Shaanti se apni baat rakhne ki koshish karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q12:B",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "delay_then_reflect"
+        ],
+        "selected_response_text": "Us waqt baat taal deta/deti hoon, phir baad mein apni feelings samajhta/samajhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q12:C",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "quick_anger_response_reported"
+        ],
+        "selected_response_text": "Main turant gusse mein jawab de sakta/sakti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q12:D",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "take_space_before_responding"
+        ],
+        "selected_response_text": "Wahan se hatkar shaant hone ke baad decide karta/karti hoon ki baat karni hai ya nahi.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q12:E",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "respectful_response_practice_requested"
+        ],
+        "selected_response_text": "Aisi situation mein apni izzat rakhte hue jawab dene ka tareeka seekhna chahta/chahti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q13": {
+      "A": {
+        "response_id": "JSM4Q13:A",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "safe_repair_attempt"
+        ],
+        "selected_response_text": "Agar safe aur useful lage, toh baat shuru karke apna hissa samajhta/samajhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q13:B",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "timed_follow_up"
+        ],
+        "selected_response_text": "Thoda waqt deta/deti hoon, phir baat karne ka mauka dekhta/dekhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q13:C",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "wait_for_other_person"
+        ],
+        "selected_response_text": "Main intezaar karta/karti hoon ki saamne wala pehle baat kare.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q13:D",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "avoid_direct_discussion"
+        ],
+        "selected_response_text": "Main baat ko andar rakhta/rakhti hoon aur directly discuss nahi karta/karti.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q13:E",
+        "dimension_tags": [
+          "Conflict & anger"
+        ],
+        "response_theme_codes": [
+          "communication_guidance_requested"
+        ],
+        "selected_response_text": "Sulah ya clear communication ke liye mujhe practical words ya guidance chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q14": {
+      "A": {
+        "response_id": "JSM4Q14:A",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "share_with_trusted_person"
+        ],
+        "selected_response_text": "Kisi bharosemand insaan ko apni baat samjhane ki koshish karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q14:B",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "private_reflection"
+        ],
+        "selected_response_text": "Likhta/likhti hoon ya thoda akele waqt lekar sochta/sochti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q14:C",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "distraction_strategy"
+        ],
+        "selected_response_text": "Phone, videos ya doosri activities se apna dhyan hata leta/leti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q14:D",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "sharing_barrier_reported"
+        ],
+        "selected_response_text": "Apni baat share karna mushkil lagta hai, isliye chup rehta/rehti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q14:E",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "support_seeking_guidance_requested"
+        ],
+        "selected_response_text": "Mujhe kisi se baat shuru karne ya support maangne ka tareeka chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q15": {
+      "A": {
+        "response_id": "JSM4Q15:A",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "multiple_support_options"
+        ],
+        "selected_response_text": "Mere paas kai log ya resources hain jinse main madad le sakta/sakti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q15:B",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "trusted_support_available"
+        ],
+        "selected_response_text": "Ek ya do bharosemand log hain jinse baat kar sakta/sakti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q15:C",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "help_seeking_barrier_reported"
+        ],
+        "selected_response_text": "Log hain, lekin unse madad maangna aasaan nahi lagta.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q15:D",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "support_not_identified"
+        ],
+        "selected_response_text": "Abhi mujhe koi aisa insaan ya resource yaad nahi aa raha jisse main baat kar sakun.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q15:E",
+        "dimension_tags": [
+          "Connection & support"
+        ],
+        "response_theme_codes": [
+          "support_resource_guidance_requested"
+        ],
+        "selected_response_text": "Mujhe pehle samajhna hai ki support kahan se aur kaise maanga ja sakta hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q16": {
+      "A": {
+        "response_id": "JSM4Q16:A",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "environment_adjustment"
+        ],
+        "selected_response_text": "Main notifications, timing ya environment mein chhota change karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "B": {
+        "response_id": "JSM4Q16:B",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "routine_maintenance_challenge_reported"
+        ],
+        "selected_response_text": "Koshish karta/karti hoon, lekin kuch din baad purani routine laut aati hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "C": {
+        "response_id": "JSM4Q16:C",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "change_start_barrier_reported"
+        ],
+        "selected_response_text": "Mujhe badlav ki zarurat dikhti hai, par shuru karna mushkil lagta hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "D": {
+        "response_id": "JSM4Q16:D",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "routine_reported_as_working"
+        ],
+        "selected_response_text": "Meri current routine mere kaam ya neend ko khaas affect nahi karti.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "E": {
+        "response_id": "JSM4Q16:E",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "habit_plan_requested"
+        ],
+        "selected_response_text": "Mujhe ek realistic plan chahiye jo dheere-dheere habit badalne mein help kare.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      }
+    },
+    "JSM4Q17": {
+      "A": {
+        "response_id": "JSM4Q17:A",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "small_restart"
+        ],
+        "selected_response_text": "Agle din ek chhote step se dobara shuru karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "B": {
+        "response_id": "JSM4Q17:B",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "accountability_check_in"
+        ],
+        "selected_response_text": "Kisi dost ya family member ko apna goal batakar check-in rakhta/rakhti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "C": {
+        "response_id": "JSM4Q17:C",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "restart_barrier_reported"
+        ],
+        "selected_response_text": "Kabhi lagta hai ki ab itna gap ho gaya toh shuru karna mushkil hai.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "D": {
+        "response_id": "JSM4Q17:D",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "wait_for_perfect_time"
+        ],
+        "selected_response_text": "Main sahi ya perfect waqt ka intezaar karta/karti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "E": {
+        "response_id": "JSM4Q17:E",
+        "dimension_tags": [
+          "Habits & self-management"
+        ],
+        "response_theme_codes": [
+          "restart_plan_requested"
+        ],
+        "selected_response_text": "Mujhe dobara shuru karne ke liye chhota aur realistic plan chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      }
+    },
+    "JSM4Q18": {
+      "A": {
+        "response_id": "JSM4Q18:A",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "recognize_progress"
+        ],
+        "selected_response_text": "Aaj ki ek chhoti achhi baat ya apni progress yaad karna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "B": {
+        "response_id": "JSM4Q18:B",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "social_support"
+        ],
+        "selected_response_text": "Kisi apne se baat karna ya unke saath waqt bitana.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "C": {
+        "response_id": "JSM4Q18:C",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "values_based_resilience"
+        ],
+        "selected_response_text": "Mere personal values, vishwas ya spiritual practice se himmat milna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "D": {
+        "response_id": "JSM4Q18:D",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "manageable_step_planning"
+        ],
+        "selected_response_text": "Kal ke liye ek manageable step likhna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      },
+      "E": {
+        "response_id": "JSM4Q18:E",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "support_exploration_requested"
+        ],
+        "selected_response_text": "Kabhi kuch bhi kaafi nahi lagta; mujhe support ya naye tareeke explore karne hain.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G07"
+      }
+    },
+    "JSM4Q19": {
+      "A": {
+        "response_id": "JSM4Q19:A",
+        "dimension_tags": [
+          "Decisions & uncertainty"
+        ],
+        "response_theme_codes": [
+          "compare_options_with_support"
+        ],
+        "selected_response_text": "Fayde-nuksan likhkar aur trusted person se baat karke.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "B": {
+        "response_id": "JSM4Q19:B",
+        "dimension_tags": [
+          "Decisions & uncertainty"
+        ],
+        "response_theme_codes": [
+          "test_and_research"
+        ],
+        "selected_response_text": "Chhota trial, research ya information-gathering step lekar.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "C": {
+        "response_id": "JSM4Q19:C",
+        "dimension_tags": [
+          "Decisions & uncertainty"
+        ],
+        "response_theme_codes": [
+          "decision_delay_reported"
+        ],
+        "selected_response_text": "Dar ki wajah se decision ko taal deta/deti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "D": {
+        "response_id": "JSM4Q19:D",
+        "dimension_tags": [
+          "Decisions & uncertainty"
+        ],
+        "response_theme_codes": [
+          "quick_decision_to_end_uncertainty"
+        ],
+        "selected_response_text": "Kabhi jaldi decide kar leta/leti hoon taaki uncertainty khatam ho.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      },
+      "E": {
+        "response_id": "JSM4Q19:E",
+        "dimension_tags": [
+          "Decisions & uncertainty"
+        ],
+        "response_theme_codes": [
+          "decision_structure_requested"
+        ],
+        "selected_response_text": "Mujhe options compare karne aur decision ko chhote steps mein todne mein help chahiye.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G01"
+      }
+    },
+    "JSM4Q20": {
+      "A": {
+        "response_id": "JSM4Q20:A",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "restart_strength_self_identified"
+        ],
+        "selected_response_text": "Mushkil ke baad dobara koshish shuru karna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "B": {
+        "response_id": "JSM4Q20:B",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "empathy_strength_self_identified"
+        ],
+        "selected_response_text": "Doosron ko samajhna aur madad karna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "C": {
+        "response_id": "JSM4Q20:C",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "learning_orientation_self_identified"
+        ],
+        "selected_response_text": "Nayi cheezein seekhne ke liye taiyar rehna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "D": {
+        "response_id": "JSM4Q20:D",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "thoughtful_response_strength_self_identified"
+        ],
+        "selected_response_text": "Sabr rakhna aur soch-samajhkar respond karna.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      },
+      "E": {
+        "response_id": "JSM4Q20:E",
+        "dimension_tags": [
+          "Personal strengths"
+        ],
+        "response_theme_codes": [
+          "strength_discovery_requested"
+        ],
+        "selected_response_text": "Abhi apni taaqat pehchanna aur use develop karna chahta/chahti hoon.",
+        "report_treatment": "Quote or faithfully paraphrase this selected response under its item domain; describe it as a current self-report, never as a fixed trait or proven ability.",
+        "score": null,
+        "guidebook_resource_id": "G08"
+      }
+    }
+  }
+}

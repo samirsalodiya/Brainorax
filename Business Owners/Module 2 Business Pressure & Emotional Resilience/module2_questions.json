@@ -1,0 +1,739 @@
+{
+  "schema_version": "1.0",
+  "platform": "Brainorax",
+  "category": "Business Owners",
+  "module_id": "business_owners_module_2",
+  "module_title": "Business Pressure & Emotional Resilience",
+  "question_count": 20,
+  "option_codes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "assessment_note": "Reflective self-report questions, not a clinical or diagnostic instrument.",
+  "questions": [
+    {
+      "id": "BO2_Q01",
+      "order": 1,
+      "text": "Jab business ki zimmedariyon ka pressure ek saath badh jaata hai, to aapko sabse pehle kya mehsoos hota hai?",
+      "options": [
+        {
+          "id": "BO2_Q01_a",
+          "code": "A",
+          "text": "Main priorities clear karke ek-ek cheez handle karta hoon."
+        },
+        {
+          "id": "BO2_Q01_b",
+          "code": "B",
+          "text": "Mera mind kai possibilities ek saath sochne lagta hai."
+        },
+        {
+          "id": "BO2_Q01_c",
+          "code": "C",
+          "text": "Main kisi trusted person se baat karke thoughts clear karta hoon."
+        },
+        {
+          "id": "BO2_Q01_d",
+          "code": "D",
+          "text": "Main kuch der akele rehkar situation process karta hoon."
+        },
+        {
+          "id": "BO2_Q01_e",
+          "code": "E",
+          "text": "Main kaam jaari rakhta hoon aur feelings ko baad mein samajhta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q02",
+      "order": 2,
+      "text": "Agar kuch hafton tak business ki income expected level par na aaye, to aapki soch par sabse zyada kya asar hota hai?",
+      "options": [
+        {
+          "id": "BO2_Q02_a",
+          "code": "A",
+          "text": "Main available facts dekhkar situation ko samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q02_b",
+          "code": "B",
+          "text": "Future responsibilities ke baare mein baar-baar sochne lagta hoon."
+        },
+        {
+          "id": "BO2_Q02_c",
+          "code": "C",
+          "text": "Main alternative possibilities aur next steps par focus karta hoon."
+        },
+        {
+          "id": "BO2_Q02_d",
+          "code": "D",
+          "text": "Mujhe apni business ability par temporary doubt ho sakta hai."
+        },
+        {
+          "id": "BO2_Q02_e",
+          "code": "E",
+          "text": "Main practical planning ke saath apni emotional state ka bhi khayal rakhta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q03",
+      "order": 3,
+      "text": "Jab aapko lagta hai ki business ki saari responsibility aap par hi hai, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q03_a",
+          "code": "A",
+          "text": "Main identify karta hoon ki kaunsi responsibility share ki ja sakti hai."
+        },
+        {
+          "id": "BO2_Q03_b",
+          "code": "B",
+          "text": "Main khud handle karna pasand karta hoon kyunki mujhe accountability important lagti hai."
+        },
+        {
+          "id": "BO2_Q03_c",
+          "code": "C",
+          "text": "Main support maangne ki koshish karta hoon, agar mujhe zarurat mehsoos ho."
+        },
+        {
+          "id": "BO2_Q03_d",
+          "code": "D",
+          "text": "Mujhe lag sakta hai ki doosre meri situation poori tarah nahi samajhte."
+        },
+        {
+          "id": "BO2_Q03_e",
+          "code": "E",
+          "text": "Main apni responsibilities aur apni limits ko dobara evaluate karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q04",
+      "order": 4,
+      "text": "Agar koi important customer bina expected explanation ke aapke business se chala jaaye, to aap kaise react karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q04_a",
+          "code": "A",
+          "text": "Main samajhne ki koshish karta hoon ki kya seekha ja sakta hai."
+        },
+        {
+          "id": "BO2_Q04_b",
+          "code": "B",
+          "text": "Main possible reasons par sochta hoon, chahe clear answer na mile."
+        },
+        {
+          "id": "BO2_Q04_c",
+          "code": "C",
+          "text": "Mujhe disappointment hoti hai, phir main doosre customers par focus karta hoon."
+        },
+        {
+          "id": "BO2_Q04_d",
+          "code": "D",
+          "text": "Main customer se respectful feedback lene ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q04_e",
+          "code": "E",
+          "text": "Main kuch waqt baad situation ko review karta hoon taaki emotional reaction decision ko control na kare."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q05",
+      "order": 5,
+      "text": "Business ki kisi problem ke baare mein raat ko bhi thoughts aate rahein, to aapka response aam taur par kya hota hai?",
+      "options": [
+        {
+          "id": "BO2_Q05_a",
+          "code": "A",
+          "text": "Main thoughts ko likhkar agle din ke liye action decide karta hoon."
+        },
+        {
+          "id": "BO2_Q05_b",
+          "code": "B",
+          "text": "Main solution sochta rehta hoon jab tak clarity na mile."
+        },
+        {
+          "id": "BO2_Q05_c",
+          "code": "C",
+          "text": "Main apna attention kisi calming activity ki taraf le jaata hoon."
+        },
+        {
+          "id": "BO2_Q05_d",
+          "code": "D",
+          "text": "Main kisi trusted person se baat karke perspective leta hoon."
+        },
+        {
+          "id": "BO2_Q05_e",
+          "code": "E",
+          "text": "Kabhi-kabhi thoughts ko rokna mushkil lagta hai, isliye main routine improve karne ki koshish karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q06",
+      "order": 6,
+      "text": "Agar business mein aapki mehnat ke bawajood result na aaye, to aap apni mehnat ko kaise dekhte hain?",
+      "options": [
+        {
+          "id": "BO2_Q06_a",
+          "code": "A",
+          "text": "Main effort aur outcome ko alag rakhkar approach review karta hoon."
+        },
+        {
+          "id": "BO2_Q06_b",
+          "code": "B",
+          "text": "Mujhe lagta hai ki mujhe aur zyada effort karna chahiye."
+        },
+        {
+          "id": "BO2_Q06_c",
+          "code": "C",
+          "text": "Main consider karta hoon ki timing ya external factors ka kya role tha."
+        },
+        {
+          "id": "BO2_Q06_d",
+          "code": "D",
+          "text": "Main feedback lekar samajhta hoon ki kya badal sakta hoon."
+        },
+        {
+          "id": "BO2_Q06_e",
+          "code": "E",
+          "text": "Main apni progress ko sirf ek result se judge nahi karna chahta."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q07",
+      "order": 7,
+      "text": "Jab aap apni personal problems ke saath business bhi sambhal rahe hote hain, to aap kya karna pasand karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q07_a",
+          "code": "A",
+          "text": "Dono ko alag time dekar handle karne ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q07_b",
+          "code": "B",
+          "text": "Main business ke urgent kaam pehle complete karta hoon."
+        },
+        {
+          "id": "BO2_Q07_c",
+          "code": "C",
+          "text": "Main apni situation kisi trusted person ko batata hoon."
+        },
+        {
+          "id": "BO2_Q07_d",
+          "code": "D",
+          "text": "Main workload adjust karta hoon jahan possible ho."
+        },
+        {
+          "id": "BO2_Q07_e",
+          "code": "E",
+          "text": "Main pehle samajhta hoon ki is waqt meri capacity kitni hai."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q08",
+      "order": 8,
+      "text": "Agar family ko business ke future ko lekar concern ho, to aapke andar kya response aata hai?",
+      "options": [
+        {
+          "id": "BO2_Q08_a",
+          "code": "A",
+          "text": "Main unki concern ko sun kar apni planning explain karta hoon."
+        },
+        {
+          "id": "BO2_Q08_b",
+          "code": "B",
+          "text": "Mujhe unki expectations poori na kar paane ka pressure mehsoos hota hai."
+        },
+        {
+          "id": "BO2_Q08_c",
+          "code": "C",
+          "text": "Main facts aur realistic possibilities share karta hoon."
+        },
+        {
+          "id": "BO2_Q08_d",
+          "code": "D",
+          "text": "Main unki concern samajhta hoon, lekin apni uncertainty bhi accept karta hoon."
+        },
+        {
+          "id": "BO2_Q08_e",
+          "code": "E",
+          "text": "Main is topic par tab baat karna pasand karta hoon jab mere paas clearer information ho."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q09",
+      "order": 9,
+      "text": "Jab koi aapke business ko lekar harsh criticism karta hai, to aap uska emotional effect kaise handle karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q09_a",
+          "code": "A",
+          "text": "Useful feedback aur personal attack ke beech farq karta hoon."
+        },
+        {
+          "id": "BO2_Q09_b",
+          "code": "B",
+          "text": "Main turant apni position explain karna chahta hoon."
+        },
+        {
+          "id": "BO2_Q09_c",
+          "code": "C",
+          "text": "Mujhe criticism ka asar hota hai, lekin main baad mein usse review karta hoon."
+        },
+        {
+          "id": "BO2_Q09_d",
+          "code": "D",
+          "text": "Main kisi neutral person se perspective leta hoon."
+        },
+        {
+          "id": "BO2_Q09_e",
+          "code": "E",
+          "text": "Main criticism ko process karne ke liye waqt leta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q10",
+      "order": 10,
+      "text": "Agar aapko business ki kisi galti ki responsibility leni pade, to aapko sabse challenging kya lagta hai?",
+      "options": [
+        {
+          "id": "BO2_Q10_a",
+          "code": "A",
+          "text": "Galti ko clearly accept karke next step decide karna."
+        },
+        {
+          "id": "BO2_Q10_b",
+          "code": "B",
+          "text": "Doosron ka trust dobara build karna."
+        },
+        {
+          "id": "BO2_Q10_c",
+          "code": "C",
+          "text": "Apne aap ko galti ke liye harshly judge na karna."
+        },
+        {
+          "id": "BO2_Q10_d",
+          "code": "D",
+          "text": "Problem ka practical solution dhoondhna."
+        },
+        {
+          "id": "BO2_Q10_e",
+          "code": "E",
+          "text": "Yeh samajhna ki galti se kya seekhna hai aur kya mere control mein nahi tha."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q11",
+      "order": 11,
+      "text": "Jab business mein uncertainty zyada ho, to aapko emotional stability kis cheez se milti hai?",
+      "options": [
+        {
+          "id": "BO2_Q11_a",
+          "code": "A",
+          "text": "Ek realistic plan aur clear priorities se."
+        },
+        {
+          "id": "BO2_Q11_b",
+          "code": "B",
+          "text": "Trusted logon ke support se."
+        },
+        {
+          "id": "BO2_Q11_c",
+          "code": "C",
+          "text": "Apne experience aur pehle handle ki hui situations ko yaad karke."
+        },
+        {
+          "id": "BO2_Q11_d",
+          "code": "D",
+          "text": "Routine aur chhote manageable actions se."
+        },
+        {
+          "id": "BO2_Q11_e",
+          "code": "E",
+          "text": "Yeh accept karne se ki har outcome mere control mein nahi hota."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q12",
+      "order": 12,
+      "text": "Agar aapko lagta hai ki business ki wajah se aap apne liye waqt nahi nikaal paa rahe, to aap kya karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q12_a",
+          "code": "A",
+          "text": "Apne calendar mein personal time ko deliberately include karta hoon."
+        },
+        {
+          "id": "BO2_Q12_b",
+          "code": "B",
+          "text": "Main pehle business ke pending kaam kam karne ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q12_c",
+          "code": "C",
+          "text": "Mujhe rest lena difficult lag sakta hai jab tak kaam complete na ho."
+        },
+        {
+          "id": "BO2_Q12_d",
+          "code": "D",
+          "text": "Main responsibility share karne ya routine badalne ke options dekhta hoon."
+        },
+        {
+          "id": "BO2_Q12_e",
+          "code": "E",
+          "text": "Main apni energy aur priorities ka review karke realistic change choose karta hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q13",
+      "order": 13,
+      "text": "Jab business ka koi setback aapki expectations se bada ho, to aap kaise recover karna pasand karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q13_a",
+          "code": "A",
+          "text": "Situation ko small steps mein todkar action leta hoon."
+        },
+        {
+          "id": "BO2_Q13_b",
+          "code": "B",
+          "text": "Pehle emotional impact ko process karne ke liye waqt leta hoon."
+        },
+        {
+          "id": "BO2_Q13_c",
+          "code": "C",
+          "text": "Kisi experienced person se lessons aur perspective leta hoon."
+        },
+        {
+          "id": "BO2_Q13_d",
+          "code": "D",
+          "text": "Apni routine maintain karke dheere-dheere momentum build karta hoon."
+        },
+        {
+          "id": "BO2_Q13_e",
+          "code": "E",
+          "text": "Main pehle decide karta hoon ki kya continue karna hai aur kya badalna hai."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q14",
+      "order": 14,
+      "text": "Agar aapke aas-paas ke log business ki problems ko aasaan samajh lein, to aap kaise feel karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q14_a",
+          "code": "A",
+          "text": "Main apni situation ko simple aur clear tareeqe se explain karta hoon."
+        },
+        {
+          "id": "BO2_Q14_b",
+          "code": "B",
+          "text": "Mujhe lag sakta hai ki meri responsibility ko samjha nahi ja raha."
+        },
+        {
+          "id": "BO2_Q14_c",
+          "code": "C",
+          "text": "Main unse samajhne ki expectation kam karke apna support circle choose karta hoon."
+        },
+        {
+          "id": "BO2_Q14_d",
+          "code": "D",
+          "text": "Main unki perspective samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q14_e",
+          "code": "E",
+          "text": "Main apne experience ko validate karne ke liye sirf doosron ki understanding par depend nahi karta."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q15",
+      "order": 15,
+      "text": "Jab business ka pressure aapko jaldi decision lene par majboor kare, to aap kya karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q15_a",
+          "code": "A",
+          "text": "Main sabse important facts identify karke decision leta hoon."
+        },
+        {
+          "id": "BO2_Q15_b",
+          "code": "B",
+          "text": "Main pehle immediate pressure kam karne ka option dhoondhta hoon."
+        },
+        {
+          "id": "BO2_Q15_c",
+          "code": "C",
+          "text": "Main kisi trusted person se short discussion karta hoon."
+        },
+        {
+          "id": "BO2_Q15_d",
+          "code": "D",
+          "text": "Main decide karta hoon ki kaunsa decision abhi aur kaunsa baad mein ho sakta hai."
+        },
+        {
+          "id": "BO2_Q15_e",
+          "code": "E",
+          "text": "Main apni emotional state check karta hoon taaki panic mein decision na loon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q16",
+      "order": 16,
+      "text": "Agar business ka koi phase aapko emotionally thaka de, to aap apne aap ko kaise support karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q16_a",
+          "code": "A",
+          "text": "Rest aur recovery ke liye waqt nikaalta hoon."
+        },
+        {
+          "id": "BO2_Q16_b",
+          "code": "B",
+          "text": "Apne workload aur expectations ko review karta hoon."
+        },
+        {
+          "id": "BO2_Q16_c",
+          "code": "C",
+          "text": "Kisi trusted person se baat karta hoon."
+        },
+        {
+          "id": "BO2_Q16_d",
+          "code": "D",
+          "text": "Chhoti progress par focus karke motivation wapas laata hoon."
+        },
+        {
+          "id": "BO2_Q16_e",
+          "code": "E",
+          "text": "Main samajhne ki koshish karta hoon ki mujhe kis tarah ki help ki zarurat hai."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q17",
+      "order": 17,
+      "text": "Jab business mein baar-baar wahi problem face karni pade, to aapka response kya hota hai?",
+      "options": [
+        {
+          "id": "BO2_Q17_a",
+          "code": "A",
+          "text": "Main pattern identify karke root cause samajhne ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q17_b",
+          "code": "B",
+          "text": "Main apni purani approach ko change karke experiment karta hoon."
+        },
+        {
+          "id": "BO2_Q17_c",
+          "code": "C",
+          "text": "Mujhe frustration ho sakti hai, isliye main problem ko break karke dekhta hoon."
+        },
+        {
+          "id": "BO2_Q17_d",
+          "code": "D",
+          "text": "Main kisi doosre person ka perspective leta hoon."
+        },
+        {
+          "id": "BO2_Q17_e",
+          "code": "E",
+          "text": "Main evaluate karta hoon ki problem kitni mere control mein hai aur kahan adjustment chahiye."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q18",
+      "order": 18,
+      "text": "Agar business aur personal life ke beech conflict ki wajah se aapko guilt mehsoos ho, to aap kya karte hain?",
+      "options": [
+        {
+          "id": "BO2_Q18_a",
+          "code": "A",
+          "text": "Main apni priorities ko dekhkar realistic expectations set karta hoon."
+        },
+        {
+          "id": "BO2_Q18_b",
+          "code": "B",
+          "text": "Main affected logon se openly baat karta hoon."
+        },
+        {
+          "id": "BO2_Q18_c",
+          "code": "C",
+          "text": "Main pehle samajhta hoon ki guilt kisi genuine need se aa raha hai ya unrealistic expectation se."
+        },
+        {
+          "id": "BO2_Q18_d",
+          "code": "D",
+          "text": "Main situation ke hisaab se balance banane ki koshish karta hoon."
+        },
+        {
+          "id": "BO2_Q18_e",
+          "code": "E",
+          "text": "Main accept karta hoon ki har din sab cheezon ko equal time dena possible nahi hota."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q19",
+      "order": 19,
+      "text": "Aapko kaise pata chalta hai ki pressure ke bawajood aap healthy tareeqe se business handle kar rahe hain?",
+      "options": [
+        {
+          "id": "BO2_Q19_a",
+          "code": "A",
+          "text": "Main difficult situations mein bhi priorities clear rakh paata hoon."
+        },
+        {
+          "id": "BO2_Q19_b",
+          "code": "B",
+          "text": "Main zarurat padne par help aur feedback le paata hoon."
+        },
+        {
+          "id": "BO2_Q19_c",
+          "code": "C",
+          "text": "Main setbacks ke baad dheere-dheere normal routine mein laut paata hoon."
+        },
+        {
+          "id": "BO2_Q19_d",
+          "code": "D",
+          "text": "Main business goals ke saath personal needs ko bhi consider karta hoon."
+        },
+        {
+          "id": "BO2_Q19_e",
+          "code": "E",
+          "text": "Main apne reactions ko notice karke zarurat par approach badal paata hoon."
+        }
+      ]
+    },
+    {
+      "id": "BO2_Q20",
+      "order": 20,
+      "text": "Agle 30 din mein business pressure ko handle karne ke liye aap kaunsa practical step try karna chahenge?",
+      "options": [
+        {
+          "id": "BO2_Q20_a",
+          "code": "A",
+          "text": "Har week ek fixed time pressure points aur priorities review karna."
+        },
+        {
+          "id": "BO2_Q20_b",
+          "code": "B",
+          "text": "Ek responsibility identify karna jo share ya simplify ki ja sakti hai."
+        },
+        {
+          "id": "BO2_Q20_c",
+          "code": "C",
+          "text": "Ek trusted person ke saath business challenge par baat karna."
+        },
+        {
+          "id": "BO2_Q20_d",
+          "code": "D",
+          "text": "Work aur personal time ke liye ek realistic boundary set karna."
+        },
+        {
+          "id": "BO2_Q20_e",
+          "code": "E",
+          "text": "Setback ke baad apne liye useful recovery routine choose karna."
+        }
+      ]
+    }
+  ],
+  "popup": {
+    "popup_id": "BO2_COMPLETION",
+    "title": "Aapne Business Pressure Ko Samajhne Ke Liye Waqt Nikala!",
+    "message": "Module 2 complete karne ke liye shukriya. Aapne business responsibilities, setbacks aur pressure ke dauraan apne responses par gaur kiya. Har business phase alag hota hai; apni habits ko pehchanna aapko practical next steps choose karne mein madad kar sakta hai. Agla module leadership, communication aur team relationships ko explore karega.",
+    "duration_seconds": 8,
+    "auto_dismiss": true,
+    "dismissible": true,
+    "primary_cta": {
+      "label": "Continue to Module 3",
+      "action": "continue_to_module_3"
+    },
+    "secondary_cta": {
+      "label": "Review My Answers",
+      "action": "review_answers"
+    }
+  },
+  "result_mapping": {
+    "type": "descriptive_reflection_themes",
+    "themes": [
+      {
+        "theme": "Pressure response and prioritization",
+        "question_ids": [
+          "BO2_Q01",
+          "BO2_Q15"
+        ]
+      },
+      {
+        "theme": "Financial uncertainty and outcome expectations",
+        "question_ids": [
+          "BO2_Q02",
+          "BO2_Q06"
+        ]
+      },
+      {
+        "theme": "Responsibility, support and capacity",
+        "question_ids": [
+          "BO2_Q03",
+          "BO2_Q07",
+          "BO2_Q14"
+        ]
+      },
+      {
+        "theme": "Customer loss, criticism and accountability",
+        "question_ids": [
+          "BO2_Q04",
+          "BO2_Q09",
+          "BO2_Q10"
+        ]
+      },
+      {
+        "theme": "Recurring thoughts and emotional recovery",
+        "question_ids": [
+          "BO2_Q05",
+          "BO2_Q13",
+          "BO2_Q16"
+        ]
+      },
+      {
+        "theme": "Family, personal life and boundaries",
+        "question_ids": [
+          "BO2_Q08",
+          "BO2_Q12",
+          "BO2_Q18"
+        ]
+      },
+      {
+        "theme": "Resilience, learning and coping habits",
+        "question_ids": [
+          "BO2_Q11",
+          "BO2_Q17",
+          "BO2_Q19",
+          "BO2_Q20"
+        ]
+      }
+    ],
+    "guardrails": [
+      "Themes are organizational aids, not validated psychometric scales.",
+      "Do not infer mental-health diagnoses or fixed personality labels.",
+      "Do not assign numeric weights without an approved, validated scoring specification."
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "module_id": "working_professionals_module2",
+  "module_name": "Workplace Pressure & Emotional Resilience",
+  "answer_option_mapping": {
+    "A": "Option 1",
+    "B": "Option 2",
+    "C": "Option 3",
+    "D": "Option 4",
+    "E": "Option 5"
+  },
+  "question_dimension_mapping": {
+    "WPM2_Q01": [
+      "Pressure awareness",
+      "Prioritisation"
+    ],
+    "WPM2_Q02": [
+      "Time management",
+      "Problem solving"
+    ],
+    "WPM2_Q03": [
+      "Adaptability",
+      "Work planning"
+    ],
+    "WPM2_Q04": [
+      "Prioritisation",
+      "Communication"
+    ],
+    "WPM2_Q05": [
+      "Self-awareness",
+      "Pressure response"
+    ],
+    "WPM2_Q06": [
+      "Feedback response",
+      "Learning orientation"
+    ],
+    "WPM2_Q07": [
+      "Accountability",
+      "Reflection"
+    ],
+    "WPM2_Q08": [
+      "Decision making",
+      "Uncertainty management"
+    ],
+    "WPM2_Q09": [
+      "Persistence",
+      "Adaptability"
+    ],
+    "WPM2_Q10": [
+      "Preparation",
+      "Uncertainty management"
+    ],
+    "WPM2_Q11": [
+      "Recovery preferences",
+      "Self-management"
+    ],
+    "WPM2_Q12": [
+      "Workload management",
+      "Communication"
+    ],
+    "WPM2_Q13": [
+      "Support seeking",
+      "Judgement"
+    ],
+    "WPM2_Q14": [
+      "Work boundaries",
+      "Communication"
+    ],
+    "WPM2_Q15": [
+      "Conflict management",
+      "Collaboration"
+    ],
+    "WPM2_Q16": [
+      "Self-awareness",
+      "Support and recovery"
+    ],
+    "WPM2_Q17": [
+      "Adaptability",
+      "Planning"
+    ],
+    "WPM2_Q18": [
+      "Resilience reflection",
+      "Progress awareness"
+    ],
+    "WPM2_Q19": [
+      "Habit building",
+      "Self-management"
+    ],
+    "WPM2_Q20": [
+      "Action planning",
+      "Work-life management"
+    ]
+  },
+  "scoring_policy": {
+    "numeric_score": false,
+    "right_or_wrong_answers": false,
+    "purpose": "Reflective self-awareness, not a clinical stress test or validated psychometric score.",
+    "recommended_use": "Use response patterns for neutral summaries and practical suggestions; do not diagnose or label users as weak or unsuitable."
+  }
+}

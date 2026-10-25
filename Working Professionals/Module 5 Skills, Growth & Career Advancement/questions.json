@@ -1,0 +1,627 @@
+{
+  "module_id": "working_professionals_module5",
+  "module_title": "Skills, Growth & Career Advancement",
+  "assessment_type": "exploratory_self_reflection",
+  "questions": [
+    {
+      "question_id": "WP5_Q01",
+      "module_id": "working_professionals_module5",
+      "question_number": 1,
+      "question": "Jab aapko koi aisa skill seekhna padta hai jismein aap abhi confident nahi hain, to aapke andar sabse pehle kya hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mujhe curiosity hoti hai ki main is skill mein kitna improve kar sakta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main kisi experienced person ko observe karke seekhna prefer karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe concern hota hai ki kahin main ismein achha perform na kar paun."
+        },
+        {
+          "option_id": "D",
+          "text": "Main skill ko chhote steps mein divide karke seekhna shuru karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main pehle samajhta hoon ki yeh skill mere goals ke liye kitni relevant hai."
+        }
+      ],
+      "psychological_dimensions": "Learning orientation; social learning; performance concern; structured learning; goal relevance",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q02",
+      "module_id": "working_professionals_module5",
+      "question_number": 2,
+      "question": "Jab aap apni performance ko kisi highly skilled colleague se compare karte hain, to aap aam taur par kya mehsoos karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main unki ability ko inspiration ki tarah dekhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main samajhne ki koshish karta hoon ki unhone kaunsi habits develop ki hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe lag sakta hai ki main unke level tak nahi pahunch paunga."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apni current abilities aur unki abilities ke beech ka gap identify karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main comparison se zyada apni personal progress par focus karta hoon."
+        }
+      ],
+      "psychological_dimensions": "Growth mindset; modelling; self-efficacy; gap awareness; self-referenced progress",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q03",
+      "module_id": "working_professionals_module5",
+      "question_number": 3,
+      "question": "Agar aapko feedback mile ki aapki kisi important skill mein improvement ki zaroorat hai, to aapka natural response kya hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main feedback ko improvement ka opportunity samajhunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main specific examples maangunga taaki feedback ko achhe se samajh sakun."
+        },
+        {
+          "option_id": "C",
+          "text": "Feedback se meri confidence temporarily affect ho sakti hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apni performance review karke improvement plan banaunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main feedback ko apne experience aur doosre evidence ke saath evaluate karunga."
+        }
+      ],
+      "psychological_dimensions": "Feedback receptivity; clarification-seeking; evaluation sensitivity; self-regulation; critical reflection",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q04",
+      "module_id": "working_professionals_module5",
+      "question_number": 4,
+      "question": "Jab aap koi naya skill seekh rahe hote hain aur progress expected se slow hoti hai, to aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main practice jaari rakhta hoon, chahe progress dheere ho."
+        },
+        {
+          "option_id": "B",
+          "text": "Main kisi aur se seekhne ya guidance lene ka tareeqa try karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main doubt karne lagta hoon ki shayad yeh skill mere liye suitable nahi hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apna learning method change karke dekhta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main assess karta hoon ki kitna time dena practical hai aur kya priority badalni chahiye."
+        }
+      ],
+      "psychological_dimensions": "Persistence; help-seeking; self-efficacy; adaptability; realistic goal management",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q05",
+      "module_id": "working_professionals_module5",
+      "question_number": 5,
+      "question": "Jab aapko apni kisi strength ka pata chalta hai, to aap uske saath kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main us strength ko aur develop karne ki opportunities dhoondhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main dekhta hoon ki main usse doosron ki help kaise kar sakta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main us strength ko use karta hoon, lekin apni limitations ko lekar cautious rehta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main identify karta hoon ki meri strength kis type ke tasks mein sabse useful hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Main strength ke saath-saath ek nayi capability bhi develop karna chahta hoon."
+        }
+      ],
+      "psychological_dimensions": "Strength utilisation; prosocial motivation; confidence calibration; self-awareness; development orientation",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q06",
+      "module_id": "working_professionals_module5",
+      "question_number": 6,
+      "question": "Agar aap career growth ke liye kaafi effort karein, lekin expected recognition na mile, to aapka internal response kya hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apni progress continue rakhta hoon aur naye opportunities explore karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main trusted person se feedback lekar samajhta hoon ki kya improve kar sakta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe frustration hoti hai aur apni efforts ki value par doubt ho sakta hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apne results aur contributions ko objectively review karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decide karta hoon ki isi direction mein continue karna hai ya strategy badalni hai."
+        }
+      ],
+      "psychological_dimensions": "Intrinsic motivation; feedback orientation; recognition sensitivity; self-evaluation; strategic adaptability",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q07",
+      "module_id": "working_professionals_module5",
+      "question_number": 7,
+      "question": "Jab aap koi professional mistake karte hain, to woh aapke learning process ko kaise affect karti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main mistake se lesson nikaal kar dobara try karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main kisi experienced person se samajhta hoon ki next time kya different kar sakta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main mistake ko kaafi der tak yaad karta rehta hoon aur future errors ko lekar cautious ho jata hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main mistake ke causes aur apne decision process ko analyse karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main mistake ki seriousness ke hisaab se learning aur corrective action choose karta hoon."
+        }
+      ],
+      "psychological_dimensions": "Learning from failure; mentorship; error sensitivity; analytical reflection; adaptive coping",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q08",
+      "module_id": "working_professionals_module5",
+      "question_number": 8,
+      "question": "Agar workplace mein aisa change aaye jiske liye naye skills seekhne padhein, to aap kaise respond karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main change ko apni capabilities expand karne ka chance samajhunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main colleagues ke experiences se seekhkar adjustment karunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe concern ho sakta hai ki meri existing expertise ki value kam ho jayegi."
+        },
+        {
+          "option_id": "D",
+          "text": "Main required skills identify karke learning plan banaunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main change ke benefits, risks aur apni career priorities evaluate karunga."
+        }
+      ],
+      "psychological_dimensions": "Adaptability; social learning; professional identity concern; planning; change appraisal",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q09",
+      "module_id": "working_professionals_module5",
+      "question_number": 9,
+      "question": "Jab aapko lagta hai ki doosre log aapse zyada tezi se career mein grow kar rahe hain, to aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apne goals ko dobara dekhkar growth ke naye opportunities dhoondhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main unke experiences se useful lessons seekhne ki koshish karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni progress ko lekar pressure ya self-doubt mehsoos kar sakta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apni skills, experience aur career milestones ka review karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main apni personal circumstances ke hisaab se growth ki speed aur direction evaluate karta hoon."
+        }
+      ],
+      "psychological_dimensions": "Social comparison; aspirational learning; career anxiety; progress monitoring; individual goal alignment",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q10",
+      "module_id": "working_professionals_module5",
+      "question_number": 10,
+      "question": "Agar aapko koi difficult assignment mile jo aapki current capability se thoda aage ho, to aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main challenge accept karke seekhte hue kaam karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle guidance aur support arrange karunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main concern karunga ki kahin expected result deliver na kar paun."
+        },
+        {
+          "option_id": "D",
+          "text": "Main required capabilities aur possible obstacles identify karke plan banaunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main challenge accept karne se pehle workload, resources aur risk evaluate karunga."
+        }
+      ],
+      "psychological_dimensions": "Challenge orientation; support-seeking; performance concern; planning; risk awareness",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q11",
+      "module_id": "working_professionals_module5",
+      "question_number": 11,
+      "question": "Aapko career mein aage badhne ke liye sabse zyada kis cheez se motivation milti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Nayi capabilities develop karna aur difficult goals achieve karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Aise logon ke saath kaam karna jinse main seekh sakun."
+        },
+        {
+          "option_id": "C",
+          "text": "Apni capability prove karna aur apne work par confidence feel karna."
+        },
+        {
+          "option_id": "D",
+          "text": "Meaningful results create karna aur apni expertise deepen karna."
+        },
+        {
+          "option_id": "E",
+          "text": "Career growth ko income, personal life aur long-term priorities ke saath balance karna."
+        }
+      ],
+      "psychological_dimensions": "Mastery motivation; relational learning; achievement validation; expertise orientation; values alignment",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q12",
+      "module_id": "working_professionals_module5",
+      "question_number": 12,
+      "question": "Agar aapko promotion ya career advancement ka opportunity mile, lekin usmein naye challenges bhi hon, to aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main growth opportunity ko seriously pursue karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main experienced logon se role ke baare mein seekhkar decision lunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main sochunga ki kya main naye expectations ko meet kar paunga."
+        },
+        {
+          "option_id": "D",
+          "text": "Main role ki requirements ko apni capabilities ke saath compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main opportunity ko apne long-term goals aur personal commitments ke context mein evaluate karunga."
+        }
+      ],
+      "psychological_dimensions": "Aspiration; consultation; self-efficacy; capability assessment; life-goal alignment",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q13",
+      "module_id": "working_professionals_module5",
+      "question_number": 13,
+      "question": "Agar aapko apne career mein direction change karne ka thought aaye, to aapka pehla response kya hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main naye possibilities explore karne ke liye excited feel karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main us field ke logon se baat karke unka experience samajhunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe concern hoga ki kahin ab tak ki mehnat waste na ho jaye."
+        },
+        {
+          "option_id": "D",
+          "text": "Main transferable skills aur required learning ka assessment karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main possible transition ko financial, professional aur personal priorities ke saath compare karunga."
+        }
+      ],
+      "psychological_dimensions": "Exploration; social information-seeking; sunk-cost concern; transferable-skill awareness; practical decision-making",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q14",
+      "module_id": "working_professionals_module5",
+      "question_number": 14,
+      "question": "Jab aapko apne career ke liye ek long-term goal set karna ho, to aap kaise sochte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main ek ambitious goal set karta hoon jo mujhe grow karne ke liye motivate kare."
+        },
+        {
+          "option_id": "B",
+          "text": "Main mentors ya trusted people se perspectives lekar goal choose karta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main aisa goal choose karta hoon jise achieve karne mein mujhe relatively secure feel ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Main goal ko milestones aur measurable steps mein divide karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main apni interests, responsibilities aur changing circumstances ke hisaab se goal set karta hoon."
+        }
+      ],
+      "psychological_dimensions": "Aspiration; consultation; security preference; goal-setting; adaptive planning",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q15",
+      "module_id": "working_professionals_module5",
+      "question_number": 15,
+      "question": "Agar aapke paas do learning opportunities hon—ek jo aapki existing strength ko improve kare aur doosri jo aapki weakness par kaam kare—to aap kya prefer karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main existing strength ko aur powerful banane ka opportunity choose karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main kisi mentor ya manager se poochhunga ki kaunsi capability zyada useful hogi."
+        },
+        {
+          "option_id": "C",
+          "text": "Main weakness par kaam karne mein hesitant ho sakta hoon agar usmein failure ka risk zyada ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Main dono options ko career requirements aur potential impact ke basis par compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main apne current goals ke hisaab se dono ke liye balance banane ki koshish karunga."
+        }
+      ],
+      "psychological_dimensions": "Strength-versus-development orientation; advice-seeking; vulnerability sensitivity; strategic evaluation; balanced growth",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q16",
+      "module_id": "working_professionals_module5",
+      "question_number": 16,
+      "question": "Jab aap apni professional progress review karte hain, to aap sabse zyada kis cheez par dhyaan dete hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main ab kaunse naye challenges handle kar sakta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Maine doosron se kya seekha aur relationships kaise develop kiye."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni expectations ke comparison mein kitna perform kar raha hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Mere skills, results aur work habits mein kya measurable change aaya hai."
+        },
+        {
+          "option_id": "E",
+          "text": "Meri progress mere personal aur professional goals ke saath kitni aligned hai."
+        }
+      ],
+      "psychological_dimensions": "Challenge readiness; relational growth; performance standards; evidence-based reflection; goal alignment",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q17",
+      "module_id": "working_professionals_module5",
+      "question_number": 17,
+      "question": "Agar aapko realize ho ki aapka current skill set future opportunities ke liye sufficient nahi ho sakta, to aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main naye skills seekhne ke liye actively opportunities dhoondhunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main field ke experienced logon se future requirements samajhunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe uncertainty feel ho sakti hai aur main pehle apni existing position secure karna chahunga."
+        },
+        {
+          "option_id": "D",
+          "text": "Main skill gaps aur learning priorities ka structured assessment karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main future trends ko apne career direction, time aur available resources ke saath evaluate karunga."
+        }
+      ],
+      "psychological_dimensions": "Future orientation; networking for learning; uncertainty sensitivity; gap analysis; strategic readiness",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q18",
+      "module_id": "working_professionals_module5",
+      "question_number": 18,
+      "question": "Jab aapko apni career growth mein koi recurring obstacle dikhta hai, to aap kaise approach karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main obstacle ko overcome karne ke liye naye approaches try karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main kisi trusted person se perspective aur support leta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main kabhi-kabhi sochta hoon ki shayad yeh obstacle meri capability se bahar hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main recurring pattern aur uske causes ko systematically examine karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main evaluate karta hoon ki obstacle ko solve karna hai, adapt karna hai ya apni direction badalni hai."
+        }
+      ],
+      "psychological_dimensions": "Resilience; support-seeking; perceived capability; pattern analysis; strategic flexibility",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q19",
+      "module_id": "working_professionals_module5",
+      "question_number": 19,
+      "question": "Agar aapko apni professional growth ke baare mein honest feedback collect karna ho, to aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main challenging assignments mein apni performance observe karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main manager, mentor ya colleague se specific feedback maangunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main feedback lene se pehle sochunga ki negative comments mujhe kaise affect karenge."
+        },
+        {
+          "option_id": "D",
+          "text": "Main feedback ko results aur measurable performance indicators ke saath compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main multiple sources se feedback lekar repeated themes identify karunga."
+        }
+      ],
+      "psychological_dimensions": "Experiential learning; feedback-seeking; evaluation sensitivity; evidence-based assessment; integrated self-awareness",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    },
+    {
+      "question_id": "WP5_Q20",
+      "module_id": "working_professionals_module5",
+      "question_number": 20,
+      "question": "Agle 30 din mein apni skills aur career growth ke liye aap kaunsa step lena chahenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek naya skill actively practice karna aur uska real task mein use karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Kisi experienced professional se learning conversation arrange karna."
+        },
+        {
+          "option_id": "C",
+          "text": "Apni confidence ya hesitation ko samajhkar ek manageable challenge lena."
+        },
+        {
+          "option_id": "D",
+          "text": "Skill-gap analysis aur measurable learning plan banana."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne career goals review karke ek realistic next step choose karna."
+        }
+      ],
+      "psychological_dimensions": "Active learning; mentorship; confidence development; structured planning; self-directed career management",
+      "response_type": "single_select",
+      "scoring_note": "Exploratory self-reflection only; no validated scoring or diagnosis."
+    }
+  ]
+}

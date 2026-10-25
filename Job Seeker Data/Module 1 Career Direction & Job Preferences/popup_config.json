@@ -1,0 +1,8 @@
+{
+  "trigger": "module_completed",
+  "duration_seconds": 10,
+  "title": "Great Start!",
+  "message": "Module 1 complete! Aapki job preferences ka profile ban gaya hai. Thoda break lijiye, phir agle module mein aapki skills explore karenge.",
+  "dismissible": true,
+  "auto_dismiss": true
+}

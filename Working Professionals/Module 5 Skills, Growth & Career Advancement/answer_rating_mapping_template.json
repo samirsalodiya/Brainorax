@@ -1,0 +1,96 @@
+{
+  "module_id": "working_professionals_module5",
+  "answer_storage": "assessment.answers[question_id] = selected_option_id",
+  "option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "dimension_map": [
+    {
+      "question_id": "WP5_Q01",
+      "dimensions": "Learning orientation; social learning; performance concern; structured learning; goal relevance"
+    },
+    {
+      "question_id": "WP5_Q02",
+      "dimensions": "Growth mindset; modelling; self-efficacy; gap awareness; self-referenced progress"
+    },
+    {
+      "question_id": "WP5_Q03",
+      "dimensions": "Feedback receptivity; clarification-seeking; evaluation sensitivity; self-regulation; critical reflection"
+    },
+    {
+      "question_id": "WP5_Q04",
+      "dimensions": "Persistence; help-seeking; self-efficacy; adaptability; realistic goal management"
+    },
+    {
+      "question_id": "WP5_Q05",
+      "dimensions": "Strength utilisation; prosocial motivation; confidence calibration; self-awareness; development orientation"
+    },
+    {
+      "question_id": "WP5_Q06",
+      "dimensions": "Intrinsic motivation; feedback orientation; recognition sensitivity; self-evaluation; strategic adaptability"
+    },
+    {
+      "question_id": "WP5_Q07",
+      "dimensions": "Learning from failure; mentorship; error sensitivity; analytical reflection; adaptive coping"
+    },
+    {
+      "question_id": "WP5_Q08",
+      "dimensions": "Adaptability; social learning; professional identity concern; planning; change appraisal"
+    },
+    {
+      "question_id": "WP5_Q09",
+      "dimensions": "Social comparison; aspirational learning; career anxiety; progress monitoring; individual goal alignment"
+    },
+    {
+      "question_id": "WP5_Q10",
+      "dimensions": "Challenge orientation; support-seeking; performance concern; planning; risk awareness"
+    },
+    {
+      "question_id": "WP5_Q11",
+      "dimensions": "Mastery motivation; relational learning; achievement validation; expertise orientation; values alignment"
+    },
+    {
+      "question_id": "WP5_Q12",
+      "dimensions": "Aspiration; consultation; self-efficacy; capability assessment; life-goal alignment"
+    },
+    {
+      "question_id": "WP5_Q13",
+      "dimensions": "Exploration; social information-seeking; sunk-cost concern; transferable-skill awareness; practical decision-making"
+    },
+    {
+      "question_id": "WP5_Q14",
+      "dimensions": "Aspiration; consultation; security preference; goal-setting; adaptive planning"
+    },
+    {
+      "question_id": "WP5_Q15",
+      "dimensions": "Strength-versus-development orientation; advice-seeking; vulnerability sensitivity; strategic evaluation; balanced growth"
+    },
+    {
+      "question_id": "WP5_Q16",
+      "dimensions": "Challenge readiness; relational growth; performance standards; evidence-based reflection; goal alignment"
+    },
+    {
+      "question_id": "WP5_Q17",
+      "dimensions": "Future orientation; networking for learning; uncertainty sensitivity; gap analysis; strategic readiness"
+    },
+    {
+      "question_id": "WP5_Q18",
+      "dimensions": "Resilience; support-seeking; perceived capability; pattern analysis; strategic flexibility"
+    },
+    {
+      "question_id": "WP5_Q19",
+      "dimensions": "Experiential learning; feedback-seeking; evaluation sensitivity; evidence-based assessment; integrated self-awareness"
+    },
+    {
+      "question_id": "WP5_Q20",
+      "dimensions": "Active learning; mentorship; confidence development; structured planning; self-directed career management"
+    }
+  ],
+  "validated_scoring_weights": null,
+  "status": "exploratory_mapping_only_pending_qualified_psychometric_review",
+  "note": "Do not diagnose or label users based on this draft mapping. Add scoring weights only after validation and approval."
+}

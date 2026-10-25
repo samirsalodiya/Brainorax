@@ -1,0 +1,8 @@
+Brainorax Business Owners Module 2 QA
+
+[PASS] 20 questions
+[PASS] Five A–E options per question
+[PASS] Unique question IDs
+[PASS] Popup is 10 seconds and dismissible
+[PASS] Seven descriptive result themes
+[PASS] No invented psychometric scoring

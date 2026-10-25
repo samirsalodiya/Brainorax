@@ -1,0 +1,18 @@
+{
+  "module_id": "working_professionals_module6",
+  "answer_storage_key": "assessment.answers[question_id]",
+  "stored_value": "selected option id, e.g. WP6_Q01_a",
+  "validation": {
+    "required_questions": 20,
+    "allowed_option_codes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "single_select_per_question": true
+  },
+  "scoring_policy": "No psychometric weights or diagnostic classifications are defined here. Integrate only with a separately approved scoring specification.",
+  "purchase_intent_policy": "WP6_Q19 and WP6_Q20 are preference/intent responses only; never treat them as proof of purchase."
+}

@@ -1,0 +1,10 @@
+Brainorax Business Owners Module 5 — QA Checklist
+PASS: Exactly 20 questions, IDs BO5_Q01–BO5_Q20.
+PASS: Unique question IDs and unique normalized question wording within this module.
+PASS: Exactly five options A–E per question.
+PASS: JSON and CSV use same question bank.
+PASS: Result mapping references valid question IDs and covers all 20 questions exactly.
+PASS: Popup ID and CTA action IDs verified.
+PASS: Excel contains Questions, Popup Config, Answer Mapping, Result Mapping sheets.
+NOTE: Cross-module semantic uniqueness was designed during drafting but cannot be mathematically guaranteed by an automated string check.
+NOTE: Themes are descriptive reflection only; no clinically validated score or diagnosis.

@@ -1,0 +1,627 @@
+{
+  "module_id": "working_professionals_module4",
+  "module_title": "Leadership Psychology, Ownership & Decision-Making",
+  "assessment_type": "exploratory_self_reflection",
+  "questions": [
+    {
+      "question_id": "WP4_Q01",
+      "module_id": "working_professionals_module4",
+      "question_number": 1,
+      "question": "Jab kisi group mein direction clear nahi hoti, to aapke andar sabse pehle kya reaction aata hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mujhe initiative lene aur direction suggest karne ka mann hota hai."
+        },
+        {
+          "option_id": "B",
+          "text": "Main pehle samajhna chahta hoon ki doosre log kya soch rahe hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apna role clear hone ka intezar karta hoon, taaki galat direction mein na jaun."
+        },
+        {
+          "option_id": "D",
+          "text": "Main situation ko organise karke possible next steps identify karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main pehle situation ko observe karta hoon aur zaroorat ke hisaab se aage aata hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Initiative; social orientation; role clarity; structured thinking; adaptability",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q02",
+      "module_id": "working_professionals_module4",
+      "question_number": 2,
+      "question": "Jab aapko kisi important decision ki responsibility milti hai, to aap andar se kaisa mehsoos karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mujhe energy milti hai; main decision lene ka opportunity dekhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Mujhe achha lagta hai, khaaskar jab main doosron se input le sakta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe pressure mehsoos hota hai kyunki decision ka result meri responsibility hoga."
+        },
+        {
+          "option_id": "D",
+          "text": "Main pehle information aur possible outcomes ko organise karna chahta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Mera reaction decision ke impact aur uncertainty par depend karta hai."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Responsibility; collaboration; accountability pressure; analysis; uncertainty sensitivity",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q03",
+      "module_id": "working_professionals_module4",
+      "question_number": 3,
+      "question": "Aapka decision doosron ke decision se alag hai. Aapka natural response kya hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Agar mujhe apne reasoning par bharosa hai, to main apni position explain karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main doosron ke reasoning ko samajhne ke liye questions poochhta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main disagreement ko avoid karne ke liye apni position dobara consider karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main evidence aur outcomes compare karke decision evaluate karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decide karta hoon ki discussion, compromise ya independent action mein se kya useful hai."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Assertiveness; perspective-taking; conflict sensitivity; evidence orientation; flexibility",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q04",
+      "module_id": "working_professionals_module4",
+      "question_number": 4,
+      "question": "Jab koi aapke kaam ya leadership par criticism karta hai, to aapki pehli internal reaction kya hoti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main sochta hoon ki apni performance ko kaise improve kar sakta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main criticism ke peeche ka perspective samajhna chahta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Criticism mujhe personally affect kar sakta hai, aur main uske baare mein sochta rehta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main criticism ke facts aur examples ko evaluate karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main feedback ki usefulness aur situation ke hisaab se us par action leta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Growth; empathy; evaluation sensitivity; analytical processing; adaptive response",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q05",
+      "module_id": "working_professionals_module4",
+      "question_number": 5,
+      "question": "Jab koi important kaam expected result nahi deta, to aap sabse pehle kis baat par focus karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Mere control mein kya tha aur main kya behtar kar sakta tha?"
+        },
+        {
+          "option_id": "B",
+          "text": "Is result ko samajhne mein doosre logon ka perspective kya hai?"
+        },
+        {
+          "option_id": "C",
+          "text": "Kya mujhse koi aisi galti hui jiska impact doosron par pada?"
+        },
+        {
+          "option_id": "D",
+          "text": "Process mein kaunsi specific cheez result ko affect kar gayi?"
+        },
+        {
+          "option_id": "E",
+          "text": "Ab situation ko improve karne ke liye sabse useful next step kya hai?"
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Accountability; interpersonal awareness; responsibility concern; root-cause thinking; solution orientation",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q06",
+      "module_id": "working_professionals_module4",
+      "question_number": 6,
+      "question": "Jab koi aapko supervise kiye bina kaam karne ki freedom deta hai, to aap kaise respond karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main freedom ka use karke apna tareeqa choose karna pasand karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main important decisions par doosron ke saath alignment rakhta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Mujhe clear expectations aur checkpoints milne par zyada confidence aata hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main khud goals, steps aur progress tracking organise karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main task ke risk aur complexity ke hisaab se kitni independence leni hai, yeh decide karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Autonomy; collaboration; structure need; self-regulation; contextual judgement",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q07",
+      "module_id": "working_professionals_module4",
+      "question_number": 7,
+      "question": "Agar team mein kisi se galti ho aur aapka bhi us situation mein contribution raha ho, to aap kya karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apna contribution openly accept karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main us person ke saath milkar issue solve karne ki koshish karunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main pehle samajhunga ki responsibility kiski aur kitni thi."
+        },
+        {
+          "option_id": "D",
+          "text": "Main facts aur sequence ko review karke actual cause identify karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main immediate impact ko handle karte hue responsibility aur learning dono address karunga."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Accountability; cooperation; fairness; causal reasoning; balanced response",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q08",
+      "module_id": "working_professionals_module4",
+      "question_number": 8,
+      "question": "Agar koi task aapki formal responsibility se bahar ho, lekin aap dekhte hain ki usmein help ki zaroorat hai, to aapka natural approach kya hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main initiative lekar help karne ka tareeqa dhoondhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main poochhta hoon ki kis tarah ki help sabse useful hogi."
+        },
+        {
+          "option_id": "C",
+          "text": "Main pehle apni existing commitments aur boundaries check karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main identify karta hoon ki task ko efficiently complete karne ke liye kya chahiye."
+        },
+        {
+          "option_id": "E",
+          "text": "Main urgency, capacity aur impact ke hisaab se involvement decide karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Proactivity; support; boundaries; resource planning; judgement",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q09",
+      "module_id": "working_professionals_module4",
+      "question_number": 9,
+      "question": "Jab aapke paas kisi decision ke liye incomplete information hoti hai, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Available information ke basis par decision lekar aage badhta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main relevant logon se additional perspective leta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main tab tak rukna prefer karta hoon jab tak uncertainty kam na ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Main assumptions, risks aur possible outcomes systematically compare karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decision ki urgency aur mistake ke potential impact ke hisaab se approach choose karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Decisiveness; consultation; uncertainty tolerance; analytical reasoning; risk calibration",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q10",
+      "module_id": "working_professionals_module4",
+      "question_number": 10,
+      "question": "Agar do options hon—ek familiar aur predictable, doosra unfamiliar lekin promising—to aapka natural inclination kya hoga?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main promising option explore karna chahta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main doosron ke experiences aur insights samajhkar choose karunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main familiar option ko preference dunga jab tak naye option ki clarity na ho."
+        },
+        {
+          "option_id": "D",
+          "text": "Main dono options ke benefits, costs aur risks compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main limited trial ya reversible experiment ka option dekhunga."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Exploration; social learning; predictability; comparison; experimental thinking",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q11",
+      "module_id": "working_professionals_module4",
+      "question_number": 11,
+      "question": "Agar aapka decision sahi tha, lekin result phir bhi kharab nikla, to aap ise kaise samjhenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main dekhoonga ki kya decision ke baad koi nayi information saamne aayi."
+        },
+        {
+          "option_id": "B",
+          "text": "Main involved logon se unka experience aur feedback samajhunga."
+        },
+        {
+          "option_id": "C",
+          "text": "Main sochunga ki kya mujhe decision lene se pehle aur certainty chahiye thi."
+        },
+        {
+          "option_id": "D",
+          "text": "Main original assumptions aur actual outcome ko compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main result se learning lekar future decisions mein apna approach adjust karunga."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Process-outcome thinking; feedback; certainty preference; reflection; adaptive learning",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q12",
+      "module_id": "working_professionals_module4",
+      "question_number": 12,
+      "question": "Jab aapko jaldi decision lena ho aur ek galat choice ka impact bhi significant ho, to aap kaise handle karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main key facts identify karke timely decision leta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main jaldi se relevant person ki advice leta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main hesitation feel kar sakta hoon kyunki galti ka impact serious ho sakta hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main critical risks aur alternatives ko priority ke hisaab se evaluate karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main pehle aisa option dhoondhta hoon jise zaroorat padne par revise kiya ja sake."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Decisiveness under pressure; consultation; consequence sensitivity; risk prioritisation; reversibility",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q13",
+      "module_id": "working_professionals_module4",
+      "question_number": 13,
+      "question": "Jab team aapke suggestion ko seriously nahi leti, to aap aam taur par kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apna point aur uske reasons confidently dobara explain karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main samajhne ki koshish karta hoon ki team ki concerns kya hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apna suggestion dobara rakhne se pehle hesitation feel karta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main evidence, examples ya expected results ke through point ko strengthen karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decide karta hoon ki discussion continue karna, approach change karna ya filhaal move on karna useful hai."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Assertiveness; perspective-taking; social confidence; evidence-based influence; flexibility",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q14",
+      "module_id": "working_professionals_module4",
+      "question_number": 14,
+      "question": "Jab team ka koi member aapse zyada experienced ho aur kisi decision se disagree kare, to aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main apni reasoning present karta hoon, chahe experience level alag ho."
+        },
+        {
+          "option_id": "B",
+          "text": "Main unke experience se seekhne ke liye unka viewpoint detail mein samajhta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main unke experience ki wajah se apni position par doubt kar sakta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main dono viewpoints ko evidence aur relevant context ke saath evaluate karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main decision ke stakes aur expertise ki relevance ke hisaab se apni approach choose karta hoon."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Independent confidence; openness to expertise; authority sensitivity; critical evaluation; judgement",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q15",
+      "module_id": "working_professionals_module4",
+      "question_number": 15,
+      "question": "Agar aapko team mein kisi ko difficult feedback dena ho, to aapke liye sabse challenging cheez kya ho sakti hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apni baat clear aur direct tareeqe se rakhna."
+        },
+        {
+          "option_id": "B",
+          "text": "Doosre person ki feelings aur perspective ko samajhna."
+        },
+        {
+          "option_id": "C",
+          "text": "Is baat ki chinta karna ki relationship par kya impact padega."
+        },
+        {
+          "option_id": "D",
+          "text": "Specific examples aur actionable suggestions prepare karna."
+        },
+        {
+          "option_id": "E",
+          "text": "Feedback dene ka sahi time, tone aur approach choose karna."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Direct communication; empathy; interpersonal concern; constructive feedback; situational awareness",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q16",
+      "module_id": "working_professionals_module4",
+      "question_number": 16,
+      "question": "Jab aapko team ke saamne koi unpopular decision explain karna ho, to aapka focus kis par hota hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Decision ke reasons ko confidently communicate karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Logon ki concerns ko acknowledge karna."
+        },
+        {
+          "option_id": "C",
+          "text": "Negative reactions ko minimum rakhne ki koshish karna."
+        },
+        {
+          "option_id": "D",
+          "text": "Facts, trade-offs aur decision process ko transparent banana."
+        },
+        {
+          "option_id": "E",
+          "text": "Message ko audience aur situation ke hisaab se adapt karna."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Communication confidence; empathy; approval sensitivity; transparency; audience adaptation",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q17",
+      "module_id": "working_professionals_module4",
+      "question_number": 17,
+      "question": "Aapko leadership ya ownership lene ke liye sabse zyada kya motivate karta hai?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Apne ideas ko reality mein badalne ka opportunity."
+        },
+        {
+          "option_id": "B",
+          "text": "Doosron ko support karna aur collective progress dekhna."
+        },
+        {
+          "option_id": "C",
+          "text": "Yeh confidence ki mujhe apni responsibility achhe se fulfil karni hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Complex problems solve karna aur better systems banana."
+        },
+        {
+          "option_id": "E",
+          "text": "Aisi meaningful responsibility jahan main impact bhi create kar sakun aur seekh bhi sakun."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Autonomy; prosocial motivation; duty orientation; problem-solving; meaning and growth",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q18",
+      "module_id": "working_professionals_module4",
+      "question_number": 18,
+      "question": "Jab aapko lagta hai ki aap leadership mein expected level par perform nahi kar rahe, to aap kya karte hain?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main ek specific improvement choose karke us par kaam shuru karta hoon."
+        },
+        {
+          "option_id": "B",
+          "text": "Main trusted logon se feedback aur support leta hoon."
+        },
+        {
+          "option_id": "C",
+          "text": "Main apni performance ko lekar self-doubt feel kar sakta hoon."
+        },
+        {
+          "option_id": "D",
+          "text": "Main apne decisions aur behaviour ka systematic review karta hoon."
+        },
+        {
+          "option_id": "E",
+          "text": "Main pehle identify karta hoon ki mujhe skill, clarity, resources ya experience mein se kis cheez ki zaroorat hai."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Growth orientation; support-seeking; self-evaluation sensitivity; reflection; needs assessment",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q19",
+      "module_id": "working_professionals_module4",
+      "question_number": 19,
+      "question": "Agar aapko apne leadership style ki ek weakness identify karni ho, to aap kis approach ko choose karenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Main recent situations mein apne decisions aur actions review karunga."
+        },
+        {
+          "option_id": "B",
+          "text": "Main un logon se feedback loonga jo mere saath closely kaam karte hain."
+        },
+        {
+          "option_id": "C",
+          "text": "Main un situations par focus karunga jahan mujhe sabse kam confidence mehsoos hota hai."
+        },
+        {
+          "option_id": "D",
+          "text": "Main repeated patterns aur outcomes ko evidence ke saath compare karunga."
+        },
+        {
+          "option_id": "E",
+          "text": "Main self-reflection, feedback aur actual results ko combine karunga."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Self-observation; feedback openness; confidence awareness; pattern recognition; integrated reflection",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    },
+    {
+      "question_id": "WP4_Q20",
+      "module_id": "working_professionals_module4",
+      "question_number": 20,
+      "question": "Agle 30 din mein aap apne leadership behaviour mein kya explore karna chahenge?",
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Ek meaningful initiative lekar uski responsibility end-to-end handle karna."
+        },
+        {
+          "option_id": "B",
+          "text": "Team members ko actively sunna aur unke viewpoints ko decisions mein include karna."
+        },
+        {
+          "option_id": "C",
+          "text": "Important decisions mein apna confidence aur accountability improve karna."
+        },
+        {
+          "option_id": "D",
+          "text": "Decision-making, planning aur progress review ke liye structured method use karna."
+        },
+        {
+          "option_id": "E",
+          "text": "Apne behaviour ka feedback lekar ek measurable improvement goal set karna."
+        }
+      ],
+      "response_type": "single_select",
+      "psychological_dimensions": "Initiative; collaborative leadership; confidence and accountability; structured execution; self-directed development",
+      "scoring_note": "Exploratory self-reflection only; not a validated score or diagnosis."
+    }
+  ]
+}

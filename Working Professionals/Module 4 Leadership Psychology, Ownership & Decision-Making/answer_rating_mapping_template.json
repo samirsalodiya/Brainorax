@@ -1,0 +1,96 @@
+{
+  "module_id": "working_professionals_module4",
+  "answer_storage": "assessment.answers[question_id] = selected_option_id",
+  "option_ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "dimension_map": [
+    {
+      "question_id": "WP4_Q01",
+      "dimensions": "Initiative; social orientation; role clarity; structured thinking; adaptability"
+    },
+    {
+      "question_id": "WP4_Q02",
+      "dimensions": "Responsibility; collaboration; accountability pressure; analysis; uncertainty sensitivity"
+    },
+    {
+      "question_id": "WP4_Q03",
+      "dimensions": "Assertiveness; perspective-taking; conflict sensitivity; evidence orientation; flexibility"
+    },
+    {
+      "question_id": "WP4_Q04",
+      "dimensions": "Growth; empathy; evaluation sensitivity; analytical processing; adaptive response"
+    },
+    {
+      "question_id": "WP4_Q05",
+      "dimensions": "Accountability; interpersonal awareness; responsibility concern; root-cause thinking; solution orientation"
+    },
+    {
+      "question_id": "WP4_Q06",
+      "dimensions": "Autonomy; collaboration; structure need; self-regulation; contextual judgement"
+    },
+    {
+      "question_id": "WP4_Q07",
+      "dimensions": "Accountability; cooperation; fairness; causal reasoning; balanced response"
+    },
+    {
+      "question_id": "WP4_Q08",
+      "dimensions": "Proactivity; support; boundaries; resource planning; judgement"
+    },
+    {
+      "question_id": "WP4_Q09",
+      "dimensions": "Decisiveness; consultation; uncertainty tolerance; analytical reasoning; risk calibration"
+    },
+    {
+      "question_id": "WP4_Q10",
+      "dimensions": "Exploration; social learning; predictability; comparison; experimental thinking"
+    },
+    {
+      "question_id": "WP4_Q11",
+      "dimensions": "Process-outcome thinking; feedback; certainty preference; reflection; adaptive learning"
+    },
+    {
+      "question_id": "WP4_Q12",
+      "dimensions": "Decisiveness under pressure; consultation; consequence sensitivity; risk prioritisation; reversibility"
+    },
+    {
+      "question_id": "WP4_Q13",
+      "dimensions": "Assertiveness; perspective-taking; social confidence; evidence-based influence; flexibility"
+    },
+    {
+      "question_id": "WP4_Q14",
+      "dimensions": "Independent confidence; openness to expertise; authority sensitivity; critical evaluation; judgement"
+    },
+    {
+      "question_id": "WP4_Q15",
+      "dimensions": "Direct communication; empathy; interpersonal concern; constructive feedback; situational awareness"
+    },
+    {
+      "question_id": "WP4_Q16",
+      "dimensions": "Communication confidence; empathy; approval sensitivity; transparency; audience adaptation"
+    },
+    {
+      "question_id": "WP4_Q17",
+      "dimensions": "Autonomy; prosocial motivation; duty orientation; problem-solving; meaning and growth"
+    },
+    {
+      "question_id": "WP4_Q18",
+      "dimensions": "Growth orientation; support-seeking; self-evaluation sensitivity; reflection; needs assessment"
+    },
+    {
+      "question_id": "WP4_Q19",
+      "dimensions": "Self-observation; feedback openness; confidence awareness; pattern recognition; integrated reflection"
+    },
+    {
+      "question_id": "WP4_Q20",
+      "dimensions": "Initiative; collaborative leadership; confidence and accountability; structured execution; self-directed development"
+    }
+  ],
+  "validated_scoring_weights": null,
+  "status": "exploratory_mapping_only_pending_qualified_psychometric_review",
+  "note": "Do not calculate diagnostic scores or label users from this draft mapping. Add weights only after validation and approval."
+}
