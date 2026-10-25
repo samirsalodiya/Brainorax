@@ -57,7 +57,7 @@ const WORDS = {
 export function DemoAssessment() {
   const [language, setLanguage] = useState<DemoLanguage>("en");
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<Array<number | undefined>>(() => Array(QUESTIONS.length).fill(undefined));
   const [showGate, setShowGate] = useState(false);
   const question = QUESTIONS[index];
   const words = WORDS[language];
