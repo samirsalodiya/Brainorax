@@ -437,13 +437,12 @@ export default function AdminPage() {
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
-                { id: "assessment-studio", label: "Demo Question Studio", icon: "📱", badge: "5 Qs" },
               ].map((m) => {
-                const active = m.id !== "assessment-studio" && activeTab === m.id;
+                const active = activeTab === m.id;
                 return (
                   <button
                     key={m.id}
-                    onClick={() => m.id === "assessment-studio" ? router.push("/admin/assessment") : setActiveTab(m.id as ActiveModule)}
+                    onClick={() => setActiveTab(m.id as ActiveModule)}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       active
                         ? "bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 shadow-md shadow-indigo-950"
