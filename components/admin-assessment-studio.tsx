@@ -20,7 +20,7 @@ type StudioResponse = {
   publishedAt: string | null;
 };
 
-type MobileView = "edit" | "preview";
+type StudioView = "edit" | "preview";
 const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
 
 function validForSave(questions: DemoAssessmentQuestion[]) {
@@ -38,7 +38,7 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
   const [editLanguage, setEditLanguage] = useState<DemoLanguage>("en");
   const [previewLanguage, setPreviewLanguage] = useState<DemoLanguage>("en");
   const [previewVersion, setPreviewVersion] = useState<"draft" | "published">("draft");
-  const [mobileView, setMobileView] = useState<MobileView>("edit");
+  const [studioView, setStudioView] = useState<StudioView>("edit");
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -141,16 +141,6 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
     router.replace("/login");
   }
 
-  function stepPreview(direction: -1 | 1) {
-    setSelectedOption(null);
-    if (direction === 1 && activeIndex === questions.length - 1) {
-      setNotice("Five-question demo completed. No score or result was created.");
-      setActiveIndex(0);
-      return;
-    }
-    setActiveIndex(Math.max(0, Math.min(questions.length - 1, activeIndex + direction)));
-  }
-
   return (
     <main className={styles.page}>
       <header className={styles.topbar}>
@@ -184,13 +174,13 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
         {error ? <p className={styles.errorMessage} role="alert">{error}</p> : null}
         {notice ? <p className={styles.successMessage} role="status">{notice}</p> : null}
 
-        <div className={styles.mobileTabs} role="tablist" aria-label="Assessment editor view">
-          <button type="button" role="tab" aria-selected={mobileView === "edit"} onClick={() => setMobileView("edit")}>Edit questions</button>
-          <button type="button" role="tab" aria-selected={mobileView === "preview"} onClick={() => setMobileView("preview")}>Assessment preview</button>
+        <div className={styles.mobileTabs} role="tablist" aria-label="Assessment studio view">
+          <button type="button" role="tab" aria-selected={studioView === "edit"} onClick={() => setStudioView("edit")}>Edit questions</button>
+          <button type="button" role="tab" aria-selected={studioView === "preview"} onClick={() => setStudioView("preview")}>Live Preview</button>
         </div>
 
         <div className={styles.studioGrid}>
-          <section className={`${styles.editorPanel} ${mobileView === "preview" ? styles.mobileHidden : ""}`} aria-label="Question editor">
+          <section className={styles.editorPanel} aria-label="Question editor" hidden={studioView !== "edit"}>
             <div className={styles.panelTitle}>
               <div><p className={styles.eyebrow}>QUESTION DATA</p><h2>Edit 5 demo questions</h2></div>
               <div className={styles.languageTabs} aria-label="Edit language">
@@ -238,10 +228,11 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
             <p className={styles.saveHelp}>Publishing saves a separate demo snapshot for presentation. It never updates the live student question bank.</p>
           </section>
 
-          <section className={`${styles.previewPanel} ${mobileView === "edit" ? styles.mobileHidden : ""}`} aria-label="Assessment screen preview">
+          <section key={studioView === "preview" ? "preview-active" : "preview-inactive"} className={styles.previewPanel} aria-label="Assessment screen preview" hidden={studioView !== "preview"}>
             <div className={styles.panelTitle}>
               <div><p className={styles.eyebrow}>LIVE PREVIEW</p><h2>Assessment screen</h2></div>
               <div className={styles.previewTools}>
+                <button type="button" className={styles.editPreviewButton} onClick={() => setStudioView("edit")}>← Edit questions</button>
                 <div className={styles.previewVersions} aria-label="Preview version">
                   <button type="button" aria-pressed={previewVersion === "draft"} onClick={() => setPreviewVersion("draft")}>Draft</button>
                   <button type="button" aria-pressed={previewVersion === "published"} disabled={!publishedQuestions} onClick={() => setPreviewVersion("published")}>Published</button>
@@ -251,12 +242,16 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
             </div>
             <div className={styles.previewStage}>
               <div className={styles.assessmentCard}>
-                <div className={styles.assessmentBrand}><span>BRAINORAX · DEMO</span><span>PREVIEW ONLY</span></div>
+                <div className={styles.assessmentBrand}><span>CLASS 9–12 CAREER LAB · DEMO</span><span>PREVIEW ONLY</span></div>
+                <h3 className={styles.previewProgressTitle}>DEMO PREVIEW · 5 QUESTIONS</h3>
+                <div className={styles.progressTrack}><span style={{ width: `${((activeIndex + 1) / 5) * 100}%` }} /></div>
+                <div className={styles.sectionProgress} aria-label={`Question ${activeIndex + 1} of 5`}>
+                  {questions.map((question, index) => <span key={question.id} className={index < activeIndex ? styles.sectionDone : index === activeIndex ? styles.sectionCurrent : ""} />)}
+                </div>
                 <div className={styles.questionMeta}>
                   <strong>QUESTION {activeIndex + 1} OF 5</strong>
                   <label><span className={styles.visuallyHidden}>Preview language</span><select value={previewLanguage} onChange={(event) => setPreviewLanguage(event.target.value as DemoLanguage)}><option value="en">EN English</option><option value="hinglish">EN Hinglish</option></select></label>
                 </div>
-                <div className={styles.progressTrack}><span style={{ width: `${((activeIndex + 1) / 5) * 100}%` }} /></div>
                 <div className={styles.questionHex}><div><p>{previewQuestion.question[previewLanguage] || "Your question appears here"}</p></div></div>
                 <div className={styles.answerGrid}>
                   {previewQuestion.options.map((option, index) => (
@@ -264,11 +259,6 @@ export function AdminAssessmentStudio({ adminName }: { adminName: string }) {
                       <b>{OPTION_LETTERS[index]}:</b><span>{option.text[previewLanguage] || `Answer ${OPTION_LETTERS[index]}`}</span>
                     </button>
                   ))}
-                </div>
-                <div className={styles.previewControls}>
-                  <button type="button" onClick={() => stepPreview(-1)} disabled={activeIndex === 0}>← Back</button>
-                  <span>{activeIndex + 1} / 5</span>
-                  <button type="button" onClick={() => stepPreview(1)}>{activeIndex === 4 ? "Finish demo" : "Next question →"}</button>
                 </div>
                 <p className={styles.noResultNote}>Demo only · no answers are saved · no result is generated</p>
               </div>
