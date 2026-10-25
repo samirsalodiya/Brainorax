@@ -1,4 +1,4 @@
-# Brainorax Blog Topic Roadmap 
+# Brainorax Blog Topic Roadmap  
 
 This file keeps the blog ideas shared in chat in one reusable place. The list in the message contained the same 15 ideas twice, so this roadmap records 15 unique topics. Add new ideas here as they are approved.
 ## Stream Selection — Class 9–10 students 
