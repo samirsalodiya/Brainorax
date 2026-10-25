@@ -1311,8 +1311,8 @@ function AssessmentInner() {
               </div>
             </div>
 
-            {/* --- KBC POINTED HEXAGON 4-OPTIONS (Exact 4 Options Boxed, Responsive Stack on Mobile & 2x2 Grid on PC) --- */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3.5 mt-3 sm:mt-4">
+            {/* --- KBC POINTED HEXAGON OPTIONS (2x2 on phones and desktop, matching the demo) --- */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:gap-3.5 mt-3 sm:mt-4">
               {q.options.map((o, i) => {
                 const isSelected = selectedOption === o.id;
                 const letter = String.fromCharCode(65 + i);
@@ -1358,7 +1358,7 @@ function AssessmentInner() {
                     >
                       {/* Pointed Hexagon Inner Body Layer */}
                       <div
-                        className={`w-full py-2.5 sm:py-3 px-5 sm:px-7 flex items-center justify-between transition-colors relative ${
+                        className={`w-full min-h-12 py-2 px-2.5 sm:min-h-14 sm:py-3 sm:px-7 flex items-center justify-between transition-colors relative ${
                           isSelected
                             ? "bg-[#1f1d54]"
                             : "bg-[#090e1c] group-hover:bg-[#0f172a]"
@@ -1381,20 +1381,20 @@ function AssessmentInner() {
                           }}
                         />
 
-                        <div className="flex items-center gap-2.5 sm:gap-3 w-full relative z-10">
+                        <div className="flex items-center gap-1.5 sm:gap-3 w-full min-w-0 relative z-10">
                           <span
                             translate="no"
-                            className={`notranslate text-base font-black shrink-0 ${
+                            className={`notranslate text-sm sm:text-base font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px" }}
+                            style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
                           >
                             {letter}:
                           </span>
                           <span
                             translate="no"
-                            className="notranslate font-normal text-slate-100 text-base leading-relaxed flex-1 select-text"
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.6, wordSpacing: "0.04em" }}
+                            className="notranslate font-normal text-slate-100 text-[13px] leading-snug sm:text-base sm:leading-relaxed flex-1 min-w-0 select-text"
+                            style={{ fontFamily: "Arial, Helvetica, sans-serif", lineHeight: 1.5, wordSpacing: "0.02em" }}
                           >
                             {displayOptionText}
                           </span>
