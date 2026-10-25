@@ -122,6 +122,7 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
           <Logo size="responsive" href={accountDestination || "/"} />
           {/* Desktop links */}
           <div className={`hidden items-center gap-1 text-sm font-semibold md:flex ${navText}`}>
+            <Link href="/demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`rounded-full px-3 py-2 font-extrabold transition-all duration-200 ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Demo</Link>
             <Link href="/#how" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>How it Works</Link>
             <Link href="/#pricing" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Pricing</Link>
             <Link href="/blog" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Blog</Link>
@@ -130,8 +131,20 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
           </div>
           {/* Right side controls */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden sm:block"><LanguageSelector /></div>
-            <div className="sm:hidden"><LanguageSelector compact /></div>
+            <Link
+              href="/demo"
+              aria-label="Open the 10-question demo"
+              title="Demo"
+              aria-current={pathname === "/demo" ? "page" : undefined}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors md:hidden ${pathname === "/demo" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 3.75h6.75l4.5 4.5v11.25A1.5 1.5 0 0 1 17.25 21h-9a1.5 1.5 0 0 1-1.5-1.5v-14A1.75 1.75 0 0 1 8.5 3.75Z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 3.75v4.5h4.5M9.5 12h5M9.5 15h5" />
+              </svg>
+            </Link>
+            {pathname !== "/demo" ? <div className="hidden sm:block"><LanguageSelector /></div> : null}
+            {pathname !== "/demo" ? <div className="sm:hidden"><LanguageSelector compact /></div> : null}
             <ThemeToggle />
             {!accountDestination ? (
               <Link href="/login" className={`inline-flex whitespace-nowrap rounded-full border border-white/55 px-2 py-2 text-[10px] font-extrabold transition-all duration-200 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-3 sm:text-xs md:text-sm ${navText}`}>
