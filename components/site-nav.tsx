@@ -78,7 +78,7 @@ export function SiteNav({ ctaHref = "/signup", overlay = false }: { ctaHref?: st
       }`}
     >
       {/* Short offer strip keeps the hero header light and easy to scan. */}
-      <div className="overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner">
+      <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" ? "hidden sm:block" : ""}`}>
         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
           <div className="flex items-center gap-8 px-6">
             <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>

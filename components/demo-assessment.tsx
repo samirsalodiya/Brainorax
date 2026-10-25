@@ -77,7 +77,7 @@ export function DemoAssessment() {
   }
 
   return (
-    <main className="min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-3 pb-28 pt-5 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
+    <main className="demo-assessment-page min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-2 pb-4 pt-2 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
       <section className="mx-auto w-full max-w-4xl" aria-label="Brainorax demo assessment">
         <div className="mb-2.5 sm:mb-3.5">
           <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{words.demo}</p>
@@ -97,7 +97,7 @@ export function DemoAssessment() {
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2 md:px-4">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 sm:text-xs">{words.question} {index + 1} {words.of} 10</span>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 sm:text-[10px]">Free demo · {10 - index} left</span>
+              <span className="hidden rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 sm:inline-flex sm:text-[10px]">Free demo · {10 - index} left</span>
             </div>
             <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/90 p-0.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/90" aria-label="Demo language">
               <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"} className={`min-h-8 rounded-full px-3 text-[11px] font-extrabold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>EN English</button>
@@ -113,19 +113,19 @@ export function DemoAssessment() {
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-2.5 md:gap-3.5">
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-2.5 md:gap-3.5">
             {question.answers[language].map((answer, answerIndex) => {
               const letter = String.fromCharCode(65 + answerIndex);
               const active = selected[index] === answerIndex;
               return (
                 <button key={letter} type="button" aria-pressed={active} onClick={() => chooseAnswer(answerIndex)} className="group relative w-full cursor-pointer text-left transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <span className={`block w-full p-[1.5px] transition-all duration-200 ${active ? "drop-shadow-[0_0_10px_rgba(245,158,11,0.4)]" : "group-hover:drop-shadow-[0_0_8px_rgba(245,158,11,0.22)]"}`} style={{ background: active ? "linear-gradient(90deg,#d97706,#fbbf24 50%,#d97706)" : "linear-gradient(90deg,#1e293b,#3b4252 50%,#1e293b)", clipPath: "polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)" }}>
-                    <span className={`relative flex min-h-[3.25rem] w-full items-center justify-between gap-3 px-5 py-2.5 transition-colors sm:min-h-[3.5rem] sm:px-7 ${active ? "bg-[#1f1d54]" : "bg-[#090e1c] group-hover:bg-[#0f172a]"}`} style={{ clipPath: "polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)" }}>
-                      <span className="flex w-full items-center gap-2.5 sm:gap-3">
-                        <b className={`shrink-0 text-base font-black ${active ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"}`}>{letter}:</b>
-                        <span className="flex-1 text-base font-normal leading-relaxed text-slate-100" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: 16, lineHeight: 1.6, wordSpacing: "0.04em" }}>{answer}</span>
+                    <span className={`relative flex min-h-12 w-full items-center justify-between gap-1.5 px-2.5 py-2 transition-colors sm:min-h-[3.5rem] sm:gap-3 sm:px-7 sm:py-2.5 ${active ? "bg-[#1f1d54]" : "bg-[#090e1c] group-hover:bg-[#0f172a]"}`} style={{ clipPath: "polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)" }}>
+                      <span className="flex w-full min-w-0 items-center gap-1.5 sm:gap-3">
+                        <b className={`shrink-0 text-sm font-black sm:text-base ${active ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"}`}>{letter}:</b>
+                        <span className="min-w-0 flex-1 text-[13px] font-normal leading-snug text-slate-100 sm:text-base sm:leading-relaxed" style={{ fontFamily: "Arial, Helvetica, sans-serif", wordSpacing: "0.02em" }}>{answer}</span>
                       </span>
-                      {active ? <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950 shadow-md">✓</span> : null}
+                      {active ? <span aria-hidden="true" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[9px] font-black text-slate-950 shadow-md sm:h-5 sm:w-5 sm:text-[10px]">✓</span> : null}
                     </span>
                   </span>
                 </button>
@@ -133,10 +133,10 @@ export function DemoAssessment() {
             })}
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-slate-200/60 pt-3 dark:border-slate-800/60 sm:mt-6 sm:pt-4">
-            <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-11 cursor-pointer rounded-full px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition-all hover:bg-slate-200/60 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800">{words.back}</button>
+          <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-2 dark:border-slate-800/60 sm:mt-6 sm:pt-4">
+            <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-10 cursor-pointer rounded-full px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 transition-all hover:bg-slate-200/60 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800 sm:min-h-11 sm:px-4 sm:text-xs">{words.back}</button>
             <span className="hidden text-xs font-bold text-slate-400 sm:block">{words.note}</span>
-            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-11 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45">{index === QUESTIONS.length - 1 ? words.finish : words.next}</button>
+            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-10 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-4 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-11 sm:px-5 sm:text-sm">{index === QUESTIONS.length - 1 ? words.finish : words.next}</button>
           </div>
           <p className="mt-3 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">{words.note}</p>
         </div>

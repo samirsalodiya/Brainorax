@@ -14,8 +14,9 @@ export function RouteGlobalWidgets() {
   const pathname = usePathname();
   const isSignup = pathname === "/signup" || pathname?.startsWith("/signup/");
   const isAdmin = pathname?.startsWith("/admin");
+  const isDemo = pathname === "/demo";
 
-  if (isSignup) return null;
+  if (isSignup || isDemo) return null;
 
   return (
     <>
