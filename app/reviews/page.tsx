@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import type { Review } from "@/lib/types";
@@ -13,7 +14,9 @@ export default function ReviewsPage() {
   // Form State
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
-  const [role, setRole] = useState("Class 10 Student");
+  const [role, setRole] = useState("");
+  const [product, setProduct] = useState<"assessment" | "pdf_guide">("assessment");
+  const [consentToPublish, setConsentToPublish] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -22,6 +25,8 @@ export default function ReviewsPage() {
 
   // Filter State
   const [filterRating, setFilterRating] = useState<number | "all">("all");
+  const [filterProduct, setFilterProduct] = useState<"all" | "assessment" | "pdf_guide">("all");
+  const [filterRole, setFilterRole] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -52,7 +57,7 @@ export default function ReviewsPage() {
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, city, role, rating, comment }),
+        body: JSON.stringify({ name, city, role, product, rating, comment, consentToPublish }),
       });
 
       const data = await res.json();
@@ -63,8 +68,10 @@ export default function ReviewsPage() {
       setSubmitSuccess(true);
       setName("");
       setCity("");
+      setRole("");
       setComment("");
       setRating(5);
+      setConsentToPublish(false);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Failed to submit review");
     } finally {
@@ -90,6 +97,8 @@ export default function ReviewsPage() {
 
   const filteredReviews = reviews.filter((r) => {
     if (filterRating !== "all" && r.rating !== filterRating) return false;
+    if (filterProduct !== "all" && r.product !== filterProduct) return false;
+    if (filterRole !== "all" && r.role !== filterRole) return false;
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       const matchName = r.name.toLowerCase().includes(term);
@@ -102,6 +111,7 @@ export default function ReviewsPage() {
   const averageRating = reviews.length
     ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
     : null;
+  const reviewCategories = [...new Set(reviews.map((review) => review.role).filter((role) => role && role !== "Not specified"))].sort((a, b) => a.localeCompare(b));
 
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
@@ -116,11 +126,14 @@ export default function ReviewsPage() {
           </div>
 
           <h1 className="text-3xl font-black md:text-5xl font-heading tracking-tight text-slate-900 dark:text-white">
-            User Reviews & Experiences
+            Real Experiences with Brainorax
           </h1>
 
           <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Reviews are submitted by users and displayed after moderation. They are not identity-verified endorsements.
+            Read feedback about the assessment and Career Guidance Booklet. Reviews are submitted by users and shown after moderation; moderation does not verify identity, purchase, or participation unless a review is specifically marked verified.
+          </p>
+          <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            We welcome positive feedback, suggestions, and constructive criticism. A review is not an endorsement of guaranteed career, admission, or job outcomes.
           </p>
 
           {/* Social Proof & Rating Summary Strip */}
@@ -133,7 +146,7 @@ export default function ReviewsPage() {
 
             <div className="flex items-center gap-2 px-4 py-2 rounded-2xl glass bg-white/90 dark:bg-slate-900/90 shadow-sm border border-slate-200 dark:border-slate-800">
               <span className="text-xl font-black text-indigo-600 dark:text-cyan-400 font-heading">✦</span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">Reviewed before publication</span>
+              <span className="text-slate-500 dark:text-slate-400 font-normal">Moderated before publication</span>
             </div>
 
             <button
@@ -150,11 +163,27 @@ export default function ReviewsPage() {
         </section>
 
         {/* Filter & Search Bar */}
-        <section className="mt-10 flex flex-col md:flex-row items-center justify-between gap-4 glass rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800/80">
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Filter:</span>
-            {(["all", 5, 4, 3] as const).map((star) => (
+        <section className="mt-10 glass rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Experience:</span>
+              {(["all", "assessment", "pdf_guide"] as const).map((kind) => (
+                <button key={kind} type="button" onClick={() => setFilterProduct(kind)} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${filterProduct === kind ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30" : "bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`}>
+                  {kind === "all" ? "All Reviews" : kind === "assessment" ? "Assessment" : "PDF Career Guide"}
+                </button>
+              ))}
+            </div>
+
+            <div className="w-full md:w-72">
+              <input type="text" placeholder="Search by name, city, or review…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs font-medium placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          {reviewCategories.length > 0 ? <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800/70"><label htmlFor="review-category-filter" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Category:</label><select id="review-category-filter" value={filterRole} onChange={(event) => setFilterRole(event.target.value)} className="rounded-xl border border-slate-200 bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"><option value="all">All categories</option>{reviewCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select></div> : null}
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800/70">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Rating:</span>
+            {(["all", 5, 4, 3, 2, 1] as const).map((star) => (
               <button
+                type="button"
                 key={star}
                 onClick={() => setFilterRating(star)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -166,16 +195,6 @@ export default function ReviewsPage() {
                 {star === "all" ? "All Reviews" : `${star} Stars ★`}
               </button>
             ))}
-          </div>
-
-          <div className="w-full md:w-72">
-            <input
-              type="text"
-              placeholder="Search by student, city, or keyword…"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs font-medium placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
           </div>
         </section>
 
@@ -213,14 +232,13 @@ export default function ReviewsPage() {
                           {r.name}
                         </h3>
                         <p className="text-xs font-semibold text-indigo-600 dark:text-cyan-400 mt-0.5">
-                          📍 {r.city}
+                          {r.city ? `📍 ${r.city}` : ""}
                         </p>
                       </div>
 
-                      <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                        {r.role}
-                      </span>
+                      {r.role && r.role !== "Not specified" ? <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">{r.role}</span> : null}
                     </div>
+                    {r.product ? <span className="mt-2 inline-flex rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-[10px] font-bold text-cyan-800 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-300">{r.product === "pdf_guide" ? "PDF Career Guidance Booklet" : "Assessment"}</span> : null}
 
                     {/* Star Rating */}
                     <div className="mt-3 flex items-center gap-1.5">
@@ -246,7 +264,7 @@ export default function ReviewsPage() {
                       <span>🕒</span> {formatDateTime(r.createdAt)}
                     </span>
                     <span className="text-emerald-500 font-semibold flex items-center gap-1">
-                      <span>✓</span> Published after moderation
+                      <span>✓</span> Moderated before publishing
                     </span>
                   </div>
                 </div>
@@ -277,7 +295,7 @@ export default function ReviewsPage() {
                   Thank You for Your Review!
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
-                  Your feedback has been saved as a draft. It will be reviewed by our team and will be displayed live on the website once approved by admin.
+                  Your feedback and publication permission have been recorded. The review will appear publicly only after admin moderation.
                 </p>
                 <div className="pt-2">
                   <button
@@ -310,12 +328,13 @@ export default function ReviewsPage() {
                 <form onSubmit={handleSubmitReview} className="mt-5 space-y-3.5">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Your Full Name *
+                      Display Name *
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Aarav Sharma"
+                      maxLength={80}
+                      placeholder="First name or name you want displayed"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -325,12 +344,12 @@ export default function ReviewsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        City & State *
+                        City & State (Optional)
                       </label>
                       <input
                         type="text"
-                        required
                         placeholder="e.g. Pune, MH"
+                        maxLength={100}
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -339,21 +358,32 @@ export default function ReviewsPage() {
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Your Category / Role
+                        Your Category (Optional)
                       </label>
                       <select
                         value={role}
                         onChange={(e) => setRole(e.target.value)}
                         className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
-                        <option value="Class 10 Student">Class 10 Student</option>
-                        <option value="Class 9 Student">Class 9 Student</option>
-                        <option value="Class 11 Student">Class 11 Student</option>
-                        <option value="Class 12 Student">Class 12 Student</option>
-                        <option value="Parent">Parent of Student</option>
+                        <option value="">Prefer not to say</option>
+                        <option value="Class 9–10 Student">Class 9–10 Student</option>
+                        <option value="Class 11–12 Student">Class 11–12 Student</option>
+                        <option value="After Graduate">After Graduate</option>
+                        <option value="Job Seeker">Job Seeker</option>
+                        <option value="Working Professional">Working Professional</option>
+                        <option value="Business Owner">Business Owner</option>
+                        <option value="Parent">Parent</option>
                         <option value="School Educator">School Educator</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">What are you reviewing? *</label>
+                    <select value={product} onChange={(e) => setProduct(e.target.value as "assessment" | "pdf_guide")} required className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="assessment">Brainorax Assessment</option>
+                      <option value="pdf_guide">PDF Career Guidance Booklet</option>
+                    </select>
                   </div>
 
                   <div>
@@ -383,15 +413,24 @@ export default function ReviewsPage() {
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Your Feedback / Experience *
                     </label>
+                    <p className="mb-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{product === "pdf_guide" ? "What was useful in the guide? Were its career suggestions or roadmap clear? What could be improved?" : "What felt useful or clear in the assessment? Was anything confusing, and what could be improved?"}</p>
                     <textarea
                       required
+                      minLength={5}
+                      maxLength={2000}
                       rows={4}
-                      placeholder="Share how the assessment helped you or your child choose a stream or career..."
+                      placeholder="Share your honest experience in your own words. Positive, neutral, and critical feedback are all welcome."
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 p-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
                     ></textarea>
                   </div>
+
+                  <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                    <input type="checkbox" required checked={consentToPublish} onChange={(event) => setConsentToPublish(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+                    <span>I confirm this review is in my own words and reflects my real experience. I give Brainorax permission to publish it with the display name and category I provided. My feedback may be positive, neutral, or critical.</span>
+                  </label>
+                  <p className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">Reviews are optional, moderated for spam and personal information, and not edited to change their meaning. We only label a review as verified if participation or purchase is confirmed. Read our <Link href="/privacy" className="font-bold text-indigo-600 underline dark:text-cyan-400">Privacy Policy</Link>.</p>
 
                   <div className="pt-2 flex items-center justify-end gap-3">
                     <button

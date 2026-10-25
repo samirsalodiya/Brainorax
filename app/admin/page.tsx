@@ -1728,10 +1728,9 @@ export default function AdminPage() {
                           <div>
                             <div className="flex items-center gap-2">
                               <h5 className="font-bold text-white text-sm">{r.name}</h5>
-                              <span className="text-xs text-cyan-400 font-semibold">📍 {r.city}</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
-                                {r.role}
-                              </span>
+                              {r.city ? <span className="text-xs text-cyan-400 font-semibold">📍 {r.city}</span> : null}
+                              {r.role && r.role !== "Not specified" ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">{r.role}</span> : null}
+                              {r.product ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300">{r.product === "pdf_guide" ? "PDF Career Guide" : "Assessment"}</span> : null}
                             </div>
                             <div className="mt-1 flex items-center gap-2 text-xs">
                               <span className="text-amber-400">
@@ -1740,6 +1739,9 @@ export default function AdminPage() {
                               </span>
                               <span className="text-slate-500 font-mono text-[11px]">
                                 {new Date(r.createdAt).toLocaleString("en-IN")}
+                              </span>
+                              <span className={r.consentToPublish ? "text-emerald-400" : "text-rose-400"}>
+                                {r.consentToPublish ? "Publication permission recorded" : "No publication permission recorded"}
                               </span>
                             </div>
                           </div>

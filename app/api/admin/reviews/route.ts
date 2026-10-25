@@ -41,6 +41,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "approve") {
+      if (!db.reviews[idx].consentToPublish) {
+        return { error: "Publication permission must be recorded before this review can be published.", status: 400 };
+      }
       db.reviews[idx].status = "approved";
     } else if (action === "reject") {
       db.reviews[idx].status = "rejected";

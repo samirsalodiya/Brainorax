@@ -281,8 +281,11 @@ export interface Review {
   name: string;
   city: string;
   role: string;
+  product?: "assessment" | "pdf_guide";
   rating: number;
   comment: string;
+  consentToPublish?: boolean;
+  consentAt?: string;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
 }

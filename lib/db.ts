@@ -324,8 +324,11 @@ function toReview(r: Row): Review {
     name: r.name ?? "",
     city: r.city ?? "",
     role: r.role ?? "",
+    product: r.product === "assessment" || r.product === "pdf_guide" ? r.product : undefined,
     rating: Number(r.rating ?? 5),
     comment: r.comment ?? r.text ?? "",
+    consentToPublish: Boolean(r.consent_to_publish),
+    consentAt: r.consent_at ?? undefined,
     status: r.status ?? (r.approved ? "approved" : "pending"),
     createdAt: r.created_at,
   };
@@ -337,8 +340,11 @@ function fromReview(r: Partial<Review>): Row {
     name: r.name ?? null,
     city: r.city ?? null,
     role: r.role ?? null,
+    product: r.product ?? null,
     rating: r.rating ?? 5,
     comment: r.comment ?? null,
+    consent_to_publish: r.consentToPublish ?? false,
+    consent_at: r.consentAt ?? null,
     status: r.status ?? "pending",
     created_at: r.createdAt ?? iso(),
   };

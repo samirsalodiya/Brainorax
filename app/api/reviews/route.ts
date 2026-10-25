@@ -16,31 +16,54 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { name, city, role, rating, comment } = body;
+    const { name, city, role, rating, comment, product, consentToPublish } = body;
 
     if (!name || typeof name !== "string" || name.trim().length < 2) {
       return NextResponse.json({ error: "Please enter your valid name (at least 2 characters)." }, { status: 400 });
     }
-
-    if (!city || typeof city !== "string" || city.trim().length < 2) {
-      return NextResponse.json({ error: "Please enter your city / state (at least 2 characters)." }, { status: 400 });
+    if (name.trim().length > 80) {
+      return NextResponse.json({ error: "Your display name must be 80 characters or fewer." }, { status: 400 });
     }
 
-    if (!comment || typeof comment !== "string" || comment.trim().length < 5) {
-      return NextResponse.json({ error: "Please enter your review / experience (at least 5 characters)." }, { status: 400 });
+    if (city !== undefined && (typeof city !== "string" || city.trim().length > 100)) {
+      return NextResponse.json({ error: "Please enter a valid city / state." }, { status: 400 });
     }
 
-    const numRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    if (!comment || typeof comment !== "string" || comment.trim().length < 5 || comment.trim().length > 2000) {
+      return NextResponse.json({ error: "Please enter your review in 5–2,000 characters." }, { status: 400 });
+    }
+
+    if (product !== "assessment" && product !== "pdf_guide") {
+      return NextResponse.json({ error: "Please select whether your review is about the assessment or PDF guide." }, { status: 400 });
+    }
+
+    if (consentToPublish !== true) {
+      return NextResponse.json({ error: "Please confirm that you give permission for this review to be published." }, { status: 400 });
+    }
+
+    const numRating = Number(rating);
+    if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+      return NextResponse.json({ error: "Please choose a rating from 1 to 5 stars." }, { status: 400 });
+    }
+
+    if (role !== undefined && (typeof role !== "string" || role.length > 100)) {
+      return NextResponse.json({ error: "Please choose a valid category." }, { status: 400 });
+    }
+
+    const submittedAt = new Date().toISOString();
 
     const newReview: Review = {
       id: `rev_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       name: name.trim(),
-      city: city.trim(),
-      role: (role && typeof role === "string" ? role.trim() : "Student") || "Student",
+      city: typeof city === "string" ? city.trim() : "",
+      role: (role && typeof role === "string" ? role.trim() : "") || "Not specified",
+      product,
       rating: numRating,
       comment: comment.trim(),
+      consentToPublish: true,
+      consentAt: submittedAt,
       status: "pending", // Draft / Pending until approved by admin
-      createdAt: new Date().toISOString(),
+      createdAt: submittedAt,
     };
 
     await withDb((db) => {
