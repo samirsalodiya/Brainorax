@@ -3,7 +3,7 @@
 > *Target Product:* 100+ Page Content condensed into an ultra-dense, 15-Page High-Impact Printable Career Bible (PDF)   
 > *Price Point:* ₹30 (Festive Special Offer, Regular ₹60) | Included Free in ₹69 Combo  
 > *Designed for:* Indian Students (Class 9–10 & 11–12) and Indian Parents 
-
+ 
 ---
 
 ## 🎯 Executive Vision: The "Result-Oriented" vs "Theory-Oriented" Edge
