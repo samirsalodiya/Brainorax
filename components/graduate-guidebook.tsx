@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
-import type { Assessment, GraduateProfile, User } from "@/lib/types";
+import type { Assessment, User } from "@/lib/types";
 
 const pages = [
   {
     title: "After Graduate Career Planning Guide",
-    intro: "A practical workbook to turn your reflections into small, testable career steps. It does not promise a job or decide a career for you.",
-    actions: ["Start with roles that connect to your degree, interests, and existing experience.", "Keep two or three options open while you gather evidence.", "Discuss important decisions with a mentor, faculty member, or career adviser.", "Write down what you still need to learn instead of treating uncertainty as failure."],
+    intro: "A practical workbook to turn your reflections into small, testable career steps. Use it to explore options and choose the next steps that fit your goals.",
+    actions: ["Start with roles that connect to your degree, interests, and existing experience.", "Keep two or three options open while you gather evidence.", "Discuss important decisions with a mentor, faculty member, or career adviser.", "Write down what you would like to learn next and use it to shape your plan."],
   },
   {
     title: "1 · Explore roles before choosing one",
@@ -29,7 +29,7 @@ const pages = [
   },
   {
     title: "4 · Prepare your application materials",
-    intro: "Present accurate, specific evidence. Do not claim skills, qualifications, or experience you do not have.",
+    intro: "Present accurate, specific examples of your skills, qualifications, and experience so others can understand your contribution.",
     actions: ["Tailor your resume summary and strongest evidence to each role.", "Describe projects with the problem, your actions, tools, and verifiable outcome.", "Keep a simple portfolio or work-sample folder where appropriate for the field.", "Check dates, contact details, links, and spelling before sending an application."],
   },
   {
@@ -40,18 +40,34 @@ const pages = [
   {
     title: "6 · A 30 / 60 / 90-day action tracker",
     intro: "Keep actions small and reviewable. Adapt this plan to your situation, finances, access, and wellbeing.",
-    actions: ["Days 1–30: research two roles, identify a skill priority, and choose one small work sample.", "Days 31–60: finish the work sample, request feedback, and revise your resume or portfolio.", "Days 61–90: speak with relevant people, apply selectively where eligible, and record outcomes.", "At each review: keep, change, or pause an action based on evidence—not on one setback."],
+    actions: ["Days 1–30: research two roles, identify a skill priority, and choose one small work sample.", "Days 31–60: finish the work sample, request feedback, and revise your resume or portfolio.", "Days 61–90: speak with relevant people, apply selectively where eligible, and record outcomes.", "At each review: recognize what you learned, then choose what to continue, adjust, or explore."],
   },
+  { title: "7 · Your experience inventory", intro: "Useful evidence can come from study, projects, volunteering, family responsibilities, community work, or employment. Choose examples that are accurate and comfortable to share.", actions: ["Write three situations where you helped complete a task or solve a problem.", "For each, note your role, action, tools, and what you learned.", "Mark any private details that should not be shared publicly.", "Choose one example to develop into a resume or portfolio entry." ] },
+  { title: "8 · Compare role options", intro: "A simple comparison can make your next research step clearer without forcing an immediate decision.", actions: ["List up to three roles you want to explore.", "For each role, note daily tasks, entry requirements, work setting, and one reliable source.", "Mark what interests you and what you would like to ask someone in the field.", "Choose one role to research further this week." ] },
+  { title: "9 · Skill evidence map", intro: "Use real requirements to guide practice. A skill can grow through small, repeated attempts and useful feedback.", actions: ["Choose one skill that appears in recent role descriptions.", "Write what you have already tried, including informal or academic experience.", "Plan one practice task that fits your time and resources.", "Save a sample, note, or reflection that shows what you learned." ] },
+  { title: "10 · Plan a small work sample", intro: "A focused sample can help you learn whether a type of work interests you and show your thinking to a mentor or employer.", actions: ["Choose a small, realistic task connected to one role.", "Set a two-to-four-week scope and define what ‘done’ looks like.", "List the tools, information, and support you may need.", "At the end, record feedback and one improvement for a next version." ] },
+  { title: "11 · Resume evidence worksheet", intro: "Describe your contribution clearly and truthfully. Keep confidential information private.", actions: ["Task or problem: _____.", "My specific action and tools: _____.", "Evidence or outcome I can verify: _____.", "Why this example connects to the role: _____." ] },
+  { title: "12 · Interview story practice", intro: "Prepare a few real examples so you can explain your approach in your own words.", actions: ["Situation: what was happening? _____.", "Task: what were you responsible for? _____.", "Action: what did you do and why? _____.", "Result or learning: what changed, and what would you try next? _____." ] },
+  { title: "13 · Professional conversation plan", intro: "A short conversation with a trusted person can help you learn about everyday work and the steps people took.", actions: ["Choose someone with relevant experience or ask a mentor to suggest a contact.", "Prepare two respectful questions about the role and its learning path.", "Ask for perspective, not a job guarantee or personal referral.", "Write down one useful insight and one source to verify independently." ] },
+  { title: "14 · Weekly progress check-in", intro: "A steady, manageable rhythm can help you notice progress and adjust your plan.", actions: ["One step I completed this week: _____.", "Something I learned about a role or skill: _____.", "One question I still have: _____.", "My next small step and the day I will try it: _____." ] },
 ];
 
 const hinglishPages = [
-  ["After Graduate Career Planning Guide", "Yeh practical workbook aapke reflections ko chhote, testable career steps mein badalne ke liye hai. Yeh job promise nahi karta aur aapke liye career decide nahi karta.", "Apni degree, interests aur existing experience se jude roles se shuru karein.", "Evidence jama karte waqt do ya teen options open rakhein.", "Bade decisions mentor, faculty member ya career adviser ke saath discuss karein.", "Jo seekhna baaki hai use likhein; uncertainty ko failure na samjhein."],
+  ["After Graduate Career Planning Guide", "Yeh practical workbook aapke reflections ko chhote, testable career steps mein badalne ke liye hai. Options explore karein aur apne goals ke hisaab se agle steps chunein.", "Apni degree, interests aur existing experience se jude roles se shuru karein.", "Evidence jama karte waqt do ya teen options open rakhein.", "Bade decisions mentor, faculty member ya career adviser ke saath discuss karein.", "Aage kya seekhna chahte hain use likhein aur apna plan uske hisaab se banayein."],
   ["1 · Role choose karne se pehle explore karein", "Apne response themes ko research prompts ki tarah use karein. Har role ko current job descriptions aur reliable employer information se verify karein.", "Do role titles chunein aur har ek ke liye paanch recent job descriptions dekhein.", "Common tasks, skills, entry requirements aur work setting compare karein.", "Requirements ko mark karein: practice kiya hai, thoda kiya hai, ya abhi explore nahi kiya.", "Bada decision lene se pehle us role ka experience rakhne wale kisi insaan se baat karein."],
   ["2 · Chhote project se apna kaam dikhayein", "Aap kya karte hain aur kaise sochte hain, yeh skill ka evidence dikhane se samajhna aasaan hota hai.", "Target role ya community need se judi ek realistic problem chunein.", "Aisa chhota output define karein jo do se chaar hafton mein ho sake.", "Goal, apna contribution, tools, feedback aur testing ke baad hue changes note karein.", "Private, employer, customer ya team information share karne se pehle permission lein."],
   ["3 · Focused skill plan banayein", "Real role requirements se skills chunein aur unki practice aise karein jisse evidence bhi bane.", "Apni role research mein baar-baar dikhne wali ek priority skill chunein.", "Weekly practice goal set karein aur trusted course, mentor ya reference use karein.", "Ek project ya work sample banayein jo skill ko dikhaye.", "Har do hafton mein progress review karein aur evidence ke hisaab se plan adjust karein."],
-  ["4 · Job application material tayyar karein", "Sahi aur specific evidence dikhayein. Aisi skill, qualification ya experience claim na karein jo aapke paas nahi hai.", "Har role ke liye resume summary aur sabse relevant evidence tailor karein.", "Project ko problem, apne actions, tools aur verify hone wale result ke saath describe karein.", "Field ke liye useful ho to simple portfolio ya work-sample folder rakhein.", "Application bhejne se pehle dates, contact details, links aur spelling check karein."],
+  ["4 · Job application material tayyar karein", "Apni skills, qualifications aur experience ke sahi, specific examples dikhayein, taaki aapka contribution samajhna aasaan ho.", "Har role ke liye resume summary aur sabse relevant evidence tailor karein.", "Project ko problem, apne actions, tools aur verify hone wale result ke saath describe karein.", "Field ke liye useful ho to simple portfolio ya work-sample folder rakhein.", "Application bhejne se pehle dates, contact details, links aur spelling check karein."],
   ["5 · Interview aur professional baatcheet", "Clear examples aur questions tayyar rakhein. Conversation se yeh bhi samjhein ki role aapki needs se match karta hai ya nahi.", "Teen examples tayyar karein: problem solve karna, kuch seekhna aur doosron ke saath kaam karna.", "Apna contribution honestly batayein aur yeh bhi ki agli baar kya behtar karenge.", "Daily work, onboarding, expectations aur support ke baare mein poochhein.", "Conversation ke baad jo seekha use note karein; zaroori ho to respectful follow-up bhejein."],
-  ["6 · 30 / 60 / 90 din ka action tracker", "Actions chhote aur review karne layak rakhein. Apni situation, finances, access aur wellbeing ke mutabik plan badlein.", "Din 1–30: do roles research karein, ek skill priority chunein aur chhota work sample decide karein.", "Din 31–60: sample poora karein, feedback maangein aur resume ya portfolio revise karein.", "Din 61–90: relevant logon se baat karein, eligible roles ke liye chuninda applications karein aur outcomes note karein.", "Har review mein evidence ke basis par action continue, change ya pause karein—ek setback se faisla na karein."],
+  ["6 · 30 / 60 / 90 din ka action tracker", "Actions chhote aur review karne layak rakhein. Apni situation, finances, access aur wellbeing ke mutabik plan badlein.", "Din 1–30: do roles research karein, ek skill priority chunein aur chhota work sample decide karein.", "Din 31–60: sample poora karein, feedback maangein aur resume ya portfolio revise karein.", "Din 61–90: relevant logon se baat karein, eligible roles ke liye chuninda applications karein aur outcomes note karein.", "Har review mein apni learning pehchanein, phir decide karein ki kya continue, adjust ya explore karna hai."],
+  ["7 · Apne experience ki list", "Useful evidence padhai, projects, volunteering, family responsibilities, community work ya job se aa sakta hai. Wahi examples chunein jo sahi hon aur share karne mein aap comfortable hon.", "Aisi teen situations likhein jahan aapne task poora karne ya problem solve karne mein madad ki.", "Har example mein apna role, action, tools aur learning likhein.", "Jo private details public share nahi karni hain unhe mark karein.", "Ek example chunein jise resume ya portfolio entry bana sakein."],
+  ["8 · Role options compare karein", "Simple comparison aapka agla research step clear kar sakta hai; abhi turant final choice karna zaroori nahi.", "Explore karne ke liye teen tak roles likhein.", "Har role ke daily tasks, entry requirements, work setting aur ek reliable source note karein.", "Likhein ki kis baat mein interest hai aur field ke kisi insaan se kya poochhna hai.", "Is hafte research ke liye ek role chunein."],
+  ["9 · Skill evidence map", "Real requirements ko practice guide banayein. Chhoti, regular practice aur feedback se skill grow ho sakti hai.", "Recent role descriptions mein baar-baar aane wali ek skill chunein.", "Aapne ab tak kya try kiya, informal ya academic experience ke saath likhein.", "Apne time aur resources ke hisaab se ek practice task plan karein.", "Learning dikhane wala sample, note ya reflection save karein."],
+  ["10 · Chhota work sample plan karein", "Focused sample se aap jaan sakte hain ki kaam aapko kaisa lagta hai aur apni soch mentor ya employer ko dikha sakte hain.", "Ek role se juda chhota, realistic task chunein.", "Do se chaar hafton ka scope aur ‘done’ ka matlab tay karein.", "Zaroori tools, information aur support likhein.", "Ant mein feedback aur agle version ka ek improvement note karein."],
+  ["11 · Resume evidence worksheet", "Apna contribution saaf aur sachchai se batayein. Confidential details private rakhein.", "Task ya problem: _____.", "Mera specific action aur tools: _____.", "Verify kiya ja sakne wala evidence ya outcome: _____.", "Yeh example role se kaise juda hai: _____."],
+  ["12 · Interview story practice", "Kuch real examples tayyar rakhein, taaki apna approach apne shabdon mein samjha sakein.", "Situation: kya ho raha tha? _____.", "Task: aapki responsibility kya thi? _____.", "Action: aapne kya aur kyun kiya? _____.", "Result ya learning: kya badla aur agali baar kya try karenge? _____."],
+  ["13 · Professional conversation plan", "Trusted person se chhoti conversation se daily work aur logon ke learning steps samajh sakte hain.", "Relevant experience wale kisi insaan ko chunein ya mentor se contact suggest karne ko kahein.", "Role aur learning path par do respectful questions tayyar karein.", "Perspective maangein; job guarantee ya personal referral ki expectation na rakhein.", "Ek useful insight aur independently verify karne wala source note karein."],
+  ["14 · Weekly progress check-in", "Manageable routine se progress notice karna aur plan adjust karna aasaan hota hai.", "Is hafte maine yeh step complete kiya: _____.", "Role ya skill ke baare mein yeh seekha: _____.", "Mera ek bacha hua sawaal: _____.", "Mera agla chhota step aur jis din try karunga/karungi: _____."],
 ];
 
 export function GraduateGuidebook({
@@ -73,7 +89,7 @@ export function GraduateGuidebook({
     ...pages.flatMap((page) => [page.title, page.intro, ...page.actions]),
     "Themes from your answers to explore",
     "Selected guidance priorities",
-    "These are exploratory response patterns, not validated scores or job-fit predictions.",
+    "These answer themes are exploratory prompts to support further research, reflection, and conversations.",
     ...(profile?.priorities || []),
     ...(profile?.modules.flatMap((module) => [module.title, ...module.themes.map((theme) => theme.label)]) || []),
     "Practical steps",
@@ -100,7 +116,6 @@ export function GraduateGuidebook({
       .catch(() => setTranslations([]));
     return () => { active = false; };
   // The assessment report is immutable after completion.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, assessment.id]);
 
   const pageStride = 6;
@@ -111,9 +126,9 @@ export function GraduateGuidebook({
   const moduleBase = priorityBase + (profile?.priorities.length || 0);
   const moduleIndex = new Map<string, number>();
   let moduleCursor = moduleBase;
-  for (const module of profile?.modules || []) {
-    moduleIndex.set(module.id, moduleCursor++);
-    for (const theme of module.themes) moduleIndex.set(`${module.id}:${theme.label}`, moduleCursor++);
+  for (const moduleData of profile?.modules || []) {
+    moduleIndex.set(moduleData.id, moduleCursor++);
+    for (const theme of moduleData.themes) moduleIndex.set(`${moduleData.id}:${theme.label}`, moduleCursor++);
   }
   const practicalStepsIndex = sourceTexts.length - 4;
   const brandIndex = sourceTexts.length - 3;
@@ -121,7 +136,7 @@ export function GraduateGuidebook({
   const hinglishLabels: Record<string, string> = {
     "Themes from your answers to explore": "Aapke answers se explore karne layak themes",
     "Selected guidance priorities": "Aapke selected guidance priorities",
-    "These are exploratory response patterns, not validated scores or job-fit predictions.": "Yeh exploratory response patterns hain; validated score ya job-fit prediction nahi.",
+    "These answer themes are exploratory prompts to support further research, reflection, and conversations.": "Yeh answer themes aage research, reflection aur conversation shuru karne ke prompts hain.",
     "Practical steps": "Practical agle steps",
     "Brainorax · After Graduate": "Brainorax · After Graduate",
     "Prepared for": "Inke liye taiyaar kiya gaya",

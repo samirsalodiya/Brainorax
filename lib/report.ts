@@ -283,7 +283,7 @@ export function computeReport(
       return selected ? [`${module.title}: ${selected.text}`] : [];
     });
     const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
-    const disclaimer = "Yeh report aapke chune hue answers aur un questions ke topics ka reflection hai. Option-to-theme tags sirf question ka context batate hain; yeh stronger/weaker traits ya koi score nahi dikhate. Yeh validated psychometric score, clinical assessment, business-performance evaluation ya prediction nahi hai.";
+    const disclaimer = "Yeh report aapke chune hue answers ke themes ko samajhne aur chhote business experiments plan karne mein madad karti hai. Har business ki situation alag hoti hai; bade financial ya legal decisions ke liye current information aur qualified advice ke saath is reflection ko use karein.";
     return {
       mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
       streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
@@ -317,7 +317,7 @@ export function computeReport(
       "Pick one small family action around learning, online safety, wellbeing or career exploration and review it together in seven days.",
     ];
     const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
-    const disclaimer = "This is a descriptive family reflection based on the selected answers. It is not a validated parenting assessment, child diagnosis, school-performance measure, or prediction. Answers do not rate parents as good or bad; discuss them in the context of your family's needs.";
+    const disclaimer = "This family reflection brings together selected answers to support thoughtful conversations and next steps. Every family and child has a unique context; use the themes in a way that fits your family's needs.";
     return {
       mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [], streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
       summary: `Parents reflection: ${answeredCount} of ${parentQuestions.length} responses recorded across six family-support modules. Use the selected responses and prompts as conversation starters.`,
@@ -328,16 +328,16 @@ export function computeReport(
 
   if (assessment.track === "workingprofessional") {
     const professionalQuestions = questions.filter((question) => question.track === "workingprofessional");
-    const modules: WorkingProfessionalProfile["modules"] = WORKING_PROFESSIONAL_MODULE_META.map((module) => {
-      const moduleQuestions = professionalQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.number}:`));
+    const modules: WorkingProfessionalProfile["modules"] = WORKING_PROFESSIONAL_MODULE_META.map((moduleData) => {
+      const moduleQuestions = professionalQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${moduleData.number}:`));
       const counts: Record<string, number> = {};
       const observations: WorkingProfessionalProfile["modules"][number]["observations"] = [];
       for (const question of moduleQuestions) {
         const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
         if (!selected) continue;
         const themes = Object.keys(selected.scores)
-          .filter((key) => key.startsWith(`wp_m${module.number}_`))
-          .map((key) => key.slice(`wp_m${module.number}_`.length))
+          .filter((key) => key.startsWith(`wp_m${moduleData.number}_`))
+          .map((key) => key.slice(`wp_m${moduleData.number}_`.length))
           .map((key) => key.startsWith("dimension_")
             ? key.slice("dimension_".length).replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
             : WORKING_PROFESSIONAL_THEME_LABELS[key] || key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()));
@@ -345,10 +345,10 @@ export function computeReport(
         observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes });
       }
       const themes = Object.entries(counts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-      return { id: module.id, title: module.title, answered: observations.length, themes, observations };
+      return { id: moduleData.id, title: moduleData.title, answered: observations.length, themes, observations };
     });
     const priorityCounts: Record<string, number> = {};
-    for (const module of modules) for (const theme of module.themes) priorityCounts[theme.label] = (priorityCounts[theme.label] || 0) + theme.count;
+    for (const moduleData of modules) for (const theme of moduleData.themes) priorityCounts[theme.label] = (priorityCounts[theme.label] || 0) + theme.count;
     const priorities = Object.entries(priorityCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, 5);
     const lastAnswers = professionalQuestions
       .filter((question) => /_Q20$/.test(question.id))
@@ -361,7 +361,7 @@ export function computeReport(
       "Review the themes in your responses and discuss one relevant goal with a trusted mentor or colleague.",
     ];
     const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
-    const disclaimer = "This is a descriptive reflection of your selected answers, not a validated psychometric score, performance review, business or employment evaluation, diagnosis, or prediction. Use the themes as prompts for reflection and discussion.";
+    const disclaimer = "This reflection organizes your selected answers into themes for career conversations, learning goals, and practical work experiments. Pair the ideas with your experience, workplace context, and feedback from people you trust.";
     return {
       mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
       streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
@@ -447,7 +447,7 @@ export function computeReport(
       : priorities.slice(0, 3).map((item) => actionByResource[item.resourceId]).filter(Boolean);
     if (!nextActions.length) nextActions.push("Choose one or two role titles to research using current employer vacancy pages.");
     const answeredCount = modules.reduce((sum, module) => sum + module.answered + module.skipped, 0);
-    const disclaimer = "This is a descriptive reflection of your selected answers, not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction. The questions and mappings are provisional and have not been validated as a psychometric measure. Module 4 is optional; skipped answers are excluded from observations.";
+    const disclaimer = "This guide organizes your selected answers into topics for role research, skill practice, and job-search planning. Hiring needs vary across roles and employers, so combine these prompts with current official listings and your own experience. Optional questions you skipped are simply left out of the reflection.";
     return {
       mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
       streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
@@ -509,7 +509,7 @@ export function computeReport(
       .slice(0, 5)
       .map(([signal]) => labelSignal(signal));
     const answeredCount = graduateQuestions.filter((question) => Boolean(assessment.answers[question.id])).length;
-    const disclaimer = "This is an exploratory reflection based on selected responses. The question bank and signal mappings are provisional and have not been validated as a psychometric or employability measure. Use these themes as prompts for further research and conversations, not as a job prediction or fixed label.";
+    const disclaimer = "This reflection brings together selected responses as starting points for career exploration. Use the themes to research options, talk with people who know the field, and choose practical learning steps that fit your goals.";
     return {
       mindsetScore: 0,
       aptitudeScore: 0,
