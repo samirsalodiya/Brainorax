@@ -43,15 +43,15 @@ export async function retryReferralCodeCollision<T>(operation: () => Promise<T>,
 }
 
 export const SHARE_TEXT = (code: string) =>
-  `Maine Brainorax par apna free career assessment kiya. Tum bhi test karke apna result dekho, aur Career Guidebook explore karo. My referral code: ${code}`;
+  `Maine Brainorax par apna free career assessment kiya. Tum bhi test karke apna result dekho. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹19 reward milta hai.`;
 
 export function shareUrl(code: string, origin: string) {
   return `${origin}/signup?ref=${code}`;
 }
 
 export const WITHDRAW_MIN_REFERRALS = 10;
-export const WITHDRAW_MIN_WALLET = 90;
-export const REFERRAL_REWARD = 9;
+export const WITHDRAW_MIN_WALLET = 1;
+export const REFERRAL_REWARD = 19;
 
 /*
  * Assessment is free during the launch campaign.

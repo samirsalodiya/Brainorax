@@ -144,14 +144,14 @@ export default function WalletPage() {
           <div className="pop-in glass rounded-[32px] p-6 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden border border-indigo-100 dark:border-indigo-900/60 bg-white/85 dark:bg-slate-900/85">
             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              🎁 Refer Friends & Earn Real Cash · ₹9 Per Paid Referral
+              🎁 Refer Friends & Earn · ₹19 Per Verified Referral
             </div>
 
             <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-black font-heading text-slate-900 dark:text-white leading-[1.15]">
               Brainorax Referral Wallet
             </h1>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Complete your assessment and view your result to unlock a referral code. When a friend joins with your code and successfully purchases the Career Guidebook, <strong className="text-indigo-600 dark:text-cyan-400">₹9</strong> is credited to your wallet. Test completion and Guidebook purchase status are shown separately in your dashboard. Withdraw at 10 paid book referrals (₹90) via UPI.
+              Complete your assessment and view your result to unlock a referral code. Earn <strong className="text-indigo-600 dark:text-cyan-400">₹19</strong> when a new user registers with your code, or when an existing user uses it for a successfully paid Guidebook or Combo purchase. Only one reward is credited per referred account. Request a UPI payout after 10 verified referrals.
             </p>
 
             {/* Live Balance Preview Card */}
@@ -194,7 +194,7 @@ export default function WalletPage() {
                   <div className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 w-[5%] rounded-full" />
                 </div>
                 <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                  🔒 Withdrawals unlock automatically at 10 paid referrals (₹90 balance). Instant transfer to PhonePe, Google Pay, or Paytm.
+                  🔒 UPI payout requests unlock after 10 verified referrals and a positive wallet balance. The 10th referral earns ₹190 in total at the current rate.
                 </p>
               </div>
             </div>
@@ -223,7 +223,7 @@ export default function WalletPage() {
           {/* 3-Step Program Guide */}
           <div className="glass rounded-[32px] p-6 sm:p-8 shadow-xl border border-indigo-100 dark:border-indigo-900/50 bg-white/80 dark:bg-slate-900/80">
             <h2 className="text-xl sm:text-2xl font-black font-heading text-slate-900 dark:text-white">
-              How the ₹9 Referral Program Works
+              How the ₹19 Referral Program Works
             </h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl bg-white/70 dark:bg-slate-800/70 p-5 border border-slate-100 dark:border-slate-800">
@@ -242,7 +242,7 @@ export default function WalletPage() {
                   2. Friend Buys Guidebook
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your friend can take the test for free. The ₹9 reward is credited only after their Career Guidebook purchase payment is successfully verified.
+                  The referred user can qualify once: either by registering with your code (credited after account creation), or by using your code for a successfully paid Guidebook/Combo purchase. The reward is ₹19.
                 </p>
               </div>
 
@@ -252,7 +252,7 @@ export default function WalletPage() {
                   3. Direct UPI Payout
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Once 10 Guidebook purchases are paid and verified (₹90 total), enter your UPI ID (PhonePe/GPay) to request a payout.
+                  After 10 unique referred accounts have earned a reward, enter your UPI ID (PhonePe/GPay) to request the available wallet balance.
                 </p>
               </div>
             </div>
@@ -265,10 +265,10 @@ export default function WalletPage() {
             </h2>
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                ["10 Friends", "₹90", "First UPI Payout"],
-                ["25 Friends", "₹225", "High Earner"],
-                ["50 Friends", "₹450", "Campus Ambassador"],
-                ["100 Friends", "₹900", "Top Referrer"],
+                ["10 Friends", "₹190", "Payout Eligible"],
+                ["25 Friends", "₹475", "At current rate"],
+                ["50 Friends", "₹950", "At current rate"],
+                ["100 Friends", "₹1,900", "At current rate"],
               ].map(([friends, earnings, badge]) => (
                 <div
                   key={friends}
@@ -318,7 +318,7 @@ export default function WalletPage() {
               Rs {u.walletBalance}
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Rs 9 earned per verified paid Guidebook purchase
+              ₹19 per verified referred account (one reward each)
             </p>
           </div>
 
@@ -330,7 +330,7 @@ export default function WalletPage() {
               {u.referralCount} / {u.pendingReferrals}
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {u.referralCount} verified paid Guidebook purchases
+              {u.referralCount} unique rewarded referrals
             </p>
           </div>
 
@@ -342,7 +342,7 @@ export default function WalletPage() {
               {u.referralCount}/10
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {locked ? "Unlock at 10 paid referrals" : "🎉 Withdrawal unlocked!"}
+              {locked ? "Unlock at 10 rewarded referrals" : "🎉 Withdrawal unlocked!"}
             </p>
           </div>
         </div>
@@ -356,7 +356,7 @@ export default function WalletPage() {
             Withdraw Earnings (Instant UPI Payout)
           </h2>
           <p className="mt-1 text-xs md:text-sm text-slate-600 dark:text-slate-300">
-            10 referrals complete hone par hi withdraw active hoga ({u.referralCount}/10 done)
+            10 unique referrals complete hone par withdraw active hoga ({u.referralCount}/10 done). Wallet balance positive hona zaroori hai.
           </p>
           <div className="mt-4 flex flex-col md:flex-row gap-3">
             <input
@@ -412,7 +412,7 @@ export default function WalletPage() {
                           : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
                       }`}
                     >
-                      {r.status === "paid" ? "₹9 credited" : r.bookPurchased ? "Payment checking" : "₹9 after purchase"}
+                      {r.status === "paid" ? `₹${r.amount} credited · ${r.source === "registration" ? "signup" : r.source === "book_purchase" ? "purchase" : "verified"}` : r.bookPurchased ? "Payment checking" : "Awaiting eligibility"}
                     </span>
                   </td>
                 </tr>

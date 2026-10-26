@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
-import type { Assessment, Payment, Payout, Referral, User } from "@/lib/types";
+import type { Assessment, Payment, Payout, Referral, Track, User } from "@/lib/types";
 import {
   WITHDRAW_MIN_REFERRALS,
   WITHDRAW_MIN_WALLET,
@@ -9,6 +9,7 @@ import {
   trackFromClass,
   retryReferralCodeCollision,
 } from "@/lib/referral";
+import { recordReferralReward } from "@/lib/referral-rewards";
 
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
@@ -67,11 +68,13 @@ export async function GET(request: NextRequest) {
   const payments = (paymentsResult.data ?? []).map((item): Payment => ({
     id: item.id, userId: item.user_id, assessmentId: item.assessment_id ?? "", amount: Number(item.amount),
     status: item.status, kind: item.kind ?? "assessment", razorpayId: item.razorpay_id ?? undefined,
-    upiId: item.upi_id ?? undefined, consumed: Boolean(item.consumed), createdAt: item.created_at,
+    upiId: item.upi_id ?? undefined,
+    consumed: Boolean(item.consumed), createdAt: item.created_at,
   }));
   const referrals = (referralsResult.data ?? []).map((item): Referral => ({
     id: item.id, referrerUserId: item.referrer_user_id, referredUserId: item.referred_user_id,
-    status: item.status, amount: Number(item.amount ?? 9), createdAt: item.created_at, paidAt: item.paid_at ?? undefined,
+    status: item.status, amount: Number(item.amount ?? 19), source: item.source ?? "legacy",
+    createdAt: item.created_at, paidAt: item.paid_at ?? undefined,
   }));
   const payouts = (payoutsResult.data ?? []).map((item): Payout => ({
     id: item.id, userId: item.user_id, amount: Number(item.amount), upiId: item.upi_id,
@@ -79,6 +82,23 @@ export async function GET(request: NextRequest) {
   }));
   const assessment = assessments[0];
   const hasCompletedAssessment = assessments.some((item) => item.status === "completed" && Boolean(item.report));
+
+  // Retry any reward whose payment was captured but whose RPC request briefly failed.
+  for (const payment of payments) {
+    if (payment.status !== "success" || payment.amount <= 0 || !["guide", "combo"].includes(payment.kind)) continue;
+    const code = dbUser.referredByCode;
+    if (!code) continue;
+    try {
+      await recordReferralReward({
+        referredUserId: dbUser.id,
+        referralCode: code,
+        source: "book_purchase",
+        upiId: payment.upiId,
+      });
+    } catch (error) {
+      console.error("Referral reward retry pending:", error);
+    }
+  }
 
   // Keep legacy referral-code creation behavior, while fetching only this small column.
   if (hasCompletedAssessment && !dbUser.referralCode) {
@@ -141,12 +161,15 @@ export async function GET(request: NextRequest) {
   });
 }
 
-function mapAssessment(item: Record<string, any>): Assessment {
+function mapAssessment(item: Record<string, unknown>): Assessment {
   return {
-    id: item.id, userId: item.user_id, track: item.track ?? "junior", status: item.status ?? "in_progress",
-    questionIds: item.question_ids ?? [], answers: item.answers ?? {}, scoresJson: item.scores_json ?? {},
-    currentIndex: item.current_index ?? 0, paymentId: item.payment_id ?? undefined,
-    guideUnlocked: Boolean(item.guide_unlocked), report: item.report ?? undefined,
-    createdAt: item.created_at, completedAt: item.completed_at ?? undefined,
+    id: String(item.id), userId: String(item.user_id), track: (item.track ?? "junior") as Track,
+    status: (item.status ?? "in_progress") as Assessment["status"],
+    questionIds: Array.isArray(item.question_ids) ? item.question_ids as string[] : [],
+    answers: item.answers && typeof item.answers === "object" ? item.answers as Record<string, string> : {},
+    scoresJson: item.scores_json && typeof item.scores_json === "object" ? item.scores_json as Record<string, number> : {},
+    currentIndex: Number(item.current_index ?? 0), paymentId: typeof item.payment_id === "string" ? item.payment_id : undefined,
+    guideUnlocked: Boolean(item.guide_unlocked), report: (item.report ?? undefined) as Assessment["report"],
+    createdAt: String(item.created_at), completedAt: typeof item.completed_at === "string" ? item.completed_at : undefined,
   };
 }

@@ -1963,7 +1963,7 @@ export default function GuidePage() {
               <h2 className="text-2xl font-black font-heading text-slate-900">
                 Apne Doston Ko Share Karein &amp; Payout Kamaein
               </h2>
-              <p className="text-xs text-slate-600">Refer &amp; Earn ₹9 Per Paid Referral · Direct UPI at 10 Referrals (₹90)</p>
+              <p className="text-xs text-slate-600">Refer &amp; Earn ₹19 Per Referred Account · UPI payout at 10 verified referrals</p>
             </div>
 
             {/* Big Referral Banner */}
@@ -1973,12 +1973,12 @@ export default function GuidePage() {
                 {refCode}
               </div>
               <p className="text-xs text-indigo-200 max-w-md mx-auto">
-                जब भी आपका कोई दोस्त आपके कोड से 100-Question Test या Career Guide Book अनलॉक करेगा, आपके Brainorax Wallet में तुरंत <b>₹9</b> क्रेडिट होंगे।
+                नया यूज़र आपके कोड से रजिस्टर करे, या मौजूदा यूज़र paid Guidebook/Combo खरीदते समय कोड लगाए, तो हर referred account पर एक बार <b>₹19</b> reward मिलेगा।
               </p>
               <div className="pt-2 flex items-center justify-center gap-4 text-xs font-bold text-cyan-300">
                 <span>3 Friends = ₹27</span>
                 <span>•</span>
-                <span>10 Friends = ₹90 (Direct Bank/UPI)</span>
+                <span>10 unique referrals पर UPI payout request unlock</span>
                 <span>•</span>
                 <span>Unlimited Referrals</span>
               </div>

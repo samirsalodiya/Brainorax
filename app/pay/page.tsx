@@ -46,6 +46,7 @@ function PayInner() {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [referralCode, setReferralCode] = useState("");
 
   const price =
     kind === "combo" ? getComboPrice() :
@@ -90,7 +91,7 @@ function PayInner() {
         keyId: string; userName: string; userPhone: string; kind: string;
       }>("/api/pay/order", {
         method: "POST",
-        body: JSON.stringify({ kind }),
+        body: JSON.stringify({ kind, referralCode: referralCode.trim().toUpperCase() }),
       });
 
       // Step 3: Open Razorpay checkout popup
@@ -195,6 +196,22 @@ function PayInner() {
           <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
             🎁 Referred by {me.referrerName}
           </p>
+        ) : null}
+
+        {(kind === "guide" || kind === "combo") && !me.user.referredByCode ? (
+          <label className="mt-5 block text-sm font-bold text-slate-700 dark:text-slate-200">
+            Referral code <span className="font-normal text-slate-500">(optional)</span>
+            <input
+              value={referralCode}
+              onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
+              maxLength={24}
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold uppercase tracking-wider text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+              placeholder="Enter code before paying"
+            />
+            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹19.</span>
+          </label>
         ) : null}
 
         {/* Error */}

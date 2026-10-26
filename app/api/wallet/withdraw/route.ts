@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     if (!u) return { error: "User missing" };
     if (u.referralCount < WITHDRAW_MIN_REFERRALS || u.walletBalance < WITHDRAW_MIN_WALLET) {
       return {
-        error: `10 referrals complete hone par hi withdraw active hoga - ${u.referralCount}/10 done`,
+        error: `10 unique rewarded referrals complete hone par hi withdraw active hoga - ${u.referralCount}/10 done. Wallet balance positive hona zaroori hai.`,
       };
     }
     const amount = u.walletBalance;

@@ -867,7 +867,7 @@ export default function AdminPage() {
                       Student Commission Vault
                     </h4>
                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                      Rs 9 reward per paid referral with 10-referral withdrawal lock to prevent
+                      ₹19 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
                       fraud and incentivize organic virality.
                     </p>
                   </div>
@@ -1233,7 +1233,7 @@ export default function AdminPage() {
                     Referral Payout Approvals ({data.payouts.length})
                   </h4>
                   <p className="text-xs text-slate-400">
-                    Approve or mark paid student withdrawals. Rule: Unlocks only at 10 paid referrals.
+                    Approve or mark student UPI payout requests. Eligibility: 10 unique rewarded referrals and a positive balance.
                   </p>
                 </div>
                 <div className="px-3.5 py-1.5 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30 text-xs font-bold">
@@ -1372,7 +1372,7 @@ export default function AdminPage() {
                                 : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
                             }`}
                           >
-                            {r.status.toUpperCase()} (₹9)
+                            {r.status.toUpperCase()} (₹{r.amount})
                           </span>
                         </td>
                         <td className="py-3 px-3 text-right text-slate-400">

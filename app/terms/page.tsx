@@ -93,14 +93,14 @@ export default function TermsPage() {
               4. Referral Program &amp; Anti-Fraud Policy
             </h2>
             <p>
-              After a student completes the assessment and receives their result, a unique alphanumeric referral code is generated. Leaving a review is appreciated but is not required. A referral reward is earned only when a referred student makes a successful, verified paid purchase of the Career Guidebook (including a paid combo that contains the Guidebook):
+              After a student completes the assessment and receives their result, a unique alphanumeric referral code is generated. Leaving a review is appreciated but is not required. A referral qualifies at registration with that code, or when an existing user applies it to a successfully paid Guidebook/Combo purchase:
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Reward Rate:</strong> The referring student earns ₹9 after the referred student's Guidebook payment is captured and verified by Razorpay. Free-code redemptions and unpaid/failed transactions do not qualify.
+                <strong>Reward Rate:</strong> The referrer earns ₹19 once per referred account when a new user registers with the code, or when an existing user uses the code for a successfully captured and verified paid Guidebook/Combo purchase. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
               </li>
               <li>
-                <strong>Withdrawal Threshold:</strong> 10 verified paid Guidebook purchases (₹90 in referral rewards) are required to request a payout to your verified UPI ID.
+                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹19 rate, 10 qualifying referrals generate ₹190 before any prior withdrawals.
               </li>
               <li>
                 <strong>Prohibited Fraud Activities:</strong> Self-referral, device cloning, simulated GPS/IP proxy manipulations, or fake phone numbers will trigger our automated Fraud Radar. Any fraudulent balance will be forfeited and the associated account suspended immediately.

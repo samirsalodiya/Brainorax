@@ -193,7 +193,7 @@ graph TD
 ---
 
 ### PAGE 15: Student Referral Club & Official Seal
-* **Refer & Earn Dashboard:** *"Apne 3 doston ko share karo, ₹27 kamao — 10 referrals par ₹90 direct UPI transfer!"*
+* **Refer & Earn Dashboard:** *"Apne 3 doston ko share karo, ₹57 kamao — 10 unique referrals par payout request unlock!"*
 * **Student's Unique Referral Code:** बोल्ड और बड़े अक्षरों में।
 * **Official Verification Seal:** Brainorax AI Digital Hash ID & QR Code.
 * **Statutory Notice:** वैज्ञानिक मार्गदर्शन डिस्क्लेमर व सपोर्ट ईमेल (`support@brainorax.in`).

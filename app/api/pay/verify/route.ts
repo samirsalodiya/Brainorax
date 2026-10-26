@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb, id, iso } from "@/lib/db";
-import { REFERRAL_REWARD } from "@/lib/referral";
 import crypto from "crypto";
 import Razorpay from "razorpay";
+import { recordReferralReward } from "@/lib/referral-rewards";
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID!,
@@ -100,6 +100,11 @@ export async function POST(req: NextRequest) {
     if (!dbUser) {
       return { error: "User missing" };
     }
+    const orderReferralCode = String(order.notes?.referralCode || "").trim().toUpperCase();
+    if (!dbUser.referredByCode && orderReferralCode) {
+      // The captured purchase now qualifies this account to claim this code.
+      dbUser.referredByCode = orderReferralCode;
+    }
 
     /*
      * Prevent duplicate processing if Razorpay callback is repeated.
@@ -111,6 +116,7 @@ export async function POST(req: NextRequest) {
     if (existingPayment) {
       return {
         payment: existingPayment,
+        referralCode: dbUser.referredByCode || "",
         redirect: existingPayment.kind === "guide" ? "/guide" : "/assessment",
       };
     }
@@ -147,82 +153,29 @@ export async function POST(req: NextRequest) {
       if (kind === "guide" || kind === "combo") assessment.guideUnlocked = true;
     }
 
-    /*
-     * Referral reward is released only after the referred student
-     * successfully purchases the Career Guidebook.
-     */
-    const isPaidGuidePurchase =
-      orderAmount > 0 && (kind === "guide" || kind === "combo");
-
-    if (isPaidGuidePurchase && dbUser.referredByCode) {
-      const referrer = db.users.find(
-        (item) => item.referralCode === dbUser.referredByCode,
-      );
-
-      const referral = db.referrals.find(
-        (item) =>
-          item.referredUserId === dbUser.id &&
-          item.status === "pending",
-      );
-
-      const alreadyRewarded = db.referrals.some(
-        (item) =>
-          item.referredUserId === dbUser.id &&
-          item.status === "paid",
-      );
-
-      if (referrer && referral && !alreadyRewarded) {
-        const sameDevice =
-          Boolean(referrer.deviceId) &&
-          Boolean(dbUser.deviceId) &&
-          referrer.deviceId === dbUser.deviceId;
-
-        const sameUpi = Boolean(safeUpi) &&
-          db.payments.some(
-            (item) =>
-              item.userId === referrer.id &&
-              item.upiId === safeUpi,
-          );
-
-        if (sameDevice) {
-          db.fraudFlags.push({
-            id: id(),
-            type: "same_device",
-            userId: referrer.id,
-            relatedUserId: dbUser.id,
-            detail: "Paid guidebook referral blocked: same device",
-            createdAt: iso(),
-          });
-        } else if (sameUpi) {
-          db.fraudFlags.push({
-            id: id(),
-            type: "same_upi",
-            userId: referrer.id,
-            relatedUserId: dbUser.id,
-            detail: "Paid guidebook referral blocked: same UPI",
-            createdAt: iso(),
-          });
-        } else {
-          referral.status = "paid";
-          referral.paidAt = iso();
-          referrer.walletBalance += REFERRAL_REWARD;
-          referrer.referralCount += 1;
-          referrer.pendingReferrals = Math.max(
-            0,
-            referrer.pendingReferrals - 1,
-          );
-        }
-      }
-    }
-
     return {
       payment,
+      referralCode: dbUser.referredByCode || "",
       redirect: kind === "guide" ? "/guide" : "/assessment",
     };
   });
 
   if ("error" in result && result.error) {
     return NextResponse.json(result, { status: 400 });
+  }
+
+  if (orderAmount > 0 && (kind === "guide" || kind === "combo") && result.referralCode) {
+    try {
+      await recordReferralReward({
+        referredUserId: user.id,
+        referralCode: result.referralCode,
+        source: "book_purchase",
+        upiId: safeUpi,
+      });
+    } catch (error) {
+      // The captured payment remains successful; /api/me retries this award.
+      console.error("Purchase referral reward pending:", error);
+    }
   }
 
   return NextResponse.json({

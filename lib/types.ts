@@ -196,6 +196,7 @@ export interface Referral {
   referredUserId: string;
   status: ReferralStatus;
   amount: number;
+  source?: "registration" | "book_purchase" | "legacy";
   createdAt: string;
   paidAt?: string;
   referredUserName?: string;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
 import { generateReferralCode, isReferralCodeUniqueConflict, retryReferralCodeCollision } from "@/lib/referral";
+import { recordReferralReward } from "@/lib/referral-rewards";
 
 export async function POST(req: NextRequest) {
   try {
@@ -114,20 +115,6 @@ export async function POST(req: NextRequest) {
         };
         db.users.push(user);
 
-        if (referredByCode) {
-          const referrer = db.users.find((u) => u.referralCode === referredByCode);
-          if (referrer) {
-            db.referrals.push({
-              id: id(),
-              referrerUserId: referrer.id,
-              referredUserId: user.id,
-              status: "pending",
-              amount: 9,
-              createdAt: iso(),
-            });
-            referrer.pendingReferrals += 1;
-          }
-        }
         return { user };
       }
 
@@ -184,6 +171,18 @@ export async function POST(req: NextRequest) {
     }
 
     await setSession(result.user.id);
+    if (result.user.referredByCode) {
+      try {
+        await recordReferralReward({
+          referredUserId: result.user.id,
+          referralCode: result.user.referredByCode,
+          source: "registration",
+        });
+      } catch (error) {
+        // Referral credit is retryable and must never block signup or login.
+        console.error("Registration referral reward pending:", error);
+      }
+    }
     return NextResponse.json({ ok: true, user: { id: result.user.id, role: result.user.role } });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";

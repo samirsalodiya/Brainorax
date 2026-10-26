@@ -51,7 +51,7 @@ export function ShareBar({ code }: { code?: string }) {
       </div>
       <p className="mt-2 font-mono text-3xl md:text-4xl font-black tracking-[0.25em] gradient-text">{code}</p>
       <p className="mt-2 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        🎉 Test result ke baad code unlock hua. Friend ke successful paid Career Guidebook purchase ke baad hi ₹9 reward wallet mein aayega. Review dena optional hai.
+        🎉 Test result ke baad code unlock hua. Naya user aapke code se register kare, ya existing user paid Guidebook/Combo kharidte waqt code lagaye, to ek baar ₹19 reward milega. Review dena optional hai.
       </p>
       <div className="mt-5 flex flex-wrap gap-2.5">
         <a href={wa} target="_blank" rel="noreferrer" className="btn-primary px-5 py-2.5 text-xs md:text-sm font-extrabold shadow-md">

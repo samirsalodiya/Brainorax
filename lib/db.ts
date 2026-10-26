@@ -180,7 +180,8 @@ function toReferral(r: Row): Referral {
     referrerUserId: r.referrer_user_id,
     referredUserId: r.referred_user_id,
     status: r.status,
-    amount: Number(r.amount ?? 9),
+    amount: Number(r.amount ?? 19),
+    source: r.source ?? "legacy",
     createdAt: r.created_at,
     paidAt: r.paid_at ?? undefined,
   };
@@ -192,7 +193,8 @@ function fromReferral(r: Partial<Referral>): Row {
     referrer_user_id: r.referrerUserId,
     referred_user_id: r.referredUserId,
     status: r.status,
-    amount: r.amount ?? 9,
+    amount: r.amount ?? 19,
+    source: r.source ?? "legacy",
     created_at: r.createdAt ?? iso(),
     paid_at: r.paidAt ?? null,
   };

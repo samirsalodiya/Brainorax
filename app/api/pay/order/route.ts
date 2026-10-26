@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
 import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
+import { supabase } from "@/lib/supabase";
 import Razorpay from "razorpay";
 
 const razorpay = new Razorpay({
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const kind = String(body.kind || "guide");
+  const requestedReferralCode = String(body.referralCode || "").trim().toUpperCase();
   if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
   }
@@ -49,6 +51,56 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  let referralCode = "";
+  if (kind === "guide" || kind === "combo") {
+    const { data: currentUser, error: currentUserError } = await supabase
+      .from("users").select("referred_by_code, phone, device_id").eq("id", user.id).maybeSingle();
+    if (currentUserError || !currentUser) {
+      return NextResponse.json({ error: "Could not verify your referral details. Please retry." }, { status: 503 });
+    }
+    const existingCode = String(currentUser.referred_by_code || "").trim().toUpperCase();
+    if (existingCode && requestedReferralCode && existingCode !== requestedReferralCode) {
+      return NextResponse.json({ error: "A referral code is already linked to this account." }, { status: 400 });
+    }
+    referralCode = existingCode || requestedReferralCode;
+    if (referralCode) {
+      const [{ data: referrer, error: referrerError }, { data: priorReferral, error: priorReferralError }] = await Promise.all([
+        supabase.from("users").select("id, phone, device_id").eq("referral_code", referralCode).maybeSingle(),
+        supabase.from("referrals").select("referrer_user_id").eq("referred_user_id", user.id).maybeSingle(),
+      ]);
+      if (referrerError || priorReferralError) {
+        return NextResponse.json({ error: "Could not validate the referral code. Please retry." }, { status: 503 });
+      }
+      if (!referrer || referrer.id === user.id) {
+        return NextResponse.json({ error: "That referral code is not valid." }, { status: 400 });
+      }
+      const { data: referrerResult, error: resultError } = await supabase
+        .from("assessments")
+        .select("id")
+        .eq("user_id", referrer.id)
+        .eq("status", "completed")
+        .not("report", "is", null)
+        .limit(1)
+        .maybeSingle();
+      if (resultError) {
+        return NextResponse.json({ error: "Could not validate the referral code. Please retry." }, { status: 503 });
+      }
+      if (!referrerResult) {
+        return NextResponse.json({ error: "This referral code is available after its owner completes an assessment." }, { status: 400 });
+      }
+      const digits = (value: string) => value.replace(/\D/g, "");
+      if (digits(String(referrer.phone || "")) === digits(String(currentUser.phone || "")) ||
+          (referrer.device_id && currentUser.device_id && referrer.device_id === currentUser.device_id)) {
+        return NextResponse.json({ error: "This referral cannot be applied to the same phone or device." }, { status: 400 });
+      }
+      if (priorReferral && priorReferral.referrer_user_id !== referrer.id) {
+        return NextResponse.json({ error: "A referral code is already linked to this account." }, { status: 400 });
+      }
+    }
+  } else if (requestedReferralCode) {
+    return NextResponse.json({ error: "Referral codes can be applied to a Guidebook or Combo purchase." }, { status: 400 });
+  }
+
   const activeAssessment = await withDb((db) =>
     [...db.assessments].reverse().find((assessment) => assessment.userId === user.id),
   );
@@ -65,6 +117,7 @@ export async function POST(req: NextRequest) {
         assessmentId: activeAssessment?.id || "",
         userName: user.name,
         userPhone: user.phone,
+        referralCode,
         offerEnds: "20 November 2026",
       },
     });

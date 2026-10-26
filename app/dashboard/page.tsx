@@ -75,7 +75,7 @@ export default function DashboardPage() {
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_wallet")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">Rs {u.walletBalance}</p>
-            <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} verified paid Guidebook purchases</p>
+            <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} unique rewarded referrals</p>
           </div>
 
           {/* Referral Lock Card */}
@@ -83,7 +83,7 @@ export default function DashboardPage() {
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_referral_lock")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">{u.referralCount}/10</p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-normal">
-              10 referrals complete hone par hi withdraw active hoga ({u.referralCount}/10 done)
+              10 unique rewarded referrals aur positive balance hone par withdraw active hoga ({u.referralCount}/10 done)
             </p>
           </div>
 
@@ -197,7 +197,7 @@ export default function DashboardPage() {
             <div>
               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Test completion and paid Career Guidebook purchases are tracked separately. ₹9 is credited only after a successful paid book purchase.
+                Earn ₹19 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
               </p>
             </div>
             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
                       <td className="py-3 pr-3">{referral.testCompleted ? "✓ Completed" : "Not completed"}</td>
                       <td className="py-3 pr-3">{referral.bookPurchased ? "✓ Purchased" : "Not purchased"}</td>
                       <td className="py-3 font-bold">
-                        {referral.status === "paid" ? "₹9 credited" : referral.bookPurchased ? "Checking payment" : "₹9 after purchase"}
+                        {referral.status === "paid" ? `₹${referral.amount} credited · ${referral.source === "registration" ? "signup" : referral.source === "book_purchase" ? "purchase" : "verified"}` : referral.bookPurchased ? "Checking payment" : "Awaiting eligibility"}
                       </td>
                     </tr>
                   ))}
