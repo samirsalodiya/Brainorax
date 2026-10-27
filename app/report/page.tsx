@@ -414,7 +414,8 @@ function ReportInner() {
   // Show guide screen when test not completed yet
   if (noReport) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 px-4">
+      <AppShell name={user?.name} role={user?.role}>
+      <div className="min-h-[65vh] flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 px-4 py-8">
         <div className="w-full max-w-md space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
@@ -473,6 +474,7 @@ function ReportInner() {
           </p>
         </div>
       </div>
+      </AppShell>
     );
   }
 

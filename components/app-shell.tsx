@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
+import { SiteFooter } from "./site-footer";
 
 export function AppShell({
   children,
@@ -75,6 +76,7 @@ export function AppShell({
         </div>
       </nav>
       <main className="mx-auto w-full max-w-6xl px-3 sm:px-4 py-3 sm:py-6 md:py-8">{children}</main>
+      {path === "/report" ? <div className="no-print"><SiteFooter /></div> : null}
     </div>
   );
 }
