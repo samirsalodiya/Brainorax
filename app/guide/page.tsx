@@ -756,7 +756,7 @@ export default function GuidePage() {
           )}
           <ThemeToggle />
           <button
-            onClick={handlePrintOrPdf}
+            onClick={() => handlePrintOrPdf()}
             disabled={downloading}
             className="btn-primary px-5 sm:px-6 py-2.5 text-xs md:text-sm font-black shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
           >
