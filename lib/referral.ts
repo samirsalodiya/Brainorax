@@ -61,14 +61,14 @@ export const ASSESSMENT_PRICE = 99;
 export const ASSESSMENT_REGULAR_PRICE = 99;
 export const RETEST_PRICE = 99;
 export const COMBO_PRICE = 99;
-export const COMBO_REGULAR_PRICE = 248;
+export const COMBO_REGULAR_PRICE = 299;
 
 export function getAssessmentPrice(now = new Date()): number {
   return isLaunchOfferActive(now) ? 0 : ASSESSMENT_REGULAR_PRICE;
 }
 
 export function getComboPrice(now = new Date()): number {
-  return getAssessmentPrice(now) + getGuidePrice(now);
+  return isLaunchOfferActive(now) ? COMBO_PRICE : COMBO_REGULAR_PRICE;
 }
 
 /*

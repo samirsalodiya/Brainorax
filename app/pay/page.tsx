@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -9,6 +9,7 @@ import {
   getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
 } from "@/lib/referral";
 import type { Assessment, PaymentKind, Track, User } from "@/lib/types";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 /* ── Razorpay window type ──────────────────────────────────── */
 declare global {
@@ -47,6 +48,8 @@ function PayInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [referralCode, setReferralCode] = useState("");
+  const autoPayTriggered = useRef(false);
+  const autoPay = params.get("autopay") === "1";
 
   const price =
     kind === "combo" ? getComboPrice() :
@@ -75,7 +78,7 @@ function PayInner() {
     });
   }, [router, kind]);
 
-  async function handlePay() {
+  const handlePay = useCallback(async () => {
     if (!me?.user) return;
     setLoading(true);
     setError("");
@@ -131,6 +134,14 @@ function PayInner() {
                 upiId: `${me?.user?.phone}@upi`,
               }),
             });
+            // Purchase is counted only after the server confirms Razorpay capture.
+            const eventKey = `brainorax-meta-purchase:${response.razorpay_payment_id}`;
+            let alreadyTracked = false;
+            try { alreadyTracked = window.sessionStorage.getItem(eventKey) === "sent"; } catch {}
+            if (!alreadyTracked) {
+              trackMetaEvent("Purchase", { value: order.amount / 100, currency: order.currency }, response.razorpay_payment_id);
+              try { window.sessionStorage.setItem(eventKey, "sent"); } catch {}
+            }
             // Step 5: Redirect on success
             if (kind === "retest") router.push("/assessment?new=1");
             else router.push(result.redirect || "/assessment");
@@ -146,7 +157,13 @@ function PayInner() {
       setError(err instanceof Error ? err.message : "Payment failed. Please try again.");
       setLoading(false);
     }
-  }
+  }, [kind, me?.user, referralCode, router]);
+
+  useEffect(() => {
+    if (!autoPay || !me?.user || autoPayTriggered.current) return;
+    autoPayTriggered.current = true;
+    void handlePay();
+  }, [autoPay, handlePay, me?.user]);
 
   if (!me?.user) return <div className="p-10 text-center">Loading…</div>;
   const trackLabel =

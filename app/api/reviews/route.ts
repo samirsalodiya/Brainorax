@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { withDb } from "@/lib/db";
 import type { Review } from "@/lib/types";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const limitParam = Number(req.nextUrl.searchParams.get("limit"));
+  const limit = Number.isInteger(limitParam) && limitParam > 0 ? Math.min(limitParam, 8) : undefined;
   const reviews = await withDb((db) => {
     const list = db.reviews || [];
-    return list
+    const approved = list
       .filter((r) => r.status === "approved")
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return limit ? approved.slice(0, limit) : approved;
   });
 
   return NextResponse.json({ reviews });

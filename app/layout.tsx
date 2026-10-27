@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme";
 import { RouteGlobalWidgets } from "@/components/route-global-widgets";
 import { RouteLanguageProvider } from "@/components/route-language-provider";
+import { MetaRouteTracker } from "@/components/meta-route-tracker";
 import Script from "next/script";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body translate="no" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
         <ThemeProvider>
           <RouteLanguageProvider>
+            <MetaRouteTracker />
             {children}
             <RouteGlobalWidgets />
           </RouteLanguageProvider>

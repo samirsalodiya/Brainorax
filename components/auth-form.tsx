@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, deviceId } from "@/lib/auth-client";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 type AuthQuery = {
   class?: string | string[];
@@ -51,9 +52,8 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
       .then(({ user }) => {
         if (!active || !user) return;
         const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
-        const loginNext = mode === "login" ? requestedNext : null;
-        const safeNext = loginNext && loginNext.startsWith("/") && !loginNext.startsWith("//") && !loginNext.includes("\\") && loginNext !== "/login" && loginNext !== "/signup"
-          ? loginNext
+        const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
+          ? requestedNext
           : destination;
         router.replace(user.role === "student" ? safeNext : destination);
       })
@@ -105,14 +105,14 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
 
       if (res.user) {
         window.dispatchEvent(new Event("brainorax:authenticated"));
+        if (mode === "signup") trackMetaEvent("CompleteRegistration", { content_name: "Brainorax account" });
         if (res.user.role === "admin") router.push("/admin");
         else if (res.user.role === "school") router.push("/school/dashboard");
         else {
-          const loginNext = mode === "login" ? requestedNext : null;
-          const safeNext = loginNext && loginNext.startsWith("/") && !loginNext.startsWith("//") && !loginNext.includes("\\") && loginNext !== "/login" && loginNext !== "/signup"
-            ? loginNext
-            : "/dashboard";
-          router.replace(mode === "signup" ? "/assessment" : safeNext);
+          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
+            ? requestedNext
+            : mode === "signup" ? "/assessment" : "/dashboard";
+          router.replace(safeNext);
         }
       }
     } catch (err) {

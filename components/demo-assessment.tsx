@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 type DemoLanguage = "en" | "hinglish";
 type DemoQuestion = { question: Record<DemoLanguage, string>; answers: Record<DemoLanguage, [string, string, string, string]> };
@@ -54,11 +55,21 @@ const WORDS = {
   hinglish: { demo: "BRAINORAX · 10-QUESTION DEMO", completed: "Poore hue", question: "QUESTION", of: "MEIN SE", back: "← Peechhe", next: "Agla question →", finish: "Demo khatam →", note: "Demo answers ka score nahi banta aur ye account mein save nahi hote.", gateTitle: "Aapka demo poora hua", gateText: "Full assessment shuru karne ke liye apni category chunein. Naya account Question 1 se shuru hota hai; demo answers report mein nahi jaate.", signup: "Account banayein aur shuru karein", login: "Pehle se account hai? Login karein", close: "Demo dekhte rahein", privacy: "Demo ke choices sirf is browser session mein rehte hain." },
 } as const;
 
-export function DemoAssessment() {
+export function DemoAssessment({
+  signupHref = "/signup",
+  loginHref = "/login?next=%2Fassessment",
+  asMain = true,
+}: {
+  signupHref?: string;
+  loginHref?: string;
+  asMain?: boolean;
+} = {}) {
+  const Container = asMain ? "main" : "div";
   const [language, setLanguage] = useState<DemoLanguage>("en");
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<Array<number | undefined>>(() => Array(QUESTIONS.length).fill(undefined));
   const [showGate, setShowGate] = useState(false);
+  const trialStarted = useRef(false);
   const question = QUESTIONS[index];
   const words = WORDS[language];
   const answered = selected.filter((answer) => answer !== undefined).length;
@@ -73,11 +84,15 @@ export function DemoAssessment() {
   }
 
   function chooseAnswer(answerIndex: number) {
+    if (index === 0 && !trialStarted.current) {
+      trialStarted.current = true;
+      trackMetaEvent("StartTrial", { content_name: "10-question demo" });
+    }
     setSelected((current) => current.map((answer, questionIndex) => questionIndex === index ? answerIndex : answer));
   }
 
   return (
-    <main className="demo-assessment-page min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-2 pb-4 pt-2 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
+    <Container className="demo-assessment-page min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-2 pb-4 pt-2 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
       <section className="mx-auto w-full max-w-4xl" aria-label="Brainorax demo assessment">
         <div className="mb-2.5 sm:mb-3.5">
           <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{words.demo}</p>
@@ -151,13 +166,13 @@ export function DemoAssessment() {
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">{words.gateText}</p>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{words.privacy}</p>
             <div className="mt-6 grid gap-2.5">
-              <Link href="/signup" className="flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/20">{words.signup}</Link>
-              <Link href="/login?next=%2Fassessment" className="flex min-h-12 items-center justify-center rounded-full border border-indigo-200 px-5 text-sm font-extrabold text-indigo-700 dark:border-slate-600 dark:text-cyan-300">{words.login}</Link>
+              <Link href={signupHref} className="flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/20">{words.signup}</Link>
+              <Link href={loginHref} className="flex min-h-12 items-center justify-center rounded-full border border-indigo-200 px-5 text-sm font-extrabold text-indigo-700 dark:border-slate-600 dark:text-cyan-300">{words.login}</Link>
               <button type="button" onClick={() => setShowGate(false)} className="min-h-10 text-xs font-bold text-slate-500 dark:text-slate-400">{words.close}</button>
             </div>
           </section>
         </div>
       ) : null}
-    </main>
+    </Container>
   );
 }
