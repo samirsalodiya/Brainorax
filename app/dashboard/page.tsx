@@ -16,6 +16,12 @@ type Me = {
   user: User | null;
   assessment?: Assessment;
   referrals?: Referral[];
+  referralSummary?: {
+    signups: number;
+    testsCompleted: number;
+    booksPurchased: number;
+    rewardsCredited: number;
+  };
   payouts?: Payout[];
   canWithdraw?: boolean;
   unusedCredit?: boolean;
@@ -201,6 +207,21 @@ export default function DashboardPage() {
               </p>
             </div>
             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {[
+              { label: "Signups", value: me.referralSummary?.signups ?? 0, detail: "Registered with your code", color: "text-cyan-600 dark:text-cyan-300" },
+              { label: "Tests completed", value: me.referralSummary?.testsCompleted ?? 0, detail: "Referred users with results", color: "text-indigo-600 dark:text-indigo-300" },
+              { label: "Books purchased", value: me.referralSummary?.booksPurchased ?? 0, detail: "Paid Guidebook / Combo", color: "text-amber-600 dark:text-amber-300" },
+              { label: "Rewards credited", value: `₹${me.referralSummary?.rewardsCredited ?? 0}`, detail: "Total referral rewards", color: "text-emerald-600 dark:text-emerald-300" },
+            ].map((metric) => (
+              <div key={metric.label} className="rounded-2xl border border-slate-200 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{metric.label}</p>
+                <p className={`mt-2 text-2xl font-black font-heading ${metric.color}`}>{metric.value}</p>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{metric.detail}</p>
+              </div>
+            ))}
           </div>
 
           {me.referrals?.length ? (

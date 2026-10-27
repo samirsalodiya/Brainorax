@@ -153,11 +153,17 @@ export async function GET(request: NextRequest) {
   const safeUser = { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
   const unusedCredit = payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
   const canWithdraw = dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
+  const referralSummary = {
+    signups: enrichedReferrals.filter((referral) => referral.source === "registration").length,
+    testsCompleted: enrichedReferrals.filter((referral) => referral.testCompleted).length,
+    booksPurchased: enrichedReferrals.filter((referral) => referral.bookPurchased).length,
+    rewardsCredited: enrichedReferrals.reduce((total, referral) => total + (referral.status === "paid" ? referral.amount : 0), 0),
+  };
 
   return NextResponse.json({
     user: safeUser, assessment, referrals: enrichedReferrals, payments, payouts,
     referrerName: referrerResult.data?.name, unusedCredit, hasCompletedAssessment,
-    track: trackFromClass(dbUser.classGrade), canWithdraw,
+    track: trackFromClass(dbUser.classGrade), canWithdraw, referralSummary,
   });
 }
 
