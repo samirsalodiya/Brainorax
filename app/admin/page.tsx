@@ -24,6 +24,20 @@ type AssessmentSummary = {
   createdAt: string;
 };
 
+type SupportTicket = {
+  id: string;
+  user_id: string | null;
+  user_name: string;
+  ticket_code: string;
+  category: string;
+  subject: string;
+  message: string;
+  status: "open" | "in_progress" | "resolved" | "closed";
+  response: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 type Overview = {
   users: User[];
   payments: Payment[];
@@ -45,7 +59,8 @@ type ActiveModule =
   | "schools"
   | "reviews"
   | "freecodes"
-  | "blogs";
+  | "blogs"
+  | "support";
 
 const STUDENT_CATEGORIES = [
   { value: "9", label: "Class 9" },
@@ -106,12 +121,44 @@ export default function AdminPage() {
   const [freeCodeLabel, setFreeCodeLabel] = useState("");
   const [freeCodeCreating, setFreeCodeCreating] = useState(false);
   const [newCode, setNewCode] = useState("");
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
+  const [supportResponses, setSupportResponses] = useState<Record<string, string>>({});
+  const [supportFilter, setSupportFilter] = useState<"all" | SupportTicket["status"]>("all");
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [supportError, setSupportError] = useState("");
+  const [supportActionId, setSupportActionId] = useState<string | null>(null);
 
   async function loadFreeCodes() {
     try {
       const res = await api<{ codes: FreeCode[] }>("/api/admin/freecodes");
       setFreeCodes(res.codes || []);
     } catch {}
+  }
+
+  async function loadSupportTickets() {
+    setSupportLoading(true);
+    setSupportError("");
+    try {
+      const result = await api<{ tickets: SupportTicket[] }>("/api/admin/support");
+      setSupportTickets(result.tickets || []);
+      setSupportResponses(Object.fromEntries((result.tickets || []).map((ticket) => [ticket.id, ticket.response || ""])));
+    } catch (error) {
+      setSupportError(error instanceof Error ? error.message : "Could not load support tickets.");
+    } finally { setSupportLoading(false); }
+  }
+
+  async function saveSupportTicket(ticket: SupportTicket, status: SupportTicket["status"]) {
+    setSupportActionId(ticket.id);
+    setSupportError("");
+    try {
+      const result = await api<{ request: SupportTicket }>("/api/admin/support", {
+        method: "PATCH",
+        body: JSON.stringify({ id: ticket.id, status, response: supportResponses[ticket.id] ?? "" }),
+      });
+      setSupportTickets((current) => current.map((item) => item.id === ticket.id ? { ...item, ...result.request } : item));
+    } catch (error) {
+      setSupportError(error instanceof Error ? error.message : "Could not update support ticket.");
+    } finally { setSupportActionId(null); }
   }
 
   async function createFreeCode() {
@@ -196,6 +243,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (activeTab === "freecodes") loadFreeCodes();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === "support") void loadSupportTickets();
   }, [activeTab]);
 
   async function markPayout(id: string, status: string) {
@@ -437,6 +488,7 @@ export default function AdminPage() {
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
+                { id: "support", label: "Support Tickets", icon: "🎫", badge: supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length ? `${supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length} Open` : null },
               ].map((m) => {
                 const active = activeTab === m.id;
                 return (
@@ -1814,6 +1866,49 @@ export default function AdminPage() {
                 );
               })()}
             </div>
+          )}
+
+          {activeTab === "support" && (
+            <section className="rounded-2xl border border-slate-800 bg-[#0d1322] p-5 shadow-xl md:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black text-white font-heading">Support Tickets ({supportTickets.length})</h2>
+                  <p className="mt-1 text-xs text-slate-400">Review requests, reply to the user, and update ticket status. Replies appear in the user dashboard.</p>
+                </div>
+                <div className="flex gap-2">
+                  <select value={supportFilter} onChange={(event) => setSupportFilter(event.target.value as typeof supportFilter)} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+                    <option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option>
+                  </select>
+                  <button onClick={() => void loadSupportTickets()} disabled={supportLoading} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 disabled:opacity-50">{supportLoading ? "Refreshing…" : "Refresh"}</button>
+                </div>
+              </div>
+              {supportError ? <p role="alert" className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-sm text-rose-300">{supportError}</p> : null}
+              {supportLoading && !supportTickets.length ? <p className="mt-6 text-sm text-slate-400">Loading support requests…</p> : null}
+              {!supportLoading && !supportTickets.length && !supportError ? <p className="mt-6 rounded-xl border border-slate-800 bg-slate-900/60 p-5 text-center text-sm text-slate-400">No support requests yet.</p> : null}
+              <div className="mt-5 space-y-4">
+                {supportTickets.filter((ticket) => supportFilter === "all" || ticket.status === supportFilter).map((ticket) => (
+                  <article key={ticket.id} className="rounded-2xl border border-slate-700 bg-slate-900/70 p-4 md:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-xs font-bold text-cyan-300">{ticket.ticket_code}</p>
+                        <h3 className="mt-1 text-base font-extrabold text-white">{ticket.subject}</h3>
+                        <p className="mt-1 text-xs text-slate-400">From {ticket.user_name} · {ticket.category.replaceAll("_", " ")} · {new Date(ticket.created_at).toLocaleString()}</p>
+                      </div>
+                      <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[10px] font-bold uppercase text-indigo-200">{ticket.status.replaceAll("_", " ")}</span>
+                    </div>
+                    <p className="mt-4 whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#090d18] p-3 text-sm leading-relaxed text-slate-200">{ticket.message}</p>
+                    <label className="mt-4 block text-xs font-bold text-slate-300">Reply to user<textarea value={supportResponses[ticket.id] ?? ""} onChange={(event) => setSupportResponses((current) => ({ ...current, [ticket.id]: event.target.value }))} maxLength={3000} rows={3} placeholder="Write a reply visible in the user's dashboard" className="mt-1 w-full rounded-xl border border-slate-700 bg-[#090d18] px-3 py-2 text-sm text-white placeholder:text-slate-500" /></label>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(["open", "in_progress", "resolved", "closed"] as const).map((status) => (
+                        <button key={status} disabled={supportActionId === ticket.id} onClick={() => void saveSupportTicket(ticket, status)} className={`rounded-lg px-3 py-2 text-xs font-bold capitalize disabled:opacity-50 ${ticket.status === status ? "bg-cyan-600 text-white" : "border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>
+                          {supportActionId === ticket.id ? "Saving…" : status.replaceAll("_", " ")}
+                        </button>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
           )}
 
           {activeTab === "blogs" && <AdminBlogManager />}
