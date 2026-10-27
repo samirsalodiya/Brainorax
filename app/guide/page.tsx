@@ -9,6 +9,7 @@ import { GraduateGuidebook } from "@/components/graduate-guidebook";
 import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { ParentsGuidebook } from "@/components/parents-guidebook";
 import { ReflectionGuidebook } from "@/components/reflection-guidebook";
+import { SchoolGuidebook } from "@/components/school-guidebook";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -167,7 +168,10 @@ async function downloadGuidePdf(lang: string, userName: string) {
 
   try {
     if (!pages.length) throw new Error("no pages");
-    await waitForTranslationIdle(lang, pages);
+    // The selected school-guide language is rendered directly from its
+    // English/Hinglish content, so do not let an external page translator
+    // mutate the generated booklet while the PDF is being captured.
+    await waitForTranslationIdle("en", pages);
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
       import("jspdf"),
@@ -242,11 +246,11 @@ export default function GuidePage() {
   // Language context — English is primary, translate only when user picks another language
   const { lang } = useLanguage();
 
-  async function handlePrintOrPdf() {
+  async function handlePrintOrPdf(outputLanguage: string = lang) {
     if (downloading) return;
     setDownloading(true);
     try {
-      await downloadGuidePdf(lang, dbUser?.name || "Student");
+      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student");
     } finally {
       setDownloading(false);
     }
@@ -361,6 +365,7 @@ export default function GuidePage() {
   };
 
   const hasCompletedGuide = Boolean(dbUser && assessment?.report);
+  const isSchoolAssessment = assessment?.track === "junior" || assessment?.track === "senior";
 
   // If initial load in progress, show clean header and smooth card skeleton
   if (loading) {
@@ -418,6 +423,23 @@ export default function GuidePage() {
   if (dbUser && assessment?.track === "businessowner" && assessment.report?.businessOwnerProfile) {
     if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.businessOwnerProfile} category="businessowner" onDownload={handlePrintOrPdf} downloading={downloading} />;
     return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Business Owners" description="A personalized workbook to turn your business-owner reflection themes into small, reviewable actions for leadership, operations, relationships and future planning." />;
+  }
+
+  // School assessments (Classes 9–12) use the 15-page school guide below.
+  // Keep the complete personalized guide behind the same paid guidebook
+  // entitlement as the other tracks; assessment completion alone is not access.
+  if (dbUser && isSchoolAssessment && assessment?.report && !assessment.guideUnlocked) {
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category={`Class ${dbUser.classGrade}`} description="Your personalized 15-page school career guidebook is a separate purchase from your free assessment result. It includes stream-planning worksheets, entrance-exam research prompts and a practical study roadmap." />;
+  }
+
+  if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
+    return <SchoolGuidebook name={dbUser.name} classGrade={dbUser.classGrade} role={dbUser.role} report={assessment.report} onDownload={handlePrintOrPdf} downloading={downloading} />;
+  }
+
+  // Keep the unauthenticated booklet sample short and English-only. It is a
+  // preview, not a free copy of the complete paid school guidebook.
+  if (showSample) {
+    return <SchoolGuidebook name={sampleUser.name} classGrade={sampleUser.classGrade} role={sampleUser.role} report={sampleReport} onDownload={handlePrintOrPdf} downloading={downloading} previewOnly onBack={() => setShowSample(false)} />;
   }
 
   // If logged-in user visits guide without completing test, show AppShell + steps
