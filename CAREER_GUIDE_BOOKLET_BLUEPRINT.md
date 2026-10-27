@@ -1,5 +1,5 @@
 # Brainorax — 15-Page Master Career Guide Booklet Blueprint. 
-> **Official Document Architecture & Page-by-Page Specification**   
+> **Official Document Architecture & Page-by-Page Specification**    
 > *Target Product:* 100+ Page Content condensed into an ultra-dense, 15-Page High-Impact Printable Career Bible (PDF)   
 > *Price Point:* ₹30 (Festive Special Offer, Regular ₹60) | Included Free in ₹69 Combo  
 > *Designed for:* Indian Students (Class 9–10 & 11–12) and Indian Parents 
