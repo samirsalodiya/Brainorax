@@ -406,10 +406,6 @@ function AssessmentInner() {
     }
 
     setTranslatedContent(null);
-    if (lang === "en") {
-      setTranslationStatus("ready");
-      return;
-    }
     const cacheKey = `${lang}:${q.id}`;
     if (transCache.current[cacheKey]) {
       setTranslatedContent(transCache.current[cacheKey]);
@@ -421,12 +417,15 @@ function AssessmentInner() {
     const controller = new AbortController();
     const translationTimeout = window.setTimeout(() => controller.abort(), 15000);
     setTranslationStatus("loading");
+    // The legacy question banks store most prompts in Hinglish in `text` and
+    // duplicate that value into their language-specific fields. Translate in
+    // both directions so EN always renders English even for those records.
     const textsToTranslate = [q.questionText, ...q.options.map((o) => o.text), q.categoryGroup || ""];
 
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts: textsToTranslate, target: lang }),
+      body: JSON.stringify({ texts: textsToTranslate, target: lang === "en" ? "en" : "hinglish" }),
       signal: controller.signal,
     })
       .then((res) => {
@@ -672,12 +671,14 @@ function AssessmentInner() {
     translatedContent?.question ||
     (lang === "en" && translationStatus === "loading"
       ? "Preparing question in English…"
+      : lang === "en" && translationStatus === "error"
+      ? "English version could not be loaded. Switch language and try English again."
       : lang === "en"
       ? q?.questionText
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "graduate" || q?.track === "jobseeker" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
-    ? translatedContent?.section || q.categoryGroup
+    ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
     : lang === "en"
       ? section?.title
       : (section?.titleHinglish || section?.title);
@@ -1322,14 +1323,13 @@ function AssessmentInner() {
                 const optionLabelKey = `opt_${o.id}` as keyof typeof t;
                 const isL4 = o.text === "Strongly Yes / Always";
 
-                const displayOptionText =
-                  translatedContent?.options?.[o.id] ||
+                const displayOptionText = translatedContent?.options?.[o.id] ||
                   (lang === "en" && translationStatus === "loading"
                     ? "…"
-                    : isL4
-                    ? t(optionLabelKey)
+                    : lang === "en" && translationStatus === "error"
+                    ? "English text unavailable"
                     : lang === "en"
-                    ? o.text
+                    ? isL4 ? t(optionLabelKey) : o.text
                     : (o.textHinglish || o.textHi || o.text));
 
                 return (
