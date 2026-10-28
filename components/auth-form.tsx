@@ -36,7 +36,8 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
   const [dataUseConsent, setDataUseConsent] = useState(false);
   const [needPin, setNeedPin] = useState(false);
   const [pinMessage, setPinMessage] = useState("");
-  const ref = firstQueryValue(query.ref)?.toUpperCase() || "";
+  const requestedReferralCode = firstQueryValue(query.ref)?.trim().toUpperCase() || "";
+  const [referralCode, setReferralCode] = useState(requestedReferralCode);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -45,6 +46,10 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
       setClassGrade(classByQuery[requestedClass]);
     }
   }, [requestedClass]);
+
+  useEffect(() => {
+    setReferralCode(requestedReferralCode);
+  }, [requestedReferralCode]);
 
   useEffect(() => {
     let active = true;
@@ -89,7 +94,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
           name,
           classGrade,
           ...(mode === "signup" ? { dataUseConsent } : {}),
-          referredByCode: ref,
+          referredByCode: mode === "signup" ? referralCode.trim().toUpperCase() : "",
           deviceId: deviceId(),
           pin,
           isSignup: mode === "signup",
@@ -263,6 +268,23 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
             </label>
           )}
           </div>
+
+          {mode === "signup" ? (
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              Referral code <span className="font-normal normal-case tracking-normal text-slate-500">(optional)</span>
+              <input
+                type="text"
+                value={referralCode}
+                onChange={(event) => setReferralCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                maxLength={12}
+                autoCapitalize="characters"
+                autoComplete="off"
+                className={inputClass + " px-3 py-2.5 font-mono tracking-wider"}
+                placeholder="Enter 12-character code"
+              />
+              <span className="mt-1 block text-[10px] font-normal normal-case tracking-normal text-slate-500">If you opened a referral link, its code is already filled in.</span>
+            </label>
+          ) : null}
 
           {mode === "signup" ? (
             <>
