@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { useLanguage } from "@/components/language-context";
+import type { LanguageCode } from "@/lib/languages";
 import type { CareerReport, User } from "@/lib/types";
 
 type Props = {
@@ -52,7 +54,9 @@ const hinglishPageGuides = [
 ];
 
 export function SchoolGuidebook({ name, classGrade, role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
+  const { lang: sharedLanguage, setLang } = useLanguage();
   const [language, setLanguage] = useState<GuideLanguage>("en");
+  useEffect(() => setLanguage(sharedLanguage === "hinglish" ? "hinglish" : "en"), [sharedLanguage]);
   const careers = report.topCareers.slice(0, 3);
   const strengths = report.strengths.slice(0, 4);
   const sourcePages = language === "hinglish" ? hinglishPageGuides : pageGuides;
@@ -103,7 +107,7 @@ export function SchoolGuidebook({ name, classGrade, role, report, onDownload, do
             {previewOnly && onBack && <button onClick={onBack} className="rounded-xl border px-4 py-2 text-sm font-bold">Back</button>}
             {!previewOnly && <div className="flex items-center gap-2">
               <label className="sr-only" htmlFor="guide-pdf-language">PDF language</label>
-              <select id="guide-pdf-language" value={language} onChange={(event) => setLanguage(event.target.value as GuideLanguage)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+              <select id="guide-pdf-language" value={language} onChange={(event) => { const selected = event.target.value as GuideLanguage; setLanguage(selected); setLang(selected as LanguageCode); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-white">
                 <option value="en">English</option>
                 <option value="hinglish">Hinglish</option>
               </select>

@@ -12,6 +12,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
 import { waitForTranslationIdle } from "@/lib/translation-client";
+import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
@@ -31,7 +32,7 @@ function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDown
   let cursor = 9;
   const modules = profile.modules.map((module) => { const title = cursor++; const themes = module.themes.map((theme) => { const label = cursor++; const prompt = cursor++; return { theme, label, prompt }; }); const observations = module.observations.slice(0, 5).map((item) => { const prompt = cursor++; const response = cursor++; const reflection = cursor++; return { item, prompt, response, reflection }; }); return { module, title, themes, observations }; });
   const actionsStart = cursor;
-  return <AppShell name={user.name} role={user.role}><div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button></div></div><article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, title, themes, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{themes.map(({ theme, label, prompt }) => <div key={theme.id} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{t(label)} · {theme.answered}</p><p className="mt-1 text-sm text-slate-600">{t(prompt)}</p></div>)}{observations.map(({ item, prompt, response, reflection }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p><p className="mt-1 text-xs text-slate-600">{t(reflection)}</p></div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(6)}</h3><p className="mt-1 text-sm">{t(7)}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article></AppShell>;
+  return <AppShell name={user.name} role={user.role}><div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button></div></div><article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, title, themes, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{themes.map(({ theme, label, prompt }) => <div key={theme.id} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{t(label)} · {theme.answered}</p><p className="mt-1 text-sm text-slate-600">{t(prompt)}</p></div>)}{observations.map(({ item, prompt, response, reflection }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p><p className="mt-1 text-xs text-slate-600">{t(reflection)}</p></div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(6)}</h3><p className="mt-1 text-sm">{t(7)}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article></AppShell>;
 }
 
 function BusinessOwnerReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
@@ -61,7 +62,7 @@ function BusinessOwnerReportView({ user, assessment, profile, lang, pdfLoading, 
   });
   const actionsStart = cursor;
   return <AppShell name={user.name} role={user.role}>
-    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Business Owners</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Business Owners Guidebook →" : `Get Business Owners Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
+    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Business Owners</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Business Owners Guidebook →" : `Get Business Owners Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
     <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(9)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{translatedModules.map(({ module, title, themes, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{themes.map(({ theme, label, prompt }) => <div key={theme.id} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{t(label)}</p><p className="mt-1 text-sm text-slate-600">{t(prompt)}</p></div>)}</div><div className="mt-3 space-y-3">{observations.map(({ item, prompt, response }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p></div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(7)}</h3><p className="mt-1 text-sm">{t(8)}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article>
   </AppShell>;
 }
@@ -96,7 +97,7 @@ function WorkingProfessionalReportView({ user, assessment, profile, lang, pdfLoa
   const prioritiesStart = cursor;
   const actionsStart = prioritiesStart + profile.priorities.length;
   return <AppShell name={user.name} role={user.role}>
-    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Working Professionals Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Working Professionals Guidebook →" : `Get Working Professionals Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
+    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Working Professionals Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Working Professionals Guidebook →" : `Get Working Professionals Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
     <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(9)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, title, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{observations.map(({ item, prompt, response, themes }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p>{themes.length > 0 && <p className="mt-1 text-xs text-slate-500">{themes.map(t).join(" · ")}</p>}</div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(6)}</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{profile.priorities.map((_, i) => <li key={i}>{t(prioritiesStart + i)}</li>)}</ul><h3 className="mt-5 text-lg font-black">{t(7)}</h3><p className="mt-1 text-sm">{t(8)}</p><ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article>
   </AppShell>;
 }
@@ -148,7 +149,7 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
   return <AppShell name={user.name} role={user.role}>
     <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div>
-      <div className="flex flex-wrap items-center gap-3"><LanguageSelector /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice()} →`}</Link></div>
+      <div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice()} →`}</Link></div>
     </div>
     <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
       <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(10)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header>
@@ -278,7 +279,7 @@ function GraduateReportView({
           <h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <LanguageSelector />
+          <LanguageSelector shared />
           <ThemeToggle />
           <button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">
             {pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}
@@ -515,6 +516,7 @@ function ReportInner() {
 
   const r = assessment.report;
   const isHindiOrRegional = lang !== "en";
+  const localizedHindi = (text: string) => lang === "hinglish" ? romanizeHindi(text) : text;
 
   return (
     <AppShell name={user.name} role={user.role}>
@@ -528,7 +530,7 @@ function ReportInner() {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <LanguageSelector />
+          <LanguageSelector shared />
           <ThemeToggle />
           <button
             onClick={handlePdfDownload}
@@ -575,32 +577,32 @@ function ReportInner() {
         </div>
 
         {/* Horizontal Bar Chart for MI Scores */}
-        <HBarChart title="Multiple Intelligence Profile (MI Test Result)" items={r.miScores} hindi={isHindiOrRegional} />
+        <HBarChart title="Multiple Intelligence Profile (MI Test Result)" items={r.miScores} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} />
 
         <div className="grid gap-6 md:grid-cols-[1fr_220px]">
-          <ScoreTable title={isHindiOrRegional ? "इंटेलिजेंस टाइप" : "Intelligence Type"} items={r.miScores} hindi={isHindiOrRegional} />
+          <ScoreTable title={isHindiOrRegional ? localizedHindi("इंटेलिजेंस टाइप") : "Intelligence Type"} items={r.miScores} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} />
           <BandLegend />
         </div>
 
         {/* Learning Style & Stream Selection Charts */}
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-4">
-            <ScoreTable title={isHindiOrRegional ? "लर्निंग स्टाइल" : "Learning Style"} items={r.learningStyle} hindi={isHindiOrRegional} headerColor="from-amber-600 to-orange-600" />
-            <VBarChart title="Learning Style Score" items={r.learningStyle} hindi={isHindiOrRegional} />
+            <ScoreTable title={isHindiOrRegional ? localizedHindi("लर्निंग स्टाइल") : "Learning Style"} items={r.learningStyle} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} headerColor="from-amber-600 to-orange-600" />
+            <VBarChart title="Learning Style Score" items={r.learningStyle} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} />
           </div>
           <div className="space-y-4">
-            <ScoreTable title={isHindiOrRegional ? "स्ट्रीम सिलेक्शन" : "Stream Selection"} items={r.streamScores} hindi={isHindiOrRegional} headerColor="from-teal-600 to-emerald-600" />
-            <VBarChart title="Stream Selection Score" items={r.streamScores} hindi={isHindiOrRegional} />
+            <ScoreTable title={isHindiOrRegional ? localizedHindi("स्ट्रीम सिलेक्शन") : "Stream Selection"} items={r.streamScores} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} headerColor="from-teal-600 to-emerald-600" />
+            <VBarChart title="Stream Selection Score" items={r.streamScores} hindi={isHindiOrRegional} hinglish={lang === "hinglish"} />
           </div>
         </div>
 
         {/* Executive Summary */}
         <section className="glass rounded-3xl p-6 border border-indigo-100 dark:border-slate-800 space-y-2">
           <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
-            {isHindiOrRegional ? "सारांश" : "Executive Snapshot"}
+            {isHindiOrRegional ? localizedHindi("सारांश") : "Executive Snapshot"}
           </h3>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {isHindiOrRegional ? r.summaryHi : r.summary}
+            {isHindiOrRegional ? localizedHindi(r.summaryHi) : r.summary}
           </p>
         </section>
 
@@ -662,7 +664,7 @@ function ReportInner() {
         {/* Top 3 Career & Stream Recommendations Grid */}
         <section className="space-y-4">
           <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
-            {isHindiOrRegional ? "टॉप 3 सिफारिशें (मार्गदर्शन केवल)" : "Top 3 Personalized Career & Stream Recommendations"}
+            {isHindiOrRegional ? localizedHindi("टॉप 3 सिफारिशें (मार्गदर्शन केवल)") : "Top 3 Personalized Career & Stream Recommendations"}
           </h3>
           <div className="grid gap-6">
             {r.topCareers.map((c, i) => (
@@ -679,10 +681,10 @@ function ReportInner() {
                   </span>
                 </div>
                 <h4 className="text-xl font-black font-heading text-slate-900 dark:text-white">
-                  {isHindiOrRegional ? c.titleHi : c.title}
+                  {isHindiOrRegional ? localizedHindi(c.titleHi) : c.title}
                 </h4>
                 <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isHindiOrRegional ? c.reasonHi : c.reason}
+                  {isHindiOrRegional ? localizedHindi(c.reasonHi) : c.reason}
                 </p>
 
                 {/* 3 Strategic Explanation Sections */}
@@ -708,7 +710,7 @@ function ReportInner() {
         {/* Action Roadmap */}
         <section className="space-y-3">
           <h3 className="text-lg font-bold font-heading text-slate-900 dark:text-white">
-            {isHindiOrRegional ? "आगे का 3-स्टेप रोडमैप" : "Personal Growth Roadmap (30, 90 & 365 Days)"}
+            {isHindiOrRegional ? localizedHindi("आगे का 3-स्टेप रोडमैप") : "Personal Growth Roadmap (30, 90 & 365 Days)"}
           </h3>
           <ol className="space-y-2.5">
             {(isHindiOrRegional ? r.roadmapHi : r.roadmap).map((step, idx) => (
@@ -719,7 +721,7 @@ function ReportInner() {
                 <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
-                <span>{step}</span>
+                <span>{isHindiOrRegional ? localizedHindi(step) : step}</span>
               </li>
             ))}
           </ol>

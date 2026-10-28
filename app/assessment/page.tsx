@@ -103,6 +103,7 @@ function AssessmentInner() {
   const [saving, setSaving] = useState(false);
   const [retestOpen, setRetestOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
+  const [paywallDismissed, setPaywallDismissed] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
   // Resolve the existing session before deciding whether to show onboarding.
   // Starting false briefly rendered the registration form for signed-in users.
@@ -151,7 +152,7 @@ function AssessmentInner() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("brainorax_assessment_lang_v1") as LanguageCode | null;
+      const saved = localStorage.getItem("brainorax_content_lang_v1") as LanguageCode | null;
       if (saved && SUPPORTED_LANGUAGES.some((language) => language.code === saved)) setLang(saved);
     } catch {
       // Keep English as the default if browser storage is unavailable.
@@ -161,7 +162,7 @@ function AssessmentInner() {
   function setAssessmentLanguage(code: LanguageCode) {
     setLang(code);
     try {
-      localStorage.setItem("brainorax_assessment_lang_v1", code);
+      localStorage.setItem("brainorax_content_lang_v1", code);
     } catch {
       // The selected language still applies for this session.
     }
@@ -295,6 +296,7 @@ function AssessmentInner() {
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
   const isTrialFinished = idx >= 10 && !assessment?.paymentId;
+  const isAssessmentLocked = idx >= 10 && !assessment?.paymentId;
   const milestoneData = assessment?.track === "parents" && milestone !== null
     ? (() => {
         const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
@@ -404,6 +406,10 @@ function AssessmentInner() {
     }
 
     setTranslatedContent(null);
+    if (lang === "en") {
+      setTranslationStatus("ready");
+      return;
+    }
     const cacheKey = `${lang}:${q.id}`;
     if (transCache.current[cacheKey]) {
       setTranslatedContent(transCache.current[cacheKey]);
@@ -497,6 +503,7 @@ function AssessmentInner() {
     if (!assessment || !q || !selectedOption || saving || translationStatus === "loading") return;
 
     if (idx >= 10 && !assessment.paymentId) {
+      setPaywallDismissed(false);
       setPayModalOpen(true);
       return;
     }
@@ -515,6 +522,7 @@ function AssessmentInner() {
 
       const data = await res.json();
       if (res.status === 402 || data.needPay) {
+        setPaywallDismissed(false);
         setPayModalOpen(true);
         return;
       }
@@ -530,6 +538,7 @@ function AssessmentInner() {
           return;
         }
         const nextIdx = Math.min(idx + 1, questions.length - 1);
+        if (nextIdx >= 10 && !data.assessment.paymentId) setPaywallDismissed(false);
         setIdx(nextIdx);
         // Graduate milestones pause at the end of each completed 20-question module.
         if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "workingprofessional" || assessment.track === "businessowner" || assessment.track === "parents") && nextIdx === 100)) {
@@ -593,12 +602,10 @@ function AssessmentInner() {
               }),
             });
             // Refresh assessment state after payment
-            const data = await api<{ assessment?: Assessment; payment?: { id: string } }>("/api/assessment/current", {
-              method: "POST",
-              body: JSON.stringify({ assessmentId: assessment?.id }),
-            }).catch(() => null);
+            const data = await api<{ assessment?: Assessment; questions?: Question[] }>("/api/assessment/current").catch(() => null);
             if (data?.assessment) {
               setAssessment(data.assessment);
+              if (data.questions?.length) setQuestions(data.questions);
             } else {
               // Fallback: mark paymentId locally
               setAssessment((prev) =>
@@ -606,7 +613,7 @@ function AssessmentInner() {
               );
             }
             setPayModalOpen(false);
-            if (q && selectedOption) await handleNext();
+            setPaywallDismissed(false);
           } catch {
             alert("Payment received but verification failed. Contact support@brainorax.com");
           } finally {
@@ -636,8 +643,8 @@ function AssessmentInner() {
           prev ? { ...prev, paymentId: res.payment?.id || "free", guideUnlocked: res.kind === "combo" } : prev
         );
         setPayModalOpen(false);
+        setPaywallDismissed(false);
         setFreeCode("");
-        if (q && selectedOption) await handleNext();
       }
     } catch (err) {
       setFreeCodeError(err instanceof Error ? err.message : "Invalid code");
@@ -667,16 +674,12 @@ function AssessmentInner() {
       ? "Preparing question in English…"
       : lang === "en"
       ? q?.questionText
-      : lang === "hi"
-      ? (q?.questionTextHi || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "graduate" || q?.track === "jobseeker" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
     ? translatedContent?.section || q.categoryGroup
     : lang === "en"
       ? section?.title
-      : lang === "hi"
-      ? (section?.titleHi || section?.title)
       : (section?.titleHinglish || section?.title);
 
   // Show loading spinner during initial auth check to prevent form flash
@@ -1082,10 +1085,19 @@ function AssessmentInner() {
       )}
 
       {/* ── PAY TO UNLOCK MODAL (after Q10) ──────────────────────────── */}
-      {(payModalOpen || isTrialFinished) && (
+      {(payModalOpen || (isTrialFinished && !paywallDismissed)) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto animate-in fade-in">
           <div className="w-full max-w-xl rounded-[24px] sm:rounded-[32px] glass bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-8 shadow-2xl border border-indigo-500/30 text-left relative overflow-hidden my-4">
             <div className="absolute top-0 right-0 w-28 h-28 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
+
+            <button
+              type="button"
+              onClick={() => { setPayModalOpen(false); setPaywallDismissed(true); }}
+              aria-label="Continue later"
+              className="absolute right-3 top-3 z-10 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-300 dark:hover:text-cyan-300"
+            >
+              Continue later ✕
+            </button>
 
             {/* Header */}
             <div className="text-center">
@@ -1190,7 +1202,19 @@ function AssessmentInner() {
         </div>
       )}
 
-      {q && assessment ? (
+      {q && assessment && isAssessmentLocked ? (
+        <section className="mx-auto max-w-3xl rounded-3xl border border-amber-300/70 bg-white/90 p-6 text-center shadow-xl dark:border-amber-700/50 dark:bg-slate-900/90 sm:p-9">
+          <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">10 free questions saved</p>
+          <h1 className="mt-2 font-heading text-2xl font-black text-slate-950 dark:text-white">Your assessment is paused at Question 11</h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Your first 10 answers are saved. Continue with the full category assessment and guidebook bundle whenever you’re ready. You can return here later and pick up from this checkpoint.</p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <button type="button" onClick={() => { setPaywallDismissed(false); setPayModalOpen(true); }} className="btn-primary px-6 py-3 text-sm font-extrabold">Unlock and continue · ₹{comboPrice} →</button>
+            <button type="button" onClick={() => { setIdx(9); setPaywallDismissed(false); setPayModalOpen(false); }} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Review Question 10</button>
+          </div>
+        </section>
+      ) : null}
+
+      {q && assessment && !isAssessmentLocked ? (
         <div className="max-w-4xl mx-auto pb-8 sm:pb-12 md:pb-16">
           {/* Header Progress */}
           <div className="mb-2.5 sm:mb-3.5 flex items-center justify-between">
@@ -1306,8 +1330,6 @@ function AssessmentInner() {
                     ? t(optionLabelKey)
                     : lang === "en"
                     ? o.text
-                    : lang === "hi"
-                    ? (o.textHi || o.text)
                     : (o.textHinglish || o.textHi || o.text));
 
                 return (
