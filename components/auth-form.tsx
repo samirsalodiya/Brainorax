@@ -29,7 +29,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
   const requestedClass = firstQueryValue(query.class)?.toLowerCase();
   const requestedNext = firstQueryValue(query.next);
   const [name, setName] = useState("");
-  const [classGrade, setClassGrade] = useState(() => classByQuery[requestedClass || ""] || "10");
+  const [classGrade, setClassGrade] = useState(() => classByQuery[requestedClass || ""] || "");
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
@@ -185,11 +185,13 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
                 Category
                 <select
                   value={classGrade}
+                  required
                   onChange={(e) => {
                     setClassGrade(e.target.value);
                   }}
                   className={inputClass + " cursor-pointer px-3 py-2.5"}
                 >
+                  <option value="" disabled>Choose your category</option>
                   {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                       {["After Graduate", "Job Seeker Career Discovery", "Working Professionals", "Business Owners", "Parents"].includes(c) ? c : `Class ${c}`}
