@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -50,8 +50,8 @@ function PayInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [referralCode, setReferralCode] = useState("");
-  const autoPayTriggered = useRef(false);
-  const autoPay = params.get("autopay") === "1";
+  const [freeAccessCode, setFreeAccessCode] = useState("");
+  const [freeCodeLoading, setFreeCodeLoading] = useState(false);
 
   const price =
     kind === "combo" ? getComboPrice() :
@@ -161,11 +161,27 @@ function PayInner() {
     }
   }, [kind, me?.user, referralCode, router]);
 
-  useEffect(() => {
-    if (!autoPay || !me?.user || autoPayTriggered.current) return;
-    autoPayTriggered.current = true;
-    void handlePay();
-  }, [autoPay, handlePay, me?.user]);
+  const handleFreeAccessCode = useCallback(async () => {
+    const code = freeAccessCode.trim().toUpperCase();
+    if (code.length !== 6) {
+      setError("Enter the 6-character free access code from Brainorax.");
+      return;
+    }
+    setFreeCodeLoading(true);
+    setError("");
+    try {
+      const result = await api<{ ok: boolean; redirect?: string }>("/api/pay/freecode", {
+        method: "POST",
+        body: JSON.stringify({ code, kind }),
+      });
+      if (!result.ok) throw new Error("This code could not be applied.");
+      router.replace(result.redirect || "/assessment");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not apply this free access code.");
+    } finally {
+      setFreeCodeLoading(false);
+    }
+  }, [freeAccessCode, kind, router]);
 
   if (!me?.user) return <div className="p-10 text-center">Loading…</div>;
   const trackLabel =
@@ -231,6 +247,36 @@ function PayInner() {
             />
             <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹19.</span>
           </label>
+        ) : null}
+
+        {kind !== "retest" ? (
+          <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+            <label htmlFor="free-access-code" className="block text-sm font-bold text-slate-800 dark:text-slate-100">
+              Have a free access code?
+              <span className="mt-1 block text-xs font-normal text-slate-600 dark:text-slate-400">Enter a single-use code given by the Brainorax team to unlock this offer without payment.</span>
+            </label>
+            <div className="mt-3 flex gap-2">
+              <input
+                id="free-access-code"
+                value={freeAccessCode}
+                onChange={(event) => setFreeAccessCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                maxLength={6}
+                autoCapitalize="characters"
+                autoComplete="off"
+                aria-label="6-character free access code"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono font-bold tracking-[0.2em] text-slate-900 outline-none focus:ring-2 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                placeholder="6-character code"
+              />
+              <button
+                type="button"
+                onClick={handleFreeAccessCode}
+                disabled={freeCodeLoading || freeAccessCode.length !== 6}
+                className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {freeCodeLoading ? "Checking…" : "Apply code"}
+              </button>
+            </div>
+          </div>
         ) : null}
 
         {/* Error */}

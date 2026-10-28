@@ -10,6 +10,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const code = String(body.code || "").toUpperCase().trim();
+  const requestedKind = typeof body.kind === "string" ? body.kind : undefined;
 
   if (!code || code.length !== 6) {
     return NextResponse.json({ error: "Invalid code format" }, { status: 400 });
@@ -20,6 +21,9 @@ export async function POST(req: NextRequest) {
 
     const fc = db.freeCodes.find((c) => c.code === code);
     if (!fc) return { error: "Code not found or invalid" };
+    if (requestedKind && requestedKind !== fc.kind) {
+      return { error: "This free access code is for a different product. Please use the matching checkout." };
+    }
     if (fc.usedBy) return { error: "This code has already been used" };
     if (fc.expiresAt && new Date(fc.expiresAt) < new Date()) {
       return { error: "This code has expired" };
