@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export default function TermsPage() {
-  const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
   const offerActive = isLaunchOfferActive();
@@ -70,20 +69,20 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Assessment and result:</strong> {offerActive ? "Until 20 November 2026, the full assessment and report are free." : `The full assessment and report cost ₹${assessmentPrice}.`} Class 9–12 assessments have 100 questions; After Graduate and Job Seeker assessments have 120 questions.
+                <strong>Assessment and result:</strong> The full category assessment and report are part of the paid assessment + guidebook bundle. {offerActive ? `The bundle is ₹${comboPrice} through 20 November 2026.` : `The bundle is ₹${comboPrice}.`} Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions.
               </li>
               <li>
                 <strong>Result interpretation:</strong> Job Seeker results reflect selected responses. They are not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction.
               </li>
               <li>
-                <strong>Career Guidebook:</strong> Available for <strong>₹{guidePrice}</strong>.
+                <strong>Career Guidebook:</strong> Included in the assessment + guidebook bundle. It may also be available separately for <strong>₹{guidePrice}</strong> where offered.
               </li>
               <li>
                 <strong>Assessment + Guidebook:</strong> Together available for <strong>₹{comboPrice}</strong>.
               </li>
             </ul>
             <p className="text-xs text-slate-500">
-              {offerActive ? "Launch pricing is valid through 20 November 2026." : "Regular pricing applies from 21 November 2026."} Payments are processed via Razorpay.
+              {offerActive ? "The ₹99 festival bundle price is valid through 20 November 2026; the bundle is ₹299 from 21 November 2026." : "The ₹299 regular bundle price applies from 21 November 2026."} Payments are processed via Razorpay.
             </p>
           </section>
 

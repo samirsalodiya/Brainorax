@@ -234,14 +234,14 @@ export default function BlogHubPage({ posts }: { posts: BlogPost[] }) {
             Not Sure Which Stream Fits Your Child?
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
-            Complete the full assessment and receive your result for free through 20 November 2026.
+            Try 10 questions free, then get the full assessment and category guidebook together for ₹99 through 20 November 2026 (₹299 after the offer).
           </p>
           <div className="pt-2">
             <Link
-              href="/signup"
+              href="/demo"
               className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-xs md:text-sm font-black text-indigo-700 shadow-xl hover:bg-cyan-50 transition-all cursor-pointer"
             >
-              <span>🚀</span> Start Free Assessment
+              <span>🚀</span> Try the Test Demo
             </Link>
           </div>
         </section>

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Logo } from "./logo";
-import { getAssessmentPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function SiteFooter() {
   const launchOfferActive = isLaunchOfferActive();
-  const assessmentPrice = getAssessmentPrice();
+  const comboPrice = getComboPrice();
   const guidePrice = getGuidePrice();
   return (
     <footer translate="no" className="notranslate mt-auto border-t border-indigo-100 dark:border-indigo-900/40 bg-white/80 dark:bg-[#070b14]/90 backdrop-blur-xl text-slate-700 dark:text-slate-300 transition-colors">
@@ -55,7 +55,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/#pricing" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  {launchOfferActive ? `Launch Offer · Test FREE · Guide ₹${guidePrice}` : `Test ₹${assessmentPrice} · Guide ₹${guidePrice}`}
+                  {launchOfferActive ? `Festival bundle · Test + Guide ₹${comboPrice}` : `Test + Guide bundle · ₹${comboPrice}`}
                 </Link>
               </li>
               <li>

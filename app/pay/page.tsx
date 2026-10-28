@@ -42,7 +42,9 @@ function loadRazorpayScript(): Promise<boolean> {
 function PayInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const kind = (params.get("kind") as PaymentKind) || "assessment";
+  const requestedKind = (params.get("kind") as PaymentKind) || "assessment";
+  // The current paid full-test offer is the assessment + guidebook bundle.
+  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
 
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(false);
@@ -103,7 +105,7 @@ function PayInner() {
         amount: order.amount,
         currency: order.currency,
         order_id: order.orderId,
-        name: "Brainorax AI",
+        name: "Brainorax",
         description: title,
         image: "https://www.brainorax.com/icon-192.png",
         prefill: {

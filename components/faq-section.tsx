@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
 
 interface FAQItem {
   q: string;
@@ -11,9 +11,9 @@ interface FAQItem {
 
 const FAQS: FAQItem[] = [
   {
-    q: "Kya assessment aur result free hain?",
-    a: "Haan. Class 9–12 ke 100-question assessment aur After Graduate aur Job Seeker ke 120-question assessment ka result 20 November 2026 tak free hai. Career Guidebook alag se launch offer mein ₹99 ki hai. 21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi.",
-    tag: "Free Trial",
+    q: "Full assessment aur guidebook ka price kya hai?",
+    a: "10-question demo free hai. Full category assessment aur guidebook ek bundle mein milte hain: 20 November 2026 tak ₹99, aur 21 November 2026 se ₹299.",
+    tag: "Festival Bundle",
   },
   {
     q: "Assessment complete karne me kitna samay lagta hai?",
@@ -21,8 +21,8 @@ const FAQS: FAQItem[] = [
     tag: "Duration",
   },
   {
-    q: "AI Report aur Career Guide Booklet mujhe kaise milegi?",
-    a: "Assessment submit karte hi aapki result report account mein free milti hai. Career Guidebook PDF alag se download kar sakte hain: 20 November 2026 tak ₹99, aur 21 November se ₹149. Us date ke baad assessment ₹99 hoga; assessment aur Guidebook saath lene par total ₹248 hoga.",
+    q: "Career report aur Guidebook mujhe kaise milegi?",
+    a: "Payment verify hone ke baad full category assessment shuru hota hai. Assessment complete karne par result report account mein milti hai, aur guidebook bundle ke saath included hai.",
     tag: "Delivery & PDF",
   },
   {
@@ -44,22 +44,20 @@ const FAQS: FAQItem[] = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const assessmentPrice = getAssessmentPrice();
-  const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
   const offerActive = isLaunchOfferActive();
   const faqs = FAQS.map((item, index) => {
     if (index === 0) {
       return {
         ...item,
-        a: `${offerActive ? "Class 9–12 ke 100-question aur After Graduate/Job Seeker ke 120-question assessment aur result 20 November 2026 tak free hain." : `Assessment aur result ₹${assessmentPrice} mein hain (Class 9–12: 100 questions; After Graduate/Job Seeker: 120 questions).`} Career Guidebook alag se ₹${guidePrice} ki hai${offerActive ? "" : `; assessment aur Guidebook saath lene par total ₹${comboPrice} hoga`}.`,
+        a: `10 general questions ka Demo free hai. Full assessment aur category guidebook ke bundle ka price ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${comboPrice} hai${offerActive ? "; 21 November 2026 se bundle ₹299 hoga" : ""}.`,
       };
     }
 
     if (index === 2) {
       return {
         ...item,
-        a: `Assessment complete karte hi aapki category-specific result report free milti hai. Career Guidebook PDF alag se download kar sakte hain: ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${guidePrice}. ${offerActive ? "21 November 2026 se assessment ₹99 aur Guidebook ₹149 ki hogi." : `Assessment aur Guidebook saath lene par total ₹${comboPrice} hoga.`}`,
+        a: `Payment verify hone ke baad full assessment shuru hota hai. Assessment complete karne par aapki category-specific result report account mein milti hai; Guidebook bundle mein included hai. ${offerActive ? "Bundle offer 20 November 2026 tak ₹99 hai, phir ₹299 hoga." : `Bundle ki current price ₹${comboPrice} hai.`}`,
       };
     }
 

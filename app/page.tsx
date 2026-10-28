@@ -3,7 +3,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
-import { ASSESSMENT_REGULAR_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { COMBO_REGULAR_PRICE, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
 
 const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
@@ -13,7 +13,6 @@ const GUIDE_VIDEO_URL = "";
 
 export default function Home() {
   const launchOfferActive = isLaunchOfferActive();
-  const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
 
@@ -111,9 +110,9 @@ export default function Home() {
                 {step.dynamic === "signup"
                   ? "Career Discovery Signup · Parent/Guardian Support"
                   : step.dynamic === "questions"
-                    ? launchOfferActive ? "Complete your category assessment free" : "Try 10 questions free"
+                    ? "Try 10 questions free"
                     : step.dynamic === "assessment"
-                  ? launchOfferActive ? "Complete the 100-question assessment free" : `Complete the 100-question assessment · ₹${assessmentPrice}`
+                  ? `Full assessment + guidebook · ₹${comboPrice}`
                   : step.dynamic === "guide" ? `Explore the Career Guidebook · ₹${guidePrice}` : t(step.tKey)}
               </p>
 
@@ -121,13 +120,9 @@ export default function Home() {
                 {step.dynamic === "signup"
                   ? "Enter your name, category, school or organization, city and WhatsApp number. A parent or guardian can help a minor student with signup."
                   : step.dynamic === "questions"
-                    ? launchOfferActive
-                      ? "Complete the full assessment and get your result at no charge until 20 November 2026."
-                      : `Start with 10 free questions; the full assessment and result cost ₹${assessmentPrice}. Class 9–12 has 100 questions; After Graduate and Job Seeker have 120.`
+                    ? `Try 10 general questions free. The full assessment and category guidebook are included in the ₹${comboPrice} bundle. Class 9–12 has 100 questions; adult career tracks have up to 120.`
                     : step.dynamic === "assessment"
-                      ? launchOfferActive
-                        ? "Complete your category's 100- or 120-question assessment and receive your result free until 20 November 2026."
-                        : `Complete your category assessment and view your result report for ₹${assessmentPrice}.`
+                      ? `Complete your category assessment and review your result with the assessment + guidebook bundle for ₹${comboPrice}.`
                       : step.dynamic === "guide" ? "Get the Guidebook separately, or combine it with the assessment for ₹" + comboPrice + "." : t(step.dKey)}
               </p>
             </div>
@@ -173,18 +168,18 @@ export default function Home() {
           </div>
 
           <h2 className="font-heading text-3xl font-black text-slate-900 dark:text-white md:text-5xl">
-            {launchOfferActive ? "Complete Career Assessment — FREE" : `Complete Career Assessment — ₹${assessmentPrice}`}
+            {launchOfferActive ? `Festival Bundle · Test + Guidebook ₹${comboPrice}` : `Test + Guidebook Bundle · ₹${comboPrice}`}
           </h2>
 
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
             {launchOfferActive
-              ? "Take the complete assessment for your category and receive your result report free. Class 9–12 assessments have 100 questions; After Graduate and Job Seeker have 120."
-              : `Take the complete assessment for your category and receive your result report for ₹${assessmentPrice}.`}
+              ? `Get the full category assessment and career guidebook together for ₹${comboPrice} through 20 November 2026. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`
+              : `Get the full category assessment and career guidebook together for ₹${comboPrice}. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`}
           </p>
         </div>
 
         <div className="grid items-stretch gap-6 lg:grid-cols-2">
-                  {/* Free assessment card */}
+                  {/* Full assessment + guidebook bundle */}
           <div className="glass flex flex-col justify-between rounded-[32px] border border-emerald-500/30 p-6 shadow-sm transition-all hover:border-emerald-500/60 md:p-8">
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
@@ -193,21 +188,20 @@ export default function Home() {
                 </p>
 
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                  {launchOfferActive ? "100% FREE" : `₹${assessmentPrice}`}
+                  {launchOfferActive ? "Festival bundle" : "Bundle price"}
                 </span>
               </div>
 
               <div className="mt-2 flex items-baseline gap-2.5">
                 <h3 className="font-heading text-4xl font-black text-emerald-600 dark:text-emerald-400 md:text-5xl">
-                  {launchOfferActive ? "FREE" : `₹${assessmentPrice}`}
+                  ₹{comboPrice}
                 </h3>
 
-                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹{ASSESSMENT_REGULAR_PRICE}</span>}
+                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹{COMBO_REGULAR_PRICE}</span>}
               </div>
 
               <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
-                Complete the assessment for your category and get a free
-                answer-based reflection or stream and career discovery report.
+                Complete your category assessment and receive an answer-based reflection or stream and career discovery report, plus the category guidebook.
               </p>
 
               <div className="mt-5 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -238,8 +232,8 @@ export default function Home() {
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>{launchOfferActive ? "No Payment Required:" : "Assessment Price:"}</b>{" "}
-                    {launchOfferActive ? "Start the complete assessment with zero upfront fees" : `Full assessment for ₹${assessmentPrice}`}
+                    <b>One-time bundle:</b>{" "}
+                    {launchOfferActive ? `Full assessment + guidebook for ₹${comboPrice} until 20 November 2026` : `Full assessment + guidebook for ₹${comboPrice}`}
                   </span>
                 </p>
               </div>
@@ -247,10 +241,10 @@ export default function Home() {
 
             <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
               <Link
-                href="/signup"
+                href="/signup?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1"
                 className="btn-primary block w-full py-3 text-center text-xs font-extrabold shadow-md md:text-sm"
               >
-                {launchOfferActive ? "Start Free Assessment →" : `Start Assessment · ₹${assessmentPrice} →`}
+                {launchOfferActive ? `Get the ₹${comboPrice} bundle →` : `Get the bundle · ₹${comboPrice} →`}
               </Link>
             </div>
           </div>
@@ -354,7 +348,7 @@ export default function Home() {
         </p>
 
         <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-semibold text-indigo-700 dark:text-cyan-300">
-          🎁 Refer a student who completes the free assessment and purchases
+          🎁 Refer someone who completes the assessment and makes a qualifying purchase
           the Guidebook. Earn ₹19 once per referred account when they register with your code, or use it for a verified paid Guidebook/Combo purchase.
         </div>
       </section>

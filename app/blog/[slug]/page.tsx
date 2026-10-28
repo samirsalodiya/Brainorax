@@ -9,7 +9,7 @@ import type { BlogPost } from "@/lib/blog";
 import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/blog-cms";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { BlogComments } from "@/components/blog-comments";
-import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +88,6 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const assessmentPrice = getAssessmentPrice();
   const offerActive = isLaunchOfferActive();
   const { slug } = await params;
   const [post, allPosts] = await Promise.all([getPublicBlogPost(slug), getPublicBlogPosts()]);
@@ -282,7 +281,7 @@ export default async function BlogPostPage({
             Explore Your Possible Next Steps
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-lg mx-auto">
-            {offerActive ? "Complete all 100 questions and receive your result for free through 20 November 2026." : `The assessment currently costs ₹${assessmentPrice}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
+            {offerActive ? "Try 10 questions free, then get the full category assessment and guidebook together for ₹99 through 20 November 2026." : `The assessment + guidebook bundle currently costs ₹${getComboPrice()}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

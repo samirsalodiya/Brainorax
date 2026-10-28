@@ -7,7 +7,7 @@ import { LanguageSelector } from "./language-selector";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
-import { getAssessmentPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function SiteNav({
   ctaHref = "/signup",
@@ -22,7 +22,7 @@ export function SiteNav({
   const pathname = usePathname();
   const router = useRouter();
   const launchOfferActive = isLaunchOfferActive();
-  const assessmentPrice = getAssessmentPrice();
+  const comboPrice = getComboPrice();
   const guidePrice = getGuidePrice();
 
   useEffect(() => {
@@ -88,14 +88,14 @@ export function SiteNav({
       <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" || pathname === "/offer" ? "hidden" : ""}`}>
         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
           <div className="flex items-center gap-8 px-6">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
           </div>
           <div className="flex items-center gap-8 px-6" aria-hidden="true">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Complete assessment free until 20 Nov 2026" : `Complete assessment · ₹${assessmentPrice}`}</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
             <span className="text-cyan-400/50">•</span>
@@ -163,7 +163,7 @@ export function SiteNav({
               {accountDestination ? "Dashboard" : "Register"}
             </Link>
             <Link href={ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
-              {ctaLabel || (accountDestination ? "Dashboard" : launchOfferActive ? "Start Free" : `Start @ ₹${assessmentPrice}`)}
+              {ctaLabel || (accountDestination ? "Dashboard" : launchOfferActive ? "Try 10 Questions" : `Get bundle · ₹${comboPrice}`)}
             </Link>
           </div>
         </div>

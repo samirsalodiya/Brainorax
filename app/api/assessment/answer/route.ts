@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/session";
 import { withDb, iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
-import { generateReferralCode, getAssessmentPrice, isLaunchOfferActive, retryReferralCodeCollision } from "@/lib/referral";
+import { generateReferralCode, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     const idx = a.questionIds.indexOf(questionId);
     if (idx < 0) return { error: "Question is not part of this assessment", status: 400 };
 
-    if (idx >= 10 && !a.paymentId && !isLaunchOfferActive()) {
+    if (idx >= 10 && !a.paymentId) {
       const unusedPay = [...db.payments]
         .reverse()
         .find(
@@ -41,14 +41,15 @@ export async function POST(req: NextRequest) {
             p.userId === user.id &&
             p.status === "success" &&
             !p.consumed &&
-            (p.kind === "assessment" || p.kind === "retest")
+            (p.kind === "assessment" || p.kind === "retest" || p.kind === "combo")
         );
       if (unusedPay) {
         a.paymentId = unusedPay.id;
         unusedPay.consumed = true;
         unusedPay.assessmentId = a.id;
+        if (unusedPay.kind === "combo") a.guideUnlocked = true;
       } else {
-        return { error: `Pay Rs ${getAssessmentPrice()} to unlock questions 11-${a.questionIds.length} & report`, needPay: true, status: 402 };
+        return { error: `Pay ₹${getComboPrice()} for the assessment + guidebook bundle to unlock questions 11-${a.questionIds.length} & report`, needPay: true, status: 402 };
       }
     }
 

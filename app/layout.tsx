@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Brainorax — Class 9-12 Stream & Career Discovery",
   description:
-    "Launch offer through 20 November 2026: complete career assessment and result free; Career Guidebook ₹99. From 21 November 2026, assessment ₹99 and Career Guidebook ₹149 (₹248 together). Guidance only — not a final decision.",
+    "Try a free 10-question preview. The full category assessment and career guidebook are together for ₹99 through 20 November 2026, then ₹299. Guidance only — not a final decision.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

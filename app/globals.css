@@ -193,6 +193,12 @@ h1, h2, h3, h4, .font-heading {
   animation: category-copy-in 0.55s ease-out both;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-category-copy {
+    animation: none;
+  }
+}
+
 @media print {
   nav,
   .no-print,

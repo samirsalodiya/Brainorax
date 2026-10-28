@@ -10,7 +10,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
+import { getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import {
   SECTION_META,
@@ -291,10 +291,9 @@ function AssessmentInner() {
   const trackLabel = assessment?.track === "parents" ? "PARENTS FAMILY GUIDANCE" : assessment?.track === "graduate" ? "AFTER GRADUATE CAREER LAB" : assessment?.track === "jobseeker" ? "JOB SEEKER CAREER DISCOVERY" : assessment?.track === "workingprofessional" ? "WORKING PROFESSIONALS CAREER DISCOVERY" : assessment?.track === "businessowner" ? "BUSINESS OWNERS REFLECTION" : assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
 
   const launchOfferActive = isLaunchOfferActive();
-  const assessmentPrice = getAssessmentPrice();
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
-  const isTrialFinished = !launchOfferActive && idx >= 10 && !assessment?.paymentId;
+  const isTrialFinished = idx >= 10 && !assessment?.paymentId;
   const milestoneData = assessment?.track === "parents" && milestone !== null
     ? (() => {
         const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
@@ -496,7 +495,7 @@ function AssessmentInner() {
   async function handleNext() {
     if (!assessment || !q || !selectedOption || saving || translationStatus === "loading") return;
 
-    if (idx >= 10 && !assessment.paymentId && !isLaunchOfferActive()) {
+    if (idx >= 10 && !assessment.paymentId) {
       setPayModalOpen(true);
       return;
     }
@@ -553,7 +552,7 @@ function AssessmentInner() {
     });
   }
 
-  async function handlePayUnlock(kind: "assessment" | "combo" = "combo") {
+  async function handlePayUnlock() {
     setPayLoading(true);
     try {
       const loaded = await loadRazorpayScript();
@@ -562,7 +561,7 @@ function AssessmentInner() {
       const order = await api<{
         orderId: string; amount: number; currency: string;
         keyId: string; userName: string; userPhone: string;
-      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind }) });
+      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: "combo" }) });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rzp = new (window as any).Razorpay({
@@ -570,8 +569,8 @@ function AssessmentInner() {
         amount: order.amount,
         currency: order.currency,
         order_id: order.orderId,
-        name: "Brainorax AI",
-        description: kind === "combo" ? "Full Assessment + Career Guide Book" : "Full Assessment",
+        name: "Brainorax",
+        description: "Full Assessment + Career Guidebook",
         image: "https://www.brainorax.com/icon-192.png",
         prefill: { name: order.userName },
         theme: { color: "#4f46e5" },
@@ -588,7 +587,7 @@ function AssessmentInner() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                kind,
+                kind: "combo",
                 upiId: `${user?.phone}@upi`,
               }),
             });
@@ -602,7 +601,7 @@ function AssessmentInner() {
             } else {
               // Fallback: mark paymentId locally
               setAssessment((prev) =>
-                prev ? { ...prev, paymentId: "paid", guideUnlocked: kind === "combo" } : prev
+                prev ? { ...prev, paymentId: "paid", guideUnlocked: true } : prev
               );
             }
             setPayModalOpen(false);
@@ -1119,10 +1118,11 @@ function AssessmentInner() {
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <h3 className="text-base sm:text-xl font-black font-heading text-white">{assessment?.track === "graduate" ? "After Graduate Assessment + Career Guide" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Career Guide" : assessment?.track === "workingprofessional" ? "Working Professionals Assessment + Career Guide" : "Full Assessment + Career Guide Book"}</h3>
-                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">₹{assessmentPrice} Test + ₹{guidePrice} Book = ₹{comboPrice}</p>
+                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">Full category assessment + guidebook · one-time price</p>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-2xl sm:text-3xl font-black text-white">₹{comboPrice}</span>
+                    {launchOfferActive && <span className="ml-2 text-sm font-bold text-slate-300 line-through">₹299</span>}
                   </div>
                 </div>
                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
@@ -1131,7 +1131,7 @@ function AssessmentInner() {
                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {assessment?.track === "graduate" ? "Resume, interview, and 30/60/90-day planning resources" : "Entrance exam and subject-choice guidance"}</li>
                 </ul>
                 <button
-                  onClick={() => handlePayUnlock("combo")}
+                  onClick={handlePayUnlock}
                   disabled={payLoading}
                   className="mt-3 w-full py-3 text-center text-xs sm:text-sm font-black bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 rounded-xl shadow-lg hover:brightness-110 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
@@ -1141,30 +1141,7 @@ function AssessmentInner() {
                 </button>
               </div>
 
-              {/* Option 2: Assessment Only */}
-              <div className="rounded-2xl p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">Assessment Only</span>
-                    {!launchOfferActive && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">FULL TEST</span>}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{questions.length} Questions + Result Report (No Book)</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                  <div className="text-right shrink-0">
-                    <span className="text-lg font-black text-slate-900 dark:text-white">₹{assessmentPrice}</span>
-                  </div>
-                  <button
-                    onClick={() => handlePayUnlock("assessment")}
-                    disabled={payLoading}
-                    className="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Pay ₹{assessmentPrice}
-                  </button>
-                </div>
-              </div>
-
-              {/* Free Code Section */}
+              {/* Access code remains available to users who have been given one. */}
               <div className="rounded-2xl p-3 sm:p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/50">
                 <p className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">🎁 Have a Free Access Code?</p>
                 <div className="flex gap-2">

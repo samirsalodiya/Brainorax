@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getAssessmentPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export default function MissionPage() {
-  const assessmentPrice = getAssessmentPrice();
+  const comboPrice = getComboPrice();
   const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
@@ -54,7 +54,7 @@ export default function MissionPage() {
               {
                 icon: "💰",
                 title: "1. Radical Affordability",
-                desc: `Students can try the first 10 assessment questions for free. ${offerActive ? "The full assessment is free through 20 November 2026." : `The full assessment currently costs ₹${assessmentPrice}.`} Results are exploratory guidance, not a diagnosis.`,
+                desc: `Visitors can try 10 demo questions for free. ${offerActive ? `The full assessment and category guidebook bundle is ₹${comboPrice} through 20 November 2026.` : `The full assessment + guidebook bundle is ₹${comboPrice}.`} Results are exploratory guidance, not a diagnosis.`,
                 badge: "Accessible to All",
               },
               {
@@ -126,8 +126,8 @@ export default function MissionPage() {
 
         {/* CTA Bar */}
         <div className="mt-12 text-center flex flex-wrap items-center justify-center gap-4">
-          <Link href="/signup" className="btn-primary px-8 py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25">
-            {offerActive ? "Take the Free Assessment →" : `Take the Assessment · ₹${assessmentPrice} →`}
+          <Link href="/demo" className="btn-primary px-8 py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25">
+            Try the Test Demo →
           </Link>
           <Link href="/school" className="rounded-full px-6 py-3.5 text-sm font-bold glass text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
             Partner as a School 🏫

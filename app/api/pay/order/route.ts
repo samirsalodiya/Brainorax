@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     kind === "combo" ? getComboPrice() : getAssessmentPrice();
   if (amount <= 0) {
     return NextResponse.json(
-      { error: "The assessment is free during the launch offer." },
+      { error: "The payment amount is not available. Please refresh and try again." },
       { status: 400 },
     );
   }
