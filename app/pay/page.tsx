@@ -68,8 +68,8 @@ function PayInner() {
     kind === "retest" ? "Retest Unlock" : "Full Assessment & Stream Report";
 
   useEffect(() => {
-    if ((kind === "assessment" || kind === "retest") && getAssessmentPrice() === 0) {
-      router.push(kind === "retest" ? "/assessment?new=1" : "/assessment");
+    if (kind === "retest" && getAssessmentPrice() === 0) {
+      router.push("/assessment?new=1");
       return;
     }
     api<Me>("/api/me").then((d) => {
@@ -211,7 +211,7 @@ function PayInner() {
         </p>
 
         {/* Referrer */}
-        {me.referrerName && kind === "assessment" ? (
+        {me.referrerName && kind === "combo" ? (
           <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
             🎁 Referred by {me.referrerName}
           </p>
