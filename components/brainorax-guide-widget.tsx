@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 type Language = "en" | "hinglish";
@@ -79,7 +79,13 @@ export function BrainoraxGuideWidget() {
   const [draft, setDraft] = useState("");
   const [showCategories, setShowCategories] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const chatScrollRef = useRef<HTMLDivElement>(null);
   const promptList = useMemo(() => topics[language], [language]);
+
+  useEffect(() => {
+    const chat = chatScrollRef.current;
+    if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+  }, [messages, showCategories]);
 
   function ask(question: string) {
     setMessages((current) => [
@@ -100,6 +106,19 @@ export function BrainoraxGuideWidget() {
     ask(question);
   }
 
+  function chooseCategory(category: (typeof categories)[number]) {
+    setSelectedCategory(category.value);
+    setMessages((current) => [
+      ...current,
+      {
+        role: "assistant",
+        text: language === "en"
+          ? `${category.label} selected. Continue to create your account and reach the secure checkout.`
+          : `${category.label} select ho gaya. Account banane aur secure checkout par jaane ke liye Continue dabayein.`,
+      },
+    ]);
+  }
+
   const signupHref = selectedCategory
     ? `/signup?class=${encodeURIComponent(selectedCategory)}&next=${encodeURIComponent("/pay?kind=combo")}`
     : "/signup?next=%2Fpay%3Fkind%3Dcombo";
@@ -107,7 +126,7 @@ export function BrainoraxGuideWidget() {
   return (
     <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-[60] md:bottom-6 md:right-6">
       {open ? (
-        <section aria-label="Brainorax Guide chat" className="mb-3 flex h-72 w-72 flex-col overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-2xl shadow-indigo-950/25 dark:border-slate-700 dark:bg-slate-950">
+        <section aria-label="Brainorax Guide chat" style={{ width: 288, height: 288, flex: "0 0 288px" }} className="mb-3 flex max-w-none flex-col overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-2xl shadow-indigo-950/25 dark:border-slate-700 dark:bg-slate-950">
           <header className="flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 px-3 py-2 text-white">
             <div>
               <p className="font-heading text-xs font-black">Brainorax Guide</p>
@@ -126,7 +145,7 @@ export function BrainoraxGuideWidget() {
             </div>
           </header>
 
-          <div aria-live="polite" className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2 text-[11px]">
+          <div ref={chatScrollRef} aria-live="polite" className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2 text-[11px]">
             <p className="max-w-[98%] rounded-2xl rounded-tl-sm bg-slate-100 px-2.5 py-2 leading-snug text-slate-800 dark:bg-slate-800 dark:text-slate-100">
               {language === "en"
                 ? "Hi! I can explain how the assessment works, what your category guidebook includes and how the one-time offer works. What would you like to know?"
@@ -142,7 +161,7 @@ export function BrainoraxGuideWidget() {
                 <p className="mb-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">{language === "en" ? "Choose a category:" : "Apni category chunein:"}</p>
                 <div className="flex flex-wrap gap-1">
                   {categories.map((category) => (
-                    <button key={category.value} type="button" onClick={() => setSelectedCategory(category.value)} className={`rounded-full border px-2 py-1 text-[9px] font-bold ${selectedCategory === category.value ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 text-slate-700 hover:border-indigo-400 dark:border-slate-600 dark:text-slate-200"}`}>
+                    <button key={category.value} type="button" onClick={() => chooseCategory(category)} className={`rounded-full border px-2 py-1 text-[9px] font-bold ${selectedCategory === category.value ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 text-slate-700 hover:border-indigo-400 dark:border-slate-600 dark:text-slate-200"}`}>
                       {category.label}
                     </button>
                   ))}
