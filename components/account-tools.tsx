@@ -26,7 +26,12 @@ export function AccountTools() {
     try { setData(await api<AccountToolsData>("/api/account/tools")); }
     catch (e) { setError(e instanceof Error ? e.message : "Account tools could not be loaded."); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    const refresh = () => void load();
+    window.addEventListener("brainorax:support-refresh", refresh);
+    return () => window.removeEventListener("brainorax:support-refresh", refresh);
+  }, []);
 
   async function toggle(item: PlanItem) {
     if (!data) return;
@@ -73,7 +78,7 @@ export function AccountTools() {
       <p className="mt-3 text-xs text-slate-500">WhatsApp and email reminders are not active yet. No reminders are sent outside this dashboard.</p>
     </div>
 
-    <div className={card}>
+    <div id="support" className={card}>
       <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">We can help</p><h2 className="mt-1 font-heading text-lg font-black text-slate-900 dark:text-white">Support and ticket tracking</h2>
       <label className="mt-3 block text-xs font-bold text-slate-600 dark:text-slate-300">Subject<input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="What do you need help with?" /></label>
       <label className="mt-3 block text-xs font-bold text-slate-600 dark:text-slate-300">Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Describe the issue or question" /></label>

@@ -239,6 +239,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     loadData();
+    void loadSupportTickets();
   }, [router]);
 
   useEffect(() => {
@@ -488,7 +489,7 @@ export default function AdminPage() {
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
-                { id: "support", label: "Support Tickets", icon: "🎫", badge: supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length ? `${supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length} Open` : null },
+                { id: "support", label: "Support Tickets", icon: "🎫", badge: supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length ? `${supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length}` : null },
               ].map((m) => {
                 const active = activeTab === m.id;
                 return (
@@ -510,7 +511,7 @@ export default function AdminPage() {
                         className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
                           active
                             ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                            : m.badge.includes("Alert") || m.badge.includes("New")
+                            : m.id === "support" || m.badge.includes("Alert") || m.badge.includes("New")
                             ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
                             : "bg-slate-800 text-slate-300"
                         }`}
@@ -1873,7 +1874,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-black text-white font-heading">Support Tickets ({supportTickets.length})</h2>
-                  <p className="mt-1 text-xs text-slate-400">Review requests, reply to the user, and update ticket status. Replies appear in the user dashboard.</p>
+                  <p className="mt-1 text-xs text-slate-400">Open and in-progress tickets need attention. Resolved tickets stay under the Resolved filter; closed tickets remain under Closed. Replies appear in the user's dashboard and bell notifications.</p>
                 </div>
                 <div className="flex gap-2">
                   <select value={supportFilter} onChange={(event) => setSupportFilter(event.target.value as typeof supportFilter)} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
@@ -1881,6 +1882,11 @@ export default function AdminPage() {
                   </select>
                   <button onClick={() => void loadSupportTickets()} disabled={supportLoading} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 disabled:opacity-50">{supportLoading ? "Refreshing…" : "Refresh"}</button>
                 </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold">
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-200">Needs attention: {supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length}</span>
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">Resolved: {supportTickets.filter((ticket) => ticket.status === "resolved").length}</span>
+                <span className="rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-slate-300">Closed: {supportTickets.filter((ticket) => ticket.status === "closed").length}</span>
               </div>
               {supportError ? <p role="alert" className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-sm text-rose-300">{supportError}</p> : null}
               {supportLoading && !supportTickets.length ? <p className="mt-6 text-sm text-slate-400">Loading support requests…</p> : null}

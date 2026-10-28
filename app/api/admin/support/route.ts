@@ -18,7 +18,7 @@ export async function GET() {
   for (let from = 0; ; from += 1000) {
     const { data: page, error } = await supabase
       .from("support_requests")
-      .select("id,user_id,ticket_code,category,subject,message,status,response,created_at,updated_at")
+      .select("id,user_id,ticket_code,category,subject,message,status,response,user_read_at,created_at,updated_at")
       .order("created_at", { ascending: false })
       .range(from, from + 999);
     if (error) return NextResponse.json({ error: "Could not load support tickets." }, { status: 503 });
@@ -54,17 +54,22 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Reply must be 3,000 characters or fewer." }, { status: 400 });
   }
 
-  const update: { status: TicketStatus; response?: string | null; updated_at: string } = {
+  const update: { status: TicketStatus; response?: string | null; user_read_at?: string | null; updated_at: string } = {
     status: status as TicketStatus,
     updated_at: new Date().toISOString(),
   };
-  if (response !== undefined) update.response = response || null;
+  if (response !== undefined) {
+    update.response = response || null;
+    const { data: current, error: currentError } = await supabase.from("support_requests").select("response").eq("id", id).maybeSingle();
+    if (currentError) return NextResponse.json({ error: "Could not check the current ticket reply." }, { status: 503 });
+    if ((current?.response ?? null) !== (response || null) && response) update.user_read_at = null;
+  }
 
   const { data, error } = await supabase
     .from("support_requests")
     .update(update)
     .eq("id", id)
-    .select("id,user_id,ticket_code,category,subject,message,status,response,created_at,updated_at")
+    .select("id,user_id,ticket_code,category,subject,message,status,response,user_read_at,created_at,updated_at")
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update this support ticket." }, { status: 503 });
   if (!data) return NextResponse.json({ error: "Support ticket not found." }, { status: 404 });
