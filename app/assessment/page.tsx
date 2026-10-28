@@ -104,8 +104,9 @@ function AssessmentInner() {
   const [retestOpen, setRetestOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
-  // Show the quick-start form immediately; session lookup continues in the background.
-  const [loading, setLoading] = useState(false);
+  // Resolve the existing session before deciding whether to show onboarding.
+  // Starting false briefly rendered the registration form for signed-in users.
+  const [loading, setLoading] = useState(true);
   const [freeCode, setFreeCode] = useState("");
   const [freeCodeError, setFreeCodeError] = useState("");
   const [freeCodeLoading, setFreeCodeLoading] = useState(false);
