@@ -4,6 +4,7 @@ import { DemoAssessment } from "@/components/demo-assessment";
 import { OfferReviews } from "@/components/offer-reviews";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { DemoWalkthroughVideo } from "@/components/demo-walkthrough-video";
 import { COMBO_REGULAR_PRICE, getComboPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export const metadata: Metadata = {
@@ -64,17 +65,9 @@ export default function DemoPage() {
             <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">A quick introduction</p>
             <h2 className="mt-2 font-heading text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">Check out this video to see how Brainorax works</h2>
             <div className="demo-video-frame relative mx-auto mt-5 aspect-video max-w-4xl overflow-hidden rounded-3xl border border-indigo-200 bg-slate-950 shadow-xl shadow-indigo-950/15 dark:border-slate-700">
-              <iframe
-                className="absolute inset-0 h-full w-full"
-                src="https://www.youtube-nocookie.com/embed/lw6PXYACprQ?rel=0"
-                title="How Brainorax works"
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              <DemoWalkthroughVideo />
             </div>
-            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Watch a quick walkthrough of the Brainorax assessment experience.</p>
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The walkthrough starts muted after 2 seconds. Turn on sound in the player if you prefer.</p>
           </div>
         </section>
 
