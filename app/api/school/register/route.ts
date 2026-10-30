@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   const { error: saveError } = await supabase.from("schools").upsert(row);
   if (saveError) {
     console.error("School self-service registration failed:", saveError.message);
-    return NextResponse.json({ error: "Could not save the school account. Please check the school onboarding migration and retry." }, { status: 503 });
+    return NextResponse.json({ error: "Could not save the school account. Apply the school onboarding migrations in Supabase, then retry." }, { status: 503 });
   }
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
@@ -80,7 +80,13 @@ export async function POST(request: NextRequest) {
       notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(plan.amount), expectedStudents: String(expectedStudents) },
     });
     const { error: orderSaveError } = await supabase.from("schools").update({ payment_order_id: order.id }).eq("id", schoolId).eq("payment_status", "pending");
-    if (orderSaveError) throw orderSaveError;
+    if (orderSaveError) {
+      console.error("Could not save the Razorpay school order ID:", orderSaveError.message);
+      if (orderSaveError.message.includes("payment_order_id") || orderSaveError.code === "PGRST204" || orderSaveError.code === "42703") {
+        return NextResponse.json({ error: "School payment setup is incomplete in Supabase. Run migration 202610300003_school_self_service.sql, then retry checkout." }, { status: 503 });
+      }
+      throw orderSaveError;
+    }
     return NextResponse.json({ ok: true, schoolId, orderId: order.id, amount: order.amount, currency: order.currency, keyId, institutionName, contactName, email, phone, planName: plan.name });
   } catch (error) {
     console.error("School Razorpay order creation failed:", error);

@@ -15,10 +15,18 @@ type CheckoutResponse = { custom?: boolean; message?: string; schoolId?: string;
 function loadRazorpay() {
   return new Promise<boolean>((resolve) => {
     if (window.Razorpay) return resolve(true);
+    const existing = document.getElementById("razorpay-checkout-script") as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => { existing.remove(); resolve(false); }, { once: true });
+      return;
+    }
     const script = document.createElement("script");
+    script.id = "razorpay-checkout-script";
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    script.onerror = () => { script.remove(); resolve(false); };
     document.body.appendChild(script);
   });
 }
@@ -26,6 +34,7 @@ function loadRazorpay() {
 export default function InstitutionRegistrationPage() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
@@ -41,12 +50,16 @@ export default function InstitutionRegistrationPage() {
     if (data.get("password") !== data.get("confirmPassword")) { setError("The principal passwords do not match."); return; }
     setDetails(Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])));
     setError("");
+    setCheckoutError("");
     setShowPlans(true);
   }
 
   async function continueToPayment() {
-    if (!details) return;
-    setLoading(true); setError(""); setNotice("");
+    if (!details) {
+      setCheckoutError("Your school details could not be read. Close this window, complete the form and choose a plan again.");
+      return;
+    }
+    setLoading(true); setError(""); setCheckoutError(""); setNotice("");
     try {
       const result = await api<CheckoutResponse>("/api/school/register", {
         method: "POST",
@@ -79,7 +92,9 @@ export default function InstitutionRegistrationPage() {
       checkout.open();
       setShowPlans(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not continue to checkout.");
+      const message = cause instanceof Error ? cause.message : "Could not continue to checkout.";
+      setError(message);
+      setCheckoutError(message);
       setLoading(false);
     }
   }
@@ -107,6 +122,6 @@ export default function InstitutionRegistrationPage() {
       <p className="mt-4 text-[11px] leading-5 text-slate-500">Plan prices are annual. No referral code is used for school plans. Teachers and students will join through institution-issued links and set their own passwords.</p>
     </section>
   </main><SiteFooter />
-    {showPlans ? <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowPlans(false); }}><section role="dialog" aria-modal="true" aria-labelledby="school-plan-title" className="my-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-950 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Annual capacity</p><h2 id="school-plan-title" className="mt-1 text-2xl font-black">Choose your plan</h2><p className="mt-2 text-sm text-slate-500">Payment securely activates the selected school workspace.</p></div><button type="button" disabled={loading} onClick={() => setShowPlans(false)} aria-label="Close" className="rounded-full border px-3 py-1">×</button></div><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.map((plan) => <button type="button" key={plan.code} onClick={() => setPlanCode(plan.code)} className={`rounded-2xl border p-4 text-left transition ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="text-sm font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">{plan.amount ? `₹${plan.amount.toLocaleString("en-IN")}` : "Custom"}</span><span className="mt-1 block text-xs text-slate-500">{plan.amount ? "/ year" : "Contact for quote"}</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>{planCode === "custom" ? <label className="mt-4 block max-w-xs text-xs font-bold">Expected capacity (1,000+ students)<input type="number" min={1000} max={100000} value={customSeats} onChange={(event) => setCustomSeats(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label> : null}<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={loading} onClick={() => setShowPlans(false)} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold dark:border-slate-700">Back to details</button><button type="button" disabled={loading} onClick={() => void continueToPayment()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-60">{loading ? "Preparing secure checkout…" : planCode === "custom" ? "Send custom plan request" : `Pay ₹${SCHOOL_PLANS.find((plan) => plan.code === planCode)?.amount?.toLocaleString("en-IN")} & activate`}</button></div></section></div> : null}
+    {showPlans ? <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowPlans(false); }}><section role="dialog" aria-modal="true" aria-labelledby="school-plan-title" className="my-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-950 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Annual capacity</p><h2 id="school-plan-title" className="mt-1 text-2xl font-black">Choose your plan</h2><p className="mt-2 text-sm text-slate-500">Payment securely activates the selected school workspace.</p></div><button type="button" disabled={loading} onClick={() => setShowPlans(false)} aria-label="Close" className="rounded-full border px-3 py-1">×</button></div><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.map((plan) => <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); setCheckoutError(""); }} className={`rounded-2xl border p-4 text-left transition ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="text-sm font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">{plan.amount ? `₹${plan.amount.toLocaleString("en-IN")}` : "Custom"}</span><span className="mt-1 block text-xs text-slate-500">{plan.amount ? "/ year" : "Contact for quote"}</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>{planCode === "custom" ? <label className="mt-4 block max-w-xs text-xs font-bold">Expected capacity (1,000+ students)<input type="number" min={1000} max={100000} value={customSeats} onChange={(event) => setCustomSeats(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 1,000" /></label> : null}{checkoutError ? <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{checkoutError}</p> : null}<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={loading} onClick={() => setShowPlans(false)} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold dark:border-slate-700">Back to details</button><button type="button" disabled={loading} onClick={() => void continueToPayment()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-60">{loading ? "Preparing secure checkout…" : planCode === "custom" ? "Send custom plan request" : `Pay ₹${SCHOOL_PLANS.find((plan) => plan.code === planCode)?.amount?.toLocaleString("en-IN")} & activate`}</button></div></section></div> : null}
   </>;
 }
