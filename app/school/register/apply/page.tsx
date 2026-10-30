@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteNav } from "@/components/site-nav";
+import { api } from "@/lib/auth-client";
+import { SCHOOL_PLANS } from "@/lib/b2b-plans";
+
+const categories = ["Class 9–10", "Class 11–12", "After Graduate"];
+type Details = Record<string, string>;
+type CheckoutResponse = { custom?: boolean; message?: string; schoolId?: string; orderId?: string; amount?: number; currency?: string; keyId?: string; institutionName?: string; contactName?: string; email?: string; phone?: string; planName?: string };
+
+function loadRazorpay() {
+  return new Promise<boolean>((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const existing = document.getElementById("razorpay-checkout-script") as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => { existing.remove(); resolve(false); }, { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "razorpay-checkout-script";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => { script.remove(); resolve(false); };
+    document.body.appendChild(script);
+  });
+}
+
+export default function InstitutionRegistrationPage() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPlans, setShowPlans] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [details, setDetails] = useState<Details | null>(null);
+  const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
+  const [customSeats, setCustomSeats] = useState("1000");
+
+  useEffect(() => {
+    const requestedPlan = new URLSearchParams(window.location.search).get("plan");
+    if (requestedPlan && SCHOOL_PLANS.some((plan) => plan.code === requestedPlan)) setPlanCode(requestedPlan);
+  }, []);
+
+  function submitDetails(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (selected.length === 0) { setError("Choose at least one assessment category."); return; }
+    if (data.get("password") !== data.get("confirmPassword")) { setError("The principal passwords do not match."); return; }
+    setDetails(Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])));
+    setError("");
+    setCheckoutError("");
+    setShowPlans(true);
+  }
+
+  async function continueToPayment() {
+    if (!details) {
+      setCheckoutError("Your school details could not be read. Close this window, complete the form and choose a plan again.");
+      return;
+    }
+    setLoading(true); setError(""); setCheckoutError(""); setNotice("");
+    try {
+      const result = await api<CheckoutResponse>("/api/school/register", {
+        method: "POST",
+        body: JSON.stringify({ ...details, categories: selected, planCode, expectedStudents: planCode === "custom" ? Number(customSeats) : undefined }),
+      });
+      if (result.custom) {
+        setShowPlans(false);
+        setNotice(result.message || "Custom plan request received.");
+        setLoading(false);
+        return;
+      }
+      if (!result.orderId || !result.keyId || !result.schoolId) throw new Error("Checkout order was not created.");
+      const loaded = await loadRazorpay();
+      if (!loaded || !window.Razorpay) throw new Error("Razorpay checkout could not load. Please check your connection and retry.");
+      const checkout = new window.Razorpay({
+        key: result.keyId, order_id: result.orderId, amount: result.amount,
+        currency: result.currency || "INR", name: "Brainorax", description: `${result.planName} · annual school workspace`,
+        prefill: { name: result.contactName, email: result.email, contact: result.phone },
+        notes: { schoolId: result.schoolId }, theme: { color: "#5638ed" },
+        handler: async (payment: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          setLoading(true);
+          try {
+            await api("/api/school/payment/verify", { method: "POST", body: JSON.stringify({ schoolId: result.schoolId, ...payment }) });
+            router.replace("/school/dashboard");
+          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment confirmation could not be completed."); setLoading(false); }
+        },
+        modal: { ondismiss: () => setLoading(false) },
+      }) as unknown as { open: () => void; on: (name: string, callback: (event: { error?: { description?: string } }) => void) => void };
+      checkout.on("payment.failed", (event) => { setError(event.error?.description || "Payment failed. You can retry checkout with the same school details."); setLoading(false); });
+      checkout.open();
+      setShowPlans(false);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Could not continue to checkout.";
+      setError(message);
+      setCheckoutError(message);
+      setLoading(false);
+    }
+  }
+
+  return <><SiteNav /><main className="mx-auto min-h-[70vh] max-w-5xl px-4 py-8 sm:py-12">
+    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
+      <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/school/register" className="text-xs font-bold text-indigo-600">← School plans</Link><Link href="/school" className="text-xs font-bold text-indigo-600">Already registered? School sign in →</Link></div>
+      <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-cyan-700 dark:text-cyan-300">Institution onboarding</p>
+      <h1 className="mt-2 text-3xl font-black">Create your school or college workspace</h1>
+      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Enter your institution and principal details, choose the assessment categories, then select an annual plan and pay securely by Razorpay. The dashboard opens after payment is confirmed.</p>
+      {notice ? <p role="status" className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{notice}</p> : null}
+      {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
+      <form onSubmit={submitDetails} className="mt-6 grid gap-4 sm:grid-cols-2">
+        <label className="text-xs font-bold">Institution name<input required name="institutionName" maxLength={140} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="e.g. Sunrise College" /></label>
+        <label className="text-xs font-bold">Institution type<select required name="institutionType" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="school">School</option><option value="college">College</option><option value="university">University</option></select></label>
+        <label className="text-xs font-bold">Principal / coordinator name<input required name="contactName" maxLength={100} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <label className="text-xs font-bold">Work email<input required type="email" name="email" autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <label className="text-xs font-bold">Principal contact phone<input required name="phone" inputMode="numeric" pattern="[0-9+() -]{10,18}" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit mobile number" /></label>
+        <label className="text-xs font-bold">Principal dashboard password<input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>
+        <label className="text-xs font-bold">Confirm password<input required type="password" name="confirmPassword" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <fieldset className="sm:col-span-2"><legend className="text-xs font-bold">Assessment categories</legend><div className="mt-2 flex flex-wrap gap-2">{categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"><input type="checkbox" checked={selected.includes(category)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, category] : current.filter((value) => value !== category))} />{category}</label>)}</div></fieldset>
+        <label className="text-xs font-bold sm:col-span-2">Rollout notes (optional)<textarea name="message" maxLength={1000} rows={2} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="Pilot batch, expected start date…" /></label>
+        <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60 sm:col-span-2">Continue · Choose a plan</button>
+      </form>
+      <p className="mt-4 text-[11px] leading-5 text-slate-500">Plan prices are annual. No referral code is used for school plans. Teachers and students will join through institution-issued links and set their own passwords.</p>
+    </section>
+  </main><SiteFooter />
+    {showPlans ? <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowPlans(false); }}><section role="dialog" aria-modal="true" aria-labelledby="school-plan-title" className="my-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-950 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Annual capacity</p><h2 id="school-plan-title" className="mt-1 text-2xl font-black">Choose your plan</h2><p className="mt-2 text-sm text-slate-500">Payment securely activates the selected school workspace.</p></div><button type="button" disabled={loading} onClick={() => setShowPlans(false)} aria-label="Close" className="rounded-full border px-3 py-1">×</button></div><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.map((plan) => <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); setCheckoutError(""); }} className={`rounded-2xl border p-4 text-left transition ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="text-sm font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">{plan.amount ? `₹${plan.amount.toLocaleString("en-IN")}` : "Custom"}</span><span className="mt-1 block text-xs text-slate-500">{plan.amount ? "/ year" : "Contact for quote"}</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>{planCode === "custom" ? <label className="mt-4 block max-w-xs text-xs font-bold">Expected capacity (1,000+ students)<input type="number" min={1000} max={100000} value={customSeats} onChange={(event) => setCustomSeats(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 1,000" /></label> : null}{checkoutError ? <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{checkoutError}</p> : null}<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={loading} onClick={() => setShowPlans(false)} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold dark:border-slate-700">Back to details</button><button type="button" disabled={loading} onClick={() => void continueToPayment()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-60">{loading ? "Preparing secure checkout…" : planCode === "custom" ? "Send custom plan request" : `Pay ₹${SCHOOL_PLANS.find((plan) => plan.code === planCode)?.amount?.toLocaleString("en-IN")} & activate`}</button></div></section></div> : null}
+  </>;
+}

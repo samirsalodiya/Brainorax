@@ -1,127 +1,69 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { api } from "@/lib/auth-client";
-import { SCHOOL_PLANS } from "@/lib/b2b-plans";
 
-const categories = ["Class 9–10", "Class 11–12", "After Graduate"];
-type Details = Record<string, string>;
-type CheckoutResponse = { custom?: boolean; message?: string; schoolId?: string; orderId?: string; amount?: number; currency?: string; keyId?: string; institutionName?: string; contactName?: string; email?: string; phone?: string; planName?: string };
+const plans = [
+  { seats: "100 students", price: "₹3,999", detail: "Annual access for up to 100 learners" },
+  { seats: "300 students", price: "₹7,999", detail: "Annual access for up to 300 learners", featured: true },
+  { seats: "500 students", price: "₹13,999", detail: "Annual access for up to 500 learners" },
+  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for capacity and campus pricing" },
+];
 
-function loadRazorpay() {
-  return new Promise<boolean>((resolve) => {
-    if (window.Razorpay) return resolve(true);
-    const existing = document.getElementById("razorpay-checkout-script") as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
-      existing.addEventListener("error", () => { existing.remove(); resolve(false); }, { once: true });
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = "razorpay-checkout-script";
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => { script.remove(); resolve(false); };
-    document.body.appendChild(script);
-  });
-}
+const benefits = [
+  { icon: "◎", title: "Career discovery by stage", body: "Choose the assessment tracks that fit your learners: Class 9–10, Class 11–12, and After Graduate." },
+  { icon: "▤", title: "A dedicated institution workspace", body: "Keep your institution’s roster, enabled tracks, and assessment progress together in its own dashboard." },
+  { icon: "↗", title: "Simple learner onboarding", body: "Share institution-issued teacher and student access links. Each person sets their own password when joining." },
+  { icon: "◷", title: "Useful progress visibility", body: "Review roster and assessment progress to support follow-up conversations with learners." },
+  { icon: "◈", title: "Capacity plans that scale", body: "Start with a 100, 300, or 500 learner annual plan, or request a custom quote for 1,000+ learners." },
+  { icon: "☼", title: "Positive, practical guidance", body: "Give learners structured reflection and next-step guidance without presenting results as a fixed prediction of their future." },
+];
 
-export default function InstitutionRegistrationPage() {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [checkoutError, setCheckoutError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showPlans, setShowPlans] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [details, setDetails] = useState<Details | null>(null);
-  const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
-  const [customSeats, setCustomSeats] = useState("1000");
+const steps = [
+  ["01", "Tell us about your institution", "Enter the school, college, or university contact details and choose the assessment tracks you want."],
+  ["02", "Choose capacity and pay securely", "Select an annual seat plan. Razorpay checkout confirms the payment before workspace access is activated."],
+  ["03", "Open your institution dashboard", "Use the principal account to manage the institution workspace and share the appropriate teacher and student joining links."],
+];
 
-  function submitDetails(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    if (selected.length === 0) { setError("Choose at least one assessment category."); return; }
-    if (data.get("password") !== data.get("confirmPassword")) { setError("The principal passwords do not match."); return; }
-    setDetails(Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])));
-    setError("");
-    setCheckoutError("");
-    setShowPlans(true);
-  }
+export default function SchoolPlansLandingPage() {
+  return <><SiteNav />
+    <main className="overflow-hidden bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,.13),transparent_42%),radial-gradient(ellipse_at_top_right,rgba(6,182,212,.12),transparent_36%)]">
+      <section className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-20">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="inline-flex rounded-full border border-indigo-200 bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[.15em] text-indigo-700 shadow-sm dark:border-indigo-400/30 dark:bg-slate-900/70 dark:text-cyan-200">Brainorax for schools · colleges · universities</span>
+          <h1 className="mt-6 font-heading text-4xl font-black tracking-tight text-slate-950 dark:text-white sm:text-6xl">Give every learner a clearer next step</h1>
+          <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">Bring structured career discovery to your institution with age-appropriate assessment tracks, a dedicated workspace, and practical guidance for students and graduates.</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="/school/register/apply" className="btn-primary px-7 py-4 text-sm font-black">Register your institution →</Link>
+            <a href="#plans" className="rounded-2xl border border-slate-300 bg-white/80 px-7 py-4 text-sm font-black text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-white">Explore annual plans</a>
+          </div>
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">No referral codes for institution plans · Secure online payment · Dashboard access after payment confirmation</p>
+        </div>
+        <div className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-3">
+          {["Class 9–10", "Class 11–12", "After Graduate"].map((track, index) => <article key={track} className="rounded-2xl border border-white/80 bg-white/85 p-5 text-center shadow-lg shadow-indigo-950/5 backdrop-blur dark:border-slate-700 dark:bg-slate-950/80"><span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-indigo-100 font-black text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">{index + 1}</span><h2 className="mt-3 font-black text-slate-900 dark:text-white">{track}</h2><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Select the tracks that match your learners</p></article>)}
+        </div>
+      </section>
 
-  async function continueToPayment() {
-    if (!details) {
-      setCheckoutError("Your school details could not be read. Close this window, complete the form and choose a plan again.");
-      return;
-    }
-    setLoading(true); setError(""); setCheckoutError(""); setNotice("");
-    try {
-      const result = await api<CheckoutResponse>("/api/school/register", {
-        method: "POST",
-        body: JSON.stringify({ ...details, categories: selected, planCode, expectedStudents: planCode === "custom" ? Number(customSeats) : undefined }),
-      });
-      if (result.custom) {
-        setShowPlans(false);
-        setNotice(result.message || "Custom plan request received.");
-        setLoading(false);
-        return;
-      }
-      if (!result.orderId || !result.keyId || !result.schoolId) throw new Error("Checkout order was not created.");
-      const loaded = await loadRazorpay();
-      if (!loaded || !window.Razorpay) throw new Error("Razorpay checkout could not load. Please check your connection and retry.");
-      const checkout = new window.Razorpay({
-        key: result.keyId, order_id: result.orderId, amount: result.amount,
-        currency: result.currency || "INR", name: "Brainorax", description: `${result.planName} · annual school workspace`,
-        prefill: { name: result.contactName, email: result.email, contact: result.phone },
-        notes: { schoolId: result.schoolId }, theme: { color: "#5638ed" },
-        handler: async (payment: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
-          setLoading(true);
-          try {
-            await api("/api/school/payment/verify", { method: "POST", body: JSON.stringify({ schoolId: result.schoolId, ...payment }) });
-            router.replace("/school/dashboard");
-          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment confirmation could not be completed."); setLoading(false); }
-        },
-        modal: { ondismiss: () => setLoading(false) },
-      }) as unknown as { open: () => void; on: (name: string, callback: (event: { error?: { description?: string } }) => void) => void };
-      checkout.on("payment.failed", (event) => { setError(event.error?.description || "Payment failed. You can retry checkout with the same school details."); setLoading(false); });
-      checkout.open();
-      setShowPlans(false);
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Could not continue to checkout.";
-      setError(message);
-      setCheckoutError(message);
-      setLoading(false);
-    }
-  }
+      <section className="border-y border-slate-200/70 bg-white/65 py-14 dark:border-slate-800 dark:bg-slate-950/40 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Built for institutional use</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">A practical workspace for learner guidance</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Support thoughtful career conversations with a consistent assessment and a clear way to organize access.</p></div>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{benefits.map((benefit) => <article key={benefit.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-xl font-black text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">{benefit.icon}</span><h3 className="mt-4 font-black text-slate-900 dark:text-white">{benefit.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{benefit.body}</p></article>)}</div>
+        </div>
+      </section>
 
-  return <><SiteNav /><main className="mx-auto min-h-[70vh] max-w-5xl px-4 py-8 sm:py-12">
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
-      <Link href="/school" className="text-xs font-bold text-indigo-600">← School sign in</Link>
-      <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-cyan-700 dark:text-cyan-300">Institution onboarding</p>
-      <h1 className="mt-2 text-3xl font-black">Create your school or college workspace</h1>
-      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Enter your institution and principal details, choose the assessment categories, then select an annual plan and pay securely by Razorpay. The dashboard opens after payment is confirmed.</p>
-      {notice ? <p role="status" className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{notice}</p> : null}
-      {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
-      <form onSubmit={submitDetails} className="mt-6 grid gap-4 sm:grid-cols-2">
-        <label className="text-xs font-bold">Institution name<input required name="institutionName" maxLength={140} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="e.g. Sunrise College" /></label>
-        <label className="text-xs font-bold">Institution type<select required name="institutionType" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="school">School</option><option value="college">College</option><option value="university">University</option></select></label>
-        <label className="text-xs font-bold">Principal / coordinator name<input required name="contactName" maxLength={100} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
-        <label className="text-xs font-bold">Work email<input required type="email" name="email" autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
-        <label className="text-xs font-bold">Principal contact phone<input required name="phone" inputMode="numeric" pattern="[0-9+() -]{10,18}" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit mobile number" /></label>
-        <label className="text-xs font-bold">Principal dashboard password<input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>
-        <label className="text-xs font-bold">Confirm password<input required type="password" name="confirmPassword" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
-        <fieldset className="sm:col-span-2"><legend className="text-xs font-bold">Assessment categories</legend><div className="mt-2 flex flex-wrap gap-2">{categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"><input type="checkbox" checked={selected.includes(category)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, category] : current.filter((value) => value !== category))} />{category}</label>)}</div></fieldset>
-        <label className="text-xs font-bold sm:col-span-2">Rollout notes (optional)<textarea name="message" maxLength={1000} rows={2} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="Pilot batch, expected start date…" /></label>
-        <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60 sm:col-span-2">Continue · Choose a plan</button>
-      </form>
-      <p className="mt-4 text-[11px] leading-5 text-slate-500">Plan prices are annual. No referral code is used for school plans. Teachers and students will join through institution-issued links and set their own passwords.</p>
-    </section>
-  </main><SiteFooter />
-    {showPlans ? <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowPlans(false); }}><section role="dialog" aria-modal="true" aria-labelledby="school-plan-title" className="my-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-950 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Annual capacity</p><h2 id="school-plan-title" className="mt-1 text-2xl font-black">Choose your plan</h2><p className="mt-2 text-sm text-slate-500">Payment securely activates the selected school workspace.</p></div><button type="button" disabled={loading} onClick={() => setShowPlans(false)} aria-label="Close" className="rounded-full border px-3 py-1">×</button></div><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.map((plan) => <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); setCheckoutError(""); }} className={`rounded-2xl border p-4 text-left transition ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="text-sm font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">{plan.amount ? `₹${plan.amount.toLocaleString("en-IN")}` : "Custom"}</span><span className="mt-1 block text-xs text-slate-500">{plan.amount ? "/ year" : "Contact for quote"}</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>{planCode === "custom" ? <label className="mt-4 block max-w-xs text-xs font-bold">Expected capacity (1,000+ students)<input type="number" min={1000} max={100000} value={customSeats} onChange={(event) => setCustomSeats(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 1,000" /></label> : null}{checkoutError ? <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{checkoutError}</p> : null}<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={loading} onClick={() => setShowPlans(false)} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold dark:border-slate-700">Back to details</button><button type="button" disabled={loading} onClick={() => void continueToPayment()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-60">{loading ? "Preparing secure checkout…" : planCode === "custom" ? "Send custom plan request" : `Pay ₹${SCHOOL_PLANS.find((plan) => plan.code === planCode)?.amount?.toLocaleString("en-IN")} & activate`}</button></div></section></div> : null}
-  </>;
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
+          <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">How onboarding works</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white">From application to learner access</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">The institution submits its details and selected plan, completes payment, then uses the separate Brainorax institution workspace to onboard its team and learners.</p><Link href="/school/register/apply" className="btn-primary mt-6 inline-flex px-6 py-3 text-sm font-black">Start institution registration →</Link></div>
+          <div className="space-y-3">{steps.map(([number, title, body]) => <article key={number} className="flex gap-4 rounded-2xl border border-slate-200 bg-white/85 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/75"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-600 font-black text-white">{number}</span><div><h3 className="font-black text-slate-900 dark:text-white">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{body}</p></div></article>)}</div>
+        </div>
+      </section>
+
+      <section id="plans" className="border-y border-slate-200/70 bg-white/65 py-14 dark:border-slate-800 dark:bg-slate-950/40 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Annual institution plans</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">Choose the learner capacity you need</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Plan prices are annual and apply to the institution workspace.</p></div>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan, index) => { const codes = ["students_100", "students_300", "students_500", "custom"]; return <article key={plan.seats} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${plan.featured ? "border-indigo-500 ring-2 ring-indigo-200 dark:border-cyan-400 dark:ring-cyan-900" : "border-slate-200 dark:border-slate-800"}`}><h3 className="font-black text-slate-900 dark:text-white">{plan.seats}</h3><p className="mt-4 text-3xl font-black text-indigo-700 dark:text-cyan-300">{plan.price}</p><p className="mt-1 text-xs font-bold text-slate-500">{plan.price === "Custom" ? "Custom annual quote" : "per year"}</p><p className="mt-4 min-h-10 text-sm leading-5 text-slate-600 dark:text-slate-400">{plan.detail}</p><Link href={`/school/register/apply?plan=${codes[index]}`} className="mt-5 inline-flex justify-center rounded-xl border border-indigo-200 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-200 dark:hover:bg-slate-800">{plan.price === "Custom" ? "Request a quote" : "Choose this plan"}</Link></article>; })}</div>
+          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">Final plan and annual amount are confirmed in the registration checkout. 1,000+ capacity is arranged by custom quote.</p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 sm:py-16"><h2 className="font-heading text-3xl font-black text-slate-950 dark:text-white">Explore Brainorax with your institution</h2><p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Share your institution details and choose the capacity and assessment tracks you want. Your separate workspace is available after successful payment confirmation.</p><Link href="/school/register/apply" className="btn-primary mt-6 inline-flex px-8 py-4 text-sm font-black">Register school, college, or university →</Link><p className="mt-4 text-xs text-slate-500">Already have an institution account? <Link className="font-bold text-indigo-600 dark:text-cyan-300" href="/school">Sign in to your dashboard</Link></p></section>
+    </main><SiteFooter /></>;
 }
