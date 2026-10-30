@@ -7,6 +7,8 @@ create table if not exists public.school_partner_requests (
   institution_type text not null check (institution_type in ('school', 'college', 'university')),
   requested_categories text[] not null default '{}',
   expected_students integer not null default 0 check (expected_students between 1 and 100000),
+  plan_code text not null default 'students_100' check (plan_code in ('students_100', 'students_300', 'students_500', 'custom')),
+  plan_amount integer check (plan_amount is null or plan_amount > 0),
   message text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reviewed_at timestamptz,
@@ -24,7 +26,13 @@ alter table public.schools
   add column if not exists status text not null default 'active' check (status in ('active', 'paused')),
   add column if not exists tenant_slug text,
   add column if not exists password_hash text,
-  add column if not exists password_salt text;
+  add column if not exists password_salt text,
+  add column if not exists plan_code text not null default 'legacy',
+  add column if not exists plan_amount integer,
+  add column if not exists payment_status text not null default 'legacy' check (payment_status in ('pending', 'paid', 'legacy')),
+  add column if not exists payment_reference text,
+  add column if not exists subscription_started_at timestamptz,
+  add column if not exists subscription_ends_at timestamptz;
 
 alter table public.schools alter column password drop not null;
 

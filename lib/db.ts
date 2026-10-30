@@ -244,6 +244,12 @@ function toSchool(r: Row): School {
     seatLimit: r.seat_limit ?? undefined,
     status: r.status ?? "active",
     tenantSlug: r.tenant_slug ?? undefined,
+    planCode: r.plan_code ?? "legacy",
+    planAmount: r.plan_amount ?? undefined,
+    paymentStatus: r.payment_status ?? "legacy",
+    paymentReference: r.payment_reference ?? undefined,
+    subscriptionStartedAt: r.subscription_started_at ?? undefined,
+    subscriptionEndsAt: r.subscription_ends_at ?? undefined,
     createdAt: r.created_at,
   };
 }
@@ -263,6 +269,12 @@ function fromSchool(s: Partial<School>): Row {
     seat_limit: s.seatLimit ?? null,
     status: s.status ?? "active",
     tenant_slug: s.tenantSlug ?? null,
+    plan_code: s.planCode ?? "legacy",
+    plan_amount: s.planAmount ?? null,
+    payment_status: s.paymentStatus ?? "legacy",
+    payment_reference: s.paymentReference ?? null,
+    subscription_started_at: s.subscriptionStartedAt ?? null,
+    subscription_ends_at: s.subscriptionEndsAt ?? null,
     created_at: s.createdAt ?? iso(),
   };
 }

@@ -4,6 +4,7 @@ import { withDb, id, iso } from "@/lib/db";
 import { supabase } from "@/lib/supabase";
 import { randomBytes } from "node:crypto";
 import { hashSecret } from "@/lib/secret-hash";
+import { getSchoolPlan } from "@/lib/b2b-plans";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -35,6 +36,12 @@ export async function GET() {
       seatLimit: school.seatLimit ?? null,
       status: school.status || "active",
       tenantSlug: school.tenantSlug || "",
+      planCode: school.planCode || "legacy",
+      planAmount: school.planAmount ?? null,
+      paymentStatus: school.paymentStatus || "legacy",
+      paymentReference: school.paymentReference || "",
+      subscriptionStartedAt: school.subscriptionStartedAt || "",
+      subscriptionEndsAt: school.subscriptionEndsAt || "",
       teacherCount: db.users.filter((member) => member.schoolId === school.id && member.role === "teacher").length,
       studentCount: studentsBySchool.get(school.id) || 0,
       linkedStudentCount: linkedStudentsBySchool.get(school.id) || 0,
@@ -50,7 +57,7 @@ export async function GET() {
     };
   })
   ]);
-  if (requestError) return NextResponse.json({ error: "Could not load partner applications. Apply the school onboarding migration and retry." }, { status: 503 });
+  if (requestError) return NextResponse.json({ error: "B2B setup is waiting for its Supabase migration. Open Supabase SQL Editor, run supabase/migrations/202610300001_school_partner_onboarding.sql, then refresh this page." }, { status: 503 });
 
   return NextResponse.json({ ...data, requests: requests || [] });
 }
@@ -61,6 +68,30 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => ({}));
   const requestId = String(body.requestId || "");
   const decision = String(body.decision || "");
+  if (decision === "activate_paid") {
+    const schoolId = String(body.schoolId || "");
+    const paymentReference = String(body.paymentReference || "").trim().slice(0, 120);
+    if (!schoolId || paymentReference.length < 4) return NextResponse.json({ error: "Enter the institution and a payment reference of at least 4 characters." }, { status: 400 });
+    const { data: school, error: schoolReadError } = await supabase.from("schools").select("id,email,name,tenant_slug,status,payment_status").eq("id", schoolId).maybeSingle();
+    if (schoolReadError || !school) return NextResponse.json({ error: "Could not find this institution." }, { status: 404 });
+    if (school.status !== "paused" || school.payment_status !== "pending") return NextResponse.json({ error: "This institution is not waiting for payment activation." }, { status: 409 });
+    const initialPassword = randomBytes(12).toString("base64url");
+    const passwordSecret = hashSecret(initialPassword);
+    const started = iso();
+    const ends = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: activated, error: updateError } = await supabase.from("schools").update({
+      status: "active", payment_status: "paid", payment_reference: paymentReference,
+      password_hash: passwordSecret.hash, password_salt: passwordSecret.salt,
+      subscription_started_at: started, subscription_ends_at: ends,
+    }).eq("id", schoolId).eq("status", "paused").eq("payment_status", "pending").select("id").maybeSingle();
+    if (updateError || !activated) return NextResponse.json({ error: "Activation failed. Refresh the institution list and retry." }, { status: 409 });
+    return NextResponse.json({
+      ok: true,
+      status: "active",
+      credentials: { loginUrl: "/school", email: school.email, initialPassword, tenantSlug: school.tenant_slug },
+      notice: "Payment reference was recorded by the admin. Verify the receipt in Razorpay/bank before sharing these one-time credentials.",
+    });
+  }
   if (!requestId || !["approve", "reject"].includes(decision)) return NextResponse.json({ error: "Choose an application and a valid decision." }, { status: 400 });
 
   const { data: application, error: loadError } = await supabase.from("school_partner_requests").select("*").eq("id", requestId).eq("status", "pending").maybeSingle();
@@ -73,10 +104,16 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: true, status: "rejected" });
   }
 
+  const plan = getSchoolPlan(String(application.plan_code || ""));
+  if (!plan) return NextResponse.json({ error: "The requested plan is invalid. Please review the application." }, { status: 400 });
+  const customAmount = Number(body.customAmount);
+  if (plan.code === "custom" && (!Number.isSafeInteger(customAmount) || customAmount < 1 || customAmount > 100000000)) {
+    return NextResponse.json({ error: "Enter the agreed custom annual price before approving this request." }, { status: 400 });
+  }
+  const annualAmount = plan.amount ?? customAmount;
+
   const baseSlug = String(application.institution_name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "institution";
   const tenantSlug = `${baseSlug}-${randomBytes(3).toString("hex")}`;
-  const initialPassword = randomBytes(12).toString("base64url");
-  const passwordSecret = hashSecret(initialPassword);
   const schoolId = id();
   const { error: schoolError } = await supabase.from("schools").insert({
     id: schoolId,
@@ -85,13 +122,16 @@ export async function PATCH(request: Request) {
     phone: application.phone,
     email: application.email,
     password: null,
-    password_hash: passwordSecret.hash,
-    password_salt: passwordSecret.salt,
+    password_hash: null,
+    password_salt: null,
     institution_type: application.institution_type,
     enabled_categories: application.requested_categories,
     seat_limit: application.expected_students,
-    status: "active",
+    status: "paused",
     tenant_slug: tenantSlug,
+    plan_code: plan.code,
+    plan_amount: annualAmount,
+    payment_status: "pending",
     created_at: iso(),
   });
   if (schoolError) return NextResponse.json({ error: "Could not activate this institution. Check the Supabase migration and whether it already exists." }, { status: 503 });
@@ -103,8 +143,7 @@ export async function PATCH(request: Request) {
   }
   return NextResponse.json({
     ok: true,
-    status: "approved",
-    credentials: { loginUrl: "/school", email: application.email, initialPassword, tenantSlug },
-    notice: "Copy these initial credentials now and share them securely. The school login currently uses the existing legacy password field; password hashing/migration must be completed before broad commercial rollout.",
+    status: "awaiting_payment",
+    notice: `Institution approved for ${plan.name} (₹${annualAmount.toLocaleString("en-IN")}/year). Workspace is paused until payment is verified. Collect payment using your Razorpay dashboard or invoice, then mark payment received below.`,
   });
 }

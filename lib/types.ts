@@ -245,6 +245,12 @@ export interface School {
   seatLimit?: number;
   status?: "active" | "paused";
   tenantSlug?: string;
+  planCode?: string;
+  planAmount?: number;
+  paymentStatus?: "pending" | "paid" | "legacy";
+  paymentReference?: string;
+  subscriptionStartedAt?: string;
+  subscriptionEndsAt?: string;
   createdAt: string;
 }
 
