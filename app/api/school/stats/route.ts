@@ -4,10 +4,10 @@ import { withDb } from "@/lib/db";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user || (user.role !== "school" && user.role !== "admin")) {
+  if (!user || (user.role !== "school" && user.role !== "teacher" && user.role !== "admin")) {
     return NextResponse.json({ error: "School login required" }, { status: 401 });
   }
-  if (user.role === "school" && !user.schoolId) {
+  if ((user.role === "school" || user.role === "teacher") && !user.schoolId) {
     return NextResponse.json({ error: "School not linked" }, { status: 400 });
   }
   const data = await withDb((db) => {
@@ -21,7 +21,16 @@ export async function GET() {
       const c = s.topCareer || "Pending";
       clusters[c] = (clusters[c] || 0) + 1;
     }
-    return { school, students, byClass, clusters };
+    const safeSchool = school ? {
+      id: school.id,
+      name: school.name,
+      principalName: school.principalName,
+      institutionType: school.institutionType || "school",
+      enabledCategories: school.enabledCategories || [],
+      seatLimit: school.seatLimit ?? null,
+      status: school.status || "active",
+    } : undefined;
+    return { school: safeSchool, students, byClass, clusters };
   });
   return NextResponse.json(data);
 }

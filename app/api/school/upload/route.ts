@@ -4,7 +4,7 @@ import { withDb, id } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
-  if (!user || user.role !== "school" || !user.schoolId) {
+  if (!user || (user.role !== "school" && user.role !== "teacher") || !user.schoolId) {
     return NextResponse.json({ error: "School login required" }, { status: 401 });
   }
   const body = await req.json();

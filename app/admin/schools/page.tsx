@@ -1,0 +1,236 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme";
+import { api } from "@/lib/auth-client";
+import type { User } from "@/lib/types";
+
+type SchoolWorkspaceData = {
+  schools: Array<{
+    id: string;
+    name: string;
+    principalName: string;
+    email: string;
+    phone: string;
+    createdAt: string;
+    studentCount: number;
+    linkedStudentCount: number;
+    teacherCount: number;
+    institutionType: string;
+    enabledCategories: string[];
+    seatLimit: number | null;
+    status: string;
+    tenantSlug: string;
+  }>;
+  summary: { instituteCount: number; rosteredStudents: number; linkedStudents: number };
+  requests: Array<{
+    id: string; institution_name: string; contact_name: string; email: string; phone: string;
+    institution_type: string; requested_categories: string[]; expected_students: number;
+    message: string | null; status: "pending" | "approved" | "rejected"; created_at: string;
+  }>;
+};
+
+type SchoolCredentials = { loginUrl: string; email: string; initialPassword: string; tenantSlug: string };
+
+type WorkspaceTab = "overview" | "institutions" | "categories" | "plans" | "branding";
+
+const navigation: Array<{ id: WorkspaceTab; label: string; icon: string; detail: string }> = [
+  { id: "overview", label: "Overview", icon: "▦", detail: "B2B workspace summary" },
+  { id: "institutions", label: "Institutions", icon: "▤", detail: "Schools and colleges" },
+  { id: "categories", label: "Category tracks", icon: "◎", detail: "Assessment access" },
+  { id: "plans", label: "Plans & seats", icon: "◈", detail: "Capacity framework" },
+  { id: "branding", label: "Branding & links", icon: "↗", detail: "Institute portals" },
+];
+
+const tracks = [
+  { name: "Class 9–10", note: "Stream exploration and early career discovery", tone: "cyan" },
+  { name: "Class 11–12", note: "Subject choices and career direction", tone: "violet" },
+  { name: "After Graduate", note: "Career direction and next-step planning", tone: "amber" },
+];
+
+const plans = [
+  { name: "Starter", seats: "100 students", note: "For a small institution or first pilot" },
+  { name: "Growth", seats: "500 students", note: "For a growing school or college" },
+  { name: "Campus", seats: "1,000 students", note: "For a larger student cohort" },
+  { name: "Custom", seats: "Flexible capacity", note: "For multi-campus or tailored needs" },
+];
+
+function MetricCard({ label, value, note, accent }: { label: string; value: number | string; note: string; accent: string }) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322]">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-slate-500 dark:text-slate-400">{label}</p>
+        <span className={`grid h-9 w-9 place-items-center rounded-xl border ${accent}`}>▣</span>
+      </div>
+      <p className="mt-3 text-3xl font-black tracking-tight text-slate-950 dark:text-white">{value}</p>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{note}</p>
+    </article>
+  );
+}
+
+export default function SchoolWorkspacePage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [data, setData] = useState<SchoolWorkspaceData | null>(null);
+  const [tab, setTab] = useState<WorkspaceTab>("overview");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [busyRequest, setBusyRequest] = useState("");
+  const [credentials, setCredentials] = useState<SchoolCredentials | null>(null);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const me = await api<{ user: User | null }>("/api/me");
+        if (!active) return;
+        if (!me.user || me.user.role !== "admin") {
+          router.replace("/admin");
+          return;
+        }
+        setUser(me.user);
+        const result = await api<SchoolWorkspaceData>("/api/admin/schools");
+        if (active) setData(result);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Could not load the school workspace.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [router]);
+
+  const currentTab = useMemo(() => navigation.find((item) => item.id === tab), [tab]);
+
+  async function logout() {
+    try { await api("/api/auth/logout", { method: "POST" }); } finally { router.push("/"); }
+  }
+
+  async function decideRequest(requestId: string, decision: "approve" | "reject") {
+    setBusyRequest(requestId);
+    setError("");
+    setCredentials(null);
+    try {
+      const result = await api<{ credentials?: SchoolCredentials; notice?: string }>("/api/admin/schools", {
+        method: "PATCH", body: JSON.stringify({ requestId, decision }),
+      });
+      if (result.credentials) setCredentials(result.credentials);
+      if (result.notice) setNotice(result.notice);
+      setData(await api<SchoolWorkspaceData>("/api/admin/schools"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update this partner request.");
+    } finally {
+      setBusyRequest("");
+    }
+  }
+
+  if (loading) {
+    return <div className="grid min-h-screen place-items-center bg-slate-50 text-sm font-bold text-slate-600 dark:bg-[#070b14] dark:text-slate-300">Loading B2B workspace…</div>;
+  }
+
+  const schools = data?.schools || [];
+  const summary = data?.summary || { instituteCount: 0, rosteredStudents: 0, linkedStudents: 0 };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
+      <div className="flex min-h-screen">
+        <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-[#0a0f1c] lg:flex lg:flex-col">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-5 dark:border-slate-800">
+            <Logo size="responsive" href="/admin" />
+            <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">B2B</span>
+          </div>
+          <p className="px-2 pt-6 text-[10px] font-black uppercase tracking-[.16em] text-slate-400">School & College SaaS</p>
+          <nav className="mt-3 space-y-1" aria-label="B2B workspace navigation">
+            {navigation.map((item) => (
+              <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-current={tab === item.id ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${tab === item.id ? "border border-indigo-300/50 bg-indigo-50 text-indigo-700 shadow-sm dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-cyan-300" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70"}`}>
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 text-sm font-black dark:bg-slate-800">{item.icon}</span>
+                <span className="min-w-0"><span className="block text-xs font-extrabold">{item.label}</span><span className="mt-0.5 block truncate text-[10px] text-slate-500 dark:text-slate-400">{item.detail}</span></span>
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <Link href="/admin" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">← Main admin dashboard</Link>
+            <button type="button" onClick={() => void logout()} className="w-full rounded-xl px-3 py-2.5 text-left text-xs font-bold text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/30">Log out</button>
+          </div>
+        </aside>
+
+        <main className="min-w-0 flex-1">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#070b14]/90">
+            <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+              <div className="flex min-w-0 items-center gap-3">
+                <Link href="/admin" className="lg:hidden"><Logo size="responsive" /></Link>
+                <div className="hidden lg:block"><p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-300">Brainorax · B2B workspace</p><p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{currentTab?.label}</p></div>
+                <span className="lg:hidden truncate text-sm font-black">School & College SaaS</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link href="/school" className="hidden rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold hover:border-indigo-400 dark:border-slate-700 sm:inline-flex">School sign-in preview</Link>
+                <ThemeToggle />
+                <span className="hidden max-w-36 truncate text-xs font-bold text-slate-500 dark:text-slate-300 sm:block">{user?.name || "Admin"}</span>
+                <button type="button" onClick={() => void logout()} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold dark:border-slate-700 lg:hidden">Exit</button>
+              </div>
+            </div>
+            <div className="flex gap-2 overflow-x-auto px-4 pb-3 lg:hidden">
+              {navigation.map((item) => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${tab === item.id ? "bg-indigo-600 text-white" : "border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"}`}>{item.label}</button>)}
+            </div>
+          </header>
+
+          <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Institution management</p>
+                <h1 className="mt-2 font-heading text-2xl font-black tracking-tight sm:text-3xl">School & College Workspace</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">A separate B2B command center for institute onboarding, student access and assessment progress.</p>
+              </div>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"><span className="h-2 w-2 rounded-full bg-amber-500" /> Framework setup</span>
+            </section>
+
+            {error ? <div role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</div> : null}
+
+            {tab === "overview" ? <>
+              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <MetricCard label="Institutions" value={summary.instituteCount} note="School and college records" accent="border-indigo-300/40 text-indigo-600 dark:border-indigo-500/30 dark:text-indigo-300" />
+                <MetricCard label="Rostered students" value={summary.rosteredStudents} note="Learners in institution rosters" accent="border-cyan-300/40 text-cyan-700 dark:border-cyan-500/30 dark:text-cyan-300" />
+                <MetricCard label="Linked accounts" value={summary.linkedStudents} note="Roster entries linked to Brainorax accounts" accent="border-emerald-300/40 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300" />
+                <MetricCard label="Assessment tracks" value="3" note="Class 9–10 · Class 11–12 · After Graduate" accent="border-amber-300/40 text-amber-700 dark:border-amber-500/30 dark:text-amber-300" />
+              </section>
+
+              <section className="grid gap-5 xl:grid-cols-[1.35fr_.65fr]">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322] sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div><h2 className="text-lg font-black">Institution partners</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Institute records and current roster counts.</p></div>
+                    <button type="button" onClick={() => setTab("institutions")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold hover:border-indigo-400 dark:border-slate-700">View institutions →</button>
+                  </div>
+                  {schools.length ? <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[650px] text-left text-xs"><thead><tr className="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 dark:border-slate-700"><th className="px-3 py-3">Institution</th><th className="px-3 py-3">Contact</th><th className="px-3 py-3">Roster</th><th className="px-3 py-3">Plan / limit</th></tr></thead><tbody>{schools.slice(0, 6).map((school) => <tr key={school.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800"><td className="px-3 py-3"><span className="block font-extrabold">{school.name}</span><span className="mt-1 block text-[10px] text-slate-500">Principal: {school.principalName || "Not set"}</span></td><td className="px-3 py-3 text-slate-600 dark:text-slate-300">{school.email || school.phone || "—"}</td><td className="px-3 py-3 font-black">{school.studentCount}</td><td className="px-3 py-3 text-slate-500">Not assigned</td></tr>)}</tbody></table></div> : <div className="mt-5 rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center dark:border-slate-700"><p className="font-bold">No institute records yet</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">This workspace is ready for the first school or college pilot.</p></div>}
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322] sm:p-6">
+                  <p className="text-[10px] font-black uppercase tracking-[.15em] text-cyan-700 dark:text-cyan-300">Available assessment tracks</p>
+                  <div className="mt-4 space-y-3">{tracks.map((track) => <article key={track.name} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><h3 className="text-sm font-extrabold">{track.name}</h3><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{track.note}</p></article>)}</div>
+                </div>
+              </section>
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-5 dark:border-indigo-500/25 dark:bg-indigo-500/10 sm:p-6"><h2 className="text-sm font-black">Institution onboarding and test access are connected</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Review an institution request, activate its allowed categories and seat cap, then let its school administrator create teacher and student logins. Enrolled students open the existing assessment and receive the matching question track. B2B subscription checkout, payment collection and custom-domain routing remain to be configured before paid public rollout.</p></div>
+            </> : null}
+
+            {credentials ? <div role="status" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"><p className="font-black">Institution activated · copy initial credentials now</p><p className="mt-2">Login: <Link className="underline" href={credentials.loginUrl}>{credentials.loginUrl}</Link> · Email: <strong>{credentials.email}</strong> · Temporary password: <strong className="select-all">{credentials.initialPassword}</strong></p><p className="mt-1">Tenant slug: {credentials.tenantSlug}</p><p className="mt-2 text-xs">{notice}</p></div> : null}
+
+            {tab === "institutions" ? <>
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322] sm:p-6"><div><h2 className="text-lg font-black">Institutions</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Approved school and college workspaces, enabled categories and enrollment limits.</p></div>{schools.length ? <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{schools.map((school) => <article key={school.id} className="rounded-2xl border border-slate-200 p-5 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div><h3 className="font-black">{school.name}</h3><p className="mt-1 text-xs capitalize text-slate-500 dark:text-slate-400">{school.institutionType} · {school.principalName || "Coordinator not set"}</p></div><span className={`rounded-full px-2 py-1 text-[9px] font-black uppercase ${school.status === "active" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-amber-100 text-amber-800"}`}>{school.status}</span></div><dl className="mt-5 grid grid-cols-3 gap-2 text-xs"><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Students</dt><dd className="mt-1 text-lg font-black">{school.studentCount}/{school.seatLimit ?? "—"}</dd></div><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Linked</dt><dd className="mt-1 text-lg font-black">{school.linkedStudentCount}</dd></div><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Teachers</dt><dd className="mt-1 text-lg font-black">{school.teacherCount}</dd></div></dl><p className="mt-4 break-all text-xs text-slate-500 dark:text-slate-400">{school.email || school.phone || "No contact details"}</p><div className="mt-3 flex flex-wrap gap-1.5">{school.enabledCategories.map((category) => <span key={category} className="rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">{category}</span>)}</div><p className="mt-3 text-[10px] text-slate-500">Tenant ID: {school.tenantSlug || school.id}</p></article>)}</div> : <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No schools or colleges have been added yet.</p>}</section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0d1322] sm:p-6"><div><h2 className="text-lg font-black">Institution registration requests <span className="ml-1 rounded-full bg-indigo-100 px-2 py-1 text-xs text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200">{data?.requests.filter((item) => item.status === "pending").length || 0} pending</span></h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Review first; approving creates the institution login and enables only its requested assessment categories.</p></div>{data?.requests.length ? <div className="mt-5 space-y-3">{data.requests.map((request) => <article key={request.id} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{request.institution_name}</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{request.institution_type} · {request.contact_name} · {request.email} · {request.phone}</p><p className="mt-2 text-xs">Expected enrollment: <strong>{request.expected_students}</strong></p><div className="mt-2 flex flex-wrap gap-1.5">{(request.requested_categories || []).map((category) => <span key={category} className="rounded-full bg-cyan-50 px-2 py-1 text-[10px] font-bold text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-200">{category}</span>)}</div>{request.message ? <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">{request.message}</p> : null}</div><div className="flex items-center gap-2"><span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-black uppercase dark:bg-slate-800">{request.status}</span>{request.status === "pending" ? <><button disabled={Boolean(busyRequest)} onClick={() => void decideRequest(request.id, "reject")} className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50 dark:border-slate-700">{busyRequest === request.id ? "Saving…" : "Decline"}</button><button disabled={Boolean(busyRequest)} onClick={() => void decideRequest(request.id, "approve")} className="btn-primary px-3 py-2 text-xs font-bold disabled:opacity-50">Approve & create login</button></> : null}</div></div></article>)}</div> : <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No institution applications yet. The request form is available from the school sign-in page.</p>}</section>
+            </> : null}
+
+            {tab === "categories" ? <section><div className="mb-4"><h2 className="text-lg font-black">Category tracks</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Institution requests and account creation are limited to the categories enabled at approval.</p></div><div className="grid gap-4 lg:grid-cols-3">{tracks.map((track) => <article key={track.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0d1322]"><span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-300">Assessment track</span><h3 className="mt-3 text-xl font-black">{track.name}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{track.note}</p><p className="mt-5 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-900 dark:text-slate-400">On: assigned student accounts open the same track and receive institution assessment access.</p></article>)}</div></section> : null}
+
+            {tab === "plans" ? <section><div className="mb-4"><h2 className="text-lg font-black">Plan & seat framework</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Capacity tiers are ready as templates; institution billing is not active.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan, index) => <article key={plan.name} className={`rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${index === 2 ? "border-indigo-400 dark:border-cyan-500/50" : "border-slate-200 dark:border-slate-800"}`}><p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{plan.name}</p><h3 className="mt-3 text-2xl font-black">{plan.seats}</h3><p className="mt-2 min-h-10 text-xs leading-5 text-slate-500 dark:text-slate-400">{plan.note}</p><span className="mt-4 inline-flex rounded-full border border-amber-300/50 bg-amber-50 px-2.5 py-1 text-[9px] font-black uppercase text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">Plan template</span></article>)}</div><p className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-[#0d1322] dark:text-slate-300">The approved student capacity is enforced during account creation. Subscription price, billing cycle, payment collection and safe concurrent seat reservation still need implementation before charging institutions.</p></section> : null}
+
+            {tab === "branding" ? <section className="grid gap-5 lg:grid-cols-2"><article className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]"><p className="text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">Institute portal URL</p><h2 className="mt-3 text-xl font-black">schoolname.brainorax.com</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">A Brainorax subdomain can provide each institute a distinct portal address. Automatic tenant slug routing still needs implementation.</p><span className="mt-5 inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-black text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Not connected yet</span></article><article className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]"><p className="text-[10px] font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">White-label option</p><h2 className="mt-3 text-xl font-black">Institute-owned domain</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">A school-owned domain can hide Brainorax from the visible URL after its DNS is connected and verified. Domain mapping and branding controls are a later setup step.</p><span className="mt-5 inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-black text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Not connected yet</span></article></section> : null}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

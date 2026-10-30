@@ -32,7 +32,7 @@ export function AppShell({
   }, []);
 
   useEffect(() => {
-    if (!name || role === "school") return;
+    if (!name || role === "school" || role === "teacher") return;
     void loadSupportNotifications();
     const timer = window.setInterval(() => void loadSupportNotifications(), 45_000);
     return () => window.clearInterval(timer);

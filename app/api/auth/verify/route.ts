@@ -3,6 +3,7 @@ import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
 import { generateReferralCode, isReferralCodeUniqueConflict, retryReferralCodeCollision } from "@/lib/referral";
 import { recordReferralReward } from "@/lib/referral-rewards";
+import { hashSecret, verifySecret } from "@/lib/secret-hash";
 
 export async function POST(req: NextRequest) {
   try {
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const userPin = pin || "1234";
+        const userPin = hashSecret(pin || "1234");
         user = {
           id: id(),
           name,
@@ -109,7 +110,8 @@ export async function POST(req: NextRequest) {
           pendingReferrals: 0,
           deviceId,
           trustedDevices: deviceId ? [deviceId] : [],
-          pin: userPin,
+          pinHash: userPin.hash,
+          pinSalt: userPin.salt,
           ip,
           createdAt: iso(),
         };
@@ -120,7 +122,6 @@ export async function POST(req: NextRequest) {
 
       // Require the account Security PIN on every login, including trusted devices.
       const trusted = user.trustedDevices || (user.deviceId ? [user.deviceId] : []);
-      const expectedPin = user.pin || "1234";
 
       if (!pin) {
         return {
@@ -133,8 +134,18 @@ export async function POST(req: NextRequest) {
         return { error: "Enter a valid 4-digit Security PIN." };
       }
 
-      if (pin !== expectedPin) {
+      const validPin = user.pinHash && user.pinSalt
+        ? verifySecret(pin, user.pinHash, user.pinSalt)
+        : pin === (user.pin || "1234");
+      if (!validPin) {
         return { error: "Incorrect Security PIN. Please try again." };
+      }
+
+      if (!user.pinHash || !user.pinSalt) {
+        const migratedPin = hashSecret(pin);
+        user.pin = undefined;
+        user.pinHash = migratedPin.hash;
+        user.pinSalt = migratedPin.salt;
       }
 
       // PIN matched; remember this device after verification.

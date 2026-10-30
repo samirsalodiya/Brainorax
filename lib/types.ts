@@ -1,4 +1,4 @@
-export type UserRole = "student" | "school" | "admin";
+export type UserRole = "student" | "teacher" | "school" | "admin";
 export type AssessmentStatus = "in_progress" | "completed";
 export type ReferralStatus = "pending" | "paid";
 export type PaymentStatus = "created" | "success" | "failed";
@@ -41,6 +41,8 @@ export interface User {
   deviceId?: string;
   trustedDevices?: string[];
   pin?: string;
+  pinHash?: string;
+  pinSalt?: string;
   ip?: string;
   schoolId?: string;
   createdAt: string;
@@ -236,6 +238,13 @@ export interface School {
   phone: string;
   email: string;
   password: string;
+  passwordHash?: string;
+  passwordSalt?: string;
+  institutionType?: "school" | "college" | "university";
+  enabledCategories?: string[];
+  seatLimit?: number;
+  status?: "active" | "paused";
+  tenantSlug?: string;
   createdAt: string;
 }
 

@@ -7,7 +7,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
 import { useLanguage } from "@/components/language-context";
 
-export function ParentsGuidebook({ name, role, profile, onDownload, downloading }: { name: string; role: "student" | "school" | "admin"; profile: ParentsProfile; onDownload: () => void; downloading: boolean }) {
+export function ParentsGuidebook({ name, role, profile, onDownload, downloading }: { name: string; role: "student" | "teacher" | "school" | "admin"; profile: ParentsProfile; onDownload: () => void; downloading: boolean }) {
   const { lang } = useLanguage();
   const articleRef = useRef<HTMLElement>(null);
   const originalTextNodes = useRef<Map<Text, string>>(new Map());

@@ -1510,10 +1510,10 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <Link
-                  href="/school"
+                  href="/admin/schools"
                   className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
                 >
-                  School Portal View →
+                  Open B2B Workspace →
                 </Link>
               </div>
 
@@ -1537,7 +1537,7 @@ export default function AdminPage() {
                 ))}
                 {!data.schools?.length && (
                   <div className="py-12 text-center text-slate-500 text-xs">
-                    No school partners onboarded yet. B2B portal is ready at /school.
+                    No school partners onboarded yet. Open the B2B workspace to review the SaaS framework.
                   </div>
                 )}
               </div>

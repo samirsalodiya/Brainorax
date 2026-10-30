@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -13,5 +14,10 @@ export async function GET() {
   const questions = assessment.questionIds
     .map((qid) => ALL_QUESTIONS.find((q) => q.id === qid))
     .filter(Boolean);
-  return NextResponse.json({ assessment, questions });
+  const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
+  const responseAssessment = institutionAccess.allowed && !assessment.paymentId
+    ? { ...assessment, paymentId: "institution" }
+    : assessment;
+  return NextResponse.json({ assessment: responseAssessment, questions });
 }

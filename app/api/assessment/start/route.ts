@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { id, iso } from "@/lib/db";
 import { supabase } from "@/lib/supabase";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { trackFromClass } from "@/lib/referral";
 import type { Assessment } from "@/lib/types";
@@ -18,6 +19,10 @@ function shuffle<T>(arr: T[]) {
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  if (user.role !== "student") return NextResponse.json({ error: "Assessment access is available to student accounts only." }, { status: 403 });
+  const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
+  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const forceNew = Boolean(body.forceNew);
   const [latestResult, paymentResult] = await Promise.all([
@@ -85,23 +90,26 @@ export async function POST(req: NextRequest) {
 
   const questionMap = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
   const questions = assessment.questionIds.map((questionId) => questionMap.get(questionId)).filter(Boolean);
-  return NextResponse.json({ assessment, questions });
+  const responseAssessment = institutionAccess.allowed && !assessment.paymentId
+    ? { ...assessment, paymentId: "institution" }
+    : assessment;
+  return NextResponse.json({ assessment: responseAssessment, questions });
 }
 
-function mapAssessment(row: Record<string, any>): Assessment {
+function mapAssessment(row: Record<string, unknown>): Assessment {
   return {
-    id: row.id,
-    userId: row.user_id,
-    track: row.track ?? "junior",
-    status: row.status ?? "in_progress",
-    questionIds: row.question_ids ?? [],
-    answers: row.answers ?? {},
-    scoresJson: row.scores_json ?? {},
-    currentIndex: row.current_index ?? 0,
-    paymentId: row.payment_id ?? undefined,
+    id: String(row.id),
+    userId: String(row.user_id),
+    track: (row.track ?? "junior") as Assessment["track"],
+    status: (row.status ?? "in_progress") as Assessment["status"],
+    questionIds: Array.isArray(row.question_ids) ? row.question_ids.map(String) : [],
+    answers: row.answers && typeof row.answers === "object" ? row.answers as Record<string, string> : {},
+    scoresJson: row.scores_json && typeof row.scores_json === "object" ? row.scores_json as Record<string, number> : {},
+    currentIndex: Number(row.current_index ?? 0),
+    paymentId: typeof row.payment_id === "string" ? row.payment_id : undefined,
     guideUnlocked: Boolean(row.guide_unlocked),
-    report: row.report ?? undefined,
-    createdAt: row.created_at,
-    completedAt: row.completed_at ?? undefined,
+    report: row.report as Assessment["report"],
+    createdAt: String(row.created_at),
+    completedAt: typeof row.completed_at === "string" ? row.completed_at : undefined,
   };
 }

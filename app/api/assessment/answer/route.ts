@@ -4,6 +4,7 @@ import { withDb, iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
 import { generateReferralCode, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
@@ -14,6 +15,9 @@ export async function POST(req: NextRequest) {
     questionId: string;
     optionId: string;
   };
+  const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
+  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "Your institution assessment category is not active. Contact your school coordinator." }, { status: 403 });
 
   const result = await retryReferralCodeCollision(() => withDb((db) => {
     const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);
@@ -33,7 +37,7 @@ export async function POST(req: NextRequest) {
     const idx = a.questionIds.indexOf(questionId);
     if (idx < 0) return { error: "Question is not part of this assessment", status: 400 };
 
-    if (idx >= 10 && !a.paymentId) {
+    if (idx >= 10 && !a.paymentId && !institutionAccess.allowed) {
       const unusedPay = [...db.payments]
         .reverse()
         .find(

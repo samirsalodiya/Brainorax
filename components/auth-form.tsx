@@ -56,7 +56,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
     api<{ user: { role: string } | null }>("/api/me?view=identity")
       .then(({ user }) => {
         if (!active || !user) return;
-        const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
+        const destination = user.role === "admin" ? "/admin" : user.role === "school" || user.role === "teacher" ? "/school/dashboard" : "/dashboard";
         const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
           ? requestedNext
           : destination;
@@ -112,7 +112,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
         window.dispatchEvent(new Event("brainorax:authenticated"));
         if (mode === "signup") trackMetaEvent("CompleteRegistration", { content_name: "Brainorax account" });
         if (res.user.role === "admin") router.push("/admin");
-        else if (res.user.role === "school") router.push("/school/dashboard");
+        else if (res.user.role === "school" || res.user.role === "teacher") router.push("/school/dashboard");
         else {
           const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup"
             ? requestedNext
