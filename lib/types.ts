@@ -43,6 +43,8 @@ export interface User {
   pin?: string;
   pinHash?: string;
   pinSalt?: string;
+  loginPasswordHash?: string;
+  loginPasswordSalt?: string;
   ip?: string;
   schoolId?: string;
   createdAt: string;
@@ -251,6 +253,7 @@ export interface School {
   paymentReference?: string;
   paymentLinkId?: string;
   paymentLinkUrl?: string;
+  paymentOrderId?: string;
   subscriptionStartedAt?: string;
   subscriptionEndsAt?: string;
   createdAt: string;

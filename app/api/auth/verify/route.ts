@@ -20,8 +20,9 @@ export async function POST(req: NextRequest) {
     const city = String(body.city || "").trim();
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
     const deviceId = String(body.deviceId || "");
-    const pin = String(body.pin || "").trim();
     const isSignup = Boolean(body.isSignup);
+    const pinInput = String(body.pin || "");
+    const pin = isSignup ? pinInput.trim() : pinInput;
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
 
     if (phone.length !== 10) {
@@ -130,18 +131,24 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      if (!/^\d{4}$/.test(pin)) {
+      if (user.loginPasswordHash && user.loginPasswordSalt) {
+        if (pin.length < 8 || pin.length > 128 || !verifySecret(pin, user.loginPasswordHash, user.loginPasswordSalt)) {
+          return { error: "Incorrect account password. Please try again." };
+        }
+      } else if (!/^\d{4}$/.test(pin)) {
         return { error: "Enter a valid 4-digit Security PIN." };
       }
 
-      const validPin = user.pinHash && user.pinSalt
-        ? verifySecret(pin, user.pinHash, user.pinSalt)
-        : pin === (user.pin || "1234");
+      const validPin = user.loginPasswordHash && user.loginPasswordSalt
+        ? true
+        : user.pinHash && user.pinSalt
+          ? verifySecret(pin, user.pinHash, user.pinSalt)
+          : pin === (user.pin || "1234");
       if (!validPin) {
-        return { error: "Incorrect Security PIN. Please try again." };
+        return { error: "Incorrect Security PIN or password. Please try again." };
       }
 
-      if (!user.pinHash || !user.pinSalt) {
+      if (!user.loginPasswordHash && (!user.pinHash || !user.pinSalt)) {
         const migratedPin = hashSecret(pin);
         user.pin = undefined;
         user.pinHash = migratedPin.hash;

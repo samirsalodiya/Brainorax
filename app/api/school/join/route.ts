@@ -1,0 +1,72 @@
+import crypto, { randomUUID } from "crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { hashSecret } from "@/lib/secret-hash";
+import { setSession } from "@/lib/session";
+import { supabase } from "@/lib/supabase";
+
+const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
+const tokenHash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
+
+export async function GET(request: NextRequest) {
+  const token = String(request.nextUrl.searchParams.get("token") || "").trim();
+  if (!token || token.length > 100) return NextResponse.json({ error: "Invitation link is invalid." }, { status: 400 });
+  const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
+  if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
+  const { data: school, error: schoolError } = await supabase.from("schools").select("name,status,enabled_categories").eq("id", invite.school_id).maybeSingle();
+  if (schoolError || !school || school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
+  return NextResponse.json({ invite: { role: invite.role, category: invite.default_category }, school: { name: school.name } });
+}
+
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => ({}));
+  const token = String(body.token || "").trim();
+  const name = String(body.name || "").trim().slice(0, 100);
+  const phone = String(body.phone || "").replace(/\D/g, "");
+  const password = String(body.password || "");
+  if (!token || token.length > 100 || !name || phone.length !== 10 || password.length < 8 || password.length > 128) return NextResponse.json({ error: "Enter your name, 10-digit mobile number and a password of at least 8 characters." }, { status: 400 });
+  const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  if (inviteError || !invite) return NextResponse.json({ error: "This invitation link is invalid." }, { status: 404 });
+  if (invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or is full." }, { status: 410 });
+  const { data: school, error: schoolError } = await supabase.from("schools").select("name,enabled_categories,status,seat_limit").eq("id", invite.school_id).maybeSingle();
+  if (schoolError || !school || school.status !== "active" || !categories.has(invite.default_category) || !(school.enabled_categories || []).includes(invite.default_category)) return NextResponse.json({ error: "This institution invitation is no longer available." }, { status: 410 });
+  const role = invite.role as "teacher" | "student";
+  if (role === "student" && body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });
+  const { data: existingPhone, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();
+  if (phoneError) return NextResponse.json({ error: "Could not check this mobile number. Please retry." }, { status: 503 });
+  if (existingPhone) return NextResponse.json({ error: "This mobile number already has a Brainorax account. Sign in or ask the institution administrator for help." }, { status: 409 });
+
+  const { data: reserved, error: reserveError } = await supabase.from("school_invites").update({ used_count: invite.used_count + 1 })
+    .eq("id", invite.id).eq("used_count", invite.used_count).is("revoked_at", null).gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
+  if (reserveError || !reserved) return NextResponse.json({ error: "This invitation was just used or has reached capacity. Ask the institution for another link." }, { status: 409 });
+
+  const userId = randomUUID();
+  const secret = hashSecret(password);
+  const createdAt = new Date().toISOString();
+  const userRow = {
+    id: userId, name, phone, whatsapp: phone, class_grade: invite.default_category, email: null,
+    marketing_consent: false, partner_sharing_consent: false, data_use_consent: role === "student",
+    data_use_consent_at: role === "student" ? createdAt : null, data_use_consent_version: role === "student" ? "school-enrollment-v1" : null,
+    school_name: school.name, role, referral_code: "", referred_by_code: null,
+    wallet_balance: 0, referral_count: 0, pending_referrals: 0, pin: null, pin_hash: null, pin_salt: null,
+    login_password_hash: secret.hash, login_password_salt: secret.salt, school_id: invite.school_id, created_at: createdAt,
+  };
+  const { error: insertError } = await supabase.from("users").insert(userRow);
+  if (insertError) {
+    await supabase.from("school_invites").update({ used_count: invite.used_count }).eq("id", invite.id).eq("used_count", invite.used_count + 1);
+    if (insertError.code === "23505") return NextResponse.json({ error: "This mobile number already has a Brainorax account." }, { status: 409 });
+    console.error("School invite user insert failed:", insertError.message);
+    return NextResponse.json({ error: "Could not create your account. Please try the link again." }, { status: 503 });
+  }
+  if (role === "student") {
+    const { error: rosterError } = await supabase.from("school_students").insert({ id: randomUUID(), school_id: invite.school_id, name, class_grade: invite.default_category, phone, user_id: userId });
+    if (rosterError) {
+      await supabase.from("users").delete().eq("id", userId);
+      await supabase.from("school_invites").update({ used_count: invite.used_count }).eq("id", invite.id).eq("used_count", invite.used_count + 1);
+      console.error("School student roster insert failed:", rosterError.message);
+      return NextResponse.json({ error: "Your account could not be linked to the school roster. Please ask the administrator to retry." }, { status: 503 });
+    }
+  }
+  await setSession(userId);
+  return NextResponse.json({ ok: true, role, redirect: role === "student" ? "/assessment" : "/school/dashboard" }, { status: 201 });
+}

@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/auth-client";
+
+type InviteInfo = { invite: { role: "teacher" | "student"; category: string }; school: { name: string } };
+
+export default function SchoolJoinPage() {
+  const router = useRouter();
+  const [token, setToken] = useState("");
+  const [info, setInfo] = useState<InviteInfo | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const inviteToken = new URLSearchParams(window.location.search).get("token") || "";
+    setToken(inviteToken);
+    if (inviteToken) api<InviteInfo>(`/api/school/join?token=${encodeURIComponent(inviteToken)}`).then(setInfo).catch((cause) => setError(cause instanceof Error ? cause.message : "This invitation could not be opened."));
+    else setError("Invitation token is missing from this link.");
+  }, []);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError("");
+    try {
+      const result = await api<{ redirect: string }>("/api/school/join", { method: "POST", body: JSON.stringify({ token, name, phone, password, dataUseConsent: consent }) });
+      router.replace(result.redirect);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not create the account."); setBusy(false); }
+  }
+
+  return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 dark:bg-slate-950"><section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:p-9"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600">Institution invitation</p><h1 className="mt-2 text-2xl font-black">Join your school workspace</h1>{info ? <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{info.school.name} invited you as a <strong>{info.invite.role}</strong> for <strong>{info.invite.category}</strong>.</p>{error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}<form onSubmit={submit} className="mt-6 space-y-4"><label className="block text-xs font-bold">Full name<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label><label className="block text-xs font-bold">WhatsApp / mobile number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} autoComplete="tel-national" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit number" /></label><label className="block text-xs font-bold">Create your password<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>{info.invite.role === "student" ? <label className="flex items-start gap-2 text-xs leading-5 text-slate-600 dark:text-slate-300"><input required type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" /><span>I understand my assessment answers will be used to prepare my report and related guidance, and may be visible to authorized school staff.</span></label> : null}<button disabled={busy} className="btn-primary w-full py-3 text-sm font-bold disabled:opacity-60">{busy ? "Creating your account…" : `Join as ${info.invite.role}`}</button><p className="text-center text-xs text-slate-500">Use your mobile number and password to log in next time.</p></form></> : <p role="status" className="mt-4 text-sm text-slate-500">{error || "Checking invitation…"}</p>}</section></main>;
+}

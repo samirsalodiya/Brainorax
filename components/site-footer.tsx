@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { Logo } from "./logo";
-import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
 
 export function SiteFooter() {
   const launchOfferActive = isLaunchOfferActive();
   const comboPrice = getComboPrice();
-  const guidePrice = getGuidePrice();
   return (
     <footer translate="no" className="notranslate mt-auto border-t border-indigo-100 dark:border-indigo-900/40 bg-white/80 dark:bg-[#070b14]/90 backdrop-blur-xl text-slate-700 dark:text-slate-300 transition-colors">
       <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
@@ -78,8 +77,13 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-2.5 text-xs md:text-sm font-medium">
               <li>
-                <Link href="/school" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors font-semibold text-slate-900 dark:text-slate-100">
-                  🏫 For Schools & Colleges
+                <Link href="/school/register" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors font-semibold text-slate-900 dark:text-slate-100">
+                  🏫 School Plans & Registration
+                </Link>
+              </li>
+              <li>
+                <Link href="/school" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
+                  School Login
                 </Link>
               </li>
               <li>
@@ -90,11 +94,6 @@ export function SiteFooter() {
               <li>
                 <Link href="/mission" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
                   Our Mission & Vision
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  Student & School Login
                 </Link>
               </li>
             </ul>

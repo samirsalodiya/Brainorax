@@ -233,17 +233,17 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
 
           {(mode === "signup" || mode === "login" || needPin) && (
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              {mode === "signup" ? "Create your own PIN for future logins" : "4-Digit Security PIN"}
+              {mode === "signup" ? "Create your own PIN for future logins" : "Security PIN or account password"}
               <span className="relative mt-1.5 block">
                 <input
                   type={showPin ? "text" : "password"}
-                  inputMode="numeric"
-                  pattern="[0-9]{4}"
-                  maxLength={4}
+                  inputMode={mode === "signup" ? "numeric" : "text"}
+                  pattern={mode === "signup" ? "[0-9]{4}" : undefined}
+                  maxLength={mode === "signup" ? 4 : 128}
                   value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                  onChange={(e) => setPin(mode === "signup" ? e.target.value.replace(/\D/g, "").slice(0, 4) : e.target.value)}
                   className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 pr-12 text-sm font-mono tracking-[0.5em] text-center text-slate-900 dark:text-white placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
-                  placeholder="4-digit PIN"
+                  placeholder={mode === "signup" ? "4-digit PIN" : "Enter PIN or password"}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   required
                 />

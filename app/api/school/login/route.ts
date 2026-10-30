@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
-import { generateReferralCode, retryReferralCodeCollision } from "@/lib/referral";
+import { retryReferralCodeCollision } from "@/lib/referral";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 
 export async function POST(req: NextRequest) {
@@ -26,7 +26,6 @@ export async function POST(req: NextRequest) {
   const principal = await retryReferralCodeCollision(() => withDb((db) => {
     let u = db.users.find((x) => x.role === "school" && x.schoolId === school.id);
     if (!u) {
-      const codes = new Set(db.users.map((x) => x.referralCode));
       u = {
         id: id(),
         name: school.principalName,
@@ -34,7 +33,7 @@ export async function POST(req: NextRequest) {
         classGrade: "-",
         email: school.email,
         role: "school",
-        referralCode: generateReferralCode(school.principalName, codes),
+        referralCode: "",
         walletBalance: 0,
         referralCount: 0,
         pendingReferrals: 0,

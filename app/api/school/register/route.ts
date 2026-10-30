@@ -1,6 +1,10 @@
+import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import Razorpay from "razorpay";
+import { id, iso } from "@/lib/db";
 import { getSchoolPlan } from "@/lib/b2b-plans";
+import { hashSecret, verifySecret } from "@/lib/secret-hash";
+import { supabase } from "@/lib/supabase";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 
@@ -11,44 +15,75 @@ export async function POST(request: NextRequest) {
   const email = String(body.email || "").trim().toLowerCase().slice(0, 180);
   const phone = String(body.phone || "").replace(/\D/g, "");
   const institutionType = String(body.institutionType || "");
-  const planCode = String(body.planCode || "");
-  const requestedCategories = Array.isArray(body.categories)
+  const categoriesRequested = Array.isArray(body.categories)
     ? [...new Set(body.categories.map(String).filter((value: string) => categories.has(value)))]
     : [];
-  const plan = getSchoolPlan(planCode);
+  const plan = getSchoolPlan(String(body.planCode || ""));
   const expectedStudents = plan?.seats ?? Number(body.expectedStudents);
-  const message = String(body.message || "").trim().slice(0, 1000);
+  const password = String(body.password || "");
+  const note = String(body.message || "").trim().slice(0, 1000);
 
-  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10) {
-    return NextResponse.json({ error: "Enter the institution, contact name, valid email and 10-digit phone number." }, { status: 400 });
+  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university"].includes(institutionType)) {
+    return NextResponse.json({ error: "Enter the institution, contact name, valid work email, institution type and 10-digit phone." }, { status: 400 });
   }
-  if (!["school", "college", "university"].includes(institutionType)) {
-    return NextResponse.json({ error: "Choose school, college or university." }, { status: 400 });
+  if (!plan || categoriesRequested.length === 0 || !Number.isInteger(expectedStudents) || expectedStudents < 1 || expectedStudents > 100000) {
+    return NextResponse.json({ error: "Choose a plan and at least one assessment category." }, { status: 400 });
   }
-  if (!plan) return NextResponse.json({ error: "Choose an institution plan." }, { status: 400 });
-  if (!requestedCategories.length || !Number.isInteger(expectedStudents) || expectedStudents < 1 || expectedStudents > 100000) {
-    return NextResponse.json({ error: "Choose at least one assessment category and enter an expected student count." }, { status: 400 });
+  if (plan.code === "custom") {
+    if (expectedStudents < 1000) return NextResponse.json({ error: "The custom plan is for 1,000 or more students." }, { status: 400 });
+    const { error } = await supabase.from("school_partner_requests").insert({
+      institution_name: institutionName, contact_name: contactName, email, phone,
+      institution_type: institutionType, requested_categories: categoriesRequested,
+      expected_students: expectedStudents, plan_code: plan.code, plan_amount: null,
+      message: note || "Custom capacity request from School Plans page.",
+    });
+    if (error) return NextResponse.json({ error: error.code === "23505" ? "A pending request already exists for this email." : "Could not submit the custom plan request." }, { status: error.code === "23505" ? 409 : 503 });
+    return NextResponse.json({ ok: true, custom: true, message: "Custom plan request received. Brainorax will contact you with a quote and payment steps." }, { status: 201 });
   }
-  if (plan.code === "custom" && expectedStudents < 1000) return NextResponse.json({ error: "Custom plan is for 1,000+ students. Enter at least 1,000." }, { status: 400 });
+  if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Set a principal password with at least 8 characters." }, { status: 400 });
 
-  const { error } = await supabase.from("school_partner_requests").insert({
-    institution_name: institutionName,
-    contact_name: contactName,
-    email,
-    phone,
-    institution_type: institutionType,
-    requested_categories: requestedCategories,
-    expected_students: expectedStudents,
-    plan_code: plan.code,
-    plan_amount: plan.amount,
-    message: message || null,
-  });
-  if (error) {
-    if (error.code === "23505") return NextResponse.json({ error: "A pending request already exists for this email. Our team will review it." }, { status: 409 });
-    console.error("School partner request failed:", error.message);
-    return NextResponse.json({ error: "Could not submit your request. Please try again." }, { status: 503 });
+  const { data: existing, error: existingError } = await supabase.from("schools").select("id,status,payment_status,password_hash,password_salt")
+    .eq("email", email).maybeSingle();
+  if (existingError) return NextResponse.json({ error: "Could not check existing institution accounts. Please retry." }, { status: 503 });
+  if (existing && (existing.status !== "paused" || existing.payment_status !== "pending" || !verifySecret(password, existing.password_hash, existing.password_salt))) {
+    return NextResponse.json({ error: "This work email already has an institution account or pending checkout. Sign in or use the same password to resume checkout." }, { status: 409 });
   }
-  return NextResponse.json({ ok: true, message: plan.amount
-    ? `Request received for the ${plan.name} plan (₹${plan.amount}/year). Brainorax will review it and share payment instructions. Access starts only after payment confirmation and approval.`
-    : "Custom plan request received. Brainorax will review capacity and share a quote; access starts after payment confirmation and approval." }, { status: 201 });
+  const { data: phoneOwner, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();
+  if (phoneError) return NextResponse.json({ error: "Could not validate the principal's phone number. Please retry." }, { status: 503 });
+  if (phoneOwner) return NextResponse.json({ error: "This phone is already linked to a Brainorax account. Use a different principal contact number." }, { status: 409 });
+
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) return NextResponse.json({ error: "Online school checkout is not configured yet. Please contact Brainorax." }, { status: 503 });
+
+  const credentials = hashSecret(password);
+  const schoolId = existing?.id || id();
+  const slugBase = institutionName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "institution";
+  const tenantSlug = existing?.id ? undefined : `${slugBase}-${randomBytes(3).toString("hex")}`;
+  const row = {
+    id: schoolId, name: institutionName, principal_name: contactName, phone, email,
+    password: null, password_hash: credentials.hash, password_salt: credentials.salt,
+    institution_type: institutionType, enabled_categories: categoriesRequested,
+    seat_limit: expectedStudents, status: "paused", tenant_slug: tenantSlug,
+    plan_code: plan.code, plan_amount: plan.amount, payment_status: "pending", created_at: existing ? undefined : iso(),
+  };
+  const { error: saveError } = await supabase.from("schools").upsert(row);
+  if (saveError) {
+    console.error("School self-service registration failed:", saveError.message);
+    return NextResponse.json({ error: "Could not save the school account. Please check the school onboarding migration and retry." }, { status: 503 });
+  }
+  try {
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const order = await razorpay.orders.create({
+      amount: Number(plan.amount) * 100, currency: "INR",
+      receipt: `school_${schoolId.slice(0, 12)}_${Date.now()}`,
+      notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(plan.amount), expectedStudents: String(expectedStudents) },
+    });
+    const { error: orderSaveError } = await supabase.from("schools").update({ payment_order_id: order.id }).eq("id", schoolId).eq("payment_status", "pending");
+    if (orderSaveError) throw orderSaveError;
+    return NextResponse.json({ ok: true, schoolId, orderId: order.id, amount: order.amount, currency: order.currency, keyId, institutionName, contactName, email, phone, planName: plan.name });
+  } catch (error) {
+    console.error("School Razorpay order creation failed:", error);
+    return NextResponse.json({ error: "School details are saved, but checkout could not start. Return to this page and use the same email and password to try again." }, { status: 502 });
+  }
 }

@@ -8,6 +8,7 @@ import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
+type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string };
 
 type Stats = {
   school?: SafeSchool;
@@ -21,12 +22,10 @@ export default function SchoolDash() {
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
-  const [memberRole, setMemberRole] = useState<"student" | "teacher">("student");
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [category, setCategory] = useState("");
-  const [pin, setPin] = useState("");
-  const [dataConsent, setDataConsent] = useState(false);
+  const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
+  const [maxUses, setMaxUses] = useState("10");
+  const [invites, setInvites] = useState<Invite[]>([]);
   const [memberLoading, setMemberLoading] = useState(false);
   const [memberMessage, setMemberMessage] = useState("");
 
@@ -45,28 +44,27 @@ export default function SchoolDash() {
       setStats(s);
       const m = await api<{ members: Member[] }>("/api/school/members");
       if (alive) setMembers(m.members);
+      const i = await api<{ invites: Invite[] }>("/api/school/invites");
+      if (alive) setInvites(i.invites);
     })();
     return () => {
       alive = false;
     };
   }, [router]);
 
-  async function createMember(event: React.FormEvent<HTMLFormElement>) {
+  async function createInvite(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMemberLoading(true);
     setMemberMessage("");
     try {
-      const result = await api<{ nextStep: string }>("/api/school/members", {
-        method: "POST", body: JSON.stringify({ name, phone, category, pin, role: memberRole, dataUseConsent: dataConsent }),
+      const result = await api<{ invite: Invite; inviteUrl: string }>("/api/school/invites", {
+        method: "POST", body: JSON.stringify({ category, role: inviteRole, maxUses: inviteRole === "teacher" ? 1 : Number(maxUses) }),
       });
-      setMemberMessage(`${memberRole === "student" ? "Student" : "Teacher"} account created. ${result.nextStep}`);
-      setName(""); setPhone(""); setPin(""); setDataConsent(false);
-      const m = await api<{ members: Member[] }>("/api/school/members");
-      setMembers(m.members);
-      const s = await api<Stats>("/api/school/stats");
-      setStats(s);
+      const invite = { ...result.invite, inviteUrl: result.inviteUrl };
+      setInvites((current) => [invite, ...current]);
+      setMemberMessage("Invitation link created. Share it with the teacher or student; they set their own password during registration.");
     } catch (err) {
-      setMemberMessage(err instanceof Error ? err.message : "Could not create the account.");
+      setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
     } finally { setMemberLoading(false); }
   }
 
@@ -116,16 +114,15 @@ export default function SchoolDash() {
       </div>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
-        <form onSubmit={createMember} className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">Register a teacher or student</h2><p className="mt-1 text-xs text-slate-500">Creates a Brainorax login linked to this institution.</p></div><select value={memberRole} onChange={(e) => setMemberRole(e.target.value as "student" | "teacher")} className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold dark:bg-slate-900"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
-          <label className="mt-4 block text-xs font-bold">Full name<input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 dark:border-slate-700 dark:bg-slate-900" placeholder="Student or teacher name" /></label>
-          <label className="mt-3 block text-xs font-bold">WhatsApp / mobile<input required inputMode="numeric" maxLength={14} value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 dark:border-slate-700 dark:bg-slate-900" placeholder="10-digit phone number" /></label>
-          <label className="mt-3 block text-xs font-bold">Assigned category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-          <label className="mt-3 block text-xs font-bold">4-digit login PIN<input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 tracking-[.35em] dark:border-slate-700 dark:bg-slate-900" placeholder="Set with the account holder" /></label>
-          {memberRole === "student" ? <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-600 dark:text-slate-300"><input type="checkbox" checked={dataConsent} onChange={(e) => setDataConsent(e.target.checked)} className="mt-1" required />I confirm the student (and parent/guardian where applicable) has been informed that assessment answers are used to prepare their report and related guidance.</label> : null}
-          <button disabled={memberLoading || enabledCategories.length === 0} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating account…" : `Create ${memberRole} login`}</button>
+        <form onSubmit={createInvite} className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950">
+          <div><h2 className="font-extrabold">Invite teachers and students</h2><p className="mt-1 text-xs text-slate-500">Create an official school link. Each person enters their own details and sets a private password.</p></div>
+          <label className="mt-4 block text-xs font-bold">Invite as<select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "student" | "teacher")} className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold dark:bg-slate-900">{user.role === "school" ? <option value="teacher">Teacher</option> : null}<option value="student">Student</option></select></label>
+          <label className="mt-3 block text-xs font-bold">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          {inviteRole === "student" ? <label className="mt-3 block text-xs font-bold">Student registrations allowed on this link<input type="number" min={1} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 dark:border-slate-700 dark:bg-slate-900" /></label> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use and can only be created by the principal.</p>}
+          <button disabled={memberLoading || enabledCategories.length === 0 || !category} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
           {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 dark:bg-slate-900">{memberMessage}</p> : null}
-          <p className="mt-3 text-[10px] leading-4 text-slate-500">Share the phone and PIN privately. PINs are stored as salted hashes; never post them in a group message.</p>
+          <p className="mt-3 text-[10px] leading-4 text-slate-500">Student links expire after 30 days and are limited by this plan’s remaining seats. Teacher links allow one registration.</p>
+          <div className="mt-5 space-y-2">{invites.slice(0, 8).map((invite) => <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"><div className="flex justify-between gap-2"><strong className="capitalize">{invite.role} · {invite.default_category}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>{invite.inviteUrl ? <button type="button" onClick={() => void navigator.clipboard.writeText(invite.inviteUrl!)} className="mt-2 w-full truncate rounded-lg bg-slate-100 px-2 py-2 text-left text-indigo-700 dark:bg-slate-900 dark:text-cyan-300">Copy link: {invite.inviteUrl}</button> : <p className="mt-1 text-slate-500">Created {new Date(invite.created_at).toLocaleDateString()} · share the latest link after creating a new one.</p>}</article>)}</div>
         </form>
         <section className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold">Institution accounts</h2><p className="mt-1 text-xs text-slate-500">Student accounts appear here after creation; teachers can log in to this workspace.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div><div className="mt-4 max-h-[560px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800"><div><p className="text-sm font-bold">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase dark:bg-slate-800">{member.role}</span></p><p className="mt-1 text-xs text-slate-500">{member.phone} · {member.category}</p></div><div className="text-right text-xs"><p>{member.role === "student" ? member.assessment?.top_career || "Assessment not completed" : "Staff access"}</p><p className="mt-1 text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div></article>) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-slate-500">No linked teacher or student accounts yet.</p>}</div></section>
       </div>
