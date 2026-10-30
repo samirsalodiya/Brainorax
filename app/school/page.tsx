@@ -27,15 +27,15 @@ export default function SchoolLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <form onSubmit={submit} className="w-full max-w-md rounded-[32px] bg-white p-8 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white">
+      <form onSubmit={submit} className="w-full max-w-md rounded-[32px] border border-violet-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">
         <Logo />
-        <h1 className="mt-6 text-2xl font-extrabold">School Principal Login</h1>
-        <p className="mt-1 text-sm text-violet-900/60">For active school and college accounts. <a className="font-bold text-indigo-600" href="/school/register">View School Plans and register</a></p>
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
-        <input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-6 w-full rounded-2xl border border-violet-100 px-4 py-3" />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-3 w-full rounded-2xl border border-violet-100 px-4 py-3" />
-        <button disabled={loading} className="btn-primary mt-4 w-full py-3">
+        <h1 className="mt-6 text-2xl font-extrabold text-slate-950 dark:text-white">School Principal Login</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">For active school and college accounts. <a className="font-bold text-indigo-600 dark:text-cyan-300" href="/school/register">View School Plans and register</a></p>
+        {error ? <p role="alert" className="mt-3 text-sm text-red-600 dark:text-rose-300">{error}</p> : null}
+        <label className="mt-6 block text-xs font-bold text-slate-700 dark:text-slate-200">Work email<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500" /></label>
+        <label className="mt-3 block text-xs font-bold text-slate-700 dark:text-slate-200">Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500" /></label>
+        <button disabled={loading} className="btn-primary mt-4 w-full py-3 disabled:opacity-60">
           {loading ? "Entering…" : "Enter school dashboard"}
         </button>
       </form>
