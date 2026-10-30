@@ -249,6 +249,8 @@ export interface School {
   planAmount?: number;
   paymentStatus?: "pending" | "paid" | "legacy";
   paymentReference?: string;
+  paymentLinkId?: string;
+  paymentLinkUrl?: string;
   subscriptionStartedAt?: string;
   subscriptionEndsAt?: string;
   createdAt: string;

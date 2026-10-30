@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { randomBytes } from "node:crypto";
 import { hashSecret } from "@/lib/secret-hash";
 import { getSchoolPlan } from "@/lib/b2b-plans";
+import Razorpay from "razorpay";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -40,6 +41,8 @@ export async function GET() {
       planAmount: school.planAmount ?? null,
       paymentStatus: school.paymentStatus || "legacy",
       paymentReference: school.paymentReference || "",
+      paymentLinkId: school.paymentLinkId || "",
+      paymentLinkUrl: school.paymentLinkUrl || "",
       subscriptionStartedAt: school.subscriptionStartedAt || "",
       subscriptionEndsAt: school.subscriptionEndsAt || "",
       teacherCount: db.users.filter((member) => member.schoolId === school.id && member.role === "teacher").length,
@@ -57,7 +60,7 @@ export async function GET() {
     };
   })
   ]);
-  if (requestError) return NextResponse.json({ error: "B2B setup is waiting for its Supabase migration. Open Supabase SQL Editor, run supabase/migrations/202610300001_school_partner_onboarding.sql, then refresh this page." }, { status: 503 });
+  if (requestError) return NextResponse.json({ error: "B2B setup is waiting for its Supabase migrations. In Supabase SQL Editor, run 202610300001_school_partner_onboarding.sql, then 202610300002_school_plan_pricing.sql, and refresh this page." }, { status: 503 });
 
   return NextResponse.json({ ...data, requests: requests || [] });
 }
@@ -68,6 +71,41 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => ({}));
   const requestId = String(body.requestId || "");
   const decision = String(body.decision || "");
+  if (decision === "create_payment_link") {
+    const schoolId = String(body.schoolId || "");
+    if (!schoolId) return NextResponse.json({ error: "Choose an institution first." }, { status: 400 });
+    const { data: school, error: readError } = await supabase.from("schools")
+      .select("id,name,email,phone,plan_amount,payment_status,payment_link_id,payment_link_url")
+      .eq("id", schoolId).maybeSingle();
+    if (readError || !school) return NextResponse.json({ error: "Could not find this institution. Check that the B2B migrations have been applied." }, { status: 404 });
+    if (school.payment_status !== "pending" || !Number.isSafeInteger(Number(school.plan_amount)) || Number(school.plan_amount) < 1) {
+      return NextResponse.json({ error: "A pending payment and a confirmed plan price are required before creating a payment link." }, { status: 409 });
+    }
+    if (school.payment_link_url) return NextResponse.json({ ok: true, paymentLinkUrl: school.payment_link_url, paymentLinkId: school.payment_link_id, reused: true });
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) return NextResponse.json({ error: "Razorpay keys are not configured for this deployment." }, { status: 503 });
+    try {
+      const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+      const link = await razorpay.paymentLink.create({
+        amount: Number(school.plan_amount) * 100,
+        currency: "INR",
+        accept_partial: false,
+        description: `Brainorax institution annual plan · ${school.name}`,
+        customer: { name: school.name, email: school.email || undefined, contact: school.phone || undefined },
+        notify: { email: false, sms: false, whatsapp: false },
+        reminder_enable: false,
+        reference_id: `sch_${Date.now().toString(36)}_${String(school.id).replace(/[^a-zA-Z0-9_-]/g, "").slice(-12)}`,
+        notes: { schoolId: String(school.id), planAmount: String(school.plan_amount), product: "brainorax_school_annual_plan" },
+      });
+      const { error: saveError } = await supabase.from("schools").update({ payment_link_id: link.id, payment_link_url: link.short_url }).eq("id", schoolId).eq("payment_status", "pending");
+      if (saveError) return NextResponse.json({ error: "Razorpay created the link, but it could not be saved to this workspace. Copy it from the Razorpay dashboard and retry after checking the database migration." }, { status: 503 });
+      return NextResponse.json({ ok: true, paymentLinkUrl: link.short_url, paymentLinkId: link.id });
+    } catch (error) {
+      console.error("School Razorpay payment link error:", error);
+      return NextResponse.json({ error: "Razorpay could not create the school payment link. Check your Razorpay account configuration and retry." }, { status: 502 });
+    }
+  }
   if (decision === "activate_paid") {
     const schoolId = String(body.schoolId || "");
     const paymentReference = String(body.paymentReference || "").trim().slice(0, 120);

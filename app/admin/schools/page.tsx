@@ -28,6 +28,8 @@ type SchoolWorkspaceData = {
     planAmount: number | null;
     paymentStatus: string;
     paymentReference: string;
+    paymentLinkId: string;
+    paymentLinkUrl: string;
     subscriptionStartedAt: string;
     subscriptionEndsAt: string;
   }>;
@@ -90,6 +92,7 @@ export default function SchoolWorkspacePage() {
   const [notice, setNotice] = useState("");
   const [paymentReferences, setPaymentReferences] = useState<Record<string, string>>({});
   const [quotedAmounts, setQuotedAmounts] = useState<Record<string, string>>({});
+  const [paymentLinks, setPaymentLinks] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -155,6 +158,21 @@ export default function SchoolWorkspacePage() {
       setData(await api<SchoolWorkspaceData>("/api/admin/schools"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not activate this institution.");
+    } finally { setBusyRequest(""); }
+  }
+
+  async function createPaymentLink(schoolId: string) {
+    setBusyRequest(schoolId);
+    setError("");
+    try {
+      const result = await api<{ paymentLinkUrl: string }>("/api/admin/schools", {
+        method: "PATCH", body: JSON.stringify({ decision: "create_payment_link", schoolId }),
+      });
+      setPaymentLinks((current) => ({ ...current, [schoolId]: result.paymentLinkUrl }));
+      setData(await api<SchoolWorkspaceData>("/api/admin/schools"));
+      setNotice("Payment link created. Send this link to the institution; verify the successful payment in Razorpay before activating its workspace.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the Razorpay payment link.");
     } finally { setBusyRequest(""); }
   }
 
@@ -255,7 +273,7 @@ export default function SchoolWorkspacePage() {
                   <p className="mt-3 text-sm font-extrabold">{school.planCode === "legacy" ? "Legacy workspace" : school.planCode.replaceAll("_", " ")} {school.planAmount ? `· ₹${school.planAmount.toLocaleString("en-IN")}/year` : "· Custom quote"}</p>
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-xs"><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Students</dt><dd className="mt-1 text-lg font-black">{school.studentCount}/{school.seatLimit ?? "—"}</dd></div><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Linked</dt><dd className="mt-1 text-lg font-black">{school.linkedStudentCount}</dd></div><div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><dt className="text-slate-500">Teachers</dt><dd className="mt-1 text-lg font-black">{school.teacherCount}</dd></div></dl>
                   <p className="mt-4 break-all text-xs text-slate-500 dark:text-slate-400">{school.email || school.phone || "No contact details"}</p><div className="mt-3 flex flex-wrap gap-1.5">{school.enabledCategories.map((category) => <span key={category} className="rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">{category}</span>)}</div><p className="mt-3 text-[10px] text-slate-500">Tenant ID: {school.tenantSlug || school.id}{school.subscriptionEndsAt ? ` · Renew by ${new Date(school.subscriptionEndsAt).toLocaleDateString()}` : ""}</p>
-                  {school.status === "paused" && school.paymentStatus === "pending" ? <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><p className="text-xs font-bold">After verifying the payment in Razorpay/bank:</p><input value={paymentReferences[school.id] || ""} onChange={(event) => setPaymentReferences((current) => ({ ...current, [school.id]: event.target.value }))} className="mt-2 w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2 text-xs dark:border-slate-700" placeholder="Razorpay payment ID / UTR reference" /><button disabled={Boolean(busyRequest)} onClick={() => void activatePaidSchool(school.id)} className="btn-primary mt-2 w-full px-3 py-2 text-xs font-bold disabled:opacity-50">{busyRequest === school.id ? "Activating…" : "Record payment & activate"}</button></div> : null}
+                  {school.status === "paused" && school.paymentStatus === "pending" ? <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><p className="text-xs font-bold">Payment link for the institution</p>{(paymentLinks[school.id] || school.paymentLinkUrl) ? <a className="mt-2 block break-all rounded-xl bg-indigo-50 p-3 text-xs font-bold text-indigo-700 underline dark:bg-indigo-500/10 dark:text-cyan-200" href={paymentLinks[school.id] || school.paymentLinkUrl} target="_blank" rel="noreferrer">{paymentLinks[school.id] || school.paymentLinkUrl}</a> : <button disabled={Boolean(busyRequest)} onClick={() => void createPaymentLink(school.id)} className="mt-2 w-full rounded-xl border border-indigo-300 px-3 py-2 text-xs font-bold text-indigo-700 disabled:opacity-50 dark:border-cyan-500/40 dark:text-cyan-200">{busyRequest === school.id ? "Creating link…" : `Create Razorpay payment link · ₹${school.planAmount?.toLocaleString("en-IN") || "—"}`}</button>}<p className="mt-2 text-[10px] leading-4 text-slate-500">Share the link with the institution. Verify “paid/captured” in Razorpay before recording the payment reference below.</p><p className="mt-4 text-xs font-bold">After verifying the payment in Razorpay:</p><input value={paymentReferences[school.id] || ""} onChange={(event) => setPaymentReferences((current) => ({ ...current, [school.id]: event.target.value }))} className="mt-2 w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2 text-xs dark:border-slate-700" placeholder="Razorpay payment ID / UTR reference" /><button disabled={Boolean(busyRequest)} onClick={() => void activatePaidSchool(school.id)} className="btn-primary mt-2 w-full px-3 py-2 text-xs font-bold disabled:opacity-50">{busyRequest === school.id ? "Activating…" : "Record payment & activate"}</button></div> : null}
                 </article>)}</div> : <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No schools or colleges have been added yet.</p>}
               </section>
 

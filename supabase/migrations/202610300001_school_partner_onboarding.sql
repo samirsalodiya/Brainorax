@@ -12,7 +12,8 @@ create table if not exists public.school_partner_requests (
   message text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reviewed_at timestamptz,
-  created_school_id uuid references public.schools(id) on delete set null,
+  -- schools.id is text in the existing Brainorax schema.
+  created_school_id text references public.schools(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
