@@ -54,7 +54,10 @@ export async function POST(request: NextRequest) {
   const { error: insertError } = await supabase.from("users").insert(userRow);
   if (insertError) {
     await supabase.from("school_invites").update({ used_count: invite.used_count }).eq("id", invite.id).eq("used_count", invite.used_count + 1);
-    if (insertError.code === "23505") return NextResponse.json({ error: "This mobile number already has a Brainorax account." }, { status: 409 });
+    const constraint = `${insertError.message} ${insertError.details || ""} ${insertError.hint || ""}`.toLowerCase();
+    if (insertError.code === "23505" && (constraint.includes("phone") || constraint.includes("users_phone"))) {
+      return NextResponse.json({ error: "This mobile number is already linked to a Brainorax account. Try signing in with that number, or contact the institution administrator if you think this is a mistake." }, { status: 409 });
+    }
     console.error("School invite user insert failed:", insertError.message);
     return NextResponse.json({ error: "Could not create your account. Please try the link again." }, { status: 503 });
   }
