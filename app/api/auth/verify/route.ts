@@ -148,6 +148,13 @@ export async function POST(req: NextRequest) {
         return { error: "Incorrect Security PIN or password. Please try again." };
       }
 
+      if (user.schoolId) {
+        const institution = db.schools.find((school) => school.id === user.schoolId);
+        if (institution?.demoOnly && (!institution.demoExpiresAt || new Date(institution.demoExpiresAt).getTime() <= Date.now())) {
+          return { error: "This institution demo has expired. Contact Brainorax to discuss an annual plan." };
+        }
+      }
+
       if (!user.loginPasswordHash && (!user.pinHash || !user.pinSalt)) {
         const migratedPin = hashSecret(pin);
         user.pin = undefined;

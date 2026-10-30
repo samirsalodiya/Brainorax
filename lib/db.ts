@@ -257,6 +257,8 @@ function toSchool(r: Row): School {
     paymentOrderId: r.payment_order_id ?? undefined,
     subscriptionStartedAt: r.subscription_started_at ?? undefined,
     subscriptionEndsAt: r.subscription_ends_at ?? undefined,
+    demoOnly: r.demo_only === undefined ? undefined : Boolean(r.demo_only),
+    demoExpiresAt: r.demo_expires_at ?? undefined,
     createdAt: r.created_at,
   };
 }
@@ -285,6 +287,8 @@ function fromSchool(s: Partial<School>): Row {
     ...(s.paymentOrderId ? { payment_order_id: s.paymentOrderId } : {}),
     subscription_started_at: s.subscriptionStartedAt ?? null,
     subscription_ends_at: s.subscriptionEndsAt ?? null,
+    ...(s.demoOnly !== undefined ? { demo_only: s.demoOnly } : {}),
+    ...(s.demoExpiresAt !== undefined ? { demo_expires_at: s.demoExpiresAt } : {}),
     created_at: s.createdAt ?? iso(),
   };
 }

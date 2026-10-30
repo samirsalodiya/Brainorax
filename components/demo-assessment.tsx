@@ -48,6 +48,42 @@ const QUESTIONS: DemoQuestion[] = [
     question: { en: "What would you like your full Brainorax assessment to help you explore?", hinglish: "Aap chahenge ki Brainorax ka poora assessment aapko kis cheez ko explore karne mein help kare?" },
     answers: { en: ["My strengths and interests", "Possible study or career paths", "How I approach everyday challenges", "Practical next steps for my goals"], hinglish: ["Meri strengths aur interests", "Padhai ya career ke possible raaste", "Main roz ke challenges ko kaise handle karta/karti hoon", "Mere goals ke practical next steps"] },
   },
+  {
+    question: { en: "When a goal feels far away, what helps you keep moving?", hinglish: "Jab goal door lagta hai, to aage badhne mein kya madad karta hai?" },
+    answers: { en: ["Set a small milestone", "Remember why it matters", "Ask someone to check in", "Adjust my timeline"], hinglish: ["Chhota milestone set karna", "Yaad karna ki goal kyun zaroori hai", "Kisi se progress check karwana", "Apna timeline adjust karna"] },
+  },
+  {
+    question: { en: "Which activity would you choose to understand a new topic?", hinglish: "Naya topic samajhne ke liye aap kaunsi activity chunenge?" },
+    answers: { en: ["Read a clear explanation", "Try a hands-on example", "Discuss it with a group", "Watch a demonstration"], hinglish: ["Clear explanation padhna", "Khud example try karna", "Group mein discuss karna", "Kisi ko karke dekhna"] },
+  },
+  {
+    question: { en: "When working with others, how do you like to contribute?", hinglish: "Dusron ke saath kaam karte waqt aap kaise contribute karna pasand karte hain?" },
+    answers: { en: ["Plan tasks", "Share ideas", "Support the team", "Review the details"], hinglish: ["Tasks plan karna", "Ideas share karna", "Team ko support karna", "Details review karna"] },
+  },
+  {
+    question: { en: "What do you do when you have several priorities at once?", hinglish: "Jab ek saath kai priorities hon, to aap kya karte hain?" },
+    answers: { en: ["List them by urgency", "Estimate the time needed", "Ask which matters most", "Start with one manageable task"], hinglish: ["Urgency ke hisaab se list banana", "Har kaam ka time samajhna", "Poochna sabse zaroori kya hai", "Ek manageable task se shuru karna"] },
+  },
+  {
+    question: { en: "How do you usually respond to a new opportunity?", hinglish: "Naye opportunity par aap aam taur par kaise respond karte hain?" },
+    answers: { en: ["Learn what it involves", "Compare it with my goals", "Talk with someone I trust", "Try a small first step"], hinglish: ["Pehle uske baare mein jaan-na", "Apne goals se compare karna", "Kisi bharosemand insaan se baat karna", "Chhota pehla step try karna"] },
+  },
+  {
+    question: { en: "What makes feedback easiest for you to use?", hinglish: "Feedback ko use karna aapke liye kab aasaan hota hai?" },
+    answers: { en: ["A specific example", "A clear next action", "A chance to ask questions", "Time to practise"], hinglish: ["Specific example milne par", "Clear next action milne par", "Sawaal poochne ka mauka mile", "Practice ka time mile"] },
+  },
+  {
+    question: { en: "Which kind of task would you enjoy exploring more?", hinglish: "Aap kis tarah ke task ko aur explore karna pasand karenge?" },
+    answers: { en: ["Solving a practical problem", "Creating something new", "Helping people coordinate", "Finding patterns in information"], hinglish: ["Practical problem solve karna", "Kuch naya create karna", "Logon ko coordinate karna", "Information mein patterns dhoondhna"] },
+  },
+  {
+    question: { en: "When a first attempt does not work, what is a helpful next move?", hinglish: "Jab pehli koshish kaam na kare, to agla helpful step kya ho sakta hai?" },
+    answers: { en: ["Review what I learned", "Try a different method", "Get another perspective", "Make the task smaller"], hinglish: ["Jo seekha uska review karna", "Doosra method try karna", "Kisi aur ki raay lena", "Task ko aur chhota karna"] },
+  },
+  {
+    question: { en: "What would help you make a thoughtful next-step plan?", hinglish: "Soch-samajh kar agla plan banane mein kya madad karega?" },
+    answers: { en: ["A clear goal", "A list of options", "An honest view of my strengths", "A short action checklist"], hinglish: ["Clear goal", "Options ki list", "Apni strengths ko samajhna", "Chhoti action checklist"] },
+  },
 ];
 
 const WORDS = {
@@ -59,24 +95,32 @@ export function DemoAssessment({
   signupHref = "/signup",
   loginHref = "/login?next=%2Fassessment",
   asMain = true,
+  questionCount = 10,
+  schoolPreview = false,
 }: {
   signupHref?: string;
   loginHref?: string;
   asMain?: boolean;
+  questionCount?: 10 | 20;
+  schoolPreview?: boolean;
 } = {}) {
+  const totalQuestions = questionCount === 20 ? 20 : 10;
+  const questions = QUESTIONS.slice(0, totalQuestions);
   const Container = asMain ? "main" : "div";
   const [language, setLanguage] = useState<DemoLanguage>("en");
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<Array<number | undefined>>(() => Array(QUESTIONS.length).fill(undefined));
   const [showGate, setShowGate] = useState(false);
+  const [previewComplete, setPreviewComplete] = useState(false);
   const trialStarted = useRef(false);
-  const question = QUESTIONS[index];
+  const question = questions[index];
   const words = WORDS[language];
   const answered = selected.filter((answer) => answer !== undefined).length;
 
   function next() {
     if (selected[index] === undefined) return;
-    if (index === QUESTIONS.length - 1) {
+    if (index === totalQuestions - 1) {
+      if (schoolPreview) { setPreviewComplete(true); return; }
       setShowGate(true);
       return;
     }
@@ -84,7 +128,7 @@ export function DemoAssessment({
   }
 
   function chooseAnswer(answerIndex: number) {
-    if (index === 0 && !trialStarted.current) {
+    if (!schoolPreview && index === 0 && !trialStarted.current) {
       trialStarted.current = true;
       trackMetaEvent("StartTrial", { content_name: "10-question demo" });
     }
@@ -95,15 +139,16 @@ export function DemoAssessment({
     <Container className="demo-assessment-page min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-2 pb-4 pt-2 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
       <section className="mx-auto w-full max-w-4xl" aria-label="Brainorax demo assessment">
         <div className="mb-2.5 sm:mb-3.5">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{words.demo}</p>
-          <h1 className="mt-0.5 font-heading text-xl font-black tracking-tight text-slate-950 dark:text-white sm:text-2xl md:text-3xl"><span>{answered}/10 </span>{words.completed}</h1>
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{schoolPreview ? "INSTITUTION DEMO · LOCAL PREVIEW" : words.demo}</p>
+          <h1 className="mt-0.5 font-heading text-xl font-black tracking-tight text-slate-950 dark:text-white sm:text-2xl md:text-3xl"><span>{answered}/{totalQuestions} </span>{words.completed}</h1>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-slate-200/70 p-0.5 shadow-inner dark:bg-slate-800 sm:h-2.5" role="progressbar" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answered}>
-          <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-400 transition-all duration-300" style={{ width: `${answered * 10}%` }} />
+        <div className="h-2 overflow-hidden rounded-full bg-slate-200/70 p-0.5 shadow-inner dark:bg-slate-800 sm:h-2.5" role="progressbar" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={totalQuestions} aria-valuenow={answered}>
+          <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-400 transition-all duration-300" style={{ width: `${answered / totalQuestions * 100}%` }} />
         </div>
         <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
           {Array.from({ length: 5 }, (_, segment) => {
-            const segmentProgress = Math.max(0, Math.min(100, ((answered - segment * 2) / 2) * 100));
+            const segmentSize = totalQuestions / 5;
+            const segmentProgress = Math.max(0, Math.min(100, ((answered - segment * segmentSize) / segmentSize) * 100));
             return <div key={segment} className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${segmentProgress}%` }} /></div>;
           })}
         </div>
@@ -111,8 +156,8 @@ export function DemoAssessment({
         <div className="mt-4 sm:mt-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2 md:px-4">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 sm:text-xs">{words.question} {index + 1} {words.of} 10</span>
-              <span className="hidden rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 sm:inline-flex sm:text-[10px]">Free demo · {10 - index} left</span>
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 sm:text-xs">{words.question} {index + 1} {words.of} {totalQuestions}</span>
+              <span className="hidden rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 sm:inline-flex sm:text-[10px]">Preview · {totalQuestions - index} left</span>
             </div>
             <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/90 p-0.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/90" aria-label="Demo language">
               <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"} className={`min-h-8 rounded-full px-3 text-[11px] font-extrabold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>EN English</button>
@@ -151,13 +196,15 @@ export function DemoAssessment({
           <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-2 dark:border-slate-800/60 sm:mt-6 sm:pt-4">
             <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-10 cursor-pointer rounded-full px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 transition-all hover:bg-slate-200/60 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800 sm:min-h-11 sm:px-4 sm:text-xs">{words.back}</button>
             <span className="hidden text-xs font-bold text-slate-400 sm:block">{words.note}</span>
-            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-10 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-4 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-11 sm:px-5 sm:text-sm">{index === QUESTIONS.length - 1 ? words.finish : words.next}</button>
+            <button type="button" onClick={next} disabled={selected[index] === undefined} className="min-h-10 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-4 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-11 sm:px-5 sm:text-sm">{index === totalQuestions - 1 ? words.finish : words.next}</button>
           </div>
           <p className="mt-3 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">{words.note}</p>
         </div>
       </section>
 
-      {showGate ? (
+      {schoolPreview && previewComplete ? <section className="mx-auto mt-5 max-w-4xl rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100" role="status"><strong>20-question preview complete.</strong> Answers stayed in this browser session only. No score, report or PDF was created. <button type="button" onClick={() => { setIndex(0); setSelected(Array(totalQuestions).fill(undefined)); setPreviewComplete(false); }} className="ml-2 font-bold underline">Start preview again</button></section> : null}
+
+      {showGate && !schoolPreview ? (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowGate(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="demo-complete-title" className="w-full max-w-lg rounded-t-[1.75rem] border border-slate-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:rounded-[1.75rem] sm:p-8">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-100 text-2xl dark:bg-indigo-950">✨</div>

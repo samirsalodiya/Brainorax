@@ -29,6 +29,8 @@ export async function GET() {
       enabledCategories: school.enabledCategories || [],
       seatLimit: school.seatLimit ?? null,
       status: school.status || "active",
+      demoOnly: Boolean(school.demoOnly),
+      demoExpiresAt: school.demoExpiresAt || null,
     } : undefined;
     return { school: safeSchool, students, byClass, clusters };
   });

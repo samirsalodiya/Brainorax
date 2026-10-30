@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const email = String(body.email || "").toLowerCase();
   const password = String(body.password || "");
-  const school = await withDb((db) => db.schools.find((s) => s.email.toLowerCase() === email && (s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt)) && (s.status || "active") === "active"));
+  const school = await withDb((db) => db.schools.find((s) => s.email.toLowerCase() === email && (s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt)) && (s.status || "active") === "active" && (!s.demoOnly || Boolean(s.demoExpiresAt && new Date(s.demoExpiresAt).getTime() > Date.now()))));
   if (!school) {
     return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
   }

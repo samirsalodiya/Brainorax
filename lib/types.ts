@@ -256,6 +256,8 @@ export interface School {
   paymentOrderId?: string;
   subscriptionStartedAt?: string;
   subscriptionEndsAt?: string;
+    demoOnly?: boolean;
+    demoExpiresAt?: string;
   createdAt: string;
 }
 

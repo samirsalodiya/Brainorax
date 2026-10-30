@@ -53,9 +53,21 @@ export default function InstitutionRegistrationPage() {
     const data = new FormData(event.currentTarget);
     if (selected.length === 0) { setError("Choose at least one assessment category."); return; }
     if (data.get("password") !== data.get("confirmPassword")) { setError("The principal passwords do not match."); return; }
-    setDetails(Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])));
+    const values = Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)]));
+    setDetails(values);
     setError("");
     setCheckoutError("");
+    if (values.demoPass?.trim()) {
+      setLoading(true);
+      void api<{ redirect: string }>("/api/school/demo/redeem", {
+        method: "POST",
+        body: JSON.stringify({ ...values, categories: selected }),
+      }).then((result) => router.replace(result.redirect)).catch((cause) => {
+        setError(cause instanceof Error ? cause.message : "Could not activate the school demo.");
+        setLoading(false);
+      });
+      return;
+    }
     setShowPlans(true);
   }
 
@@ -109,7 +121,7 @@ export default function InstitutionRegistrationPage() {
       <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/school/register" className="text-xs font-bold text-indigo-600">← School plans</Link><Link href="/school" className="text-xs font-bold text-indigo-600">Already registered? School sign in →</Link></div>
       <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-cyan-700 dark:text-cyan-300">Institution onboarding</p>
       <h1 className="mt-2 text-3xl font-black">Create your school or college workspace</h1>
-      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Enter your institution and principal details, choose the assessment categories, then select an annual plan and pay securely by Razorpay. The dashboard opens after payment is confirmed.</p>
+      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Enter your institution and principal details, choose categories, then select an annual plan and pay securely by Razorpay. If Brainorax gave you a one-time school demo pass, enter it below to activate a 3-day sandbox instead.</p>
       {notice ? <p role="status" className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{notice}</p> : null}
       {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
       <form onSubmit={submitDetails} className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -120,9 +132,10 @@ export default function InstitutionRegistrationPage() {
         <label className="text-xs font-bold">Principal contact phone<input required name="phone" inputMode="numeric" pattern="[0-9+() -]{10,18}" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit mobile number" /></label>
         <label className="text-xs font-bold">Principal dashboard password<input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>
         <label className="text-xs font-bold">Confirm password<input required type="password" name="confirmPassword" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <label className="text-xs font-bold sm:col-span-2">Institution demo pass (optional)<input name="demoPass" autoCapitalize="characters" maxLength={15} className="mt-1.5 w-full rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-3 text-sm uppercase tracking-wider dark:border-indigo-900 dark:bg-indigo-950/20" placeholder="Enter only if Brainorax provided a demo pass" /><span className="mt-1 block font-normal text-slate-500">Demo workspace lasts 3 days and allows up to 5 teacher/student accounts. No payment is taken.</span></label>
         <fieldset className="sm:col-span-2"><legend className="text-xs font-bold">Assessment categories</legend><div className="mt-2 flex flex-wrap gap-2">{categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"><input type="checkbox" checked={selected.includes(category)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, category] : current.filter((value) => value !== category))} />{category}</label>)}</div></fieldset>
         <label className="text-xs font-bold sm:col-span-2">Rollout notes (optional)<textarea name="message" maxLength={1000} rows={2} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="Pilot batch, expected start date…" /></label>
-        <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60 sm:col-span-2">Continue · Choose a plan</button>
+        <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60 sm:col-span-2">{loading ? "Setting up workspace…" : "Continue · Choose a plan or activate demo"}</button>
       </form>
       <p className="mt-4 text-[11px] leading-5 text-slate-500">Plan prices are annual. No referral code is used for school plans. Teachers and students will join through institution-issued links and set their own passwords.</p>
     </section>

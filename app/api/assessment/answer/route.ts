@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     optionId: string;
   };
   const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (institutionAccess.demoOnly) return NextResponse.json({ error: "Institution demo answers are not saved. Open the 20-question preview instead." }, { status: 403 });
   if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
   if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "Your institution assessment category is not active. Contact your school coordinator." }, { status: 403 });
 

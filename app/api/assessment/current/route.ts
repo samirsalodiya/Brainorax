@@ -15,6 +15,7 @@ export async function GET() {
     .map((qid) => ALL_QUESTIONS.find((q) => q.id === qid))
     .filter(Boolean);
   const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (institutionAccess.demoOnly) return NextResponse.json({ error: "Assessment history and results are unavailable in institution demo mode." }, { status: 403 });
   if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
   const responseAssessment = institutionAccess.allowed && !assessment.paymentId
     ? { ...assessment, paymentId: "institution" }

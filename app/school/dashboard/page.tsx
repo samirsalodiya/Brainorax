@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import type { SchoolStudent, User } from "@/lib/types";
 
-type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string };
+type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string };
 
@@ -42,6 +42,7 @@ export default function SchoolDash() {
       const s = await api<Stats>("/api/school/stats");
       if (!alive) return;
       setStats(s);
+      if (s.school?.demoOnly) setMaxUses("1");
       const m = await api<{ members: Member[] }>("/api/school/members");
       if (alive) setMembers(m.members);
       const i = await api<{ invites: Invite[] }>("/api/school/invites");
@@ -76,6 +77,8 @@ export default function SchoolDash() {
     <AppShell name={user.name} role={user.role}>
       <h1 className="text-3xl font-extrabold">{stats.school?.name || "School"}</h1>
       <p className="text-violet-900/60">{user.role === "teacher" ? "Teacher workspace" : "Institution administrator workspace"} · student access · assessment progress</p>
+
+      {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">3-day institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 3 days"}. You can invite up to 5 teacher/student accounts total. Students can open the 20-question preview; answers are not saved and no score, report or PDF is generated. Full assessment and guidebook remain locked.</p></div> : null}
 
       <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm dark:border-cyan-900 dark:bg-cyan-950/30">
         <p className="font-extrabold">Enabled assessment categories</p>

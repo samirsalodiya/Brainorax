@@ -24,11 +24,12 @@ export async function POST(request: NextRequest) {
   if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
   if (role === "teacher" && maxUses !== 1) return NextResponse.json({ error: "Teacher invitation links are single-use." }, { status: 400 });
 
-  const { data: school, error: schoolError } = await supabase.from("schools").select("name,enabled_categories,status,seat_limit").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("name,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not verify the institution." }, { status: 503 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
+  if (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) return NextResponse.json({ error: "This institution demo has expired. Contact Brainorax to activate a plan." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
-  if (role === "student") {
+  if (!school.demo_only && role === "student") {
     const [{ count, error: rosterError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
       supabase.from("school_students").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId),
       supabase.from("school_invites").select("max_uses,used_count").eq("school_id", user.schoolId).eq("role", "student").is("revoked_at", null).gt("expires_at", new Date().toISOString()),
@@ -39,11 +40,26 @@ export async function POST(request: NextRequest) {
     if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} student invitation seat(s) are available.` : "No student seats remain in this plan." }, { status: 409 });
   }
   const token = randomBytes(32).toString("base64url");
-  const { data: created, error } = await supabase.from("school_invites").insert({
-    school_id: user.schoolId, created_by: user.id, role, default_category: category,
-    token_hash: crypto.createHash("sha256").update(token).digest("hex"), max_uses: maxUses,
-    expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-  }).select("id,role,default_category,max_uses,used_count,expires_at,created_at").single();
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  let created;
+  let error;
+  if (school.demo_only) {
+    const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_max_uses: maxUses, p_expires_at: expiresAt });
+    error = result.error;
+    if (!error && result.data) {
+      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at").eq("id", result.data).single();
+      created = fetched.data;
+      error = fetched.error;
+    }
+  } else {
+    const result = await supabase.from("school_invites").insert({
+      school_id: user.schoolId, created_by: user.id, role, default_category: category,
+      token_hash: tokenHash, max_uses: maxUses, expires_at: expiresAt,
+    }).select("id,role,default_category,max_uses,used_count,expires_at,created_at").single();
+    created = result.data;
+    error = result.error;
+  }
   if (error || !created) return NextResponse.json({ error: "Could not create invitation link. Check the school self-service migration." }, { status: 503 });
   const origin = request.nextUrl.origin;
   return NextResponse.json({ ok: true, invite: created, inviteUrl: `${origin}/school/join?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });

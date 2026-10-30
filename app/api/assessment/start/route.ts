@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   if (user.role !== "student") return NextResponse.json({ error: "Assessment access is available to student accounts only." }, { status: 403 });
   const institutionAccess = await getInstitutionAssessmentAccess(user);
+  if (institutionAccess.demoOnly) return NextResponse.json({ error: "Institution demo mode only provides the 20-question local preview. Full assessments are locked." }, { status: 403 });
   if (institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
   if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
