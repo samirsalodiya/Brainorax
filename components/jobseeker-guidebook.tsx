@@ -6,16 +6,18 @@ import { AppShell } from "@/components/app-shell";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
 import Link from "next/link";
+import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 
 export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload, downloading }: {
   user: User; assessment: Assessment; profile: JobSeekerProfile; lang: string; onDownload: () => void; downloading: boolean;
 }) {
+  const focusAreas = getJobSeekerFocusAreas(profile);
   const [translations, setTranslations] = useState<string[]>([]);
   const [ready, setReady] = useState(lang === "en");
   const weeklyPriority = profile.modules[5]?.observations.find((item) => item.questionId === "JSM6_Q15")?.selectedResponse;
   const pages = [
     { title: "Your Job Search Companion", text: "Use this guide to organize your next job-search steps. Your selected answers can help you choose useful role research, skill practice, and application actions. Hiring needs vary by employer and role, so keep your plan flexible." },
-    { title: "Start with the response themes you chose", text: profile.priorities.length ? profile.priorities.map((item) => `${item.label} (${item.evidenceCount} supporting response${item.evidenceCount === 1 ? "" : "s"})`).join(" · ") : "No guide priorities were recorded. Pick a worksheet that matches what you want to work on next." },
+    { title: "Your job-search snapshot", text: "These are practical areas to explore from the choices you selected—not a job match, score, or prediction. Use the next pages as flexible worksheets and keep only the steps that fit your circumstances." },
     { title: "1. Choose a role direction", text: "Choose 1–3 role titles to research for the next two weeks. For each one, note the responsibilities, required qualifications, location or work mode, and one official employer source. Worksheet: Role ____ | Main responsibilities ____ | Qualification ____ | Important condition ____ | Next research step ____." },
     { title: "2. Turn a skill gap into practice", text: "Compare a real vacancy requirement with your own examples. Coursework, volunteer work, family responsibilities, personal projects, and informal experience can all provide truthful evidence. Worksheet: Requirement ____ | My example ____ | Next practice step ____ | Evidence to save ____." },
     { title: "3. Build a clear resume example", text: "Use accurate examples of your experience, certificates, results, or skill practice. Draft one bullet using: I worked on ____; I took the action ____; the evidence or outcome is ____; this relates to the role because ____." },
@@ -32,6 +34,7 @@ export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload
   ];
   const strings = [
     ...pages.flatMap((page) => [page.title, page.text]),
+    ...focusAreas.flatMap((area) => [area.title, `${area.evidenceCount} linked response signals`, area.description, area.action]),
     ...profile.modules.flatMap((module) => [module.title, ...module.observations.slice(0, 2).flatMap((item) => [item.prompt, item.selectedResponse])]),
     ...profile.nextActions,
     "Job Seeker Career Discovery", "Your personalized job-search guide", "Prepared for", "Assessment dated", "Based on your selected answers. Use the worksheets at your own pace; you can revise your priorities as your situation changes.", "View result",
@@ -49,7 +52,8 @@ export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessment.id, lang]);
   const t = (index: number) => translations[index] || strings[index] || "";
-  const moduleStart = pages.length * 2;
+  const focusStart = pages.length * 2;
+  const moduleStart = focusStart + focusAreas.length * 4;
   const actionsStart = moduleStart + profile.modules.reduce((total, module) => total + 1 + module.observations.slice(0, 2).length * 2, 0);
   const footerIndex = strings.length - 2;
 
@@ -58,7 +62,7 @@ export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload
     <div className="graduate-guide-pages mx-auto max-w-4xl space-y-5">
       {pages.map((page, index) => <article key={page.title} className="graduate-guide-page flex min-h-[690px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg md:p-10">
         <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Brainorax · {t(strings.length - 6)} · {index + 1}/{pages.length}</p><h2 className="mt-6 text-3xl font-black">{t(index * 2)}</h2><p className="mt-5 whitespace-pre-line text-base leading-8">{t(index * 2 + 1)}</p>
-          {index === 1 && <div className="mt-8 space-y-3">{profile.modules.map((module, moduleIndex) => { let cursor = moduleStart; for (let i = 0; i < moduleIndex; i++) cursor += 1 + profile.modules[i].observations.slice(0, 2).length * 2; return <div key={module.id} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold">{t(cursor)}</h3><p className="mt-1 text-sm text-slate-600">{module.answered} answered · {module.skipped} skipped</p>{module.observations.slice(0, 2).map((item, itemIndex) => <p key={item.questionId} className="mt-2 text-sm"><strong>{item.questionId}:</strong> {t(cursor + 1 + itemIndex * 2)} · {t(cursor + 2 + itemIndex * 2)}</p>)}</div>; })}</div>}
+          {index === 1 && <><div className="mt-8 grid gap-3 md:grid-cols-3">{focusAreas.map((area, areaIndex) => { const start = focusStart + areaIndex * 4; return <div key={area.id} className="rounded-xl border border-indigo-100 bg-indigo-50 p-4"><h3 className="font-bold">{t(start)}</h3><p className="mt-1 text-xs font-semibold text-indigo-700">{t(start + 1)}</p><p className="mt-2 text-sm leading-relaxed">{t(start + 2)}</p><p className="mt-3 border-t border-indigo-100 pt-3 text-sm font-semibold">{t(start + 3)}</p></div>; })}</div><h3 className="mt-8 text-lg font-black">Your selected answer examples</h3><div className="mt-3 space-y-3">{profile.modules.map((module, moduleIndex) => { let cursor = moduleStart; for (let i = 0; i < moduleIndex; i++) cursor += 1 + profile.modules[i].observations.slice(0, 2).length * 2; return <div key={module.id} className="rounded-xl border border-slate-200 p-4"><h3 className="font-bold">{t(cursor)}</h3><p className="mt-1 text-sm text-slate-600">{module.answered} answered · {module.skipped} skipped</p>{module.observations.slice(0, 2).map((item, itemIndex) => <p key={item.questionId} className="mt-2 text-sm"><strong>{item.questionId}:</strong> {t(cursor + 1 + itemIndex * 2)} · {t(cursor + 2 + itemIndex * 2)}</p>)}</div>; })}</div></>}
           {index === 8 && <ol className="mt-8 list-decimal space-y-2 pl-6 text-sm leading-6">{profile.nextActions.map((_, actionIndex) => <li key={actionIndex}>{t(actionsStart + actionIndex)}</li>)}</ol>}
         </div><footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">{t(footerIndex)}</footer>
       </article>)}

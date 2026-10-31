@@ -153,6 +153,7 @@ export interface JobSeekerProfile {
     observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themes: string[]; resourceIds: string[] }>;
   }>;
   priorities: Array<{ resourceId: string; label: string; evidenceCount: number }>;
+  focusAreas: Array<{ id: string; title: string; description: string; action: string; evidenceCount: number }>;
   nextActions: string[];
   supportPrompt?: boolean;
   disclaimer: string;

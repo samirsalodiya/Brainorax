@@ -14,6 +14,7 @@ import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferra
 import { waitForTranslationIdle } from "@/lib/translation-client";
 import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
+import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
@@ -105,12 +106,17 @@ function WorkingProfessionalReportView({ user, assessment, profile, lang, pdfLoa
 function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
   user: User; assessment: Assessment; profile: JobSeekerProfile; lang: string; pdfLoading: boolean; onDownload: () => void;
 }) {
+  const focusAreas = getJobSeekerFocusAreas(profile);
   const [translations, setTranslations] = useState<string[]>([]);
   const strings = [
     "Job Seeker Career Discovery Report", "Your answer-based reflection", profile.disclaimer,
     "Module reflections", "Answered", "Skipped", "Selected answer evidence", "Suggested guidebook resources",
     "Practical next actions", "These are optional starting points. Choose what fits your situation and available time.",
     "Brainorax · Job Seeker Career Discovery", "No non-skipped answers recorded in this module.",
+    "Your job-search snapshot",
+    "These are practical areas to explore from the choices you selected—not a job match, score, or prediction.",
+    "This report turns your selected responses into practical prompts and worksheets. Start with one area; adjust the plan to your experience, time, and current opportunities.",
+    ...focusAreas.flatMap((area) => [area.title, `${area.evidenceCount} linked response signals`, area.description, area.action]),
     ...profile.modules.flatMap((module) => [module.title, ...module.observations.slice(0, 4).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, ...item.themes])]),
     ...profile.priorities.map((item) => `${item.label} · ${item.evidenceCount} response${item.evidenceCount === 1 ? "" : "s"}`),
     ...profile.nextActions,
@@ -131,7 +137,8 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessment.id, lang]);
   const t = (index: number) => translations[index] || strings[index] || "";
-  let cursor = 12;
+  const focusStart = 15;
+  let cursor = focusStart + focusAreas.length * 4;
   const modules = profile.modules.map((module) => {
     const titleIndex = cursor++;
     const observations = module.observations.slice(0, 4).map((observation) => {
@@ -154,6 +161,7 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
     <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
       <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(10)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header>
       <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section>
+      <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(12)}</h3><p className="mt-1 text-sm leading-relaxed">{t(13)}</p><p className="mt-3 rounded-xl border border-indigo-100 bg-white p-4 text-sm font-medium leading-relaxed">{t(14)}</p><div className="mt-4 grid gap-3 md:grid-cols-3">{focusAreas.map((area, index) => { const start = focusStart + index * 4; return <div key={area.id} className="rounded-xl border border-indigo-100 bg-white p-4"><h4 className="font-extrabold">{t(start)}</h4><p className="mt-1 text-xs font-semibold text-indigo-700">{t(start + 1)}</p><p className="mt-2 text-sm leading-relaxed">{t(start + 2)}</p><p className="mt-3 border-t border-slate-100 pt-3 text-sm font-semibold">{t(start + 3)}</p></div>; })}</div></section>
       <section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, titleIndex, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(titleIndex)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20 · {t(5)}: {module.skipped}/20</p><div className="mt-3 space-y-3">{observations.map(({ observation, promptIndex, answerIndex, themeIndexes }) => <div key={observation.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(promptIndex)}</p><p className="mt-1 text-sm text-indigo-700">{t(answerIndex)}</p>{themeIndexes.length > 0 && <p className="mt-1 text-xs text-slate-500">{themeIndexes.map((index) => t(index)).join(" · ")}</p>}</div>)}{!observations.length && <p className="text-sm text-slate-500">{t(11)}</p>}</div></div>)}</div></section>
       <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(7)}</h3><ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{profile.priorities.map((item, index) => <li key={item.resourceId}>{t(resourcesStart + index)}</li>)}</ul><h3 className="mt-5 text-lg font-black">{t(8)}</h3><p className="mt-1 text-sm">{t(9)}</p><ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">{profile.nextActions.map((_, index) => <li key={index}>{t(actionsStart + index)}</li>)}</ol></section>
       {profile.supportPrompt && <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed"><h3 className="font-black">{t(supportStart)}</h3><p className="mt-2">{t(supportStart + 1)}</p></section>}

@@ -420,6 +420,11 @@ export function computeReport(
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, 5)
       .map(([resourceId, evidenceCount]) => ({ resourceId, evidenceCount, label: resourceLabels[resourceId] || resourceId }));
+    const focusAreas = [
+      { id: "roles", title: "Explore target roles", description: "Compare role titles, day-to-day responsibilities, entry requirements, and official vacancies before choosing what to pursue.", action: "Write down two role titles and compare one current official vacancy for each.", resourceIds: ["G01", "G02"] },
+      { id: "evidence", title: "Build resume and interview evidence", description: "Turn genuine projects, study, volunteering, or work examples into clear evidence you can use in a resume and interview.", action: "Draft one truthful example: situation, your action, and the result or learning.", resourceIds: ["G03", "G06"] },
+      { id: "routine", title: "Create a steady job-search routine", description: "Keep applications organized, check vacancies through reliable sources, and set a manageable follow-up rhythm.", action: "Choose one suitable vacancy, record its official source, and set your next follow-up date.", resourceIds: ["G04", "G05", "G09"] },
+    ].map(({ resourceIds, ...area }) => ({ ...area, evidenceCount: resourceIds.reduce((sum, resourceId) => sum + (resources[resourceId] || 0), 0) }));
     const supportThemes = new Set([
       "support_exploration_requested", "support_resource_guidance_requested", "support_seeking_guidance_requested",
       "social_support", "trusted_support_seeking", "trusted_support_available", "support_seeking",
@@ -446,15 +451,14 @@ export function computeReport(
       ? [`For your next seven days, start with the priority you selected: “${selectedWeekPriority}”. Choose one realistic step and adjust the days and workload to your situation.`, ...priorities.slice(0, 2).map((item) => actionByResource[item.resourceId]).filter(Boolean)]
       : priorities.slice(0, 3).map((item) => actionByResource[item.resourceId]).filter(Boolean);
     if (!nextActions.length) nextActions.push("Choose one or two role titles to research using current employer vacancy pages.");
-    const answeredCount = modules.reduce((sum, module) => sum + module.answered + module.skipped, 0);
     const disclaimer = "This guide organizes your selected answers into topics for role research, skill practice, and job-search planning. Hiring needs vary across roles and employers, so combine these prompts with current official listings and your own experience. Optional questions you skipped are simply left out of the reflection.";
     return {
       mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
       streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
-      summary: `Job Seeker Career Discovery: ${answeredCount} of 120 items were answered or explicitly skipped. Review the choices and practical resources below.`,
-      summaryHi: `Job Seeker Career Discovery: 120 mein se ${answeredCount} sawal answered ya explicitly skipped hue. Neeche diye choices aur practical resources dekhein.`,
+      summary: `Your Job Seeker reflection is organized around three practical areas: exploring target roles, preparing resume and interview evidence, and building a steady job-search routine. Use the response-linked focus areas and worksheets below to choose your next steps.`,
+      summaryHi: `Aapke Job Seeker reflection ko teen practical areas mein organize kiya gaya hai: target roles explore karna, resume aur interview ke liye apne examples taiyar karna, aur job-search routine banana. Neeche response-linked focus areas aur worksheets se apne next steps chunein.`,
       disclaimer, disclaimerHi: disclaimer,
-      jobSeekerProfile: { modules, priorities, nextActions, supportPrompt, disclaimer },
+      jobSeekerProfile: { modules, priorities, focusAreas, nextActions, supportPrompt, disclaimer },
     };
   }
 
