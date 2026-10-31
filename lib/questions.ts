@@ -5,6 +5,7 @@ import { JOB_SEEKER_QUESTIONS } from "./jobseeker-question-bank";
 import { WORKING_PROFESSIONAL_QUESTIONS } from "./working-professional-question-bank";
 import { BUSINESS_OWNER_QUESTIONS } from "./business-owner-question-bank";
 import { PARENTS_QUESTIONS } from "./parents-question-bank";
+import { JUNIOR_ENGLISH } from "./junior-question-english";
 
 function opt(
   id: string,
@@ -1091,19 +1092,20 @@ function jq(
   d: string
 ): Question {
   const scores = SCORING_MATRIX[id] || { a: {}, b: {}, c: {}, d: {} };
+  const english = JUNIOR_ENGLISH[id];
   return {
     id,
     track: "junior",
-    questionText,
-    questionTextHi: questionText,
+    questionText: english?.[0] || questionText,
+    questionTextHi: english?.[0] || questionText,
     questionTextHinglish: questionText,
     category,
     categoryGroup,
     options: [
-      opt("a", a, a, scores.a || {}, a),
-      opt("b", b, b, scores.b || {}, b),
-      opt("c", c, c, scores.c || {}, c),
-      opt("d", d, d, scores.d || {}, d),
+      opt("a", english?.[1] || a, english?.[1] || a, scores.a || {}, a),
+      opt("b", english?.[2] || b, english?.[2] || b, scores.b || {}, b),
+      opt("c", english?.[3] || c, english?.[3] || c, scores.c || {}, c),
+      opt("d", english?.[4] || d, english?.[4] || d, scores.d || {}, d),
     ],
   };
 }

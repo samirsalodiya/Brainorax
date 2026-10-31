@@ -405,6 +405,14 @@ function AssessmentInner() {
       return;
     }
 
+    // Class 9–10 has a reviewed, built-in English/Hinglish bank. Use it directly
+    // so language switching is immediate and does not depend on translation API.
+    if (q.track === "junior") {
+      setTranslatedContent(null);
+      setTranslationStatus("ready");
+      return;
+    }
+
     setTranslatedContent(null);
     const cacheKey = `${lang}:${q.id}`;
     if (transCache.current[cacheKey]) {
