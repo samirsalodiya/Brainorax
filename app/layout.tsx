@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
       <Script
   id="meta-pixel"
-  strategy="lazyOnload"
+  strategy="afterInteractive"
   dangerouslySetInnerHTML={{
     __html: `
       !function(f,b,e,v,n,t,s)
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
 
-      fbq('init', '1635640484578584');
+      fbq('init', '2244103676542777');
       fbq('track', 'PageView');
     `,
   }}
@@ -99,6 +99,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body translate="no" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=2244103676542777&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
         <ThemeProvider>
           <RouteLanguageProvider>
             <MetaRouteTracker />
