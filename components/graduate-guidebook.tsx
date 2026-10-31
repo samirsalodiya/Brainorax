@@ -180,7 +180,7 @@ export function GraduateGuidebook({
         {pages.map((page, pageIndex) => {
           const base = pageIndex * pageStride;
           return (
-            <article key={page.title} className="graduate-guide-page flex min-h-[720px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg md:p-10">
+            <article id={`graduate-guide-page-${pageIndex + 1}`} key={page.title} className="graduate-guide-page flex min-h-[720px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg md:p-10">
               <div>
                 <div className="border-b-2 border-indigo-600 pb-4"><p className="text-xs font-bold uppercase tracking-widest text-indigo-700">{text(brandIndex)} · {pageIndex + 1}/{pages.length}</p><h2 className="mt-2 text-2xl font-black">{text(base)}</h2></div>
                 <p className="mt-6 rounded-2xl bg-indigo-50 p-4 text-sm leading-relaxed">{text(base + 1)}</p>

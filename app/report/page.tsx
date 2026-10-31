@@ -15,6 +15,7 @@ import { waitForTranslationIdle } from "@/lib/translation-client";
 import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
 import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
+import { SchoolReportView } from "@/components/school-report-view";
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
@@ -278,6 +279,16 @@ function GraduateReportView({
     return { module, titleIndex, themes };
   });
   const prioritiesStart = cursor;
+  const totalAnswered = profile.modules.reduce((sum, module) => sum + module.answered, 0);
+  const graduatePlan: Array<[string, string, number]> = lang === "hinglish" ? [
+    ["Role research", "Do target roles ki recent job descriptions compare karein; common tasks aur required skills note karein.", 2],
+    ["Skill evidence", "Ek priority skill chunein aur 2–4 hafton ka chhota work sample plan karein.", 3],
+    ["Job-search routine", "Resume evidence, selected applications aur follow-ups ke liye weekly routine set karke review karein.", 7],
+  ] : [
+    ["Role research", "Compare recent job descriptions for two target roles; note common tasks and required skills.", 2],
+    ["Skill evidence", "Choose one priority skill and plan a small work sample you can complete in two to four weeks.", 3],
+    ["Job-search routine", "Set a weekly rhythm for resume evidence, selected applications and follow-ups, then review it.", 7],
+  ];
 
   return (
     <AppShell name={user.name} role={user.role}>
@@ -308,6 +319,7 @@ function GraduateReportView({
           <h3 className="text-lg font-black">{t(1)}</h3>
           <p className="mt-2 text-sm leading-relaxed">{t(2)}</p>
         </section>
+        <section className="rounded-2xl border border-cyan-100 bg-cyan-50 p-5"><h3 className="text-lg font-black">{lang === "hinglish" ? "Assessment snapshot" : "Assessment snapshot"}</h3><p className="mt-2 text-sm">{totalAnswered} {lang === "hinglish" ? "responses record hue across" : "responses recorded across"} {profile.modules.length} {lang === "hinglish" ? "modules." : "modules."} {lang === "hinglish" ? "Neeche ke themes aapke selected answers se nikle descriptive signals hain." : "The themes below are descriptive signals from your selected responses."}</p></section>
         <section className="space-y-4">
           <h3 className="text-xl font-black">{t(3)}</h3>
           <div className="grid gap-4 md:grid-cols-2">
@@ -335,6 +347,7 @@ function GraduateReportView({
           </ul>
           <p className="mt-3 text-sm">{t(7)}</p>
         </section>
+        <section className="rounded-2xl border border-violet-200 bg-violet-50 p-5"><h3 className="text-lg font-black">{lang === "hinglish" ? "Category-specific action plan" : "Category-specific action plan"}</h3><p className="mt-1 text-sm">{lang === "hinglish" ? "Ek waqt mein ek practical step chunein; apne time, experience aur current opportunities ke mutabik plan adjust karein." : "Choose one practical step at a time; adjust the plan to your time, experience and current opportunities."}</p><ol className="mt-4 space-y-3">{graduatePlan.map(([title, action, page]) => <li key={title} className="rounded-2xl border border-violet-100 bg-white p-4"><h4 className="font-extrabold">{title}</h4><p className="mt-1 text-sm leading-relaxed">{action}</p><Link href={assessment.guideUnlocked ? `/guide#graduate-guide-page-${page}` : "/pay?kind=guide"} className="mt-2 inline-block text-sm font-bold text-indigo-700 underline">{assessment.guideUnlocked ? (lang === "hinglish" ? "Related worksheet kholein" : "Open related worksheet") : (lang === "hinglish" ? "Related worksheet unlock karein" : "Unlock related worksheet")} →</Link></li>)}</ol></section>
         <footer className="rounded-2xl bg-slate-900 p-5 text-sm leading-relaxed text-white">
           {t(flatText.length - 3)} {t(flatText.length - 2)}
         </footer>
@@ -520,6 +533,10 @@ function ReportInner() {
 
   if (assessment.track === "parents" && assessment.report.parentsProfile) {
     return <ParentsReportView user={user} assessment={assessment} profile={assessment.report.parentsProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
+  }
+
+  if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
+    return <SchoolReportView user={user} assessment={assessment} report={assessment.report} lang={lang} pdfLoading={pdfLoading} guidePrice={guidePrice} launchOfferActive={launchOfferActive} regularPrice={GUIDE_REGULAR_PRICE} onDownload={handlePdfDownload} />;
   }
 
   const r = assessment.report;

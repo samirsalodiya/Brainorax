@@ -53,17 +53,58 @@ const hinglishPageGuides = [
   { title: "Apne agle 30 din plan karein", intro: "Ideas ko manageable follow-up plan mein badlein. Plan flexible rakhein aur learning ko bhi progress samjhein.", actions: ["Week 1: ek course ya career pathway verify karein.", "Week 2: ek trusted guide se baat karke advice note karein.", "Week 3: ek chhoti learning activity ya project try karein.", "Week 4: notes review karein aur agla step chunein."] },
 ];
 
+type StagePage = { title: string; intro: string; actions: string[] };
+const juniorStagePages: Record<number, StagePage> = {
+  3: { title: "Explore stream options for Class 11", intro: "Keep more than one option open while you learn what your school offers and what each subject combination involves.", actions: ["List the Science, Commerce, Humanities and vocational combinations available at your school.", "For two options, write what interests you and what you want to learn more about.", "Ask a teacher about workload, subject flexibility and support."] },
+  4: { title: "Compare subjects with your experience", intro: "A subject choice can consider curiosity, recent classwork, effort and course requirements together.", actions: ["Rate your interest in each subject from 1–5 separately from marks.", "Choose one recent assignment that shows what you enjoyed or found challenging.", "Write one question to ask before selecting the subject."] },
+  5: { title: "Create a stream exploration shortlist", intro: "Use the options surfaced in your report as research prompts. They do not decide which stream you must take.", actions: ["Choose two subject combinations to explore.", "For each, list one course or activity it could connect to and one thing to verify.", "Compare your notes with school availability and trusted guidance."] },
+  6: { title: "Connect subjects to future courses", intro: "Course prerequisites vary. Check current requirements before treating any subject as necessary or sufficient.", actions: ["Pick two courses you are curious about.", "Check accepted subjects and eligibility on official course pages.", "Save each source and the date you checked it."] },
+  7: { title: "Try a low-pressure subject experiment", intro: "A small activity can help you notice whether you enjoy a subject’s way of thinking.", actions: ["Pick one topic from a subject combination you are considering.", "Try a safe 30–60 minute activity, lesson or beginner project.", "Note what felt interesting and what you would like explained."] },
+  8: { title: "Plan a balanced school-week routine", intro: "A useful plan fits your actual classes, rest and responsibilities; adjust it when you learn what works.", actions: ["Choose two short study blocks for this week.", "Give each block one clear outcome, such as reviewing a topic or asking a question.", "At week’s end, note what helped and revise the plan."] },
+  13: { title: "Your next 30 days: stream exploration", intro: "Use the month to gather information and try small activities, then review your options with someone you trust.", actions: ["Week 1: list available subject combinations and questions.", "Week 2: verify two course prerequisites from official sources.", "Week 3: try one subject activity and discuss options with a teacher.", "Week 4: compare what you learned; keep the decision flexible until you have enough information."] },
+};
+const seniorStagePages: Record<number, StagePage> = {
+  3: { title: "Shortlist courses after Class 12", intro: "Use your interests and current subjects to research several possible courses; keep your options open while checking actual requirements.", actions: ["Choose up to three courses or pathways to investigate.", "For each, note the qualification, institution type and official information page.", "Mark what is confirmed and what still needs checking."] },
+  4: { title: "Compare course eligibility", intro: "Eligibility can differ by institution and admission year. Verify details directly with current official notices.", actions: ["Write the course and institution you are considering.", "Check required subjects, minimum criteria and accepted qualifications.", "Save the official source link and the date you reviewed it."] },
+  5: { title: "Verify entrance requirements", intro: "Not every course uses the same entrance process. Confirm whether an exam or other selection step applies to each option.", actions: ["List only the exams or selection steps required by your shortlisted courses.", "Use the official exam or institution website to check syllabus and dates.", "Record registration deadlines and the source you verified."] },
+  6: { title: "Build an application checklist", intro: "A simple checklist can make the application process easier to review without assuming admission is guaranteed.", actions: ["List documents each institution currently asks for.", "Note application dates, fees and contact details from official sources.", "Ask a trusted adviser to review unclear requirements."] },
+  7: { title: "Plan preparation around your options", intro: "Choose preparation tasks based on verified course requirements and your current schedule.", actions: ["Pick one priority requirement for your first-choice course.", "Set two manageable weekly preparation blocks.", "Track questions and adjust your schedule after a weekly review."] },
+  8: { title: "Compare cost, location and support", intro: "Course decisions also involve practical factors. Confirm costs and support options with institutions before planning.", actions: ["Compare tuition, travel or living costs where relevant.", "Check official scholarship, accessibility and student-support information.", "Discuss practical needs with family or a trusted adviser."] },
+  13: { title: "Your next 30 days: course planning", intro: "Turn research into a verified shortlist and a flexible preparation plan. Review current notices as dates and requirements can change.", actions: ["Week 1: shortlist up to three courses and institutions.", "Week 2: verify eligibility, selection steps and dates from official sources.", "Week 3: prepare a document and cost checklist; ask about unclear details.", "Week 4: compare options with a trusted adviser and choose the next preparation step."] },
+};
+const juniorStagePagesHi: Record<number, StagePage> = {
+  3: { title: "Class 11 ke stream options explore karein", intro: "Jab tak school ke options aur har subject combination samajh na aaye, ek se zyada options open rakhein.", actions: ["School mein available Science, Commerce, Humanities aur vocational combinations likhein.", "Do options ke liye likhein ki kya interesting lagta hai aur kya aur samajhna hai.", "Workload, flexibility aur support ke baare mein teacher se poochhein."] },
+  4: { title: "Subjects ko apne experience se compare karein", intro: "Subject choose karte waqt curiosity, recent classwork, effort aur course requirements sab consider karein.", actions: ["Har subject mein interest ko 1–5 rate karein; marks se alag rakhein.", "Ek recent assignment chunein jo bataye ki kya pasand aaya ya challenging laga.", "Subject choose karne se pehle poochhne wala ek sawal likhein."] },
+  5: { title: "Stream exploration shortlist banayein", intro: "Report ke options ko research prompts samjhein. Yeh decide nahi karte ki aapko kaunsi stream leni chahiye.", actions: ["Explore karne ke liye do subject combinations chunein.", "Har option ke liye ek related course/activity aur verify karne wali ek baat likhein.", "Notes ko school ke available options aur trusted guidance se compare karein."] },
+  6: { title: "Subjects ko future courses se jodein", intro: "Course prerequisites alag ho sakte hain. Kisi subject ko zaroori ya kaafi samajhne se pehle current requirements check karein.", actions: ["Curiosity wale do courses chunein.", "Official course pages par accepted subjects aur eligibility check karein.", "Source link aur check karne ki date save karein."] },
+  7: { title: "Bina pressure ke subject activity try karein", intro: "Chhoti activity se pata chal sakta hai ki kisi subject ka sochne ka tareeka aapko kaisa lagta hai.", actions: ["Consider kiye ja rahe subject ka ek topic chunein.", "Safe 30–60 minute activity, lesson ya beginner project try karein.", "Likhein kya interesting laga aur kya samajhna chahenge."] },
+  8: { title: "Balanced weekly study routine banayein", intro: "Plan aapki classes, rest aur responsibilities ke hisaab se ho; jo kaam kare uske mutabik adjust karein.", actions: ["Is hafte do chhote study blocks chunein.", "Har block ka ek clear outcome likhein—topic review ya ek sawal poochhna.", "Week ke end mein note karein kya helpful tha aur plan revise karein."] },
+  13: { title: "Agle 30 din: stream exploration", intro: "Is mahine information jama karein aur chhoti activities try karein; phir trusted person ke saath options review karein.", actions: ["Week 1: available subject combinations aur questions likhein.", "Week 2: official sources se do course prerequisites verify karein.", "Week 3: ek subject activity try karke teacher se options discuss karein.", "Week 4: learning compare karein; enough information milne tak decision flexible rakhein."] },
+};
+const seniorStagePagesHi: Record<number, StagePage> = {
+  3: { title: "Class 12 ke baad courses shortlist karein", intro: "Interests aur current subjects ke basis par kuch courses research karein; actual requirements verify karte hue options open rakhein.", actions: ["Research ke liye teen tak courses ya pathways chunein.", "Har course ka qualification, institution type aur official information page note karein.", "Kya confirm hai aur kya check karna baaki hai, mark karein."] },
+  4: { title: "Course eligibility compare karein", intro: "Eligibility institution aur admission year ke hisaab se alag ho sakti hai. Current official notices se verify karein.", actions: ["Consider kiye ja rahe course aur institution ka naam likhein.", "Required subjects, minimum criteria aur accepted qualifications check karein.", "Official source link aur review ki date save karein."] },
+  5: { title: "Entrance requirements verify karein", intro: "Har course ka entrance process same nahi hota. Har option ke liye exam ya selection step apply hota hai ya nahi confirm karein.", actions: ["Shortlisted courses ke liye required exams/selection steps hi list karein.", "Official exam ya institution site par syllabus aur dates check karein.", "Registration deadlines aur verified source note karein."] },
+  6: { title: "Application checklist banayein", intro: "Checklist application process ko review karna aasaan bana sakti hai; admission guaranteed nahi hota.", actions: ["Har institution ke current required documents list karein.", "Official source se dates, fees aur contact details note karein.", "Unclear requirements trusted adviser se review karayein."] },
+  7: { title: "Options ke mutabik preparation plan karein", intro: "Preparation tasks ko verified course requirements aur apne current schedule ke hisaab se chunein.", actions: ["First-choice course ki ek priority requirement chunein.", "Har week ke do manageable preparation blocks set karein.", "Questions track karein aur weekly review ke baad schedule adjust karein."] },
+  8: { title: "Cost, location aur support compare karein", intro: "Course decision mein practical factors bhi hote hain. Plan karne se pehle institution se costs aur support verify karein.", actions: ["Jahan relevant ho, tuition, travel ya living costs compare karein.", "Official scholarship, accessibility aur student-support details check karein.", "Practical needs family ya trusted adviser se discuss karein."] },
+  13: { title: "Agle 30 din: course planning", intro: "Research ko verified shortlist aur flexible preparation plan mein badlein. Dates aur requirements badal sakte hain, isliye notices dobara check karein.", actions: ["Week 1: teen tak courses aur institutions shortlist karein.", "Week 2: official sources se eligibility, selection steps aur dates verify karein.", "Week 3: documents aur costs checklist banayein; unclear baatein poochhein.", "Week 4: trusted adviser ke saath options compare karke agla preparation step chunein."] },
+};
+
 export function SchoolGuidebook({ name, classGrade, role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
   const { lang: sharedLanguage, setLang } = useLanguage();
   const [language, setLanguage] = useState<GuideLanguage>("en");
   useEffect(() => setLanguage(sharedLanguage === "hinglish" ? "hinglish" : "en"), [sharedLanguage]);
   const careers = report.topCareers.slice(0, 3);
   const strengths = report.strengths.slice(0, 4);
+  const isJunior = /class\s*9|class\s*10|junior/i.test(classGrade);
+  const stagePages = isJunior ? (language === "hinglish" ? juniorStagePagesHi : juniorStagePages) : (language === "hinglish" ? seniorStagePagesHi : seniorStagePages);
   const sourcePages = language === "hinglish" ? hinglishPageGuides : pageGuides;
-  const pages = previewOnly ? pageGuides.slice(0, 2) : sourcePages;
+  const tailoredPages = sourcePages.map((page, index) => stagePages[index] ? { ...page, ...stagePages[index] } : page);
+  const pages = previewOnly ? pageGuides.slice(0, 2) : tailoredPages;
   const copy = language === "hinglish" ? {
-    edition: "Classes 9–12 · Hinglish edition",
-    title: "Career Exploration Guidebook",
+    edition: `${isJunior ? "Class 9–10" : "Class 11–12"} · Hinglish edition`,
+    title: isJunior ? "Stream & Subject Exploration Guidebook" : "Course & Admission Planning Guidebook",
     download: "Download Hinglish PDF",
     preparing: "PDF taiyar ho raha hai…",
     preview: "Sample preview · Complete 15-page guidebook purchase ke baad available hai.",
@@ -78,8 +119,8 @@ export function SchoolGuidebook({ name, classGrade, role, report, onDownload, do
     strengths: "Aapki current strengths",
     strengthsEmpty: "Apne assessment report ke themes note karein jinhe aap explore karna chahte hain.",
   } : {
-    edition: "Classes 9–12 · English edition",
-    title: "Career Exploration Guidebook",
+    edition: `${isJunior ? "Class 9–10" : "Class 11–12"} · English edition`,
+    title: isJunior ? "Stream & Subject Exploration Guidebook" : "Course & Admission Planning Guidebook",
     download: "Download English PDF",
     preparing: "Preparing PDF…",
     preview: "Sample preview · The complete 15-page guidebook is available after purchase.",
@@ -121,7 +162,7 @@ export function SchoolGuidebook({ name, classGrade, role, report, onDownload, do
             <div><p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">Brainorax · Student edition</p><h2 className="mt-16 text-4xl font-black leading-tight sm:text-5xl">{language === "hinglish" ? "Aapki Career Exploration aur Action Guide" : "Your Career Exploration & Action Guide"}</h2><p className="mt-5 max-w-2xl text-lg text-slate-200">{language === "hinglish" ? "Subjects, courses aur agle steps ko curiosity aur reliable information ke saath explore karne ke liye practical workbook." : "A practical workbook to explore subjects, courses and next steps with curiosity and reliable information."}</p></div>
             <div className="rounded-2xl border border-white/20 bg-white/10 p-5"><p><b>{copy.prepared}:</b> {name}</p><p><b>{copy.class}:</b> {classGrade}</p><p className="mt-2 text-sm text-slate-300">{copy.snapshot}</p></div>
           </section>}
-          {pages.map((page, index) => <article key={page.title} className="pdf-page flex min-h-[680px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg sm:p-10">
+            {pages.map((page, index) => <article id={`school-guide-page-${index + 1}`} key={page.title} className="pdf-page flex min-h-[680px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg sm:p-10">
             <div>
               <div className="flex items-center justify-between border-b border-indigo-200 pb-3"><p className="text-xs font-black uppercase tracking-widest text-indigo-700">Brainorax · {copy.class} {classGrade}</p><p className="font-mono text-xs text-slate-500">{String(index + (previewOnly ? 1 : 2)).padStart(2, "0")} / {previewOnly ? 2 : 15}</p></div>
               <h2 className="mt-8 text-3xl font-black tracking-tight">{page.title}</h2>

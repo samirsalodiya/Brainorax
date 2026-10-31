@@ -37,8 +37,8 @@ const CAREERS: Array<{
     titleHi: "पीसीएम / इंजीनियरिंग व टेक",
     cluster: "Science",
     keys: { logical: 1.2, numerical: 1.2, investigative: 1.1, realistic: 0.7 },
-    reason: "Logic + numbers + curiosity — Class 11 PCM a natural next step.",
-    reasonHi: "लॉजिक, नंबर और जिज्ञासा — ग्यारहवीं PCM नेचुरल नेक्स्ट स्टेप।",
+    reason: "Your selected responses show a current interest in logic, numbers and investigation. Explore how these subjects feel in practice before deciding.",
+    reasonHi: "Aapke selected answers mein logic, numbers aur investigation mein current interest dikh raha hai. Faisle se pehle in subjects ko practically explore karein.",
     subjects: ["Physics", "Chemistry", "Maths", "Optional CS / Electronics"],
     subjectsHi: ["भौतिकी", "रसायन", "गणित", "वैकल्पिक CS"],
     learn: ["Mechanics & electricity", "Calculus basics", "Intro coding", "Lab measurement"],
@@ -87,8 +87,8 @@ const CAREERS: Array<{
     titleHi: "कॉमर्स / सीए व फाइनेंस",
     cluster: "Commerce",
     keys: { numerical: 1.3, conventional: 1.3, grit: 0.8, enterprising: 0.5 },
-    reason: "Numbers, structure and consistency are your superpowers.",
-    reasonHi: "संख्या, संरचना और स्थिरता आपकी ताकत हैं।",
+    reason: "Your selected responses point toward interest in numbers and structured tasks. Compare this with your experience and current course requirements.",
+    reasonHi: "Aapke selected answers mein numbers aur structured tasks mein interest dikh raha hai. Ise apne experience aur current course requirements se compare karein.",
     subjects: ["Accountancy", "Business Studies", "Economics", "Maths / Applied Maths"],
     subjectsHi: ["अकाउंटेंसी", "बिज़नेस स्टडीज़", "अर्थशास्त्र", "गणित"],
     learn: ["Journal & ledger", "GST basics", "Excel / Sheets", "Market news 10 min/day"],
@@ -162,8 +162,8 @@ const CAREERS: Array<{
     titleHi: "डिप्लोमा / स्किल्ड टेक्नीशियन",
     cluster: "Diploma",
     keys: { realistic: 1.4, numerical: 0.8, conventional: 0.6, grit: 0.8 },
-    reason: "Hands-on building is a valid, high-employment path — not a backup.",
-    reasonHi: "हाथों से बनाना वैध हाई-एम्प्लॉयमेंट रास्ता है — बैकअप नहीं।",
+    reason: "Your selected responses suggest exploring hands-on learning. Review course options, practical work and local eligibility before choosing.",
+    reasonHi: "Aapke selected answers hands-on learning explore karne ka signal dete hain. Choose karne se pehle courses, practical work aur local eligibility check karein.",
     subjects: ["Polytechnic streams", "ITI trades", "Applied maths", "Workshop practice"],
     subjectsHi: ["पॉलीटेक्निक", "ITI ट्रेड", "एप्लाइड मैथ्स", "वर्कशॉप"],
     learn: ["Tools safety", "Basic CAD", "Electrical / mechanical shop", "Internship log"],
@@ -684,16 +684,16 @@ export function computeReport(
     roadmap: ranked[0]?.roadmap || [],
     roadmapHi: ranked[0]?.roadmapHi || [],
     summary: junior
-      ? `Class 9-10 snapshot: Mindset ${mindsetScore}/100, Aptitude ${aptitudeScore}/100. Best-fit stream lean is ${topStream?.label}. Top 3 paths below are guidance for Class 11 subject choice — not a final decision.`
-      : `Class 11-12 snapshot: Mindset ${mindsetScore}/100, Aptitude ${aptitudeScore}/100. Strongest cluster ${ranked[0]?.cluster}. This map guides graduation-to-job options — not a final verdict. University matches come later when partners join Brainorax.`,
+      ? `Class 9-10 exploration snapshot: your selected responses show current interest and problem-solving signals. Use the options below to research subject combinations for Class 11; they are prompts, not a ranked measure or final decision.`
+      : `Class 11-12 planning snapshot: your selected responses show current interest and problem-solving signals. Use the options below to compare courses, eligibility and entrance requirements; they are prompts, not job predictions or a final decision.`,
     summaryHi: junior
       ? `कक्षा 9-10 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। स्ट्रीम झुकाव ${topStream?.labelHi}। यह ग्यारहवीं सब्जेक्ट गाइड है, अंतिम फैसला नहीं।`
       : `कक्षा 11-12 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। क्लस्टर ${ranked[0]?.cluster}। यह मार्गदर्शन है, अंतिम फैसला नहीं।`,
     strengths: strengths.slice(0, 4),
     strengthsHi: strengthsHi.slice(0, 4),
     disclaimer:
-      "This is for guidance purpose only. Brainorax does not lock your stream, college or job. Top 3 are recommendations. Full subject-to-job guide is a separate Rs 30 PDF (Festive 50% OFF, was Rs 60). University recommendations will be added when partner institutes join.",
+      "This is exploratory educational guidance based on selected responses, not a validated psychological, academic-ability or admission measure. It does not predict admission, employment or outcomes. Verify current course, eligibility, entrance-exam and fee information with official sources and discuss important choices with a trusted adviser.",
     disclaimerHi:
-      "यह केवल मार्गदर्शन है। Brainorax आपकी स्ट्रीम, कॉलेज या नौकरी लॉक नहीं करता। टॉप 3 सिफारिशें हैं। पूरा सब्जेक्ट-टू-जॉब गाइड अलग Rs 30 PDF है (फेस्टिव ऑफर, पहले Rs 60)।",
+      "यह चुने गए उत्तरों पर आधारित खोजपरक शैक्षिक मार्गदर्शन है, कोई सत्यापित मनोवैज्ञानिक, शैक्षणिक क्षमता या प्रवेश माप नहीं। यह प्रवेश, नौकरी या परिणाम की भविष्यवाणी नहीं करता। कोर्स, पात्रता, प्रवेश परीक्षा और फीस की वर्तमान जानकारी आधिकारिक स्रोतों से जाँचें और महत्वपूर्ण फैसलों पर विश्वसनीय सलाहकार से बात करें।",
   };
 }
