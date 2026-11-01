@@ -121,14 +121,15 @@ export default function HabitTrackerPage() {
     const slot = contentWidth / daysInMonth;
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
-    pdf.text(copyEnglish ? "Daily check-in graph · habits checked out of 30" : "Daily check-in graph · 30 mein se checked habits", margin, 85);
+    pdf.text(copyEnglish ? "Daily check-in graph · share of available habits checked" : "Daily check-in graph · available habits mein se kitni checked", margin, 85);
     pdf.setDrawColor(203, 213, 225);
     pdf.line(margin, chartBottom, margin + contentWidth, chartBottom);
     for (let day = 1; day <= daysInMonth; day += 1) {
       const date = `${month}-${String(day).padStart(2, "0")}`;
       const entry = entriesByDate.get(date);
+      const available = entry ? HABIT_IDS.filter((id) => typeof entry.habits?.[id] === "boolean").length : 0;
       const value = entry ? HABIT_IDS.filter((id) => entry.habits?.[id] === true).length : 0;
-      const barHeight = (value / 30) * chartHeight;
+      const barHeight = available ? (value / available) * chartHeight : 0;
       if (entry && value > 0) {
         const x = margin + (day - 1) * slot + Math.max(0.25, slot * 0.14);
         pdf.setFillColor(79, 70, 229);
