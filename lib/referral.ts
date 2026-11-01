@@ -43,7 +43,7 @@ export async function retryReferralCodeCollision<T>(operation: () => Promise<T>,
 }
 
 export const SHARE_TEXT = (code: string) =>
-  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹19 reward milta hai.`;
+  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹9 reward milta hai.`;
 
 export function shareUrl(code: string, origin: string) {
   return `${origin}/signup?ref=${code}`;
@@ -51,7 +51,7 @@ export function shareUrl(code: string, origin: string) {
 
 export const WITHDRAW_MIN_REFERRALS = 10;
 export const WITHDRAW_MIN_WALLET = 1;
-export const REFERRAL_REWARD = 19;
+export const REFERRAL_REWARD = 9;
 
 /* Legacy standalone assessment price retained for compatibility. The full
  * assessment gate is paid; the launch bundle includes the guidebook. */

@@ -21,6 +21,8 @@ export async function POST(req: NextRequest) {
 
     const fc = db.freeCodes.find((c) => c.code === code);
     if (!fc) return { error: "Code not found or invalid" };
+    if (fc.codeType === "discount") return { error: "This is a discount coupon. Enter it in the discount coupon field." };
+    if (fc.isActive === false) return { error: "This code is inactive. Please contact Brainorax support." };
     if (requestedKind && requestedKind !== fc.kind) {
       return { error: "This free access code is for a different product. Please use the matching checkout." };
     }

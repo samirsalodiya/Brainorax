@@ -27,15 +27,34 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
   }
 
-  const amount =
+  const baseAmount =
     kind === "guide" ? getGuidePrice() :
     kind === "combo" ? getComboPrice() : getAssessmentPrice();
-  if (amount <= 0) {
+  if (baseAmount <= 0) {
     return NextResponse.json(
       { error: "The payment amount is not available. Please refresh and try again." },
       { status: 400 },
     );
   }
+
+  const couponCode = String(body.couponCode || "").trim().toUpperCase();
+  let discountPercent = 0;
+  if (couponCode) {
+    if (kind !== "combo") return NextResponse.json({ error: "Discount coupons apply to the full assessment bundle only." }, { status: 400 });
+    const coupon = await withDb((db) => db.freeCodes.find((item) => item.code === couponCode));
+    if (!coupon || coupon.codeType !== "discount" || coupon.kind !== "combo") {
+      return NextResponse.json({ error: "Discount coupon not found." }, { status: 400 });
+    }
+    if (coupon.isActive === false) return NextResponse.json({ error: "This coupon is inactive." }, { status: 400 });
+    if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() <= Date.now()) {
+      return NextResponse.json({ error: "This coupon has expired." }, { status: 400 });
+    }
+    if (coupon.discountPercent !== 40 && coupon.discountPercent !== 50) {
+      return NextResponse.json({ error: "This coupon is not configured correctly." }, { status: 400 });
+    }
+    discountPercent = coupon.discountPercent;
+  }
+  const amount = discountPercent ? Math.round(baseAmount * (100 - discountPercent) / 100) : baseAmount;
 
   if (kind === "guide") {
     const completed = await withDb((db) =>
@@ -114,6 +133,9 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         kind,
         amount: String(amount),
+        baseAmount: String(baseAmount),
+        couponCode,
+        discountPercent: String(discountPercent),
         assessmentId: activeAssessment?.id || "",
         userName: user.name,
         userPhone: user.phone,

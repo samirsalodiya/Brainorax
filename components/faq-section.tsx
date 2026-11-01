@@ -32,7 +32,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "Refer & Earn se paise kaise milte hain aur UPI withdrawal kaise hoga?",
-    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Naya user aapke code se register kare to account banne par ₹19 reward milega. Ya existing user paid Guidebook/Combo purchase ke waqt code use kare to payment verify hone par ₹19 reward milega. Har referred account par ek hi reward milta hai. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
+    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Naya user aapke code se register kare to account banne par ₹9 reward milega. Ya existing user paid Guidebook/Combo purchase ke waqt code use kare to payment verify hone par ₹9 reward milega. Har referred account par ek hi reward milta hai. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
     tag: "Referral & UPI",
   },
   {

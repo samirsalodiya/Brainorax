@@ -406,6 +406,9 @@ function toFreeCode(r: Row): FreeCode {
     usedAt: r.used_at ?? undefined,
     createdAt: r.created_at,
     expiresAt: r.expires_at ?? undefined,
+    codeType: r.code_type === "discount" ? "discount" : "free",
+    discountPercent: r.discount_percent === 40 || r.discount_percent === 50 ? r.discount_percent : undefined,
+    isActive: r.is_active !== false,
   };
 }
 
@@ -419,6 +422,9 @@ function fromFreeCode(f: Partial<FreeCode>): Row {
     used_at: f.usedAt ?? null,
     created_at: f.createdAt ?? iso(),
     expires_at: f.expiresAt ?? null,
+    code_type: f.codeType ?? "free",
+    discount_percent: f.discountPercent ?? null,
+    is_active: f.isActive ?? true,
   };
 }
 

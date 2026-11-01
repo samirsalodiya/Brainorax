@@ -349,7 +349,7 @@ export default function Home() {
 
         <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-semibold text-indigo-700 dark:text-cyan-300">
           🎁 Refer someone who completes the assessment and makes a qualifying purchase
-          the Guidebook. Earn ₹19 once per referred account when they register with your code, or use it for a verified paid Guidebook/Combo purchase.
+          the Guidebook. Earn ₹9 once per referred account when they register with your code, or use it for a verified paid Guidebook/Combo purchase.
         </div>
       </section>
 

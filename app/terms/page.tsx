@@ -96,10 +96,10 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Reward Rate:</strong> The referrer earns ₹19 once per referred account when a new user registers with the code, or when an existing user uses the code for a successfully captured and verified paid Guidebook/Combo purchase. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
+                <strong>Reward Rate:</strong> The referrer earns ₹9 once per referred account when a new user registers with the code, or when an existing user uses the code for a successfully captured and verified paid Guidebook/Combo purchase. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
               </li>
               <li>
-                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹19 rate, 10 qualifying referrals generate ₹190 before any prior withdrawals.
+                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹9 rate, 10 qualifying referrals generate ₹90 before any prior withdrawals.
               </li>
               <li>
                 <strong>Prohibited Fraud Activities:</strong> Self-referral, device cloning, simulated GPS/IP proxy manipulations, or fake phone numbers will trigger our automated Fraud Radar. Any fraudulent balance will be forfeited and the associated account suspended immediately.

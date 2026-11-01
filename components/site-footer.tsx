@@ -59,7 +59,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/#refer" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  Refer & Earn (₹19/Friend)
+                  Refer & Earn (₹9/Friend)
                 </Link>
               </li>
               <li>

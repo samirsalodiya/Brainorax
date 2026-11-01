@@ -52,16 +52,20 @@ function PayInner() {
   const [referralCode, setReferralCode] = useState("");
   const [freeAccessCode, setFreeAccessCode] = useState("");
   const [freeCodeLoading, setFreeCodeLoading] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number } | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
 
-  const price =
+  const basePrice =
     kind === "combo" ? getComboPrice() :
     kind === "guide" ? getGuidePrice() :
     getAssessmentPrice();
+  const price = appliedCoupon?.discountedPrice ?? basePrice;
   const regularPrice =
     kind === "combo" ? COMBO_REGULAR_PRICE :
     kind === "guide" ? GUIDE_REGULAR_PRICE : ASSESSMENT_REGULAR_PRICE;
   const savings = regularPrice - price;
-  const discountPercent = savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
+  const discountPercent = appliedCoupon ? `${appliedCoupon.discountPercent}% COUPON` : savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
   const title =
     kind === "combo" ? "🔥 Super Saver Combo: Full Assessment + Career Guide Book" :
     kind === "guide" ? (me?.track === "jobseeker" ? "Job Seeker Career Discovery Guidebook PDF" : "Career Guidance Booklet PDF") :
@@ -96,7 +100,7 @@ function PayInner() {
         keyId: string; userName: string; userPhone: string; kind: string;
       }>("/api/pay/order", {
         method: "POST",
-        body: JSON.stringify({ kind, referralCode: referralCode.trim().toUpperCase() }),
+        body: JSON.stringify({ kind, referralCode: referralCode.trim().toUpperCase(), couponCode: appliedCoupon?.code || "" }),
       });
 
       // Step 3: Open Razorpay checkout popup
@@ -159,7 +163,24 @@ function PayInner() {
       setError(err instanceof Error ? err.message : "Payment failed. Please try again.");
       setLoading(false);
     }
-  }, [kind, me?.user, referralCode, router]);
+  }, [kind, me?.user, referralCode, appliedCoupon, router]);
+
+  const applyCoupon = useCallback(async () => {
+    setCouponLoading(true);
+    setError("");
+    setAppliedCoupon(null);
+    try {
+      const result = await api<{ ok: boolean; code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number }>("/api/pay/coupon", {
+        method: "POST",
+        body: JSON.stringify({ code: couponCode.trim().toUpperCase(), kind }),
+      });
+      setAppliedCoupon(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not apply this coupon.");
+    } finally {
+      setCouponLoading(false);
+    }
+  }, [couponCode, kind]);
 
   const handleFreeAccessCode = useCallback(async () => {
     const code = freeAccessCode.trim().toUpperCase();
@@ -245,8 +266,22 @@ function PayInner() {
               className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold uppercase tracking-wider text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
               placeholder="Enter code before paying"
             />
-            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹19.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹9.</span>
           </label>
+        ) : null}
+
+        {kind === "combo" ? (
+          <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+            <label htmlFor="discount-coupon" className="block text-sm font-bold text-slate-800 dark:text-slate-100">
+              Have a 40% or 50% campaign coupon?
+              <span className="mt-1 block text-xs font-normal text-slate-600 dark:text-slate-400">Enter a coupon shared by Brainorax to reduce this bundle price.</span>
+            </label>
+            <div className="mt-3 flex gap-2">
+              <input id="discount-coupon" value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)); setAppliedCoupon(null); }} maxLength={6} autoCapitalize="characters" autoComplete="off" className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono font-bold tracking-[0.2em] text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" placeholder="6-character coupon" />
+              <button type="button" onClick={applyCoupon} disabled={couponLoading || couponCode.length !== 6} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">{couponLoading ? "Checking…" : appliedCoupon ? "Applied" : "Apply coupon"}</button>
+            </div>
+            {appliedCoupon && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">{appliedCoupon.discountPercent}% off applied. You save ₹{appliedCoupon.originalPrice - appliedCoupon.discountedPrice}.</p>}
+          </div>
         ) : null}
 
         {kind !== "retest" ? (

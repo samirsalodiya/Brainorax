@@ -203,7 +203,7 @@ export default function DashboardPage() {
             <div>
               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Earn ₹19 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
+                Earn ₹9 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
               </p>
             </div>
             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>

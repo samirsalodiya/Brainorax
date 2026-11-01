@@ -117,8 +117,11 @@ export default function AdminPage() {
 
   // Free Codes State
   const [freeCodes, setFreeCodes] = useState<FreeCode[]>([]);
+  const [freeCodeType, setFreeCodeType] = useState<"free" | "discount">("free");
   const [freeCodeKind, setFreeCodeKind] = useState<"assessment" | "combo" | "guide">("combo");
+  const [freeCodeDiscount, setFreeCodeDiscount] = useState<40 | 50>(50);
   const [freeCodeLabel, setFreeCodeLabel] = useState("");
+  const [freeCodeExpiresAt, setFreeCodeExpiresAt] = useState("");
   const [freeCodeCreating, setFreeCodeCreating] = useState(false);
   const [newCode, setNewCode] = useState("");
   const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
@@ -167,7 +170,7 @@ export default function AdminPage() {
     try {
       const res = await api<{ ok: boolean; code: string }>("/api/admin/freecodes", {
         method: "POST",
-        body: JSON.stringify({ kind: freeCodeKind, label: freeCodeLabel || `Free ${freeCodeKind} code` }),
+        body: JSON.stringify({ codeType: freeCodeType, kind: freeCodeKind, discountPercent: freeCodeDiscount, label: freeCodeLabel || (freeCodeType === "discount" ? `${freeCodeDiscount}% social campaign coupon` : `Free ${freeCodeKind} code`), expiresAt: freeCodeExpiresAt ? new Date(freeCodeExpiresAt).toISOString() : undefined }),
       });
       if (res.ok) {
         setNewCode(res.code);
@@ -179,6 +182,11 @@ export default function AdminPage() {
 
   async function deleteFreeCode(code: string) {
     await api("/api/admin/freecodes?code=" + code, { method: "DELETE" });
+    await loadFreeCodes();
+  }
+
+  async function toggleDiscountCoupon(code: string, isActive: boolean) {
+    await api("/api/admin/freecodes", { method: "PATCH", body: JSON.stringify({ code, isActive }) });
     await loadFreeCodes();
   }
 
@@ -920,7 +928,7 @@ export default function AdminPage() {
                       Student Commission Vault
                     </h4>
                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                      ₹19 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
+                      ₹9 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
                       fraud and incentivize organic virality.
                     </p>
                   </div>
@@ -1553,35 +1561,48 @@ export default function AdminPage() {
                 </div>
                 <h4 className="mt-2 text-xl font-black text-white font-heading">Generate Free Access Codes</h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Create 6-digit codes for friends, testers, or VIPs to bypass payment. Each code is single-use only.
+                  Create single-use free-access codes, or campaign coupons that reduce the assessment bundle by 40% or 50%. Coupons can expire at a chosen time or stay active until you switch them off.
                 </p>
               </div>
 
               {/* Create New Code */}
               <div className="rounded-2xl bg-[#0d1830] border border-amber-500/30 p-5 space-y-4">
-                <h5 className="text-sm font-black text-white">✨ Generate New Code</h5>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <h5 className="text-sm font-black text-white">✨ Generate a code</h5>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">Code Unlocks</label>
-                    <select
-                      value={freeCodeKind}
-                      onChange={(e) => setFreeCodeKind(e.target.value as "assessment" | "combo" | "guide")}
-                      className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500"
-                    >
-                      <option value="combo">Full Combo (Test + Book) — ₹0</option>
-                      <option value="assessment">Assessment Only — ₹0</option>
-                      <option value="guide">Career Guide Book Only — ₹0</option>
+                    <label className="text-[10px] font-bold uppercase text-slate-400">Code type</label>
+                    <select value={freeCodeType} onChange={(e) => setFreeCodeType(e.target.value as "free" | "discount")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
+                      <option value="free">Free access · bypass payment</option>
+                      <option value="discount">Social coupon · discount</option>
                     </select>
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-[10px] font-bold uppercase text-slate-400">Your Note (who is this for?)</label>
+                  <div>
+                    {freeCodeType === "discount" ? <>
+                      <label className="text-[10px] font-bold uppercase text-slate-400">Discount · assessment bundle</label>
+                      <select value={freeCodeDiscount} onChange={(e) => setFreeCodeDiscount(Number(e.target.value) as 40 | 50)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
+                        <option value={40}>40% off</option><option value={50}>50% off</option>
+                      </select>
+                    </> : <>
+                      <label className="text-[10px] font-bold uppercase text-slate-400">Code Unlocks</label>
+                      <select value={freeCodeKind} onChange={(e) => setFreeCodeKind(e.target.value as "assessment" | "combo" | "guide")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
+                        <option value="combo">Full Combo (Test + Book) — ₹0</option><option value="assessment">Assessment Only — ₹0</option><option value="guide">Career Guide Book Only — ₹0</option>
+                      </select>
+                    </>}
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400">Campaign / admin note</label>
                     <input
                       type="text"
                       value={freeCodeLabel}
                       onChange={(e) => setFreeCodeLabel(e.target.value)}
-                      placeholder="e.g. For Riya – bhai ki friend"
+                      placeholder={freeCodeType === "discount" ? "e.g. Sunday Reel · November" : "e.g. For Riya · tester"}
                       className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-500"
                     />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400">Expiry date &amp; time · optional</label>
+                    <input type="datetime-local" value={freeCodeExpiresAt} onChange={(e) => setFreeCodeExpiresAt(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500" />
+                    <p className="mt-1 text-[10px] text-slate-500">Leave blank for no automatic expiry; toggle the coupon off when the campaign ends.</p>
                   </div>
                 </div>
                 <button
@@ -1589,7 +1610,7 @@ export default function AdminPage() {
                   disabled={freeCodeCreating}
                   className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {freeCodeCreating ? "Generating..." : "🎁 Generate Free Code"}
+                  {freeCodeCreating ? "Generating..." : freeCodeType === "discount" ? "🎟 Generate Discount Coupon" : "🎁 Generate Free Code"}
                 </button>
 
                 {newCode && (
@@ -1621,11 +1642,18 @@ export default function AdminPage() {
                           <span className="font-mono font-black text-white text-lg tracking-widest">{fc.code}</span>
                           <div>
                             <p className="font-bold text-slate-300">{fc.label}</p>
-                            <p className="text-slate-500">{fc.kind} · Created {new Date(fc.createdAt).toLocaleDateString()}</p>
+                            <p className="text-slate-500">{fc.codeType === "discount" ? `${fc.discountPercent}% off assessment bundle` : `Free ${fc.kind}`} · Created {new Date(fc.createdAt).toLocaleDateString()}</p>
+                            <p className="text-slate-500">{fc.expiresAt ? `Expires ${new Date(fc.expiresAt).toLocaleString()}` : "No expiry"}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          {fc.usedBy ? (
+                          {fc.codeType === "discount" ? (
+                            <>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= Date.now()) ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}`}>{fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= Date.now()) ? "Inactive / Expired" : "Active"}</span>
+                              <button onClick={() => toggleDiscountCoupon(fc.code, fc.isActive === false)} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">{fc.isActive === false ? "Activate" : "Deactivate"}</button>
+                              <button onClick={() => navigator.clipboard?.writeText(fc.code)} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">📋 Copy</button>
+                            </>
+                          ) : fc.usedBy ? (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-400">✓ Used</span>
                           ) : (
                             <>

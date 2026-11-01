@@ -298,6 +298,9 @@ export interface FreeCode {
   usedAt?: string;
   createdAt: string;
   expiresAt?: string;    // optional expiry
+  codeType?: "free" | "discount";
+  discountPercent?: 40 | 50;
+  isActive?: boolean;
 }
 
 export interface Review {
