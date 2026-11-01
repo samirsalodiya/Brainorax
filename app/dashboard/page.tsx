@@ -11,6 +11,7 @@ import { useLanguage } from "@/components/language-context";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
+import { CommunityDashboardCards } from "@/components/community-dashboard-cards";
 
 type Me = {
   user: User | null;
@@ -166,6 +167,8 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+
+        <CommunityDashboardCards />
 
         <section className="mt-6 hidden glass flex-col gap-5 rounded-3xl border border-emerald-200/70 p-5 shadow-xl dark:border-emerald-900/60 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex">
           <div className="flex items-start gap-4">

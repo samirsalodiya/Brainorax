@@ -50,6 +50,8 @@ export function AppShell({
 
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
+    { href: "/dashboard/habits", label: "Habit Tracker" },
+    { href: "/weekly-challenge", label: "Weekly Challenge" },
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guide" },

@@ -38,6 +38,11 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-2.5 text-xs md:text-sm font-medium">
               <li>
+                <Link href="/weekly-challenge" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
+                  🧠 Sunday Brain Challenge
+                </Link>
+              </li>
+              <li>
                 <Link href="/reviews" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5 font-bold text-indigo-600 dark:text-cyan-400">
                   <span>⭐</span> User Reviews
                 </Link>
