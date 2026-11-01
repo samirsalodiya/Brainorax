@@ -5,6 +5,7 @@ import { HABIT_IDS, habitTrackForProfile } from "@/lib/habit-tracker";
 import type { HabitId } from "@/lib/habit-tracker";
 
 export const dynamic = "force-dynamic";
+const EDIT_LOCK_MS = 12 * 60 * 60 * 1000;
 
 function istToday() {
   return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
@@ -44,9 +45,36 @@ export async function PUT(request: NextRequest) {
   if (!body.habits || typeof body.habits !== "object" || HABIT_IDS.some((id) => typeof body.habits?.[id] !== "boolean")) {
     return NextResponse.json({ error: "Please provide all 30 habit checkboxes." }, { status: 400 });
   }
-  const { data, error } = await supabase.from("daily_habit_checkins").upsert({
-    user_id: user.id, checkin_date: today, habits: body.habits,
-  }, { onConflict: "user_id,checkin_date" }).select("checkin_date,habits,updated_at").single();
-  if (error || !data) return NextResponse.json({ error: "Could not save today's check-in." }, { status: 503 });
-  return NextResponse.json({ entry: data });
+  const table = supabase.from("daily_habit_checkins");
+  const { data: existing, error: readError } = await table.select("updated_at")
+    .eq("user_id", user.id).eq("checkin_date", today).maybeSingle();
+  if (readError) return NextResponse.json({ error: "Could not check today's edit window." }, { status: 503 });
+
+  const now = Date.now();
+  const updatedAt = new Date(now).toISOString();
+  let saved;
+  if (!existing) {
+    const result = await table.insert({ user_id: user.id, checkin_date: today, habits: body.habits, updated_at: updatedAt })
+      .select("checkin_date,habits,updated_at").single();
+    if (result.error || !result.data) {
+      if (result.error?.code === "23505") return NextResponse.json({ error: "A check-in was saved at the same time. Refresh to see when it can next be edited." }, { status: 409 });
+      return NextResponse.json({ error: "Could not save today's check-in." }, { status: 503 });
+    }
+    saved = result.data;
+  } else {
+    const lastSavedAt = Date.parse(existing.updated_at);
+    if (!Number.isFinite(lastSavedAt)) return NextResponse.json({ error: "Could not verify the check-in edit window. Please contact support." }, { status: 503 });
+    const editAvailableAt = new Date(lastSavedAt + EDIT_LOCK_MS).toISOString();
+    if (now < lastSavedAt + EDIT_LOCK_MS) {
+      return NextResponse.json({ error: "You can edit this check-in 12 hours after its last save.", editAvailableAt }, { status: 429 });
+    }
+    // The timestamp condition makes the 12-hour lock safe against simultaneous update requests.
+    const result = await table.update({ habits: body.habits, updated_at: updatedAt })
+      .eq("user_id", user.id).eq("checkin_date", today).lte("updated_at", new Date(now - EDIT_LOCK_MS).toISOString())
+      .select("checkin_date,habits,updated_at").maybeSingle();
+    if (result.error) return NextResponse.json({ error: "Could not update today's check-in." }, { status: 503 });
+    if (!result.data) return NextResponse.json({ error: "You can edit this check-in 12 hours after its last save." }, { status: 429 });
+    saved = result.data;
+  }
+  return NextResponse.json({ entry: saved, editAvailableAt: new Date(Date.parse(saved.updated_at) + EDIT_LOCK_MS).toISOString() });
 }
