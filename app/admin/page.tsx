@@ -47,6 +47,12 @@ type Overview = {
   schools?: School[];
   assessments?: AssessmentSummary[];
   reviews?: Review[];
+  habitActivity?: {
+    today: string;
+    eligiblePaidUsers: number;
+    todayCheckins: number | null;
+    last7Days: Array<{ date: string; checkins: number | null }>;
+  };
 };
 
 type ActiveModule =
@@ -856,6 +862,37 @@ export default function AdminPage() {
                 {categoryMetrics.some((metric) => metric.reportPending > 0) && (
                   <p className="mt-3 text-[11px] text-amber-300">Completed assessments without a saved report are flagged above for review.</p>
                 )}
+              </section>
+              <section className="rounded-2xl bg-[#0d1322] border border-slate-800 p-5 shadow-xl">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[.16em] text-cyan-300">Daily participation · Habit Tracker</p>
+                    <h4 className="mt-1 text-lg font-black text-white font-heading">Today’s check-ins</h4>
+                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Unique eligible paid learners who saved a check-in, compared with eligible paid Class 9–12 and After Graduate accounts. Personal habit answers are not shown here.</p>
+                  </div>
+                  <div className="min-w-44 rounded-2xl border border-cyan-900/70 bg-cyan-950/25 p-4 text-center">
+                    {data.habitActivity?.todayCheckins === null || !data.habitActivity ? <p className="text-sm font-bold text-amber-300">Activity unavailable</p> : <>
+                      <p className="font-heading text-3xl font-black text-cyan-300">{data.habitActivity.todayCheckins} <span className="text-base text-slate-500">/ {data.habitActivity.eligiblePaidUsers}</span></p>
+                      <p className="mt-1 text-[11px] font-bold text-slate-400">paid eligible accounts</p>
+                      <p className="mt-2 text-xs font-extrabold text-emerald-300">{data.habitActivity.eligiblePaidUsers ? Math.round((data.habitActivity.todayCheckins / data.habitActivity.eligiblePaidUsers) * 100) : 0}% check-in rate</p>
+                    </>}
+                    <p className="mt-2 text-[10px] text-slate-500">{data.habitActivity?.today ?? "Today"}</p>
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-7">
+                  {(data.habitActivity?.last7Days ?? []).map((day) => {
+                    const count = day.checkins ?? 0;
+                    const denominator = data.habitActivity?.eligiblePaidUsers ?? 0;
+                    const height = count && denominator ? Math.max(6, Math.round((count / denominator) * 64)) : 4;
+                    const weekday = new Date(`${day.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" });
+                    return <div key={day.date} title={`${day.date}: ${day.checkins ?? "unavailable"} check-ins`} className="flex min-h-24 flex-col items-center justify-end rounded-xl border border-slate-800 bg-[#090d18] px-2 pb-2 pt-3">
+                      <span className="mb-2 text-xs font-bold text-slate-300">{day.checkins ?? "—"}</span>
+                      <div className="w-full max-w-8 rounded-t-md bg-gradient-to-t from-indigo-600 to-cyan-400" style={{ height: `${height}px` }} />
+                      <span className="mt-2 text-[10px] font-bold text-slate-500">{weekday}</span>
+                    </div>;
+                  })}
+                  {!data.habitActivity?.last7Days.length && <p className="col-span-full text-xs text-slate-500">No weekly activity data available.</p>}
+                </div>
               </section>
               <div
                 className="grid gap-5"
