@@ -6,10 +6,12 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { HABIT_IDS, HABIT_TRACKS } from "@/lib/habit-tracker";
 import type { HabitId, HabitTrack } from "@/lib/habit-tracker";
+import type { GrowthTaskStatus } from "@/lib/daily-growth-tasks";
 import { jsPDF } from "jspdf";
 
 type Entry = { checkin_date: string; habits: Partial<Record<HabitId, boolean>>; updated_at: string };
 type HabitsResponse = { month: string; today: string; enabled: boolean; track: HabitTrack | null; entries: Entry[] };
+type GrowthResponse = { enabled: boolean; date?: string; task?: { id: string; en: string; hi: string; reflectionEn: string; reflectionHi: string } | null; entry?: { status: GrowthTaskStatus; reflection: string } | null };
 const emptyHabits = (): Record<HabitId, boolean> => Object.fromEntries(HABIT_IDS.map((id) => [id, false])) as Record<HabitId, boolean>;
 const currentMonth = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 7);
 const EDIT_LOCK_MS = 12 * 60 * 60 * 1000;
@@ -33,12 +35,27 @@ export default function HabitTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [growth, setGrowth] = useState<GrowthResponse | null>(null);
+  const [growthStatus, setGrowthStatus] = useState<GrowthTaskStatus | "">("");
+  const [growthReflection, setGrowthReflection] = useState("");
+  const [growthSaving, setGrowthSaving] = useState(false);
+  const [growthMessage, setGrowthMessage] = useState("");
+  const [growthError, setGrowthError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const response = await api<HabitsResponse>(`/api/community/habits?month=${month}`);
       setData(response);
+      try {
+        const growthResponse = await api<GrowthResponse>("/api/community/growth-task");
+        setGrowth(growthResponse);
+        setGrowthStatus(growthResponse.entry?.status ?? "");
+        setGrowthReflection(growthResponse.entry?.reflection ?? "");
+        setGrowthError("");
+      } catch (reason) {
+        setGrowthError(reason instanceof Error ? reason.message : "Could not load today’s growth task.");
+      }
       const entry = response.entries.find((item) => item.checkin_date === response.today);
       const savedValues = entry ? { ...emptyHabits(), ...entry.habits } : null;
       setSavedTodayValues(savedValues);
@@ -77,6 +94,17 @@ export default function HabitTrackerPage() {
       await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save today's check-in."); }
     finally { setSaving(false); }
+  }
+
+  async function saveGrowthTask() {
+    if (!growth?.date || !growth.task || !growthStatus || growthSaving) return;
+    setGrowthSaving(true); setGrowthError(""); setGrowthMessage("");
+    try {
+      await api("/api/community/growth-task", { method: "PUT", body: JSON.stringify({ date: growth.date, taskId: growth.task.id, status: growthStatus, reflection: growthReflection }) });
+      setGrowthMessage(language === "en" ? "Your reflection is saved for today." : "Aaj ka reflection save ho gaya.");
+      setGrowth((current) => current ? { ...current, entry: { status: growthStatus, reflection: growthReflection } } : current);
+    } catch (reason) { setGrowthError(reason instanceof Error ? reason.message : "Could not save today’s task."); }
+    finally { setGrowthSaving(false); }
   }
 
   function downloadMonthlyPdf() {
@@ -221,6 +249,19 @@ export default function HabitTrackerPage() {
       </div>
 
       {error ? <p role="alert" className="mt-5 rounded-2xl bg-rose-50 p-4 text-sm font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
+      {data?.enabled && growth?.enabled && growth.task ? <section className="mt-6 rounded-3xl border border-cyan-200 bg-gradient-to-br from-white via-cyan-50/70 to-indigo-50/70 p-4 shadow-lg dark:border-cyan-900/60 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/50 sm:p-7">
+        <p className="text-xs font-black uppercase tracking-[.16em] text-cyan-700 dark:text-cyan-300">{copy ? `7-day growth cycle · ${growth.date}` : `7 din ka growth cycle · ${growth.date}`}</p>
+        <h2 className="mt-1 font-heading text-2xl font-black text-slate-900 dark:text-white">Today’s Growth Task</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy ? "One small, stage-appropriate activity for today. It is separate from your habit checkboxes; choose what honestly fits your day." : "Aaj ke liye ek chhoti, aapki stage ke mutabik activity. Yeh habit checkboxes se alag hai—apne din ke hisaab se sachcha option chuniye."}</p>
+        <div className="mt-4 rounded-2xl border border-cyan-100 bg-white/90 p-4 dark:border-slate-700 dark:bg-slate-900/80 sm:p-5"><p className="font-heading text-lg font-bold leading-relaxed text-slate-900 dark:text-white">{copy ? growth.task.en : growth.task.hi}</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">{([
+            ["done", copy ? "Done" : "Kar liya"], ["partial", copy ? "Partly done" : "Thoda kiya"], ["not_today", copy ? "Not today" : "Aaj nahi"],
+          ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={growthStatus === value} onClick={() => { setGrowthStatus(value); setGrowthMessage(""); }} className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold transition ${growthStatus === value ? "border-indigo-500 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"}`}>{label}</button>)}</div>
+          <label className="mt-4 block text-xs font-bold text-slate-600 dark:text-slate-300">{copy ? growth.task.reflectionEn : growth.task.reflectionHi}<textarea maxLength={300} value={growthReflection} onChange={(event) => setGrowthReflection(event.target.value)} placeholder={copy ? "Optional · up to 300 characters" : "Optional · 300 characters tak"} className="mt-2 min-h-20 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white" /></label>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center"><button type="button" onClick={() => void saveGrowthTask()} disabled={!growthStatus || growthSaving} className="min-h-11 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{growthSaving ? (copy ? "Saving…" : "Save ho raha hai…") : (growth.entry ? (copy ? "Update today’s reflection" : "Aaj ka reflection update karein") : (copy ? "Save today’s reflection" : "Aaj ka reflection save karein"))}</button>{growthMessage ? <p role="status" className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">{growthMessage}</p> : null}</div>
+          {growthError ? <p role="alert" className="mt-3 text-sm font-semibold text-rose-700 dark:text-rose-300">{growthError}</p> : null}
+        </div>
+      </section> : null}
       {loading ? <p className="mt-8 text-center font-bold text-indigo-600">{copy ? "Loading your private tracker…" : "Aapka private tracker load ho raha hai…"}</p> : data && !data.enabled ? <section className="mt-6 rounded-3xl border border-amber-200 bg-amber-50 p-6 shadow-lg dark:border-amber-900 dark:bg-amber-950/30 sm:p-8"><p className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-200">{copy ? "Not enabled for this category yet" : "Yeh category abhi active nahi hai"}</p><h2 className="mt-2 font-heading text-2xl font-black text-slate-900 dark:text-white">{copy ? "Habit Tracker is currently for three learner stages" : "Habit Tracker abhi teen learner stages ke liye hai"}</h2><p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{copy ? "Available now for Class 9–10, Class 11–12, and After Graduate accounts. Other categories are paused for now and can be enabled when their habit set is ready." : "Abhi Class 9–10, Class 11–12 aur After Graduate accounts ke liye available hai. Baaki categories filhaal paused hain; unke habit sets ready hone par active kiye ja sakte hain."}</p></section> : data ? <>
         <section className="mt-6 rounded-3xl border border-indigo-100 bg-white/85 p-4 shadow-lg dark:border-indigo-900/50 dark:bg-slate-950/75 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-300">{copy ? `${HABIT_TRACKS[track!].label} · Today · ${data.today}` : `${HABIT_TRACKS[track!].label} · Aaj · ${data.today}`}</p><h2 className="mt-1 font-heading text-xl font-black text-slate-900 dark:text-white">{copy ? "What did you make time for today?" : "Aaj aapne kin cheezon ke liye waqt nikala?"}</h2></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-cyan-300">{visibleCheckedCount} / 30 {copy ? (editing ? "checked" : "saved") : (editing ? "tick kiye" : "save kiye")}</span></div>
