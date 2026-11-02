@@ -8,6 +8,8 @@ import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SiteFooter } from "./site-footer";
 
+type AccountNotification = { id: string; kind: "support" | "weekly_challenge"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
+
 export function AppShell({
   children,
   name,
@@ -19,13 +21,13 @@ export function AppShell({
 }) {
   const path = usePathname();
   const router = useRouter();
-  const [supportNotifications, setSupportNotifications] = useState<Array<{ id: string; ticket_code: string; subject: string; status: string; response: string; updated_at: string; user_read_at: string | null }>>([]);
+  const [supportNotifications, setSupportNotifications] = useState<AccountNotification[]>([]);
   const [unreadSupportCount, setUnreadSupportCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const loadSupportNotifications = useCallback(async () => {
     try {
-      const result = await api<{ notifications: typeof supportNotifications; unreadCount: number }>("/api/account/support-notifications");
+      const result = await api<{ notifications: AccountNotification[]; unreadCount: number }>("/api/account/support-notifications");
       setSupportNotifications(result.notifications || []);
       setUnreadSupportCount(result.unreadCount || 0);
     } catch {}
@@ -101,9 +103,9 @@ export function AppShell({
                 {unreadSupportCount > 0 ? <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[10px] font-black leading-4 text-white">{unreadSupportCount > 9 ? "9+" : unreadSupportCount}</span> : null}
               </button>
               {notificationsOpen ? <div className="absolute right-0 top-11 z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-950">
-                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800"><strong className="text-sm text-slate-900 dark:text-white">Support updates</strong><button type="button" onClick={() => void loadSupportNotifications()} className="text-xs font-bold text-indigo-600 dark:text-cyan-300">Refresh</button></div>
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800"><strong className="text-sm text-slate-900 dark:text-white">Notifications</strong><button type="button" onClick={() => void loadSupportNotifications()} className="text-xs font-bold text-indigo-600 dark:text-cyan-300">Refresh</button></div>
                 <div className="max-h-80 overflow-y-auto p-2">
-                  {supportNotifications.length ? supportNotifications.map((item) => <Link key={item.id} href="/dashboard#support" onClick={() => { setNotificationsOpen(false); window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block rounded-xl p-3 hover:bg-indigo-50 dark:hover:bg-slate-800"><div className="flex items-center justify-between gap-2"><strong className="text-xs text-slate-900 dark:text-white">{item.ticket_code} · {item.subject}</strong><span className="text-[10px] capitalize text-indigo-600 dark:text-cyan-300">{item.status.replaceAll("_", " ")}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{item.response}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.updated_at).toLocaleString()}</time></Link>) : <p className="p-4 text-xs text-slate-500">No support replies yet. Replies will appear here.</p>}
+                  {supportNotifications.length ? supportNotifications.map((item) => <Link key={`${item.kind}-${item.id}`} href={item.href || "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (item.kind === "support") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block rounded-xl p-3 hover:bg-indigo-50 dark:hover:bg-slate-800"><div className="flex items-center justify-between gap-2"><strong className="text-xs text-slate-900 dark:text-white">{item.kind === "weekly_challenge" ? "🧠 " : `${item.ticket_code} · `}{item.subject}</strong><span className="text-[10px] capitalize text-indigo-600 dark:text-cyan-300">{item.status.replaceAll("_", " ")}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{item.response}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.updated_at).toLocaleString()}</time></Link>) : <p className="p-4 text-xs text-slate-500">No new notifications.</p>}
                 </div>
                 <Link href="/dashboard#support" onClick={() => { setNotificationsOpen(false); window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block border-t border-slate-100 px-4 py-3 text-center text-xs font-bold text-indigo-600 dark:border-slate-800 dark:text-cyan-300">View support tickets</Link>
               </div> : null}

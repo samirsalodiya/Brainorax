@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
+import { AdminWeeklyChallenge } from "@/components/admin-weekly-challenge";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -65,6 +66,7 @@ type ActiveModule =
   | "schools"
   | "reviews"
   | "freecodes"
+  | "weekly"
   | "blogs"
   | "support";
 
@@ -502,6 +504,7 @@ export default function AdminPage() {
                   badge: pendingReviewsCount > 0 ? `${pendingReviewsCount} New` : null,
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
+                { id: "weekly", label: "Weekly Challenge", icon: "🧠", badge: "20 Qs" },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
                 { id: "support", label: "Support Tickets", icon: "🎫", badge: supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length ? `${supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length}` : null },
               ].map((m) => {
@@ -893,6 +896,10 @@ export default function AdminPage() {
                   })}
                   {!data.habitActivity?.last7Days.length && <p className="col-span-full text-xs text-slate-500">No weekly activity data available.</p>}
                 </div>
+              </section>
+              <section className="flex flex-col gap-4 rounded-2xl border border-violet-900/60 bg-gradient-to-r from-violet-950/45 to-cyan-950/30 p-5 shadow-xl sm:flex-row sm:items-center sm:justify-between">
+                <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-violet-300">Admin content controls</p><h4 className="mt-1 text-lg font-black text-white font-heading">Prepare the next Sunday Challenge</h4><p className="mt-1 text-xs text-slate-400">Edit 20 bilingual questions, preview the four options and publish an in-app bell reminder.</p></div>
+                <button onClick={() => setActiveTab("weekly")} className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-4 py-2.5 text-xs font-extrabold text-white">Edit weekly questions →</button>
               </section>
               <div
                 className="grid gap-5"
@@ -1983,6 +1990,7 @@ export default function AdminPage() {
           )}
 
           {activeTab === "blogs" && <AdminBlogManager />}
+          {activeTab === "weekly" && <AdminWeeklyChallenge />}
         </div>
       </main>
 

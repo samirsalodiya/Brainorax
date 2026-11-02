@@ -8,8 +8,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { api } from "@/lib/auth-client";
 import type { ChallengeLanguage, WeeklyChallengeQuestion } from "@/lib/weekly-challenge";
 
-type Result = { id: string; week_key: string; score: number; total_questions: number; completed_at: string };
-type ChallengeData = { weekKey: string; isOpen: boolean; opensAt: string; closesAt: string; user: { id: string; name: string; role: string } | null; questions: WeeklyChallengeQuestion[]; results: Result[] | null };
+type Result = { id: string; week_key: string; score: number; total_questions: number; completed_at: string; challenge_version?: number };
+type ChallengeData = { weekKey: string; isOpen: boolean; opensAt: string; closesAt: string; questionCount: number; isPublished: boolean; user: { id: string; name: string; role: string } | null; questions: WeeklyChallengeQuestion[]; results: Result[] | null; currentReview: Review[] | null };
 type Review = { id: string; prompt: string; selected: string; selectedText: string; correct: string; correctText: string; isCorrect: boolean };
 type PendingChallenge = { weekKey: string; answers: Record<string, string>; language: ChallengeLanguage };
 const PENDING_CHALLENGE_KEY = "brainorax_weekly_challenge_pending";
@@ -29,7 +29,7 @@ export default function WeeklyChallengePage() {
     api<ChallengeData>("/api/community/weekly-challenge").then((value) => {
       setData(value);
       const existing = value.results?.find((item) => item.week_key === value.weekKey);
-      if (existing) setResult(existing);
+      if (existing) { setResult(existing); setReview(value.currentReview ?? []); }
       let pending: PendingChallenge | null = null;
       try {
         const saved = sessionStorage.getItem(PENDING_CHALLENGE_KEY);
@@ -59,6 +59,15 @@ export default function WeeklyChallengePage() {
   const question = data?.questions[index];
   const completedCount = useMemo(() => Object.keys(answers).length, [answers]);
   const canSubmit = data && completedCount === data.questions.length;
+
+  async function changeLanguage(next: ChallengeLanguage) {
+    setLanguage(next);
+    if (!result) return;
+    try {
+      const refreshed = await api<ChallengeData>(`/api/community/weekly-challenge?language=${next}`);
+      setReview(refreshed.currentReview ?? []);
+    } catch {}
+  }
 
   async function submit() {
     if (!canSubmit || saving) return;
@@ -98,17 +107,17 @@ export default function WeeklyChallengePage() {
         </div>
 
         <div className="p-5 sm:p-8">
-          <div className="mb-5 flex justify-end"><div className="flex rounded-full border border-slate-200 p-1 dark:border-slate-700"><button onClick={() => setLanguage("en")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>English</button><button onClick={() => setLanguage("hi")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${language === "hi" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>Hinglish</button></div></div>
+          <div className="mb-5 flex justify-end"><div className="flex rounded-full border border-slate-200 p-1 dark:border-slate-700"><button onClick={() => void changeLanguage("en")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${language === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>English</button><button onClick={() => void changeLanguage("hi")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${language === "hi" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>Hinglish</button></div></div>
           {data.user && result ? <div className="space-y-5">
             <div className="rounded-2xl bg-emerald-50 p-5 dark:bg-emerald-950/30"><p className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Your Sunday result · {dateLabel}</p><p className="mt-1 font-heading text-3xl font-black text-slate-900 dark:text-white">{result.score} / {result.total_questions}</p><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Your result is saved in your dashboard. Come back next Sunday for a new challenge.</p></div>
             {review.length ? <div><h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Answer review</h2><div className="mt-3 space-y-2">{review.map((item, i) => <div key={item.id} className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800"><p className="font-bold text-slate-900 dark:text-white">Q{i + 1}. {item.prompt}</p><p className="mt-1 text-slate-600 dark:text-slate-300">Your answer: {item.selectedText}</p><p className={`mt-1 font-semibold ${item.isCorrect ? "text-emerald-700 dark:text-emerald-300" : "text-indigo-700 dark:text-cyan-300"}`}>{item.isCorrect ? "Correct — nice work." : `Answer to review: ${item.correctText}`}</p></div>)}</div></div> : null}
             <Link href="/dashboard" className="inline-flex rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white">View dashboard →</Link>
           </div> : <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-300">{data.isOpen ? (language === "en" ? "Challenge is open" : "Challenge abhi open hai") : (language === "en" ? "Next Sunday session" : "Agla Sunday session")}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{language === "en" ? "Sunday · 9:00 AM–9:00 PM IST · 20 questions · one saved attempt per week" : "Sunday · 9:00 AM–9:00 PM IST · 20 sawaal · har hafte ek saved attempt"}</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><p className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-300">{data.isOpen ? (language === "en" ? "Challenge is open" : "Challenge abhi open hai") : (language === "en" ? "Next Sunday session" : "Agla Sunday session")}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{language === "en" ? `Sunday · ${dateLabel} · 9:00 AM–9:00 PM IST · 20 questions · one saved attempt per week` : `Sunday · ${dateLabel} · 9:00 AM–9:00 PM IST · 20 sawaal · har hafte ek saved attempt`}</p></div>
             </div>
 
-            {!data.isOpen ? <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{language === "en" ? "The challenge opens each Sunday for a 12-hour session. Come back during the session to participate." : "Challenge har Sunday 12 ghante ke liye open hota hai. Participate karne ke liye session ke dauran wapas aayein."}</div> : <>
+            {!data.isOpen ? <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{language === "en" ? `The challenge opens on Sunday, ${dateLabel}, for a 12-hour session. Come back during the session to participate.` : `Challenge Sunday, ${dateLabel} ko 12 ghante ke liye open hoga. Participate karne ke liye session ke dauran wapas aayein.`}</div> : <>
               <div className="mt-6 flex items-center justify-between text-xs font-extrabold text-indigo-700 dark:text-cyan-300"><span>{language === "en" ? `QUESTION ${index + 1} OF ${data.questions.length}` : `SAWAAL ${index + 1} / ${data.questions.length}`}</span><span>{completedCount}/{data.questions.length} {language === "en" ? "answered" : "jawab diye"}</span></div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 transition-all" style={{ width: `${(completedCount / data.questions.length) * 100}%` }} /></div>
               {question ? <div className="mt-5 rounded-2xl border-2 border-amber-500 bg-slate-950 px-5 py-6 text-center text-lg font-bold text-white sm:px-8">{question.prompt[language]}</div> : null}
