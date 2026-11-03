@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     if (message.includes("DEMO_ACCOUNT_EXISTS")) return NextResponse.json({ error: "This institution email or principal phone is already registered. Sign in or use different details." }, { status: 409 });
     if (message.includes("DEMO_CATEGORY_INVALID")) return NextResponse.json({ error: "Choose at least one valid assessment category." }, { status: 400 });
     console.error("School demo pass redemption failed:", error.message);
-    return NextResponse.json({ error: "School demo setup is incomplete. Apply the Supabase school demo migration, then retry." }, { status: 503 });
+    return NextResponse.json({ error: "School demo setup is incomplete. Apply the Supabase school demo and two-day demo migrations, then retry." }, { status: 503 });
   }
   await setSession(String(data?.principal_user_id || principalId));
   return NextResponse.json({ ok: true, redirect: "/school/dashboard", demoExpiresAt: data?.demo_expires_at }, { status: 201 });

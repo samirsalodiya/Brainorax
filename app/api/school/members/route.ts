@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { getSchoolWorkspaceAccess } from "@/lib/school-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -8,6 +9,10 @@ export async function GET() {
   if (user.role !== "admin" && !user.schoolId) return NextResponse.json({ error: "Institution is not linked to this account." }, { status: 400 });
   const schoolId = user.schoolId;
   if (!schoolId) return NextResponse.json({ error: "Admin must select an institution to view its members." }, { status: 400 });
+  if (user.role !== "admin") {
+    const access = await getSchoolWorkspaceAccess(schoolId);
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
+  }
   const [{ data: members, error: membersError }, { data: roster, error: rosterError }] = await Promise.all([
     supabase.from("users").select("id,name,phone,class_grade,role,created_at").eq("school_id", schoolId).in("role", ["student", "teacher"]).order("created_at", { ascending: false }),
     supabase.from("school_students").select("user_id,top_career,mindset_score,aptitude_score").eq("school_id", schoolId),

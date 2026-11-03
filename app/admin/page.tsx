@@ -1582,9 +1582,10 @@ export default function AdminPage() {
                         Contact: {s.email || s.phone}
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">
-                      Active
+                    <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
+                      {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
                     </span>
+                    {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
                   </div>
                 ))}
                 {!data.schools?.length && (

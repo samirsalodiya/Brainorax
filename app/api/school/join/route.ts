@@ -57,8 +57,13 @@ export async function POST(request: NextRequest) {
     if (insertError.code === "23505" && (constraint.includes("phone") || constraint.includes("users_phone"))) {
       return NextResponse.json({ error: "This mobile number is already linked to a Brainorax account. Try signing in with that number, or contact the institution administrator if you think this is a mistake." }, { status: 409 });
     }
-    console.error("School invite user insert failed:", insertError.message);
-    return NextResponse.json({ error: "Could not create your account. Please try the link again." }, { status: 503 });
+    console.error("School invite user insert failed:", { code: insertError.code, message: insertError.message, details: insertError.details, hint: insertError.hint });
+    const schemaError = insertError.code === "PGRST204" || insertError.code === "42703" || insertError.code === "42P01";
+    return NextResponse.json({ error: schemaError
+      ? "School account setup is incomplete in Supabase. Ask the administrator to apply the latest school enrollment migration, then reopen this invite."
+      : "Could not create your account due to a database validation error. Check the phone number and try again; if it continues, share the error code with the school administrator.",
+      code: insertError.code || "SCHOOL_ACCOUNT_INSERT_FAILED",
+    }, { status: 503 });
   }
   if (role === "student") {
     const { error: rosterError } = await supabase.from("school_students").insert({ id: randomUUID(), school_id: invite.school_id, name, class_grade: invite.default_category, phone, user_id: userId });

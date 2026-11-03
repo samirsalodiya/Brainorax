@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
+import { getSchoolWorkspaceAccess } from "@/lib/school-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -9,6 +10,10 @@ export async function GET() {
   }
   if ((user.role === "school" || user.role === "teacher") && !user.schoolId) {
     return NextResponse.json({ error: "School not linked" }, { status: 400 });
+  }
+  if ((user.role === "school" || user.role === "teacher") && user.schoolId) {
+    const access = await getSchoolWorkspaceAccess(user.schoolId);
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   }
   const data = await withDb((db) => {
     const schoolId = user.schoolId || db.schools[0]?.id;

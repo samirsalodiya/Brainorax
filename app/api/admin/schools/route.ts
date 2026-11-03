@@ -36,6 +36,8 @@ export async function GET() {
       enabledCategories: school.enabledCategories || [],
       seatLimit: school.seatLimit ?? null,
       status: school.status || "active",
+      demoOnly: Boolean(school.demoOnly),
+      demoExpiresAt: school.demoExpiresAt || "",
       tenantSlug: school.tenantSlug || "",
       planCode: school.planCode || "legacy",
       planAmount: school.planAmount ?? null,
@@ -71,6 +73,23 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => ({}));
   const requestId = String(body.requestId || "");
   const decision = String(body.decision || "");
+  if (decision === "update_access") {
+    const schoolId = String(body.schoolId || "");
+    const status = String(body.status || "");
+    const expiresAt = String(body.expiresAt || "");
+    if (!schoolId || !["active", "paused"].includes(status)) return NextResponse.json({ error: "Choose an institution and a valid access status." }, { status: 400 });
+    const { data: school, error: readError } = await supabase.from("schools").select("id,demo_only").eq("id", schoolId).maybeSingle();
+    if (readError || !school) return NextResponse.json({ error: "Could not find this institution." }, { status: 404 });
+    const parsedExpiry = expiresAt ? new Date(expiresAt) : null;
+    if (expiresAt && (!parsedExpiry || Number.isNaN(parsedExpiry.getTime()))) return NextResponse.json({ error: "Enter a valid expiry date and time." }, { status: 400 });
+    if (status === "active" && school.demo_only && (!parsedExpiry || parsedExpiry.getTime() <= Date.now())) return NextResponse.json({ error: "Set a future demo expiry before reactivating this demo workspace." }, { status: 400 });
+    const patch: Record<string, unknown> = { status };
+    if (school.demo_only) patch.demo_expires_at = parsedExpiry?.toISOString() ?? null;
+    else if (expiresAt) patch.subscription_ends_at = parsedExpiry?.toISOString();
+    const { error } = await supabase.from("schools").update(patch).eq("id", schoolId);
+    if (error) return NextResponse.json({ error: "Could not update institution access. Check the B2B database migration." }, { status: 503 });
+    return NextResponse.json({ ok: true, status, expiresAt: parsedExpiry?.toISOString() || null });
+  }
   if (decision === "create_payment_link") {
     const schoolId = String(body.schoolId || "");
     if (!schoolId) return NextResponse.json({ error: "Choose an institution first." }, { status: 400 });
@@ -119,6 +138,7 @@ export async function PATCH(request: Request) {
     const ends = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
     const { data: activated, error: updateError } = await supabase.from("schools").update({
       status: "active", payment_status: "paid", payment_reference: paymentReference,
+      demo_only: false, demo_expires_at: null,
       password_hash: passwordSecret.hash, password_salt: passwordSecret.salt,
       subscription_started_at: started, subscription_ends_at: ends,
     }).eq("id", schoolId).eq("status", "paused").eq("payment_status", "pending").select("id").maybeSingle();

@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
     const endsAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
     const { data: activated, error: activationError } = await supabase.from("schools").update({
       status: "active", payment_status: "paid", payment_reference: paymentId,
+      demo_only: false, demo_expires_at: null,
       subscription_started_at: paidAt, subscription_ends_at: endsAt,
     }).eq("id", schoolId).eq("payment_order_id", orderId).eq("payment_status", "pending").select("id").maybeSingle();
     if (activationError || !activated) return NextResponse.json({ error: "Payment was confirmed, but workspace activation needs a retry. Contact support with payment ID " + paymentId }, { status: 503 });
