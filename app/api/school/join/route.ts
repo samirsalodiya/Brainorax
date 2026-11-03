@@ -46,7 +46,10 @@ export async function POST(request: NextRequest) {
     id: userId, name, phone, whatsapp: phone, class_grade: invite.default_category, email: null,
     marketing_consent: false, partner_sharing_consent: false, data_use_consent: role === "student",
     data_use_consent_at: role === "student" ? createdAt : null, data_use_consent_version: role === "student" ? "school-enrollment-v1" : null,
-    school_name: school.name, role, referral_code: "", referred_by_code: null,
+    // Institution members do not receive a personal referral code. Store NULL
+    // (rather than a repeated empty string) to remain compatible with legacy
+    // full-column UNIQUE constraints on users.referral_code.
+    school_name: school.name, role, referral_code: null, referred_by_code: null,
     wallet_balance: 0, referral_count: 0, pending_referrals: 0, pin: null, pin_hash: null, pin_salt: null,
     login_password_hash: secret.hash, login_password_salt: secret.salt, school_id: invite.school_id, created_at: createdAt,
   };
@@ -59,11 +62,11 @@ export async function POST(request: NextRequest) {
     }
     console.error("School invite user insert failed:", { code: insertError.code, message: insertError.message, details: insertError.details, hint: insertError.hint });
     const schemaError = insertError.code === "PGRST204" || insertError.code === "42703" || insertError.code === "42P01";
-    return NextResponse.json({ error: schemaError
+    const baseMessage = schemaError
       ? "School account setup is incomplete in Supabase. Ask the administrator to apply the latest school enrollment migration, then reopen this invite."
-      : "Could not create your account due to a database validation error. Check the phone number and try again; if it continues, share the error code with the school administrator.",
-      code: insertError.code || "SCHOOL_ACCOUNT_INSERT_FAILED",
-    }, { status: 503 });
+      : "Could not create your account because the database rejected an account field. Share this reference code with the school administrator so they can identify the exact constraint.";
+    const code = insertError.code || "SCHOOL_ACCOUNT_INSERT_FAILED";
+    return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: 503 });
   }
   if (role === "student") {
     const { error: rosterError } = await supabase.from("school_students").insert({ id: randomUUID(), school_id: invite.school_id, name, class_grade: invite.default_category, phone, user_id: userId });

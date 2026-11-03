@@ -67,7 +67,7 @@ function toUser(r: Row): User {
     pinSalt: r.pin_salt ?? undefined,
     loginPasswordHash: r.login_password_hash ?? undefined,
     loginPasswordSalt: r.login_password_salt ?? undefined,
-    referralCode: r.referral_code,
+    referralCode: r.referral_code ?? "",
     referredByCode: r.referred_by_code ?? undefined,
     walletBalance: Number(r.wallet_balance ?? 0),
     referralCount: Number(r.referral_count ?? 0),
