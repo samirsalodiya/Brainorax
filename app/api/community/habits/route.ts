@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to save today's check-in." }, { status: 401 });
-  if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is currently available for Class 9–10, Class 11–12, and After Graduate accounts." }, { status: 403 });
+  if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is available for learner accounts with a supported category." }, { status: 403 });
   let body: { date?: string; habits?: Partial<Record<HabitId, boolean>> };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid check-in data." }, { status: 400 }); }
   const today = istToday();

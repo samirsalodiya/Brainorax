@@ -1,4 +1,4 @@
-export type HabitTrack = "class_9_10" | "class_11_12" | "after_graduate";
+export type HabitTrack = "class_9_10" | "class_11_12" | "after_graduate" | "job_seeker" | "working_professional" | "business_owner" | "parents";
 export type HabitId =
   | "movement" | "sleep" | "water" | "screen_break" | "balanced_energy"
   | "reading" | "learning" | "study_focus" | "ask_question" | "revision"
@@ -154,6 +154,194 @@ export const HABIT_TRACKS: Record<HabitTrack, { label: string; sections: HabitSe
       ]) },
     ],
   },
+  job_seeker: {
+    label: "Job Seeker",
+    sections: [
+      { id: "health", en: "Energy & wellbeing", hi: "Energy aur wellbeing", descriptionEn: "Support steady energy while you search and prepare.", descriptionHi: "Job search aur preparation ke dauran apni energy ka dhyan rakhein.", habits: copy([
+        ["movement", "I took a walk or movement break between application tasks.", "Applications ke beech maine walk ya movement break liya."],
+        ["sleep", "I followed a rest routine that supports tomorrow's search.", "Maine aisa rest routine rakha jo kal ki search ko support kare."],
+        ["water", "I paused to drink water during my job-search day.", "Job search ke din maine ruk kar paani piya."],
+        ["screen_break", "I took a screen break after a long search or interview-prep session.", "Lambi job search ya interview preparation ke baad maine screen break liya."],
+        ["balanced_energy", "I made time for a meal or pause that helped my energy.", "Maine meal ya pause ke liye time nikala jisse energy support hui."],
+      ]) },
+      { id: "learning", en: "Job skills & preparation", hi: "Job skills aur preparation", descriptionEn: "Build job-search skills through small, practical steps.", descriptionHi: "Chhote practical steps se job-search skills par kaam karein.", habits: copy([
+        ["reading", "I reviewed one role description or reliable career resource.", "Maine ek role description ya reliable career resource dekha."],
+        ["learning", "I practised one skill relevant to a role I am exploring.", "Maine explore kiye ja rahe role se judi ek skill practice ki."],
+        ["study_focus", "I completed one focused block for an application or interview task.", "Maine application ya interview task ke liye ek focused block poora kiya."],
+        ["ask_question", "I wrote down one question to clarify about a role or employer.", "Maine role ya employer ke baare mein clear karne ke liye ek sawaal note kiya."],
+        ["revision", "I reviewed one resume, portfolio, or interview answer.", "Maine resume, portfolio ya interview answer mein se ek cheez review ki."],
+      ]) },
+      { id: "digital", en: "Digital balance", hi: "Digital balance", descriptionEn: "Use job platforms and social media intentionally, with time for breaks.", descriptionHi: "Job platforms aur social media soch-samajh kar use karein, breaks ke liye bhi time rakhein.", habits: copy([
+        ["social_media", "I kept social media within the limit I chose today.", "Maine social media apni chuni hui limit ke andar use kiya."],
+        ["gaming_plan", "I kept entertainment within the downtime I planned.", "Maine entertainment ko planned downtime tak rakha."],
+        ["phone_free", "I put my phone away during one focused application or learning block.", "Ek focused application ya learning block mein maine phone door rakha."],
+        ["stop_scroll", "I paused scrolling when it interrupted a job-search priority.", "Scrolling job-search priority ko interrupt karne lagi toh maine pause kiya."],
+        ["entertainment_after_priority", "I made space for rest or entertainment after a planned task.", "Planned task ke baad rest ya entertainment ke liye time nikala."],
+      ]) },
+      { id: "respect", en: "Communication & network", hi: "Communication aur network", descriptionEn: "Keep communication thoughtful with peers, mentors, and employers.", descriptionHi: "Peers, mentors aur employers ke saath communication soch-samajh kar karein.", habits: copy([
+        ["family_listen", "I gave someone supporting my search my attention in a conversation.", "Meri search support karne wale kisi person ko conversation mein dhyan se suna."],
+        ["respectful_speak", "I communicated one request or update clearly and respectfully.", "Maine ek request ya update clearly aur respectfully communicate ki."],
+        ["help_home", "I contributed to one agreed responsibility at home.", "Maine ghar ki ek agreed responsibility mein yogdaan diya."],
+        ["appreciate", "I thanked someone who offered useful help or feedback.", "Useful help ya feedback dene wale ko maine thank you kaha."],
+        ["calm_disagreement", "I considered another person's feedback before responding.", "Reply se pehle maine doosre person ke feedback par socha."],
+      ]) },
+      { id: "decisions", en: "Job-search planning", hi: "Job-search planning", descriptionEn: "Make the search manageable and verify important details.", descriptionHi: "Search ko manageable rakhein aur important details verify karein.", habits: copy([
+        ["daily_plan", "I completed one priority from my job-search plan.", "Maine job-search plan ka ek priority task poora kiya."],
+        ["priority_first", "I started with one important application or preparation step.", "Maine ek important application ya preparation step se shuru kiya."],
+        ["compare_options", "I compared role details before deciding where to apply.", "Apply karne se pehle maine role details compare ki."],
+        ["time_estimate", "I set a realistic time block for one job-search task.", "Ek job-search task ke liye maine realistic time block rakha."],
+        ["reflect_decision", "I noted what information I still need before a career choice.", "Career choice se pehle abhi kaunsi information chahiye, maine note ki."],
+      ]) },
+      { id: "growth", en: "Confidence & support", hi: "Confidence aur support", descriptionEn: "Notice effort, recover, and ask for support when useful.", descriptionHi: "Apna effort notice karein, rest lein aur zaroorat par support maangein.", habits: copy([
+        ["name_feeling", "I checked in with myself about how the search felt today.", "Maine notice kiya ki aaj job search ke dauran kaisa feel hua."],
+        ["ask_support", "I asked a trusted person for perspective when useful.", "Useful laga toh maine trusted person se perspective maanga."],
+        ["reset_break", "I took a short reset break when I needed one.", "Zaroorat par maine chhota reset break liya."],
+        ["notice_progress", "I recognised one useful step I took, however small.", "Maine apna ek useful step notice kiya, chahe chhota ho."],
+        ["tomorrow_step", "I chose one realistic job-search step for tomorrow.", "Maine kal ke liye ek realistic job-search step chuna."],
+      ]) },
+    ],
+  },
+  working_professional: {
+    label: "Working Professional",
+    sections: [
+      { id: "health", en: "Energy & recovery", hi: "Energy aur recovery", descriptionEn: "Make room for movement and recovery around work.", descriptionHi: "Work ke saath movement aur recovery ke liye jagah banayein.", habits: copy([
+        ["movement", "I made time to walk, stretch, or move during my workday.", "Workday mein maine walk, stretch ya movement ke liye time nikala."],
+        ["sleep", "I followed a rest routine that supports my work and personal life.", "Maine aisa rest routine follow kiya jo work aur personal life ko support kare."],
+        ["water", "I took a moment to hydrate between work tasks.", "Work tasks ke beech maine paani peene ka waqt nikala."],
+        ["screen_break", "I took a screen break during a long work session.", "Lambe work session ke dauran maine screen break liya."],
+        ["balanced_energy", "I made room for a meal or pause that supported my energy.", "Maine meal ya pause ke liye jagah banayi jo energy support kare."],
+      ]) },
+      { id: "learning", en: "Professional learning", hi: "Professional learning", descriptionEn: "Keep skills current through focused, manageable practice.", descriptionHi: "Focused aur manageable practice se skills par kaam jaari rakhein.", habits: copy([
+        ["reading", "I read one useful work, industry, or skill resource.", "Maine work, industry ya skill se judi ek useful cheez padhi."],
+        ["learning", "I practised one skill that supports my current or future role.", "Maine current ya future role ko support karne wali ek skill practice ki."],
+        ["study_focus", "I completed one focused block on a meaningful work priority.", "Maine meaningful work priority par ek focused block poora kiya."],
+        ["ask_question", "I clarified one task expectation or work-related question.", "Maine task expectation ya work-related ek sawaal clear kiya."],
+        ["revision", "I reviewed one piece of work and identified a useful improvement.", "Maine ek work item review karke useful improvement identify ki."],
+      ]) },
+      { id: "digital", en: "Digital boundaries", hi: "Digital boundaries", descriptionEn: "Use devices intentionally across work and personal time.", descriptionHi: "Work aur personal time mein devices soch-samajh kar use karein.", habits: copy([
+        ["social_media", "I used social media within the limit I set for myself.", "Maine social media apni set ki hui limit mein use kiya."],
+        ["gaming_plan", "I kept entertainment within my planned personal time.", "Maine entertainment ko apne planned personal time tak rakha."],
+        ["phone_free", "I put my phone away for one focused work or personal activity.", "Ek focused work ya personal activity ke liye phone door rakha."],
+        ["stop_scroll", "I paused scrolling when it interrupted work or rest.", "Scrolling work ya rest ko interrupt karne lagi toh maine pause kiya."],
+        ["entertainment_after_priority", "I made room for downtime after a planned priority.", "Planned priority ke baad downtime ke liye time nikala."],
+      ]) },
+      { id: "respect", en: "Work & personal relationships", hi: "Work aur personal relationships", descriptionEn: "Practise clear, respectful communication with colleagues and family.", descriptionHi: "Colleagues aur family ke saath clear, respectful communication karein.", habits: copy([
+        ["family_listen", "I listened attentively to a colleague or family member.", "Maine colleague ya family member ko dhyan se suna."],
+        ["respectful_speak", "I shared a work or personal viewpoint respectfully.", "Maine work ya personal viewpoint respect se share kiya."],
+        ["help_home", "I contributed to one agreed responsibility at home.", "Maine ghar ki ek agreed responsibility mein yogdaan diya."],
+        ["appreciate", "I acknowledged someone's contribution or helpful feedback.", "Maine kisi ke contribution ya helpful feedback ko appreciate kiya."],
+        ["calm_disagreement", "I considered another perspective before replying to a disagreement.", "Disagreement ka reply dene se pehle maine doosra perspective socha."],
+      ]) },
+      { id: "decisions", en: "Priorities & decisions", hi: "Priorities aur decisions", descriptionEn: "Choose priorities and make considered next-step plans.", descriptionHi: "Priorities chunein aur soch-samajh kar next-step plan banayein.", habits: copy([
+        ["daily_plan", "I completed one priority from my work or personal plan.", "Maine work ya personal plan ka ek priority poora kiya."],
+        ["priority_first", "I moved one important responsibility forward.", "Maine ek important responsibility par progress ki."],
+        ["compare_options", "I considered options before making a work-related decision.", "Work-related decision se pehle maine options par vichaar kiya."],
+        ["time_estimate", "I set a realistic time block for one task.", "Maine ek task ke liye realistic time block rakha."],
+        ["reflect_decision", "I reviewed one decision and what I may need to learn next.", "Maine ek decision aur aage kya seekhna hai, review kiya."],
+      ]) },
+      { id: "growth", en: "Wellbeing & development", hi: "Wellbeing aur development", descriptionEn: "Notice workload, recovery, progress, and support needs.", descriptionHi: "Workload, recovery, progress aur support ki zaroorat notice karein.", habits: copy([
+        ["name_feeling", "I checked in with myself about workload or energy.", "Maine apne workload ya energy ka haal notice kiya."],
+        ["ask_support", "I asked a trusted person for input when it would help.", "Helpful laga toh maine trusted person se input maanga."],
+        ["reset_break", "I took a pause to reset during a demanding day.", "Demanding din mein reset ke liye pause liya."],
+        ["notice_progress", "I recognised one contribution or skill I practised today.", "Maine aaj apna ek contribution ya practice ki hui skill notice ki."],
+        ["tomorrow_step", "I chose one manageable next step for tomorrow.", "Maine kal ke liye ek manageable agla step chuna."],
+      ]) },
+    ],
+  },
+  business_owner: {
+    label: "Business Owner",
+    sections: [
+      { id: "health", en: "Energy & sustainability", hi: "Energy aur sustainability", descriptionEn: "Support your wellbeing while managing business responsibilities.", descriptionHi: "Business responsibilities ke saath apni wellbeing ka bhi dhyan rakhein.", habits: copy([
+        ["movement", "I made time to walk, stretch, or move between business tasks.", "Business tasks ke beech walk, stretch ya movement ka time nikala."],
+        ["sleep", "I kept a rest routine that supports tomorrow's responsibilities.", "Maine aisa rest routine rakha jo kal ki responsibilities support kare."],
+        ["water", "I remembered to hydrate during my workday.", "Workday ke dauran maine paani peena yaad rakha."],
+        ["screen_break", "I stepped away from screens during a long work block.", "Lambe work block mein maine screen se break liya."],
+        ["balanced_energy", "I made time for a meal or pause that supported my energy.", "Maine meal ya pause ke liye time nikala jo energy support kare."],
+      ]) },
+      { id: "learning", en: "Business learning", hi: "Business learning", descriptionEn: "Build knowledge through focused, practical learning.", descriptionHi: "Focused practical learning se business knowledge badhayein.", habits: copy([
+        ["reading", "I reviewed one reliable resource relevant to my customers or industry.", "Customers ya industry se judi ek reliable resource review ki."],
+        ["learning", "I practised one skill useful to my business or team.", "Business ya team ke kaam aane wali ek skill practice ki."],
+        ["study_focus", "I completed one focused block on an important business priority.", "Important business priority par ek focused block poora kiya."],
+        ["ask_question", "I clarified one customer, operations, or finance question.", "Customer, operations ya finance ka ek sawaal clear kiya."],
+        ["revision", "I reviewed one process or customer communication for improvement.", "Improvement ke liye ek process ya customer communication review ki."],
+      ]) },
+      { id: "digital", en: "Digital boundaries", hi: "Digital boundaries", descriptionEn: "Keep business tools useful while protecting focus and downtime.", descriptionHi: "Business tools useful rakhein aur focus aur downtime ko bhi protect karein.", habits: copy([
+        ["social_media", "I used social media intentionally for business or personal time.", "Maine social media business ya personal use ke liye soch-samajh kar use kiya."],
+        ["gaming_plan", "I kept entertainment within the time I planned.", "Maine entertainment ko planned time ke andar rakha."],
+        ["phone_free", "I put my phone away for one focused planning or family moment.", "Ek focused planning ya family moment mein phone door rakha."],
+        ["stop_scroll", "I paused nonessential scrolling during a business priority.", "Business priority ke waqt unnecessary scrolling pause ki."],
+        ["entertainment_after_priority", "I made room for downtime after a planned responsibility.", "Planned responsibility ke baad downtime ke liye jagah banayi."],
+      ]) },
+      { id: "respect", en: "Customers & relationships", hi: "Customers aur relationships", descriptionEn: "Communicate clearly and respectfully with customers, team, and family.", descriptionHi: "Customers, team aur family ke saath clear aur respectful communication karein.", habits: copy([
+        ["family_listen", "I listened carefully to a customer, team member, or family member.", "Maine customer, team member ya family member ko dhyan se suna."],
+        ["respectful_speak", "I communicated one business decision or request respectfully.", "Maine ek business decision ya request respect se communicate ki."],
+        ["help_home", "I shared one agreed responsibility at home.", "Maine ghar ki ek agreed responsibility share ki."],
+        ["appreciate", "I recognised someone's contribution to work or home.", "Maine work ya home mein kisi ke contribution ko appreciate kiya."],
+        ["calm_disagreement", "I considered another person's concern before deciding how to respond.", "Reply decide karne se pehle maine doosre person ki concern samjhi."],
+      ]) },
+      { id: "decisions", en: "Operations & decisions", hi: "Operations aur decisions", descriptionEn: "Turn business goals into manageable, informed actions.", descriptionHi: "Business goals ko manageable aur informed actions mein badlein.", habits: copy([
+        ["daily_plan", "I completed one priority from my business plan.", "Maine business plan ka ek priority task poora kiya."],
+        ["priority_first", "I moved one important customer, team, or operations task forward.", "Maine customer, team ya operations ka ek important task aage badhaya."],
+        ["compare_options", "I compared practical options before a business decision.", "Business decision se pehle maine practical options compare kiye."],
+        ["time_estimate", "I set a realistic time block for one business task.", "Ek business task ke liye realistic time block rakha."],
+        ["reflect_decision", "I reviewed one decision and noted any information still needed.", "Ek decision review karke jo information abhi chahiye woh note ki."],
+      ]) },
+      { id: "growth", en: "Resilience & reflection", hi: "Resilience aur reflection", descriptionEn: "Notice progress, recovery, and where support could help.", descriptionHi: "Progress aur recovery notice karein, aur dekhein support kahan helpful hoga.", habits: copy([
+        ["name_feeling", "I checked in with myself about stress or energy.", "Maine apne stress ya energy ka haal check kiya."],
+        ["ask_support", "I sought trusted advice when it could help me assess an option.", "Option assess karne mein helpful ho toh trusted advice maangi."],
+        ["reset_break", "I took a short reset break during a demanding day.", "Demanding din mein maine chhota reset break liya."],
+        ["notice_progress", "I recognised one useful step I or my team took today.", "Maine aaj apna ya team ka ek useful step notice kiya."],
+        ["tomorrow_step", "I chose one manageable business or personal step for tomorrow.", "Kal ke liye ek manageable business ya personal step chuna."],
+      ]) },
+    ],
+  },
+  parents: {
+    label: "Parents",
+    sections: [
+      { id: "health", en: "Parent wellbeing", hi: "Parent wellbeing", descriptionEn: "Make room for your own rest and energy while supporting family.", descriptionHi: "Family ko support karte hue apne rest aur energy ke liye bhi waqt rakhein.", habits: copy([
+        ["movement", "I made time for a walk, stretch, or movement break.", "Maine walk, stretch ya movement break ke liye waqt nikala."],
+        ["sleep", "I followed a rest routine that supports my wellbeing.", "Maine apni wellbeing ko support karne wala rest routine follow kiya."],
+        ["water", "I remembered to drink water during my day.", "Maine din mein paani peena yaad rakha."],
+        ["screen_break", "I took a pause away from screens when I needed one.", "Zaroorat par maine screen se door pause liya."],
+        ["balanced_energy", "I made room for a meal or break that supported my energy.", "Maine meal ya break ke liye waqt rakha jo energy support kare."],
+      ]) },
+      { id: "learning", en: "Learning & guidance", hi: "Learning aur guidance", descriptionEn: "Use reliable information to support a learner without pressure.", descriptionHi: "Learner ko bina pressure support karne ke liye reliable information use karein.", habits: copy([
+        ["reading", "I reviewed one reliable resource about learning or career options.", "Learning ya career options par ek reliable resource dekhi."],
+        ["learning", "I learned one way to support my child's independent thinking.", "Maine child ki independent thinking support karne ka ek tareeka seekha."],
+        ["study_focus", "I gave focused time to one family or learning priority.", "Ek family ya learning priority ko focused time diya."],
+        ["ask_question", "I noted one question to clarify with a teacher or trusted source.", "Teacher ya trusted source se clear karne ke liye ek sawaal note kiya."],
+        ["revision", "I reviewed one family plan or piece of guidance before discussing it.", "Discuss karne se pehle ek family plan ya guidance review ki."],
+      ]) },
+      { id: "digital", en: "Family digital wellbeing", hi: "Family digital wellbeing", descriptionEn: "Model thoughtful screen use and discuss online safety calmly.", descriptionHi: "Screen ka thoughtful use dikhayein aur online safety par shaanti se baat karein.", habits: copy([
+        ["social_media", "I used social media within a limit that works for my day.", "Maine social media apne din ke liye sahi limit mein use kiya."],
+        ["gaming_plan", "I discussed or followed a balanced plan for entertainment time.", "Maine entertainment time ka balanced plan discuss ya follow kiya."],
+        ["phone_free", "I put my phone away for one attentive family conversation.", "Ek attentive family conversation mein maine phone door rakha."],
+        ["stop_scroll", "I paused scrolling when it took time from rest or family.", "Scrolling rest ya family ka time lene lagi toh maine pause kiya."],
+        ["entertainment_after_priority", "I balanced family responsibilities with some planned downtime.", "Family responsibilities ke saath planned downtime ka balance rakha."],
+      ]) },
+      { id: "respect", en: "Listening & connection", hi: "Listening aur connection", descriptionEn: "Make space for the learner's voice and respectful family conversations.", descriptionHi: "Learner ki baat aur respectful family conversation ke liye jagah banayein.", habits: copy([
+        ["family_listen", "I listened to my child or family member without rushing to advise.", "Bina jaldi advice diye maine child ya family member ko suna."],
+        ["respectful_speak", "I shared a concern or boundary calmly and respectfully.", "Maine apni concern ya boundary shaanti aur respect se batayi."],
+        ["help_home", "I shared one suitable household responsibility fairly.", "Maine ghar ki ek suitable responsibility fair tareeke se share ki."],
+        ["appreciate", "I appreciated a family member's effort or point of view.", "Maine family member ke effort ya point of view ko appreciate kiya."],
+        ["calm_disagreement", "I tried to understand the other person's concern before replying.", "Reply se pehle maine doosre person ki concern samajhne ki koshish ki."],
+      ]) },
+      { id: "decisions", en: "Family planning & choices", hi: "Family planning aur choices", descriptionEn: "Help the family compare options and agree on practical next steps.", descriptionHi: "Options compare karke practical next steps par family ke saath agree karein.", habits: copy([
+        ["daily_plan", "I completed one priority from my family or personal plan.", "Maine family ya personal plan ka ek priority poora kiya."],
+        ["priority_first", "I moved one useful family or learner-support step forward.", "Maine family ya learner-support ka ek useful step aage badhaya."],
+        ["compare_options", "I considered more than one option before a family decision.", "Family decision se pehle maine ek se zyada options soche."],
+        ["time_estimate", "I set a realistic time for one home or family task.", "Ghar ya family task ke liye realistic time rakha."],
+        ["reflect_decision", "I reflected on one choice and what we may need to verify.", "Ek choice par socha aur kya verify karna hai woh note kiya."],
+      ]) },
+      { id: "growth", en: "Reflection & support", hi: "Reflection aur support", descriptionEn: "Notice your own needs and seek support when helpful.", descriptionHi: "Apni zaroorat notice karein aur helpful ho toh support maangein.", habits: copy([
+        ["name_feeling", "I checked in with myself about how I was feeling today.", "Maine apna aaj ka mood aur feelings notice ki."],
+        ["ask_support", "I reached out to someone I trust when I needed support.", "Support ki zaroorat par maine trusted person se baat ki."],
+        ["reset_break", "I took a pause to reset during a busy family day.", "Busy family day mein reset ke liye pause liya."],
+        ["notice_progress", "I noticed one supportive moment or small step from today.", "Aaj ka ek supportive moment ya chhota step notice kiya."],
+        ["tomorrow_step", "I chose one manageable family or personal step for tomorrow.", "Kal ke liye ek manageable family ya personal step chuna."],
+      ]) },
+    ],
+  },
 };
 
 export const HABIT_IDS = HABIT_TRACKS.class_9_10.sections.flatMap((section) => section.habits.map((habit) => habit.id));
@@ -164,5 +352,9 @@ export function habitTrackForProfile(classGrade: string, role: string): HabitTra
   if (/^(class\s*)?(9|10)$/.test(value)) return "class_9_10";
   if (/^(class\s*)?(11|12)$/.test(value)) return "class_11_12";
   if (value === "after graduate" || value === "graduate") return "after_graduate";
+  if (value.includes("job seeker")) return "job_seeker";
+  if (value.includes("working professional")) return "working_professional";
+  if (value.includes("business owner")) return "business_owner";
+  if (value === "parent" || value === "parents") return "parents";
   return null;
 }
