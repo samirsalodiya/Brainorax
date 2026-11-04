@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
   if (role === "teacher" && maxUses !== 1) return NextResponse.json({ error: "Teacher invitation links are single-use." }, { status: 400 });
 
-  const { data: school, error: schoolError } = await supabase.from("schools").select("name,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not verify the institution." }, { status: 503 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
@@ -66,5 +66,8 @@ export async function POST(request: NextRequest) {
   }
   if (error || !created) return NextResponse.json({ error: "Could not create invitation link. Check the school self-service migration." }, { status: 503 });
   const origin = request.nextUrl.origin;
-  return NextResponse.json({ ok: true, invite: created, inviteUrl: `${origin}/school/join?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
+  const joinPath = school.tenant_slug
+    ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
+    : "/school/join";
+  return NextResponse.json({ ok: true, invite: created, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
 }

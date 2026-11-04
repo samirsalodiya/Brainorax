@@ -42,6 +42,15 @@ export default function InstitutionRegistrationPage() {
   const [details, setDetails] = useState<Details | null>(null);
   const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
   const [customSeats, setCustomSeats] = useState("1000");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+
+  async function uploadLogoIfSelected() {
+    if (!logoFile) return true;
+    const form = new FormData();
+    form.set("logo", logoFile);
+    await api("/api/school/branding", { method: "POST", body: form });
+    return true;
+  }
 
   useEffect(() => {
     const requestedPlan = new URLSearchParams(window.location.search).get("plan");
@@ -53,7 +62,7 @@ export default function InstitutionRegistrationPage() {
     const data = new FormData(event.currentTarget);
     if (selected.length === 0) { setError("Choose at least one assessment category."); return; }
     if (data.get("password") !== data.get("confirmPassword")) { setError("The principal passwords do not match."); return; }
-    const values = Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)]));
+    const values = Object.fromEntries([...data.entries()].filter(([, value]) => typeof value === "string").map(([key, value]) => [key, String(value)]));
     setDetails(values);
     setError("");
     setCheckoutError("");
@@ -62,7 +71,11 @@ export default function InstitutionRegistrationPage() {
       void api<{ redirect: string }>("/api/school/demo/redeem", {
         method: "POST",
         body: JSON.stringify({ ...values, categories: selected }),
-      }).then((result) => router.replace(result.redirect)).catch((cause) => {
+      }).then(async (result) => {
+        let brandingFailed = false;
+        try { await uploadLogoIfSelected(); } catch { brandingFailed = Boolean(logoFile); }
+        router.replace(`${result.redirect}${brandingFailed ? "?branding=upload-failed" : ""}`);
+      }).catch((cause) => {
         setError(cause instanceof Error ? cause.message : "Could not activate the school demo.");
         setLoading(false);
       });
@@ -100,7 +113,9 @@ export default function InstitutionRegistrationPage() {
           setLoading(true);
           try {
             await api("/api/school/payment/verify", { method: "POST", body: JSON.stringify({ schoolId: result.schoolId, ...payment }) });
-            router.replace("/school/dashboard");
+            let brandingFailed = false;
+            try { await uploadLogoIfSelected(); } catch { brandingFailed = Boolean(logoFile); }
+            router.replace(`/school/dashboard${brandingFailed ? "?branding=upload-failed" : ""}`);
           } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment confirmation could not be completed."); setLoading(false); }
         },
         modal: { ondismiss: () => setLoading(false) },
@@ -132,6 +147,7 @@ export default function InstitutionRegistrationPage() {
         <label className="text-xs font-bold">Principal contact phone<input required name="phone" inputMode="numeric" pattern="[0-9+() -]{10,18}" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit mobile number" /></label>
         <label className="text-xs font-bold">Principal dashboard password<input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>
         <label className="text-xs font-bold">Confirm password<input required type="password" name="confirmPassword" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <label className="text-xs font-bold sm:col-span-2">Institution logo (optional · WebP, up to 2 MB)<input type="file" accept="image/webp,.webp" onChange={(event) => setLogoFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-bold dark:border-slate-700 dark:file:bg-slate-800" /><span className="mt-1 block font-normal text-slate-500">Your school name and logo will appear on invitation pages and school-linked learner navigation.</span></label>
         <label className="text-xs font-bold sm:col-span-2">Institution demo pass (optional)<input name="demoPass" autoCapitalize="characters" maxLength={15} className="mt-1.5 w-full rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-3 text-sm uppercase tracking-wider dark:border-indigo-900 dark:bg-indigo-950/20" placeholder="Enter only if Brainorax provided a demo pass" /><span className="mt-1 block font-normal text-slate-500">Demo workspace lasts 3 days and allows up to 5 teacher/student accounts. No payment is taken.</span></label>
         <fieldset className="sm:col-span-2"><legend className="text-xs font-bold">Assessment categories</legend><div className="mt-2 flex flex-wrap gap-2">{categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"><input type="checkbox" checked={selected.includes(category)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, category] : current.filter((value) => value !== category))} />{category}</label>)}</div></fieldset>
         <label className="text-xs font-bold sm:col-span-2">Rollout notes (optional)<textarea name="message" maxLength={1000} rows={2} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="Pilot batch, expected start date…" /></label>

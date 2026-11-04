@@ -29,8 +29,14 @@ export default function SchoolDash() {
   const [memberLoading, setMemberLoading] = useState(false);
   const [memberMessage, setMemberMessage] = useState("");
   const [copiedInviteId, setCopiedInviteId] = useState("");
+  const [brandingFile, setBrandingFile] = useState<File | null>(null);
+  const [brandingBusy, setBrandingBusy] = useState(false);
+  const [brandingMessage, setBrandingMessage] = useState("");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("branding") === "upload-failed") {
+      setBrandingMessage("Your workspace is active, but the logo upload did not finish. Choose the WebP logo below and retry.");
+    }
     let alive = true;
     (async () => {
       const me = await api<{ user: User | null }>("/api/me");
@@ -81,6 +87,22 @@ export default function SchoolDash() {
     }
   }
 
+  async function saveBranding(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!brandingFile) { setBrandingMessage("Choose a WebP logo first."); return; }
+    setBrandingBusy(true);
+    setBrandingMessage("");
+    const form = new FormData();
+    form.set("logo", brandingFile);
+    try {
+      await api("/api/school/branding", { method: "POST", body: form });
+      setBrandingMessage("School logo updated. Refresh to see it across the school workspace.");
+      setBrandingFile(null);
+    } catch (cause) {
+      setBrandingMessage(cause instanceof Error ? cause.message : "Could not update the school logo.");
+    } finally { setBrandingBusy(false); }
+  }
+
   if (!user || !stats) return <div className="p-10 text-center">Loading school…</div>;
   const maxCluster = Math.max(1, ...Object.values(stats.clusters));
   const enabledCategories = stats.school?.enabledCategories || [];
@@ -89,6 +111,8 @@ export default function SchoolDash() {
     <AppShell name={user.name} role={user.role}>
       <h1 className="text-3xl font-extrabold">{stats.school?.name || "School"}</h1>
       <p className="text-violet-900/60">{user.role === "teacher" ? "Teacher workspace" : "Institution administrator workspace"} · student access · assessment progress</p>
+
+      {user.role === "school" ? <form onSubmit={saveBranding} className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><label className="min-w-56 flex-1 text-xs font-bold">School logo · WebP, max 2 MB<input type="file" accept="image/webp,.webp" onChange={(event) => setBrandingFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs dark:border-slate-700" /></label><button disabled={brandingBusy || !brandingFile} className="btn-primary px-4 py-2.5 text-xs font-bold disabled:opacity-50">{brandingBusy ? "Saving logo…" : "Update school logo"}</button>{brandingMessage ? <p role="status" className="w-full text-xs text-slate-600 dark:text-slate-300">{brandingMessage}</p> : null}</form> : null}
 
       {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">2-day institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 2 days"}. You can invite up to 5 teacher/student accounts total. Students can open the 20-question preview; answers are not saved and no score, report or PDF is generated. Full assessment and guidebook remain locked.</p></div> : null}
 

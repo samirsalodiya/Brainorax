@@ -108,6 +108,7 @@ function AssessmentInner() {
   // Resolve the existing session before deciding whether to show onboarding.
   // Starting false briefly rendered the registration form for signed-in users.
   const [loading, setLoading] = useState(true);
+  const [accessError, setAccessError] = useState("");
   const [freeCode, setFreeCode] = useState("");
   const [freeCodeError, setFreeCodeError] = useState("");
   const [freeCodeLoading, setFreeCodeLoading] = useState(false);
@@ -170,6 +171,7 @@ function AssessmentInner() {
 
   async function startAssessmentFlow() {
     setLoading(true);
+    setAccessError("");
     try {
       const res = await fetch("/api/assessment/start", {
         method: "POST",
@@ -177,6 +179,12 @@ function AssessmentInner() {
         body: JSON.stringify({ forceNew }),
       });
       const data = await res.json();
+
+      if (!res.ok) {
+        setAccessError(data.error || "We could not open your assessment. Please contact your institution administrator.");
+        setNeedAuth(false);
+        return;
+      }
 
       if (data.alreadyDone || data.assessment?.status === "completed") {
         setRetestOpen(true);
@@ -186,8 +194,8 @@ function AssessmentInner() {
       }
 
       if (!data.assessment || !data.questions) {
-        setNeedAuth(true);
-        setLoading(false);
+        setAccessError("We could not load your assessment. Please retry or contact your institution administrator.");
+        setNeedAuth(false);
         return;
       }
 
@@ -200,8 +208,9 @@ function AssessmentInner() {
         setSelectedOption(data.assessment.answers[qid] || "");
       }
       setNeedAuth(false);
-    } catch {
-      setNeedAuth(true);
+    } catch (cause) {
+      setAccessError(cause instanceof Error ? cause.message : "We could not reach the assessment service. Please retry.");
+      setNeedAuth(false);
     } finally {
       setLoading(false);
     }
@@ -217,6 +226,11 @@ function AssessmentInner() {
           return;
         }
         setUser(me.user);
+        if (me.user.role === "school" || me.user.role === "teacher") {
+          router.replace("/school/dashboard");
+          setLoading(false);
+          return;
+        }
         setNeedAuth(false);
         await startAssessmentFlow();
       } catch {
@@ -701,6 +715,21 @@ function AssessmentInner() {
         </div>
       </div>
     );
+  }
+
+  if (accessError && user) {
+    return <AppShell name={user.name} role={user.role}>
+      <section className="mx-auto max-w-2xl rounded-3xl border border-amber-200 bg-white p-6 shadow-lg dark:border-amber-900/60 dark:bg-slate-950 sm:p-9">
+        <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600">{user.schoolName || "Assessment access"}</p>
+        <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Your assessment could not be opened</h1>
+        <p role="alert" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">{accessError}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={() => void startAssessmentFlow()} className="btn-primary px-5 py-3 text-sm font-bold">Try again</button>
+          {user.schoolId ? <Link href="/school/dashboard" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">School workspace</Link> : null}
+          <Link href="/dashboard" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">My dashboard</Link>
+        </div>
+      </section>
+    </AppShell>;
   }
 
   if (needAuth) {

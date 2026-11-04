@@ -24,6 +24,7 @@ export function AppShell({
   const [supportNotifications, setSupportNotifications] = useState<AccountNotification[]>([]);
   const [unreadSupportCount, setUnreadSupportCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null } | null>(null);
 
   const loadSupportNotifications = useCallback(async () => {
     try {
@@ -39,6 +40,15 @@ export function AppShell({
     const timer = window.setInterval(() => void loadSupportNotifications(), 45_000);
     return () => window.clearInterval(timer);
   }, [name, role, loadSupportNotifications]);
+
+  useEffect(() => {
+    if (!name || !["school", "teacher", "student"].includes(role || "")) return;
+    let active = true;
+    api<{ institution: { name: string; logoUrl: string | null } | null }>("/api/account/institution")
+      .then((result) => { if (active) setInstitutionBrand(result.institution); })
+      .catch(() => { if (active) setInstitutionBrand(null); });
+    return () => { active = false; };
+  }, [name, role]);
 
   async function toggleNotifications() {
     const opening = !notificationsOpen;
@@ -60,10 +70,9 @@ export function AppShell({
     { href: "/wallet", label: "Wallet" },
   ];
 
-  const links =
-    role === "school"
-      ? [{ href: "/school/dashboard", label: "School" }]
-      : studentLinks;
+  const links = role === "school" || role === "teacher"
+    ? [{ href: "/school/dashboard", label: role === "teacher" ? "Staff workspace" : "School workspace" }]
+    : studentLinks;
 
   async function logout() {
     await api("/api/auth/logout", { method: "POST" });
@@ -74,7 +83,12 @@ export function AppShell({
     <div className="min-h-screen aptora-grid">
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          <Logo size="responsive" href="/dashboard" />
+          {institutionBrand ? (
+            <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex max-w-[42vw] items-center gap-2 rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
+              {institutionBrand.logoUrl ? <img src={institutionBrand.logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain" /> : <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 text-sm font-black text-white">{institutionBrand.name.trim().slice(0, 1).toUpperCase()}</span>}
+              <span className="truncate text-xs font-black text-slate-800 dark:text-white sm:text-sm">{institutionBrand.name}</span>
+            </Link>
+          ) : <Logo size="responsive" href="/dashboard" />}
           
           {/* Middle links: Desktop Only (Mobile has bottom dock) */}
           <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold py-1">
