@@ -8,7 +8,7 @@ import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
-type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string };
+type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string | null };
 
 type Stats = {
   school?: SafeSchool;
@@ -32,6 +32,7 @@ export default function SchoolDash() {
   const [brandingFile, setBrandingFile] = useState<File | null>(null);
   const [brandingBusy, setBrandingBusy] = useState(false);
   const [brandingMessage, setBrandingMessage] = useState("");
+  const [revokingInviteId, setRevokingInviteId] = useState("");
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("branding") === "upload-failed") {
@@ -85,6 +86,18 @@ export default function SchoolDash() {
     } catch {
       setMemberMessage("Your browser could not copy the link. Select and copy the link text below.");
     }
+  }
+
+  async function revokeInvite(invite: Invite) {
+    setMemberMessage("");
+    setRevokingInviteId(invite.id);
+    try {
+      await api("/api/school/invites", { method: "DELETE", body: JSON.stringify({ inviteId: invite.id }) });
+      setInvites((current) => current.map((item) => item.id === invite.id ? { ...item, revoked_at: new Date().toISOString() } : item));
+      setMemberMessage("Unused invitation revoked. Its reserved student/demo slots are now available again.");
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : "Could not revoke this invitation.");
+    } finally { setRevokingInviteId(""); }
   }
 
   async function saveBranding(event: React.FormEvent<HTMLFormElement>) {
@@ -161,7 +174,15 @@ export default function SchoolDash() {
           <button disabled={memberLoading || enabledCategories.length === 0 || !category} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
           {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 dark:bg-slate-900">{memberMessage}</p> : null}
           <p className="mt-3 text-[10px] leading-4 text-slate-500">Student links expire after 30 days and are limited by this plan’s remaining seats. Teacher links allow one registration.</p>
-          <div className="mt-5 space-y-2">{invites.slice(0, 8).map((invite) => <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"><p className="mb-2 font-semibold text-indigo-700 dark:text-cyan-300">{stats.school?.name || "School workspace"}</p><div className="flex justify-between gap-2"><strong className="capitalize">{invite.role} · {invite.default_category}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>{invite.inviteUrl ? <div className="mt-2 flex items-center gap-2"><input readOnly aria-label={`${stats.school?.name || "School"} ${invite.role} invitation link`} value={invite.inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-2 text-indigo-700 dark:bg-slate-900 dark:text-cyan-300" /><button type="button" onClick={() => void copyInviteLink(invite)} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 font-bold text-white">{copiedInviteId === invite.id ? "Copied" : "Copy link"}</button></div> : <p className="mt-1 text-slate-500">Created {new Date(invite.created_at).toLocaleDateString()} · share the latest link after creating a new one.</p>}</article>)}</div>
+          <div className="mt-5 space-y-2">{invites.slice(0, 8).map((invite) => {
+            const inactive = Boolean(invite.revoked_at) || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses;
+            return <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800">
+              <p className="mb-2 font-semibold text-indigo-700 dark:text-cyan-300">{stats.school?.name || "School workspace"}</p>
+              <div className="flex justify-between gap-2"><strong className="capitalize">{invite.role} · {invite.default_category}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>
+              {invite.inviteUrl ? <div className="mt-2 flex items-center gap-2"><input readOnly aria-label={`${stats.school?.name || "School"} ${invite.role} invitation link`} value={invite.inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-2 text-indigo-700 dark:bg-slate-900 dark:text-cyan-300" /><button type="button" disabled={inactive} onClick={() => void copyInviteLink(invite)} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{inactive ? "Used / expired" : copiedInviteId === invite.id ? "Copied" : "Copy link"}</button></div> : <p className="mt-1 text-slate-500">This older link was created before secure link recovery. Create a new invitation to get a copyable link here.</p>}
+              <div className="mt-2 flex items-center justify-between gap-2"><p className="text-[10px] text-slate-500">Expires {new Date(invite.expires_at).toLocaleDateString()}{invite.revoked_at ? " · revoked" : ""}</p>{user.role === "school" && !invite.revoked_at && invite.used_count < invite.max_uses && new Date(invite.expires_at).getTime() > Date.now() ? <button type="button" disabled={revokingInviteId === invite.id} onClick={() => void revokeInvite(invite)} className="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300">{revokingInviteId === invite.id ? "Revoking…" : "Revoke unused link"}</button> : null}</div>
+            </article>;
+          })}</div>
         </form>
         <section className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold">Institution accounts</h2><p className="mt-1 text-xs text-slate-500">Student accounts appear here after creation; teachers can log in to this workspace.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div><div className="mt-4 max-h-[560px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800"><div><p className="text-sm font-bold">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase dark:bg-slate-800">{member.role}</span></p><p className="mt-1 text-xs text-slate-500">{member.phone} · {member.category}</p></div><div className="text-right text-xs"><p>{member.role === "student" ? member.assessment?.top_career || "Assessment not completed" : "Staff access"}</p><p className="mt-1 text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div></article>) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-slate-500">No linked teacher or student accounts yet.</p>}</div></section>
       </div>

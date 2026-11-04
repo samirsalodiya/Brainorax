@@ -3,17 +3,41 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 
-export async function GET() {
+function migrationError(error: { code?: string; message?: string } | null, demoOnly = false) {
+  const code = error?.code || "INVITE_SETUP_FAILED";
+  const message = String(error?.message || "").toLowerCase();
+  if (["42P01", "PGRST205", "PGRST204", "42703"].includes(code)) {
+    return { error: "School invitation database setup is incomplete. Apply migration 202611040003_school_invite_recovery_and_seat_limits.sql in Supabase, then retry.", code };
+  }
+  if (["PGRST202", "42883"].includes(code)) {
+    return { error: `The ${demoOnly ? "demo " : "school "}invitation function is missing. Apply migration 202611040003_school_invite_recovery_and_seat_limits.sql in Supabase, then retry.`, code };
+  }
+  if (message.includes("school_seats_full") || message.includes("demo_seats_full")) {
+    return { error: "The requested link limit exceeds the remaining student seats or demo accounts. Reduce the link limit and retry.", code: "SEATS_FULL" };
+  }
+  return { error: "Could not create the invitation link. Ask the administrator to apply the latest school invitation migration.", code };
+}
+
+export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
   if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
-  const { data, error } = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,revoked_at,created_at").eq("school_id", user.schoolId).order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: "Could not load invitation links. Apply the school self-service migration and retry." }, { status: 503 });
-  return NextResponse.json({ invites: data || [] });
+  const [{ data, error }, { data: school }] = await Promise.all([
+    supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
+    supabase.from("schools").select("name,tenant_slug").eq("id", user.schoolId).maybeSingle(),
+  ]);
+  if (error) return NextResponse.json(migrationError(error), { status: 503 });
+  const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
+  const invites = (data || []).map(({ token_encrypted, ...invite }) => {
+    const token = decryptSchoolInviteToken(token_encrypted);
+    return { ...invite, inviteUrl: token ? `${request.nextUrl.origin}${joinPath}?token=${encodeURIComponent(token)}` : null };
+  });
+  return NextResponse.json({ invites });
 }
 
 export async function POST(request: NextRequest) {
@@ -33,7 +57,16 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school) return NextResponse.json({ error: "Could not verify the institution." }, { status: 503 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
-  if (!school.demo_only && role === "student") {
+  if (school.demo_only) {
+    const [{ count: memberCount, error: membersError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
+      supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).in("role", ["teacher", "student"]),
+      supabase.from("school_invites").select("max_uses,used_count").eq("school_id", user.schoolId).is("revoked_at", null).gt("expires_at", new Date().toISOString()),
+    ]);
+    if (membersError || inviteError) return NextResponse.json({ error: "Could not check the demo account limit. Apply the latest school invitation migration and retry." }, { status: 503 });
+    const outstanding = (outstandingInvites || []).reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
+    const available = Math.max(0, 5 - (memberCount || 0) - outstanding);
+    if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} demo account slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : "All 5 demo account slots are used or reserved. Revoke an unused invitation or activate a plan." }, { status: 409 });
+  } else if (role === "student") {
     const [{ count, error: rosterError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
       supabase.from("school_students").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId),
       supabase.from("school_invites").select("max_uses,used_count").eq("school_id", user.schoolId).eq("role", "student").is("revoked_at", null).gt("expires_at", new Date().toISOString()),
@@ -45,29 +78,51 @@ export async function POST(request: NextRequest) {
   }
   const token = randomBytes(32).toString("base64url");
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  let tokenEncrypted: string;
+  try { tokenEncrypted = encryptSchoolInviteToken(token); }
+  catch { return NextResponse.json({ error: "Invitation security is not configured on the server." }, { status: 503 }); }
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   let created;
   let error;
   if (school.demo_only) {
-    const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_max_uses: maxUses, p_expires_at: expiresAt });
+    const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
-      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at").eq("id", result.data).single();
+      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
       created = fetched.data;
       error = fetched.error;
     }
   } else {
-    const result = await supabase.from("school_invites").insert({
-      school_id: user.schoolId, created_by: user.id, role, default_category: category,
-      token_hash: tokenHash, max_uses: maxUses, expires_at: expiresAt,
-    }).select("id,role,default_category,max_uses,used_count,expires_at,created_at").single();
-    created = result.data;
+    const result = await supabase.rpc("create_school_paid_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
+    if (!error && result.data) {
+      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
+      created = fetched.data;
+      error = fetched.error;
+    }
   }
-  if (error || !created) return NextResponse.json({ error: "Could not create invitation link. Check the school self-service migration." }, { status: 503 });
+  if (error || !created) {
+    console.error("School invite creation failed:", { code: error?.code, message: error?.message });
+    return NextResponse.json(migrationError(error, Boolean(school.demo_only)), { status: String(error?.message || "").toLowerCase().includes("seats_full") ? 409 : 503 });
+  }
   const origin = request.nextUrl.origin;
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
-  return NextResponse.json({ ok: true, invite: created, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
+  const { token_encrypted: _encryptedToken, ...safeInvite } = created;
+  return NextResponse.json({ ok: true, invite: safeInvite, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
+}
+
+export async function DELETE(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Only the institution principal can revoke invitation links." }, { status: 403 });
+  const access = await getSchoolWorkspaceAccess(user.schoolId);
+  if (!access.allowed) return NextResponse.json({ error: access.expired ? "The 2-day institution demo has expired." : "This institution workspace is deactivated." }, { status: 403 });
+  const body = await request.json().catch(() => ({}));
+  const inviteId = String(body.inviteId || "").trim();
+  if (!inviteId) return NextResponse.json({ error: "Choose an invitation link to revoke." }, { status: 400 });
+  const { data, error } = await supabase.from("school_invites").update({ revoked_at: new Date().toISOString() }).eq("id", inviteId).eq("school_id", user.schoolId).is("revoked_at", null).select("id").maybeSingle();
+  if (error) return NextResponse.json(migrationError(error), { status: 503 });
+  if (!data) return NextResponse.json({ error: "This invitation is already used, expired or unavailable." }, { status: 409 });
+  return NextResponse.json({ ok: true });
 }
