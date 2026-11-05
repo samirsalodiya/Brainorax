@@ -3,11 +3,16 @@
 ## Vision
 Build a secure school platform that helps schools manage students, classes, learning activities, communication, and progress in one place.
 
+## Current Progress
+- **Active step:** Phase 1, Step 1 — confirm target users, school workflows, and MVP scope.
+- **Status:** In progress. The roadmap identifies administrators, teachers, students, and parents as user groups; the first-release school type, workflows, and MVP modules still need to be decided.
+- **Step 1 is complete when:** the first-release audience, top school workflows, and MVP module list are written down and agreed.
+
 ## Phase 1: Foundation
-- Confirm target users, school workflows, and MVP scope.
-- Define roles and permissions for administrators, teachers, students, and parents.
-- Set up secure authentication, school-level data separation, and audit logging.
-- Create the core data model for schools, academic years, classes, subjects, and users.
+- **Step 1 — In progress:** Confirm target users, school workflows, and MVP scope.
+- Step 2: Define roles and permissions for administrators, teachers, students, and parents.
+- Step 3: Set up secure authentication, school-level data separation, and audit logging.
+- Step 4: Create the core data model for schools, academic years, classes, subjects, and users.
 
 ## Phase 2: School Administration
 - Add school and academic-year setup.
