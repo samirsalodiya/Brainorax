@@ -1606,8 +1606,16 @@ export default function AdminPage() {
                 </div>
                 <h4 className="mt-2 text-xl font-black text-white font-heading">Generate Free Access Codes</h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Create single-use free-access codes, or campaign coupons that reduce the assessment bundle by 40% or 50%. Coupons can expire at a chosen time or stay active until you switch them off.
+                  Create individual learner assessment codes or assessment bundle coupons. These codes do not activate school, college, or university plans; use the School Partners workspace for institution passes.
                 </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-4">
+                <div>
+                  <p className="text-sm font-black text-cyan-200">Free access for a school, college, or university?</p>
+                  <p className="mt-1 text-xs text-slate-400">Issue an institution complimentary pass for a six-month seat plan. These codes begin with SCHFREE and are separate from learner codes and coupons.</p>
+                </div>
+                <Link href="/admin/schools" className="rounded-xl border border-cyan-500/40 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900/40">Open School Partners →</Link>
               </div>
 
               {/* Create New Code */}
