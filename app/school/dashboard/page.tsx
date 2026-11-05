@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import type { SchoolStudent, User } from "@/lib/types";
 
-type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null };
+type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string | null };
 
@@ -47,7 +47,19 @@ export default function SchoolDash() {
         return;
       }
       setUser(me.user);
-      const s = await api<Stats>("/api/school/stats");
+      let s: Stats;
+      try { s = await api<Stats>("/api/school/stats"); }
+      catch (cause) {
+        if (cause instanceof Error && cause.message.toLowerCase().includes("expired")) {
+          if (me.user.role === "school") {
+            router.replace("/school/upgrade");
+          } else {
+            setMemberMessage("This institution access period has ended. Please contact your principal to renew the workspace.");
+          }
+          return;
+        }
+        throw cause;
+      }
       if (!alive) return;
       setStats(s);
       if (s.school?.demoOnly) setMaxUses("1");
@@ -119,6 +131,8 @@ export default function SchoolDash() {
   if (!user || !stats) return <div className="p-10 text-center">Loading school…</div>;
   const maxCluster = Math.max(1, ...Object.values(stats.clusters));
   const enabledCategories = stats.school?.enabledCategories || [];
+  const subscriptionEndsAt = stats.school?.subscriptionEndsAt ? new Date(stats.school.subscriptionEndsAt) : null;
+  const renewalDaysLeft = subscriptionEndsAt ? Math.ceil((subscriptionEndsAt.getTime() - Date.now()) / 86_400_000) : null;
 
   return (
     <AppShell name={user.name} role={user.role}>
@@ -127,7 +141,9 @@ export default function SchoolDash() {
 
       {user.role === "school" ? <form onSubmit={saveBranding} className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><label className="min-w-56 flex-1 text-xs font-bold">School logo · WebP, max 2 MB<input type="file" accept="image/webp,.webp" onChange={(event) => setBrandingFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs dark:border-slate-700" /></label><button disabled={brandingBusy || !brandingFile} className="btn-primary px-4 py-2.5 text-xs font-bold disabled:opacity-50">{brandingBusy ? "Saving logo…" : "Update school logo"}</button>{brandingMessage ? <p role="status" className="w-full text-xs text-slate-600 dark:text-slate-300">{brandingMessage}</p> : null}</form> : null}
 
-      {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">2-day institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 2 days"}. You can invite up to 5 teacher/student accounts total. Students can open the 20-question preview; answers are not saved and no score, report or PDF is generated. Full assessment and guidebook remain locked.</p></div> : null}
+      {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">48-hour institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 48 hours"}. You can invite up to 5 teacher/student accounts total. Students can open the 20-question preview; answers are not saved and no score, report or PDF is generated. Full assessment and guidebook remain locked.</p><a href="/school/upgrade" className="btn-primary mt-3 inline-flex px-4 py-2 text-xs font-bold">Choose a six-month plan and keep this workspace →</a></div> : null}
+
+      {user.role === "school" && renewalDaysLeft !== null && renewalDaysLeft >= 0 && renewalDaysLeft <= 14 ? <div role="status" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">{renewalDaysLeft === 0 ? "Your institution plan expires today" : `Institution plan renewal · ${renewalDaysLeft} day${renewalDaysLeft === 1 ? "" : "s"} left`}</p><p className="mt-1 text-xs leading-5">Your current access ends {subscriptionEndsAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. This is an in-dashboard reminder; your workspace remains active through that date. Renewal checkout opens after the current term ends.</p></div> : null}
 
       <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm dark:border-cyan-900 dark:bg-cyan-950/30">
         <p className="font-extrabold">Enabled assessment categories</p>

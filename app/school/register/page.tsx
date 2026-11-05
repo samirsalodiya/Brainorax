@@ -3,10 +3,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 
 const plans = [
-  { seats: "100 students", price: "₹3,999", detail: "Annual access for up to 100 learners" },
-  { seats: "300 students", price: "₹7,999", detail: "Annual access for up to 300 learners", featured: true },
-  { seats: "500 students", price: "₹13,999", detail: "Annual access for up to 500 learners" },
-  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for capacity and campus pricing" },
+  { seats: "100 students", price: "₹3,999", detail: "Six-month access for up to 100 learners" },
+  { seats: "300 students", price: "₹7,999", detail: "Six-month access for up to 300 learners", featured: true },
+  { seats: "500 students", price: "₹13,999", detail: "Six-month access for up to 500 learners" },
+  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for six-month capacity and campus pricing" },
 ];
 
 const benefits = [
@@ -14,13 +14,13 @@ const benefits = [
   { icon: "▤", title: "A dedicated institution workspace", body: "Keep your institution’s roster, enabled tracks, and assessment progress together in its own dashboard." },
   { icon: "↗", title: "Simple learner onboarding", body: "Share institution-issued teacher and student access links. Each person sets their own password when joining." },
   { icon: "◷", title: "Useful progress visibility", body: "Review roster and assessment progress to support follow-up conversations with learners." },
-  { icon: "◈", title: "Capacity plans that scale", body: "Start with a 100, 300, or 500 learner annual plan, or request a custom quote for 1,000+ learners." },
+  { icon: "◈", title: "Capacity plans that scale", body: "Start with a 100, 300, or 500 learner six-month plan, or request a custom quote for 1,000+ learners." },
   { icon: "☼", title: "Positive, practical guidance", body: "Give learners structured reflection and next-step guidance without presenting results as a fixed prediction of their future." },
 ];
 
 const steps = [
   ["01", "Tell us about your institution", "Enter the school, college, or university contact details and choose the assessment tracks you want."],
-  ["02", "Choose capacity and pay securely", "Select an annual seat plan. Razorpay checkout confirms the payment before workspace access is activated."],
+  ["02", "Choose capacity and pay securely", "Select a six-month seat plan. Razorpay checkout confirms the payment before workspace access is activated."],
   ["03", "Open your institution dashboard", "Use the principal account to manage the institution workspace and share the appropriate teacher and student joining links."],
 ];
 
@@ -39,7 +39,7 @@ export default function SchoolPlansLandingPage() {
           <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">Bring structured career discovery to your institution with age-appropriate assessment tracks, a dedicated workspace, and practical guidance for students and graduates.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/school/register/apply" className="btn-primary px-7 py-4 text-sm font-black">Register your institution →</Link>
-            <a href="#plans" className="rounded-2xl border border-slate-300 bg-white/80 px-7 py-4 text-sm font-black text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-white">Explore annual plans</a>
+            <a href="#plans" className="rounded-2xl border border-slate-300 bg-white/80 px-7 py-4 text-sm font-black text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-white">Explore plans</a>
           </div>
           <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">No referral codes for institution plans · Secure online payment · Dashboard access after payment confirmation</p>
         </div>
@@ -63,9 +63,9 @@ export default function SchoolPlansLandingPage() {
       </section>
 
       <section id="plans" className="border-y border-slate-200/70 bg-white/65 py-14 dark:border-slate-800 dark:bg-slate-950/40 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Annual institution plans</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">Choose the learner capacity you need</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Plan prices are annual and apply to the institution workspace.</p></div>
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan, index) => { const codes = ["students_100", "students_300", "students_500", "custom"]; return <article key={plan.seats} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${plan.featured ? "border-indigo-500 ring-2 ring-indigo-200 dark:border-cyan-400 dark:ring-cyan-900" : "border-slate-200 dark:border-slate-800"}`}><h3 className="font-black text-slate-900 dark:text-white">{plan.seats}</h3><p className="mt-4 text-3xl font-black text-indigo-700 dark:text-cyan-300">{plan.price}</p><p className="mt-1 text-xs font-bold text-slate-500">{plan.price === "Custom" ? "Custom annual quote" : "per year"}</p><p className="mt-4 min-h-10 text-sm leading-5 text-slate-600 dark:text-slate-400">{plan.detail}</p><Link href={`/school/register/apply?plan=${codes[index]}`} className="mt-5 inline-flex justify-center rounded-xl border border-indigo-200 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-200 dark:hover:bg-slate-800">{plan.price === "Custom" ? "Request a quote" : "Choose this plan"}</Link></article>; })}</div>
-          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">Final plan and annual amount are confirmed in the registration checkout. 1,000+ capacity is arranged by custom quote.</p>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Six-month institution plans</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">Choose the learner capacity you need</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Plan prices cover six months of access to the institution workspace.</p></div>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan, index) => { const codes = ["students_100", "students_300", "students_500", "custom"]; return <article key={plan.seats} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${plan.featured ? "border-indigo-500 ring-2 ring-indigo-200 dark:border-cyan-400 dark:ring-cyan-900" : "border-slate-200 dark:border-slate-800"}`}><h3 className="font-black text-slate-900 dark:text-white">{plan.seats}</h3><p className="mt-4 text-3xl font-black text-indigo-700 dark:text-cyan-300">{plan.price}</p><p className="mt-1 text-xs font-bold text-slate-500">{plan.price === "Custom" ? "Custom six-month quote" : "for 6 months"}</p><p className="mt-4 min-h-10 text-sm leading-5 text-slate-600 dark:text-slate-400">{plan.detail}</p><Link href={`/school/register/apply?plan=${codes[index]}`} className="mt-5 inline-flex justify-center rounded-xl border border-indigo-200 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-200 dark:hover:bg-slate-800">{plan.price === "Custom" ? "Request a quote" : "Choose this plan"}</Link></article>; })}</div>
+          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">Plan renewals are due every six months. 1,000+ capacity is arranged by custom quote.</p>
         </div>
       </section>
 

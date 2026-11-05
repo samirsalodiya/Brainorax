@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { withDb, id, iso } from "@/lib/db";
+import { activateSchoolPayment } from "@/lib/school-billing";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
@@ -41,35 +41,8 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school || school.payment_order_id !== orderId || school.plan_code !== order.notes?.planCode || Number(school.plan_amount) * 100 !== order.amount) {
     return NextResponse.json({ error: "School checkout details did not match. Contact Brainorax support before retrying." }, { status: 409 });
   }
-  const paidAt = iso();
-  if (school.payment_status !== "paid") {
-    const endsAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: activated, error: activationError } = await supabase.from("schools").update({
-      status: "active", payment_status: "paid", payment_reference: paymentId,
-      demo_only: false, demo_expires_at: null,
-      subscription_started_at: paidAt, subscription_ends_at: endsAt,
-    }).eq("id", schoolId).eq("payment_order_id", orderId).eq("payment_status", "pending").select("id").maybeSingle();
-    if (activationError || !activated) return NextResponse.json({ error: "Payment was confirmed, but workspace activation needs a retry. Contact support with payment ID " + paymentId }, { status: 503 });
-  } else if (school.payment_reference !== paymentId) {
-    return NextResponse.json({ error: "This school plan is already active. Sign in to your dashboard." }, { status: 409 });
-  }
-
   try {
-    const principal = await withDb((db) => {
-      let user = db.users.find((item) => item.role === "school" && item.schoolId === schoolId);
-      if (!user) {
-        const phoneOwner = db.users.find((item) => item.phone === String(school.phone));
-        if (phoneOwner) throw new Error("This principal phone is already linked to another Brainorax account. Contact support.");
-        user = {
-          id: id(), name: school.principal_name || school.name, phone: school.phone,
-          whatsapp: school.phone, classGrade: "-", email: school.email, role: "school",
-          referralCode: "", walletBalance: 0, referralCount: 0, pendingReferrals: 0,
-          schoolId, createdAt: iso(),
-        };
-        db.users.push(user);
-      }
-      return user;
-    });
+    const principal = await activateSchoolPayment(schoolId, orderId, paymentId);
     await setSession(principal.id);
     return NextResponse.json({ ok: true, redirect: "/school/dashboard" });
   } catch (error) {

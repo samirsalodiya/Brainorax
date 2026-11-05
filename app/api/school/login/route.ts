@@ -8,7 +8,12 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const email = String(body.email || "").toLowerCase();
   const password = String(body.password || "");
-  const school = await withDb((db) => db.schools.find((s) => s.email.toLowerCase() === email && (s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt)) && (s.status || "active") === "active" && (!s.demoOnly || Boolean(s.demoExpiresAt && new Date(s.demoExpiresAt).getTime() > Date.now()))));
+  const school = await withDb((db) => db.schools.find((s) => {
+    if (s.email.toLowerCase() !== email || !(s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt))) return false;
+    // Principals retain billing access after a demo or paid term expires.
+    if (s.demoOnly || (["paid", "pending"].includes(s.paymentStatus || "") && s.subscriptionEndsAt && new Date(s.subscriptionEndsAt).getTime() <= Date.now())) return true;
+    return (s.status || "active") === "active";
+  }));
   if (!school) {
     return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
   }
@@ -45,5 +50,7 @@ export async function POST(req: NextRequest) {
     return u;
   }));
   await setSession(principal.id);
-  return NextResponse.json({ ok: true, school: { id: school.id, name: school.name, principalName: school.principalName } });
+  const demoExpired = Boolean(school.demoOnly && ((school.status || "active") !== "active" || !school.demoExpiresAt || new Date(school.demoExpiresAt).getTime() <= Date.now()));
+  const subscriptionExpired = Boolean(["paid", "pending"].includes(school.paymentStatus || "") && school.subscriptionEndsAt && new Date(school.subscriptionEndsAt).getTime() <= Date.now());
+  return NextResponse.json({ ok: true, redirect: demoExpired || subscriptionExpired ? "/school/upgrade" : "/school/dashboard", school: { id: school.id, name: school.name, principalName: school.principalName } });
 }

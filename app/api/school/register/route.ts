@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       message: note || "Custom capacity request from School Plans page.",
     });
     if (error) return NextResponse.json({ error: error.code === "23505" ? "A pending request already exists for this email." : "Could not submit the custom plan request." }, { status: error.code === "23505" ? 409 : 503 });
-    return NextResponse.json({ ok: true, custom: true, message: "Custom plan request received. Brainorax will contact you with a quote and payment steps." }, { status: 201 });
+    return NextResponse.json({ ok: true, custom: true, message: "Custom plan request received. Brainorax will review it and share a six-month quote and payment steps using the contact details you provided. This step is handled manually; the workspace activates after payment is verified." }, { status: 201 });
   }
   if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Set a principal password with at least 8 characters." }, { status: 400 });
 

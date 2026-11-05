@@ -13,7 +13,7 @@ export async function GET() {
   }
   if ((user.role === "school" || user.role === "teacher") && user.schoolId) {
     const access = await getSchoolWorkspaceAccess(user.schoolId);
-    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.demoExpired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : access.subscriptionExpired ? "The institution's six-month plan has expired. Renew the plan to continue." : access.expired ? "The institution's access period has ended. Activate a plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   }
   const data = await withDb((db) => {
     const schoolId = user.schoolId || db.schools[0]?.id;
@@ -36,6 +36,10 @@ export async function GET() {
       status: school.status || "active",
       demoOnly: Boolean(school.demoOnly),
       demoExpiresAt: school.demoExpiresAt || null,
+      planCode: school.planCode || null,
+      planAmount: school.planAmount ?? null,
+      paymentStatus: school.paymentStatus || null,
+      subscriptionEndsAt: school.subscriptionEndsAt || null,
     } : undefined;
     return { school: safeSchool, students, byClass, clusters };
   });

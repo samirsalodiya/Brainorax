@@ -4,7 +4,7 @@ import { withDb, id, iso } from "@/lib/db";
 import { supabase } from "@/lib/supabase";
 import { randomBytes } from "node:crypto";
 import { hashSecret } from "@/lib/secret-hash";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getSchoolPlan, schoolSubscriptionEnd } from "@/lib/b2b-plans";
 import Razorpay from "razorpay";
 
 export async function GET() {
@@ -110,7 +110,7 @@ export async function PATCH(request: Request) {
         amount: Number(school.plan_amount) * 100,
         currency: "INR",
         accept_partial: false,
-        description: `Brainorax institution annual plan · ${school.name}`,
+        description: `Brainorax institution six-month plan · ${school.name}`,
         customer: { name: school.name, email: school.email || undefined, contact: school.phone || undefined },
         notify: { email: false, sms: false, whatsapp: false },
         reminder_enable: false,
@@ -134,8 +134,9 @@ export async function PATCH(request: Request) {
     if (school.status !== "paused" || school.payment_status !== "pending") return NextResponse.json({ error: "This institution is not waiting for payment activation." }, { status: 409 });
     const initialPassword = randomBytes(12).toString("base64url");
     const passwordSecret = hashSecret(initialPassword);
-    const started = iso();
-    const ends = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const startedDate = new Date();
+    const started = startedDate.toISOString();
+    const ends = schoolSubscriptionEnd(startedDate).toISOString();
     const { data: activated, error: updateError } = await supabase.from("schools").update({
       status: "active", payment_status: "paid", payment_reference: paymentReference,
       demo_only: false, demo_expires_at: null,
@@ -166,9 +167,9 @@ export async function PATCH(request: Request) {
   if (!plan) return NextResponse.json({ error: "The requested plan is invalid. Please review the application." }, { status: 400 });
   const customAmount = Number(body.customAmount);
   if (plan.code === "custom" && (!Number.isSafeInteger(customAmount) || customAmount < 1 || customAmount > 100000000)) {
-    return NextResponse.json({ error: "Enter the agreed custom annual price before approving this request." }, { status: 400 });
+    return NextResponse.json({ error: "Enter the agreed custom six-month price before approving this request." }, { status: 400 });
   }
-  const annualAmount = plan.amount ?? customAmount;
+  const planAmount = plan.amount ?? customAmount;
 
   const baseSlug = String(application.institution_name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "institution";
   const tenantSlug = `${baseSlug}-${randomBytes(3).toString("hex")}`;
@@ -188,7 +189,7 @@ export async function PATCH(request: Request) {
     status: "paused",
     tenant_slug: tenantSlug,
     plan_code: plan.code,
-    plan_amount: annualAmount,
+    plan_amount: planAmount,
     payment_status: "pending",
     created_at: iso(),
   });
@@ -202,6 +203,6 @@ export async function PATCH(request: Request) {
   return NextResponse.json({
     ok: true,
     status: "awaiting_payment",
-    notice: `Institution approved for ${plan.name} (₹${annualAmount.toLocaleString("en-IN")}/year). Workspace is paused until payment is verified. Collect payment using your Razorpay dashboard or invoice, then mark payment received below.`,
+    notice: `Institution approved for ${plan.name} (₹${planAmount.toLocaleString("en-IN")}/6 months). Workspace is paused until payment is verified. Collect payment using your Razorpay dashboard or invoice, then mark payment received below.`,
   });
 }

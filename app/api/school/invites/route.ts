@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
-  if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   const [{ data, error }, { data: school }] = await Promise.all([
     supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
     supabase.from("schools").select("name,tenant_slug").eq("id", user.schoolId).maybeSingle(),
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
-  if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   const body = await request.json().catch(() => ({}));
   const role = String(body.role || "student");
   const category = String(body.category || "");

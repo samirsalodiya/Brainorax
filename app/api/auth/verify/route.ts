@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
       if (user.schoolId) {
         const institution = db.schools.find((school) => school.id === user.schoolId);
         if (institution?.demoOnly && (!institution.demoExpiresAt || new Date(institution.demoExpiresAt).getTime() <= Date.now())) {
-          return { error: "This institution demo has expired. Contact Brainorax to discuss an annual plan." };
+          return { error: "This institution demo has expired. Sign in as principal to choose a six-month plan." };
         }
       }
 

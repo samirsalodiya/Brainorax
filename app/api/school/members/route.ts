@@ -11,7 +11,7 @@ export async function GET() {
   if (!schoolId) return NextResponse.json({ error: "Admin must select an institution to view its members." }, { status: 400 });
   if (user.role !== "admin") {
     const access = await getSchoolWorkspaceAccess(schoolId);
-    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate an annual plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
+    if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   }
   const [{ data: members, error: membersError }, { data: roster, error: rosterError }] = await Promise.all([
     supabase.from("users").select("id,name,phone,class_grade,role,created_at").eq("school_id", schoolId).in("role", ["student", "teacher"]).order("created_at", { ascending: false }),
