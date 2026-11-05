@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { setSession } from "@/lib/session";
+import { verifySecret } from "@/lib/secret-hash";
+import { supabase } from "@/lib/supabase";
+
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => ({}));
+  const phone = String(body.phone || "").replace(/\D/g, "");
+  const password = String(body.password || "");
+  const requestedSlug = String(body.schoolSlug || "").trim().toLowerCase();
+  if (phone.length !== 10 || password.length < 8 || password.length > 128) {
+    return NextResponse.json({ error: "Enter your 10-digit mobile number and school password." }, { status: 400 });
+  }
+
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("id,role,school_id,login_password_hash,login_password_salt,class_grade")
+    .eq("phone", phone)
+    .maybeSingle();
+  if (userError) return NextResponse.json({ error: "Could not check your school account. Please try again." }, { status: 503 });
+  if (!user || !["teacher", "student"].includes(user.role) || !user.school_id || !verifySecret(password, user.login_password_hash, user.login_password_salt)) {
+    return NextResponse.json({ error: "Mobile number or password is incorrect, or this account is not linked to a school." }, { status: 401 });
+  }
+
+  const { data: school, error: schoolError } = await supabase
+    .from("schools")
+    .select("id,name,tenant_slug,logo_url,demo_only,enabled_categories")
+    .eq("id", user.school_id)
+    .maybeSingle();
+  if (schoolError) return NextResponse.json({ error: "Could not verify your institution. Please try again." }, { status: 503 });
+  if (!school || (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase())) {
+    return NextResponse.json({ error: "This account does not belong to the institution on this sign-in link." }, { status: 403 });
+  }
+
+  const access = await getSchoolWorkspaceAccess(user.school_id);
+  if (!access.allowed) {
+    const message = access.error
+      ? "Could not verify institution access. Please retry."
+      : access.expired
+        ? "This institution access period has ended. Ask the principal to renew the workspace."
+        : "This institution workspace is currently inactive. Please contact the principal.";
+    return NextResponse.json({ error: message }, { status: access.error ? 503 : 403 });
+  }
+
+  if (user.role === "student" && !(school.enabled_categories || []).includes(user.class_grade)) {
+    return NextResponse.json({ error: "Your assessment category is not enabled for this institution. Please contact the principal." }, { status: 403 });
+  }
+
+  await setSession(user.id);
+  const redirect = user.role === "teacher" ? "/school/dashboard" : school.demo_only ? "/school/demo-preview" : "/assessment";
+  return NextResponse.json({
+    ok: true,
+    role: user.role,
+    redirect,
+    school: { name: school.name, logoUrl: school.logo_url || null },
+  });
+}

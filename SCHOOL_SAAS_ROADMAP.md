@@ -17,6 +17,21 @@ This is the living delivery checklist for the Brainorax school, college, and uni
 - **Payment safety:** Razorpay checkout/payment link plus server-side confirmation is the preferred automatic path. A static uploaded QR cannot confirm payment automatically; QR/manual payments must remain pending until verified through a trusted provider or a deliberate verification process.
 - **Not in the initial scope:** General school-management functions such as attendance, timetables, fee collection, and assignments, unless the owner adds them later.
 
+## Owner's six launch checkpoints
+
+This quick view maps the six items the owner is tracking to the detailed delivery steps below. “Implemented” means the repository contains the flow; it does not mean the live production configuration has been independently exercised.
+
+| # | Checkpoint | Current status |
+|---|---|---|
+| 1 | Principal registration and sign-in | Implemented locally for demo and paid-plan onboarding; staging sign-in/upgrade checks remain. |
+| 2 | Principal-created teacher/student invites, account creation, and school-scoped access | Implemented locally; invite enrollment migration 007 was owner-confirmed applied. Dedicated teacher/student sign-in is now added locally. Staging and concurrent seat-limit checks remain. |
+| 3 | 48-hour demo expiry and paid activation | Implemented locally; demo migration 001 was owner-confirmed applied. Expiry and same-workspace upgrade need staging validation. |
+| 4 | Razorpay capture, webhook, and recovery | Server verification, signed webhook, and principal status recovery are implemented locally. Provider configuration and end-to-end staging checks remain. |
+| 5 | Institution branding in learner dashboard, result, and guidebook PDF | Wired locally; verify real logo, PDF capture, and storage CORS in staging. |
+| 6 | Cross-institution data isolation | Code paths scope membership/invites to the school; cross-tenant staging checks remain. |
+
+**Current next action:** run the 48-hour demo/upgrade lifecycle on staging (checkpoint 3), then verify payment/webhook recovery (checkpoint 4). No production payment or tenant data was changed during this local review.
+
 ## Step 1 — Scope and current-workflow audit
 
 **Status: Complete (repository audit; production Supabase/Vercel state not independently queried).**
@@ -103,7 +118,9 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 - [x] Teacher can create student links only; links obey institution categories and plan/demo seat limits.
 - [x] Invitation registration now creates the account, student roster row, and consumes the invite use in one transaction; duplicate phones return a clear conflict.
 - [x] Apply `supabase/migrations/202611050007_atomic_school_invite_enrollment.sql`. Owner confirmed success on 2026-11-05.
-- [ ] Add teacher/student sign-in and password recovery that preserve institution context.
+- [x] Add a dedicated teacher/student phone-and-password sign-in; validate school membership and workspace status, then send teachers to the school workspace and students to the correct demo preview or assessment.
+- [x] Link the invitation registration page to member sign-in and the principal login page to both the institution registration flow and member sign-in.
+- [ ] Add password recovery that preserves institution context.
 - [ ] Verify concurrent registrations cannot exceed plan seats in staging; the transaction locks the school and invite rows before seat checks.
 
 ## Step 5 — Tenant branding and learner experience
@@ -152,6 +169,6 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 | 1. Scope and current-workflow audit | Complete | Product scope agreed from owner instructions; repository gaps recorded above. |
 | 2. Two-day demo and upgrade lifecycle | Implemented locally; migration applied, staging pending | Owner confirmed the self-serve demo migration succeeded. Validate 48-hour expiry, upgrade, and retained workspace behavior in staging. |
 | 3. Reliable automatic institution billing | Core flows implemented locally; migrations 002, 004, and 005 confirmed applied; provider/staging validation remains | New renewals are six calendar months. Principals see the exact expiry date and a reminder during the final 14 days; custom 1,000+ requests are reviewed and quoted manually. Discount coupons and complimentary passes are separate and audited. |
-| 4. Roles, invitations, and seat enforcement | Transactional enrollment added locally; migration 007 applied, staging validation pending | Student account, roster entry, and invite-use increment now commit atomically; owner confirmed migration success on 2026-11-05. Confirm concurrency and sign-in recovery before release. |
+| 4. Roles, invitations, and seat enforcement | Transactional enrollment and school-member sign-in added locally; migration 007 applied, staging validation pending | Principal registration/login already use the self-serve school flow. Teachers and students now have a dedicated phone/password sign-in that validates their school and routes them to the teacher workspace, 48-hour student preview, or paid assessment. Invite-page sign-in link is present. Password recovery and concurrency/staging checks remain. |
 | 5. Tenant branding and learner experience | Branding and shared learner activities deployed; staging isolation and real-logo verification pending | Institution endpoint returns logo, name, phone and email to linked users; report and guidebook render them. PDF export now waits for images before capture. Weekly Challenge is open to visitors; saved results and Habit Tracker entries are learner-account scoped. Weekly result submission is restricted to student-role accounts. Local review found school member/invite queries and logo writes scoped by school ID; public logo reads are intentional. Schools use shared challenge/habit content without institution-level controls. Real-logo PDF/CORS and full tenant-isolation checks remain. |
 | 6. Admin, support, and operations | Admin controls and migration 006 deployed; staging validation remains | Owner confirmed migration 006 success on 2026-11-05. Review webhook deliveries, coupon uses, complimentary grants, and privileged admin actions in `/admin/schools` → Operations & billing log. |
