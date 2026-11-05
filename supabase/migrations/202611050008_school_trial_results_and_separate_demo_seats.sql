@@ -6,7 +6,8 @@ update public.schools set seat_limit = 3 where demo_only = true and seat_limit i
 create table if not exists public.school_trial_previews (
   id uuid primary key default gen_random_uuid(),
   school_id text not null references public.schools(id) on delete cascade,
-  student_user_id uuid not null references public.users(id) on delete cascade,
+  -- Brainorax stores application user IDs as text, even when values look like UUIDs.
+  student_user_id text not null references public.users(id) on delete cascade,
   answers smallint[] not null check (cardinality(answers) = 20),
   completed_at timestamptz not null default now(),
   unique (school_id, student_user_id)
