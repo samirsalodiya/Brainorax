@@ -5,6 +5,7 @@ import { id, iso } from "@/lib/db";
 import { getSchoolPlan } from "@/lib/b2b-plans";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
+import { lookupSchoolCoupon, reserveSchoolCoupon } from "@/lib/school-coupons";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 
@@ -21,6 +22,7 @@ export async function POST(request: NextRequest) {
   const plan = getSchoolPlan(String(body.planCode || ""));
   const expectedStudents = plan?.seats ?? Number(body.expectedStudents);
   const password = String(body.password || "");
+  const couponCode = String(body.couponCode || "");
   const note = String(body.message || "").trim().slice(0, 1000);
 
   if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university"].includes(institutionType)) {
@@ -29,6 +31,7 @@ export async function POST(request: NextRequest) {
   if (!plan || categoriesRequested.length === 0 || !Number.isInteger(expectedStudents) || expectedStudents < 1 || expectedStudents > 100000) {
     return NextResponse.json({ error: "Choose a plan and at least one assessment category." }, { status: 400 });
   }
+  if (couponCode && plan.code === "custom") return NextResponse.json({ error: "Institution coupons apply to fixed-capacity plans; request a custom quote without a coupon." }, { status: 400 });
   if (plan.code === "custom") {
     if (expectedStudents < 1000) return NextResponse.json({ error: "The custom plan is for 1,000 or more students." }, { status: 400 });
     const { error } = await supabase.from("school_partner_requests").insert({
@@ -67,6 +70,11 @@ export async function POST(request: NextRequest) {
     seat_limit: expectedStudents, status: "paused", tenant_slug: tenantSlug,
     plan_code: plan.code, plan_amount: plan.amount, payment_status: "pending", created_at: existing ? undefined : iso(),
   };
+  let coupon: Awaited<ReturnType<typeof lookupSchoolCoupon>> | null = null;
+  if (couponCode) {
+    try { coupon = await lookupSchoolCoupon(couponCode, plan.code); }
+    catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid institution coupon." }, { status: 400 }); }
+  }
   const { error: saveError } = await supabase.from("schools").upsert(row);
   if (saveError) {
     console.error("School self-service registration failed:", saveError.message);
@@ -74,12 +82,14 @@ export async function POST(request: NextRequest) {
   }
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const chargedAmount = coupon?.discountedAmount ?? Number(plan.amount);
     const order = await razorpay.orders.create({
-      amount: Number(plan.amount) * 100, currency: "INR",
+      amount: chargedAmount * 100, currency: "INR",
       receipt: `school_${schoolId.slice(0, 12)}_${Date.now()}`,
-      notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(plan.amount), expectedStudents: String(expectedStudents) },
+      notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(chargedAmount), originalPlanAmount: String(plan.amount), couponDiscountPercent: coupon ? "50" : "0", expectedStudents: String(expectedStudents) },
     });
-    const { error: orderSaveError } = await supabase.from("schools").update({ payment_order_id: order.id }).eq("id", schoolId).eq("payment_status", "pending");
+    if (coupon) await reserveSchoolCoupon(coupon, schoolId, order.id, plan.code);
+    const { error: orderSaveError } = await supabase.from("schools").update({ payment_order_id: order.id, plan_amount: chargedAmount }).eq("id", schoolId).eq("payment_status", "pending");
     if (orderSaveError) {
       console.error("Could not save the Razorpay school order ID:", orderSaveError.message);
       if (orderSaveError.message.includes("payment_order_id") || orderSaveError.code === "PGRST204" || orderSaveError.code === "42703") {

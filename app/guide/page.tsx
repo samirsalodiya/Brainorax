@@ -10,6 +10,7 @@ import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { ParentsGuidebook } from "@/components/parents-guidebook";
 import { ReflectionGuidebook } from "@/components/reflection-guidebook";
 import { SchoolGuidebook } from "@/components/school-guidebook";
+import { waitForPdfImages } from "@/lib/pdf-assets";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -172,6 +173,7 @@ async function downloadGuidePdf(lang: string, userName: string) {
     // English/Hinglish content, so do not let an external page translator
     // mutate the generated booklet while the PDF is being captured.
     await waitForTranslationIdle("en", pages);
+    await Promise.all(pages.map((page) => waitForPdfImages(page)));
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
       import("jspdf"),
@@ -433,7 +435,7 @@ export default function GuidePage() {
   }
 
   if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
-    return <SchoolGuidebook name={dbUser.name} classGrade={dbUser.classGrade} role={dbUser.role} report={assessment.report} onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <SchoolGuidebook name={dbUser.name} institutionName={dbUser.schoolName} classGrade={dbUser.classGrade} role={dbUser.role} report={assessment.report} onDownload={handlePrintOrPdf} downloading={downloading} />;
   }
 
   // Keep the unauthenticated booklet sample short and English-only. It is a

@@ -3,6 +3,8 @@ import Razorpay from "razorpay";
 import { activateSchoolPayment } from "@/lib/school-billing";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { getSchoolPlan } from "@/lib/b2b-plans";
+import { finalizeSchoolCoupon } from "@/lib/school-coupons";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +53,14 @@ export async function POST() {
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.fetch(school.payment_order_id);
+    const plan = getSchoolPlan(String(order.notes?.planCode || ""));
+    const discountPercent = Number(order.notes?.couponDiscountPercent || 0);
+    const originalAmount = Number(order.notes?.originalPlanAmount || order.notes?.planAmount);
+    const expectedAmount = discountPercent === 50 ? Math.round(originalAmount * 0.5) : originalAmount;
     if (order.notes?.product !== "brainorax_school_annual_plan" ||
         order.notes?.schoolId !== school.id || order.notes?.planCode !== school.plan_code ||
+        !plan?.amount || !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(discountPercent) ||
+        Number(order.notes?.planAmount) !== expectedAmount ||
         Number(order.notes?.planAmount) !== Number(school.plan_amount) ||
         order.currency !== "INR" || order.amount !== Number(school.plan_amount) * 100) {
       return NextResponse.json({ error: "The payment order does not match this institution plan. Contact support before paying again." }, { status: 409 });
@@ -67,6 +75,7 @@ export async function POST() {
       return NextResponse.json({ ok: true, state: "pending", active: false });
     }
 
+    if (discountPercent === 50) await finalizeSchoolCoupon(school.id, order.id, expectedAmount);
     const principal = await activateSchoolPayment(school.id, order.id, captured.id);
     if (principal.id !== user.id) {
       return NextResponse.json({ error: "Workspace activated, but the signed-in principal account did not match. Sign out and use the registered principal login." }, { status: 409 });

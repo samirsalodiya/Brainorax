@@ -40,9 +40,6 @@ export async function POST(request: NextRequest) {
   if (phoneError) return NextResponse.json({ error: "Could not check this mobile number. Please retry." }, { status: 503 });
   if (existingPhone) return NextResponse.json({ error: "This mobile number already has a Brainorax account. Sign in or ask the institution administrator for help." }, { status: 409 });
 
-  const { data: reserved, error: reserveError } = await supabase.rpc("reserve_school_invite", { p_invite_id: invite.id, p_expected_used: invite.used_count });
-  if (reserveError || reserved !== true) return NextResponse.json({ error: "This invitation was just used, the demo is full, or the workspace has expired. Ask the institution administrator for help." }, { status: 409 });
-
   const userId = randomUUID();
   const secret = hashSecret(password);
   const createdAt = new Date().toISOString();
@@ -57,29 +54,36 @@ export async function POST(request: NextRequest) {
     wallet_balance: 0, referral_count: 0, pending_referrals: 0, pin: null, pin_hash: null, pin_salt: null,
     login_password_hash: secret.hash, login_password_salt: secret.salt, school_id: invite.school_id, created_at: createdAt,
   };
-  const { error: insertError } = await supabase.from("users").insert(userRow);
-  if (insertError) {
-    await supabase.from("school_invites").update({ used_count: invite.used_count }).eq("id", invite.id).eq("used_count", invite.used_count + 1);
-    const constraint = `${insertError.message} ${insertError.details || ""} ${insertError.hint || ""}`.toLowerCase();
-    if (insertError.code === "23505" && (constraint.includes("phone") || constraint.includes("users_phone"))) {
+  // One database transaction validates the invite and seat, inserts the user
+  // and (for students) roster row, and consumes the invite use. This avoids
+  // partial accounts and stranded seats if any insert fails or requests race.
+  const { error: enrollmentError } = await supabase.rpc("register_school_invite_member", {
+    p_token_hash: tokenHash(token),
+    p_requested_slug: requestedSlug || null,
+    p_user: userRow,
+  });
+  if (enrollmentError) {
+    const message = String(enrollmentError.message || "");
+    const normalized = message.toLowerCase();
+    const code = enrollmentError.code || "SCHOOL_ENROLLMENT_FAILED";
+    if (normalized.includes("phone_already_registered") || (code === "23505" && normalized.includes("phone"))) {
       return NextResponse.json({ error: "This mobile number is already linked to a Brainorax account. Try signing in with that number, or contact the institution administrator if you think this is a mistake." }, { status: 409 });
     }
-    console.error("School invite user insert failed:", { code: insertError.code, message: insertError.message, details: insertError.details, hint: insertError.hint });
-    const schemaError = insertError.code === "PGRST204" || insertError.code === "42703" || insertError.code === "42P01";
-    const baseMessage = schemaError
-      ? "School account setup is incomplete in Supabase. Ask the administrator to apply the latest school enrollment migration, then reopen this invite."
-      : "Could not create your account because the database rejected an account field. Share this reference code with the school administrator so they can identify the exact constraint.";
-    const code = insertError.code || "SCHOOL_ACCOUNT_INSERT_FAILED";
-    return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: 503 });
-  }
-  if (role === "student") {
-    const { error: rosterError } = await supabase.from("school_students").insert({ id: randomUUID(), school_id: invite.school_id, name, class_grade: invite.default_category, phone, user_id: userId });
-    if (rosterError) {
-      await supabase.from("users").delete().eq("id", userId);
-      await supabase.from("school_invites").update({ used_count: invite.used_count }).eq("id", invite.id).eq("used_count", invite.used_count + 1);
-      console.error("School student roster insert failed:", rosterError.message);
-      return NextResponse.json({ error: "Your account could not be linked to the school roster. Please ask the administrator to retry." }, { status: 503 });
+    if (normalized.includes("invite_expired_or_full") || normalized.includes("demo_seats_full") || normalized.includes("school_seats_full")) {
+      return NextResponse.json({ error: "This invitation is full or expired, or the institution has no seats left. Ask the institution administrator for a new link." }, { status: 409 });
     }
+    if (normalized.includes("school_inactive")) {
+      return NextResponse.json({ error: "This institution workspace is inactive or its access period has ended." }, { status: 403 });
+    }
+    if (normalized.includes("invite_school_mismatch") || normalized.includes("invite_category_disabled")) {
+      return NextResponse.json({ error: "This invitation no longer matches the institution or enabled category." }, { status: 410 });
+    }
+    console.error("Atomic school invitation enrollment failed:", { code, message: enrollmentError.message, details: enrollmentError.details, hint: enrollmentError.hint });
+    const schemaError = ["PGRST202", "PGRST204", "PGRST205", "42P01", "42703", "42883"].includes(code);
+    const baseMessage = schemaError
+      ? "School enrollment setup is incomplete in Supabase. Ask the administrator to apply migration 202611050007_atomic_school_invite_enrollment.sql, then reopen this invite."
+      : "Could not complete your school registration. No account or invitation slot was consumed; please retry or contact the institution administrator.";
+    return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: schemaError ? 503 : 400 });
   }
   await setSession(userId);
   return NextResponse.json({ ok: true, role, redirect: role === "student" ? (school.demo_only ? "/school/demo-preview" : "/assessment") : "/school/dashboard" }, { status: 201 });

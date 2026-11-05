@@ -10,6 +10,7 @@ import { SCHOOL_PLANS } from "@/lib/b2b-plans";
 
 type UpgradeInfo = { school: { id: string; name: string; status: string; demoExpiresAt: string | null; demoExpired: boolean; subscriptionEndsAt: string | null; subscriptionExpired: boolean; renewal: boolean } };
 type Checkout = { schoolId: string; institutionName: string; email: string; phone: string; planName: string; orderId: string; amount: number; currency: string; keyId: string };
+type CouponQuote = { discountPercent: number; originalAmount: number; discountedAmount: number };
 
 function loadRazorpay() {
   return new Promise<boolean>((resolve) => {
@@ -38,6 +39,9 @@ export default function SchoolUpgradePage() {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponQuote, setCouponQuote] = useState<CouponQuote | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
 
   useEffect(() => {
     api<UpgradeInfo>("/api/school/upgrade").then((result) => setInfo(result.school)).catch((cause) => {
@@ -48,7 +52,7 @@ export default function SchoolUpgradePage() {
   async function pay() {
     setLoading(true); setError(""); setNotice("");
     try {
-      const result = await api<Checkout>("/api/school/upgrade", { method: "POST", body: JSON.stringify({ planCode }) });
+      const result = await api<Checkout>("/api/school/upgrade", { method: "POST", body: JSON.stringify({ planCode, couponCode: couponQuote ? couponCode : "" }) });
       if (!await loadRazorpay() || !window.Razorpay) throw new Error("Secure checkout could not load. Check your connection and retry.");
       const checkout = new window.Razorpay({
         key: result.keyId,
@@ -83,6 +87,20 @@ export default function SchoolUpgradePage() {
     }
   }
 
+  async function applyCoupon() {
+    setCouponBusy(true); setError(""); setNotice("");
+    try {
+      const result = await api<CouponQuote>("/api/school/coupon", { method: "POST", body: JSON.stringify({ planCode, code: couponCode }) });
+      setCouponQuote(result);
+    } catch (cause) {
+      setCouponQuote(null);
+      setError(cause instanceof Error ? cause.message : "Could not validate this institution coupon.");
+    } finally { setCouponBusy(false); }
+  }
+
+  const selectedPlan = SCHOOL_PLANS.find((plan) => plan.code === planCode);
+  const payableAmount = couponQuote && couponQuote.originalAmount === selectedPlan?.amount ? couponQuote.discountedAmount : selectedPlan?.amount;
+
   async function checkPaymentStatus() {
     setCheckingPayment(true); setError(""); setNotice("");
     try {
@@ -111,9 +129,10 @@ export default function SchoolUpgradePage() {
     {info?.demoExpiresAt ? <p className="mt-3 text-xs text-slate-500">Demo ended: {new Date(info.demoExpiresAt).toLocaleString()}</p> : null}
     {info?.subscriptionExpired && info.subscriptionEndsAt ? <p className="mt-3 text-xs text-slate-500">Previous six-month term ended: {new Date(info.subscriptionEndsAt).toLocaleString()}</p> : null}
     <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{info?.renewal ? "Each plan term lasts six calendar months from confirmed payment. Expired workspaces pause learner and staff access; this principal-only page renews the same workspace and retains its roster and branding." : "During a demo, access is limited to 5 teacher/student accounts and a 20-question preview. Full assessment, saved results, and guidebooks remain locked. After expiry, learner access pauses; your workspace data is retained for upgrade."}</p>
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => <button type="button" key={plan.code} onClick={() => setPlanCode(plan.code)} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{plan.amount?.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">for 6 months</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>
+    <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); setCouponQuote(null); }} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{plan.amount?.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">for 6 months</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>
+    <div className="mt-5 rounded-2xl border border-indigo-200 p-4 dark:border-indigo-900"><label className="block text-xs font-bold">Institution coupon (optional)<input value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setCouponQuote(null); }} maxLength={16} autoComplete="off" className="mt-2 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm uppercase tracking-wider dark:border-slate-700 sm:max-w-sm" placeholder="Enter coupon code" /></label><div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={couponBusy || !couponCode.trim()} onClick={() => void applyCoupon()} className="rounded-xl border border-indigo-300 px-4 py-2 text-xs font-bold text-indigo-700 disabled:opacity-50 dark:border-cyan-700 dark:text-cyan-200">{couponBusy ? "Checking…" : "Apply coupon"}</button>{couponQuote && couponQuote.originalAmount === selectedPlan?.amount ? <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">50% applied · ₹{couponQuote.originalAmount.toLocaleString("en-IN")} → ₹{couponQuote.discountedAmount.toLocaleString("en-IN")}</p> : null}</div></div>
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
-    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${SCHOOL_PLANS.find((plan) => plan.code === planCode)?.amount?.toLocaleString("en-IN")} & activate this workspace`}</button><button type="button" disabled={checkingPayment || !info} onClick={() => void checkPaymentStatus()} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold disabled:opacity-50 dark:border-slate-700">{checkingPayment ? "Checking payment…" : "I’ve paid · Check status"}</button><Link href="/school/register/apply" className="text-center text-sm font-bold text-indigo-700 dark:text-cyan-300">Register a different institution</Link></div>
+    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} & activate this workspace`}</button><button type="button" disabled={checkingPayment || !info} onClick={() => void checkPaymentStatus()} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold disabled:opacity-50 dark:border-slate-700">{checkingPayment ? "Checking payment…" : "I’ve paid · Check status"}</button><Link href="/school/register/apply" className="text-center text-sm font-bold text-indigo-700 dark:text-cyan-300">Register a different institution</Link></div>
   </section></main><SiteFooter /></div>;
 }

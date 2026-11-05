@@ -9,9 +9,9 @@ export async function GET() {
   }
   const { data, error } = await supabase
     .from("schools")
-    .select("name,logo_url,tenant_slug")
+    .select("name,logo_url,tenant_slug,phone,email")
     .eq("id", user.schoolId)
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load institution branding." }, { status: 503 });
-  return NextResponse.json({ institution: data ? { name: data.name, logoUrl: data.logo_url || null, slug: data.tenant_slug || null } : null });
+  return NextResponse.json({ institution: data ? { name: data.name, logoUrl: data.logo_url || null, slug: data.tenant_slug || null, phone: data.phone || null, email: data.email || null } : null });
 }

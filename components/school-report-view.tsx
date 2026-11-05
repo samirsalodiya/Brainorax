@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
@@ -20,6 +21,15 @@ type Props = {
 };
 
 export function SchoolReportView({ user, assessment, report, lang, pdfLoading, guidePrice, launchOfferActive, regularPrice, onDownload }: Props) {
+  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; phone: string | null; email: string | null } | null>(null);
+  useEffect(() => {
+    if (!user.schoolId || !["student", "teacher", "school"].includes(user.role)) return;
+    let active = true;
+    fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
+      if (active) setInstitution(data?.institution || null);
+    }).catch(() => { if (active) setInstitution(null); });
+    return () => { active = false; };
+  }, [user.schoolId, user.role]);
   const junior = assessment.track === "junior";
   const hinglish = lang === "hinglish";
   const label = (english: string, hindi: string) => hinglish ? romanizeHindi(hindi) : english;
@@ -52,7 +62,7 @@ export function SchoolReportView({ user, assessment, report, lang, pdfLoading, g
       <div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Preparing PDF…" : "Download result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open your guidebook →" : `Get guidebook · ₹${guidePrice}${launchOfferActive ? ` (was ₹${regularPrice})` : ""}`}</Link></div>
     </div>
     <article data-report-pdf className="mx-auto max-w-5xl space-y-6 rounded-3xl bg-white p-5 text-slate-900 shadow-xl sm:p-8 md:p-10">
-      <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-6 text-white sm:p-8"><p className="text-xs font-bold uppercase tracking-widest">Brainorax · {junior ? "Class 9–10" : "Class 11–12"}</p><h2 className="mt-2 text-2xl font-black">{label("Your career discovery snapshot", "Aapka career discovery snapshot")}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p><p className="mt-4 max-w-3xl text-sm leading-relaxed">{label("This snapshot reflects the choices in your completed assessment. It is a starting point for exploration, not a fixed decision.", "Yeh snapshot aapke assessment ke selected answers ko dikhata hai. Ise exploration ki shuruaat samjhein, final faisla nahi.")}</p></header>
+      <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-6 text-white sm:p-8"><div className="flex items-center gap-3">{institution?.logoUrl ? <img src={institution.logoUrl} crossOrigin="anonymous" alt={`${institution.name} logo`} className="h-12 w-12 rounded-xl bg-white object-contain p-1" /> : null}<div><p className="text-xs font-bold uppercase tracking-widest">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {junior ? "Class 9–10" : "Class 11–12"}</p><h2 className="mt-2 text-2xl font-black">{label("Your career discovery snapshot", "Aapka career discovery snapshot")}</h2></div></div><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p><p className="mt-4 max-w-3xl text-sm leading-relaxed">{label("This snapshot reflects the choices in your completed assessment. It is a starting point for exploration, not a fixed decision.", "Yeh snapshot aapke assessment ke selected answers ko dikhata hai. Ise exploration ki shuruaat samjhein, final faisla nahi.")}</p>{institution && (institution.phone || institution.email) ? <p className="mt-4 border-t border-white/20 pt-3 text-xs">{[institution.phone, institution.email].filter(Boolean).join(" · ")}</p> : null}</header>
 
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><p className="text-xs font-bold uppercase tracking-wide text-indigo-700">{label("Assessment snapshot", "Assessment snapshot")}</p><p className="mt-2 text-2xl font-black">{Object.keys(assessment.answers || {}).length}</p><p className="mt-1 text-sm">{label("responses recorded", "answers record hue")}</p></div>

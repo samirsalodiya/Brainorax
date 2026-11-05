@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { hashSecret } from "@/lib/secret-hash";
 import { getSchoolPlan, schoolSubscriptionEnd } from "@/lib/b2b-plans";
 import Razorpay from "razorpay";
+import { recordSchoolAdminAction } from "@/lib/school-admin-audit";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -78,7 +79,7 @@ export async function PATCH(request: Request) {
     const status = String(body.status || "");
     const expiresAt = String(body.expiresAt || "");
     if (!schoolId || !["active", "paused"].includes(status)) return NextResponse.json({ error: "Choose an institution and a valid access status." }, { status: 400 });
-    const { data: school, error: readError } = await supabase.from("schools").select("id,demo_only").eq("id", schoolId).maybeSingle();
+    const { data: school, error: readError } = await supabase.from("schools").select("id,name,demo_only,status,demo_expires_at,subscription_ends_at").eq("id", schoolId).maybeSingle();
     if (readError || !school) return NextResponse.json({ error: "Could not find this institution." }, { status: 404 });
     const parsedExpiry = expiresAt ? new Date(expiresAt) : null;
     if (expiresAt && (!parsedExpiry || Number.isNaN(parsedExpiry.getTime()))) return NextResponse.json({ error: "Enter a valid expiry date and time." }, { status: 400 });
@@ -88,6 +89,7 @@ export async function PATCH(request: Request) {
     else if (expiresAt) patch.subscription_ends_at = parsedExpiry?.toISOString();
     const { error } = await supabase.from("schools").update(patch).eq("id", schoolId);
     if (error) return NextResponse.json({ error: "Could not update institution access. Check the B2B database migration." }, { status: 503 });
+    await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: status === "active" ? "institution_access_activated" : "institution_access_paused", schoolId, schoolName: school.name, details: { previousStatus: school.status, status, expiresAt: school.demo_only ? parsedExpiry?.toISOString() ?? null : expiresAt || school.subscription_ends_at || null } });
     return NextResponse.json({ ok: true, status, expiresAt: parsedExpiry?.toISOString() || null });
   }
   if (decision === "create_payment_link") {
@@ -119,6 +121,7 @@ export async function PATCH(request: Request) {
       });
       const { error: saveError } = await supabase.from("schools").update({ payment_link_id: link.id, payment_link_url: link.short_url }).eq("id", schoolId).eq("payment_status", "pending");
       if (saveError) return NextResponse.json({ error: "Razorpay created the link, but it could not be saved to this workspace. Copy it from the Razorpay dashboard and retry after checking the database migration." }, { status: 503 });
+      await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: "institution_payment_link_created", schoolId, schoolName: school.name, details: { paymentLinkId: link.id, amount: Number(school.plan_amount), currency: "INR" } });
       return NextResponse.json({ ok: true, paymentLinkUrl: link.short_url, paymentLinkId: link.id });
     } catch (error) {
       console.error("School Razorpay payment link error:", error);
@@ -144,6 +147,7 @@ export async function PATCH(request: Request) {
       subscription_started_at: started, subscription_ends_at: ends,
     }).eq("id", schoolId).eq("status", "paused").eq("payment_status", "pending").select("id").maybeSingle();
     if (updateError || !activated) return NextResponse.json({ error: "Activation failed. Refresh the institution list and retry." }, { status: 409 });
+    await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: "legacy_manual_payment_activation", schoolId, schoolName: school.name, details: { paymentReference, verifiedByAdmin: true, subscriptionStartedAt: started, subscriptionEndsAt: ends } });
     return NextResponse.json({
       ok: true,
       status: "active",
@@ -160,6 +164,7 @@ export async function PATCH(request: Request) {
   if (decision === "reject") {
     const { error } = await supabase.from("school_partner_requests").update({ status: "rejected", reviewed_at: iso() }).eq("id", requestId).eq("status", "pending");
     if (error) return NextResponse.json({ error: "Could not update the application status." }, { status: 503 });
+    await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: "institution_application_rejected", details: { requestId, institutionName: application.institution_name, email: application.email } });
     return NextResponse.json({ ok: true, status: "rejected" });
   }
 
@@ -200,6 +205,7 @@ export async function PATCH(request: Request) {
     await supabase.from("schools").delete().eq("id", schoolId);
     return NextResponse.json({ error: "Could not finish approval; no institution account was retained." }, { status: 503 });
   }
+  await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: "institution_application_approved_pending_payment", schoolId, schoolName: application.institution_name, details: { requestId, planCode: plan.code, planAmount, expectedStudents: application.expected_students } });
   return NextResponse.json({
     ok: true,
     status: "awaiting_payment",

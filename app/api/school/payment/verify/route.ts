@@ -4,6 +4,8 @@ import Razorpay from "razorpay";
 import { activateSchoolPayment } from "@/lib/school-billing";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { finalizeSchoolCoupon } from "@/lib/school-coupons";
+import { getSchoolPlan } from "@/lib/b2b-plans";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
@@ -31,9 +33,14 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Razorpay could not confirm this payment. Please retry in a moment." }, { status: 400 });
   }
+  const plan = getSchoolPlan(String(order.notes?.planCode || ""));
+  const couponPercent = Number(order.notes?.couponDiscountPercent || 0);
+  const originalAmount = Number(order.notes?.originalPlanAmount || order.notes?.planAmount);
+  const expectedAmount = couponPercent === 50 ? Math.round(originalAmount * 0.5) : originalAmount;
   if (order.notes?.product !== "brainorax_school_annual_plan" || order.notes?.schoolId !== schoolId || order.id !== orderId ||
       payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== order.amount || order.currency !== "INR" ||
-      order.amount !== Number(order.notes?.planAmount) * 100) {
+      !plan?.amount || !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(couponPercent) ||
+      order.amount !== Number(order.notes?.planAmount) * 100 || order.amount !== expectedAmount * 100) {
     return NextResponse.json({ error: "The captured payment does not match this school plan." }, { status: 400 });
   }
 
@@ -42,6 +49,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "School checkout details did not match. Contact Brainorax support before retrying." }, { status: 409 });
   }
   try {
+    if (couponPercent === 50) await finalizeSchoolCoupon(schoolId, orderId, expectedAmount);
     const principal = await activateSchoolPayment(schoolId, orderId, paymentId);
     await setSession(principal.id);
     return NextResponse.json({ ok: true, redirect: "/school/dashboard" });

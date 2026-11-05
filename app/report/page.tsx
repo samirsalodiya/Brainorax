@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { waitForPdfImages } from "@/lib/pdf-assets";
 import { ShareBar } from "@/components/share-bar";
 import { BandLegend, HBarChart, ScoreTable, VBarChart } from "@/components/charts";
 import { ThemeToggle } from "@/components/theme";
@@ -391,6 +392,7 @@ function ReportInner() {
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
       if (!report) throw new Error("Report content is unavailable");
       await waitForTranslationIdle(lang, [report]);
+      await waitForPdfImages(report);
 
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas-pro"),

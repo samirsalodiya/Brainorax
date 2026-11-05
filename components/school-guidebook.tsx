@@ -8,6 +8,7 @@ import type { CareerReport, User } from "@/lib/types";
 
 type Props = {
   name: string;
+  institutionName?: string;
   classGrade: string;
   role: User["role"];
   report: CareerReport;
@@ -91,10 +92,18 @@ const seniorStagePagesHi: Record<number, StagePage> = {
   13: { title: "Agle 30 din: course planning", intro: "Research ko verified shortlist aur flexible preparation plan mein badlein. Dates aur requirements badal sakte hain, isliye notices dobara check karein.", actions: ["Week 1: teen tak courses aur institutions shortlist karein.", "Week 2: official sources se eligibility, selection steps aur dates verify karein.", "Week 3: documents aur costs checklist banayein; unclear baatein poochhein.", "Week 4: trusted adviser ke saath options compare karke agla preparation step chunein."] },
 };
 
-export function SchoolGuidebook({ name, classGrade, role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
+export function SchoolGuidebook({ name, institutionName, classGrade, role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
   const { lang: sharedLanguage, setLang } = useLanguage();
   const [language, setLanguage] = useState<GuideLanguage>("en");
+  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; phone: string | null; email: string | null } | null>(null);
   useEffect(() => setLanguage(sharedLanguage === "hinglish" ? "hinglish" : "en"), [sharedLanguage]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
+      if (active) setInstitution(data?.institution || null);
+    }).catch(() => { if (active) setInstitution(null); });
+    return () => { active = false; };
+  }, []);
   const careers = report.topCareers.slice(0, 3);
   const strengths = report.strengths.slice(0, 4);
   const isJunior = /class\s*9|class\s*10|junior/i.test(classGrade);
@@ -159,12 +168,12 @@ export function SchoolGuidebook({ name, classGrade, role, report, onDownload, do
         {previewOnly && <p className="no-print mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{copy.preview}</p>}
         <div className="booklet-container mx-auto max-w-4xl space-y-5">
           {!previewOnly && <section className="pdf-page flex min-h-[680px] flex-col justify-between rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 p-8 text-white shadow-xl sm:p-12">
-            <div><p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">Brainorax · Student edition</p><h2 className="mt-16 text-4xl font-black leading-tight sm:text-5xl">{language === "hinglish" ? "Aapki Career Exploration aur Action Guide" : "Your Career Exploration & Action Guide"}</h2><p className="mt-5 max-w-2xl text-lg text-slate-200">{language === "hinglish" ? "Subjects, courses aur agle steps ko curiosity aur reliable information ke saath explore karne ke liye practical workbook." : "A practical workbook to explore subjects, courses and next steps with curiosity and reliable information."}</p></div>
-            <div className="rounded-2xl border border-white/20 bg-white/10 p-5"><p><b>{copy.prepared}:</b> {name}</p><p><b>{copy.class}:</b> {classGrade}</p><p className="mt-2 text-sm text-slate-300">{copy.snapshot}</p></div>
+            <div>{institution?.logoUrl ? <img src={institution.logoUrl} crossOrigin="anonymous" alt={`${institution.name} logo`} className="mb-5 h-16 w-16 rounded-2xl bg-white object-contain p-2" /> : null}<p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">{institution?.name || institutionName?.trim() || "Brainorax"} · Student edition</p><h2 className="mt-16 text-4xl font-black leading-tight sm:text-5xl">{language === "hinglish" ? "Aapki Career Exploration aur Action Guide" : "Your Career Exploration & Action Guide"}</h2><p className="mt-5 max-w-2xl text-lg text-slate-200">{language === "hinglish" ? "Subjects, courses aur agle steps ko curiosity aur reliable information ke saath explore karne ke liye practical workbook." : "A practical workbook to explore subjects, courses and next steps with curiosity and reliable information."}</p></div>
+            <div className="rounded-2xl border border-white/20 bg-white/10 p-5"><p><b>{copy.prepared}:</b> {name}</p><p><b>{copy.class}:</b> {classGrade}</p>{institution && (institution.phone || institution.email) ? <p className="mt-2 text-sm text-slate-200">{[institution.phone, institution.email].filter(Boolean).join(" · ")}</p> : null}<p className="mt-2 text-sm text-slate-300">{copy.snapshot}</p></div>
           </section>}
             {pages.map((page, index) => <article id={`school-guide-page-${index + 1}`} key={page.title} className="pdf-page flex min-h-[680px] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-lg sm:p-10">
             <div>
-              <div className="flex items-center justify-between border-b border-indigo-200 pb-3"><p className="text-xs font-black uppercase tracking-widest text-indigo-700">Brainorax · {copy.class} {classGrade}</p><p className="font-mono text-xs text-slate-500">{String(index + (previewOnly ? 1 : 2)).padStart(2, "0")} / {previewOnly ? 2 : 15}</p></div>
+              <div className="flex items-center justify-between border-b border-indigo-200 pb-3"><div className="flex items-center gap-2">{institution?.logoUrl ? <img src={institution.logoUrl} crossOrigin="anonymous" alt="" className="h-8 w-8 rounded-md object-contain" /> : null}<p className="text-xs font-black uppercase tracking-widest text-indigo-700">{institution?.name || institutionName?.trim() || "Brainorax"} · {copy.class} {classGrade}</p></div><p className="font-mono text-xs text-slate-500">{String(index + (previewOnly ? 1 : 2)).padStart(2, "0")} / {previewOnly ? 2 : 15}</p></div>
               <h2 className="mt-8 text-3xl font-black tracking-tight">{page.title}</h2>
               <p className="mt-4 text-base leading-7 text-slate-700">{index === 1 && !previewOnly && (careers.length > 0 || strengths.length > 0) ? <>{copy.results}{strengths.length ? <b>{strengths.join(", ")}</b> : (language === "hinglish" ? "kuch areas explore karne ke liye" : "several areas to explore")}{careers.length ? <>{copy.careerAreas}<b>{careers.map((career) => career.title).join(", ")}</b></> : null}{copy.useAsPrompts}</> : page.intro}</p>
               <h3 className="mt-8 text-sm font-black uppercase tracking-wider text-cyan-800">{copy.worksheet}</h3>

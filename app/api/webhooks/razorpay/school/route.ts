@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { activateSchoolPayment } from "@/lib/school-billing";
 import { supabase } from "@/lib/supabase";
+import { getSchoolPlan } from "@/lib/b2b-plans";
+import { finalizeSchoolCoupon } from "@/lib/school-coupons";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -99,13 +101,19 @@ export async function POST(request: NextRequest) {
     const schoolId = String(order.notes?.schoolId || "");
     const planCode = String(order.notes?.planCode || "");
     const planAmount = Number(order.notes?.planAmount);
+    const originalAmount = Number(order.notes?.originalPlanAmount || order.notes?.planAmount);
+    const discountPercent = Number(order.notes?.couponDiscountPercent || 0);
+    const plan = getSchoolPlan(planCode);
+    const expectedAmount = discountPercent === 50 ? Math.round(originalAmount * 0.5) : originalAmount;
     const isSchoolPlan = order.notes?.product === "brainorax_school_annual_plan";
 
     if (!isSchoolPlan) {
       await saveEvent({ eventId, eventType, orderId, paymentId, status: "ignored", error: "Captured payment is not an institution plan." });
       return NextResponse.json({ ok: true, ignored: true });
     }
-    if (!schoolId || !planCode || !Number.isSafeInteger(planAmount) || order.id !== orderId ||
+    if (!schoolId || !planCode || !plan?.amount || !Number.isSafeInteger(planAmount) ||
+        !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(discountPercent) ||
+        planAmount !== expectedAmount || order.id !== orderId ||
         payment.id !== paymentId || payment.order_id !== orderId || payment.status !== "captured" ||
         payment.amount !== order.amount || payment.currency !== "INR" || order.currency !== "INR" ||
         order.amount !== planAmount * 100) {
@@ -124,6 +132,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, ignored: true });
     }
 
+    if (discountPercent === 50) await finalizeSchoolCoupon(schoolId, orderId, expectedAmount);
     await activateSchoolPayment(schoolId, orderId, paymentId);
     await saveEvent({ eventId, eventType, orderId, paymentId, status: "processed" });
     return NextResponse.json({ ok: true, activated: true });

@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to save your result. You can complete the free challenge first." }, { status: 401 });
-  if (user.role === "admin" || user.role === "school") return NextResponse.json({ error: "This challenge is for individual learner accounts." }, { status: 403 });
+  if (user.role !== "student") return NextResponse.json({ error: "Only learner accounts can save a challenge result." }, { status: 403 });
 
   const window = sundayWindow();
   if (!window.isOpen) return NextResponse.json({ error: "The Sunday Brain Challenge is available during its Sunday session (12 hours, India time)." }, { status: 409 });

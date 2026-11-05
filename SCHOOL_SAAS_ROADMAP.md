@@ -73,7 +73,11 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 - [ ] Validate duplicate, delayed, failed, cancelled, and out-of-order notifications safely in staging; define recovery for captured orders that no longer match the school's selected plan.
 - [ ] Remove routine admin approval from the normal paid flow; keep a clearly audited admin exception path for complimentary grants/refunds/support.
 - [ ] Decide whether institutions can connect their own Razorpay account. Static QR uploads alone cannot support automatic confirmation.
-- [ ] Add institution-only 100% and 50% codes with expiry, use limits, plan eligibility, no unintended stacking, and audit records.
+- [x] Implement institution-only 50% coupons for fixed six-month plans: admin issue/disable, optional expiry, redemption limits, plan eligibility, no stacking, hashed codes, atomic reservation, and payment/webhook validation.
+- [x] Apply `supabase/migrations/202611050004_school_plan_coupons.sql` in Supabase; owner confirmed success on 2026-11-05. Staging checkout validation remains open.
+- [x] Implement institution-only 100% complimentary grants as a separate audited activation flow; they are not treated as a 50% payment coupon.
+- [x] Apply `supabase/migrations/202611050005_school_plan_comp_passes.sql` in Supabase (owner confirmed success on 2026-11-05).
+- [ ] Validate one valid redemption, invalid/expired/disabled codes, redemption limits, and six-month expiry in staging.
 
 ### Step 3 implementation notes
 
@@ -85,40 +89,54 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 - Principals now see an in-dashboard renewal reminder during the final 14 days, with the exact current expiry date. Renewal checkout remains available after expiry only: this avoids replacing a still-active subscription with a pending order and accidentally interrupting access. This reminder is in-app only; email/WhatsApp renewal notices are not configured.
 - Custom capacity is requested from the institution registration flow (1,000+ seats). The admin reviews the request, enters the agreed six-month quote, prepares the workspace in a paused state, then contacts the institution manually with payment instructions. The workspace activates only after payment is verified. No automated quote email or custom Razorpay checkout exists yet.
 - The route verifies the raw-body HMAC, fetches the order and payment from Razorpay, checks INR amount and institution/order/plan metadata, then uses the same conditional activation helper as the checkout callback. Repeated event delivery is safe for the same payment.
+- The local 50% institution-coupon flow is implemented in `app/admin/schools`, `/api/admin/school-coupons`, `/api/school/coupon`, and the school registration/upgrade checkout. Coupon secrets are stored as SHA-256 hashes; the database reservation RPC locks coupon capacity, while browser verification, webhook, and payment-status recovery validate the discounted INR amount and finalize redemption idempotently. Only the three fixed-capacity six-month plans are eligible; custom quotes remain excluded.
+- The owner confirmed `202611050004_school_plan_coupons.sql` ran successfully on 2026-11-05. Coupon checkout staging validation is still pending.
+- A separate complimentary-pass flow is implemented locally: admins can issue a limited, optionally expiring pass for fixed plans; pass secrets are stored as hashes; redemption atomically creates the institution/principal, grants six months as `complimentary`, and records an audit redemption. The registration plan dialog has a separate complimentary-pass field; it does not mix with the 50% coupon.
+- The owner confirmed `202611050005_school_plan_comp_passes.sql` ran successfully on 2026-11-05. The separate complimentary-pass flow is database-ready; staging redemption checks remain before production use.
 - This is not deployed or provider-configured yet. Staging must verify the webhook secret, a real test capture, duplicate delivery, webhook retry after database failure, and the browser callback race. Payment reconciliation, cancellation/refund policy, custom quotes, institution plan discounts, and staging validation remain open.
 
 ## Step 4 — Roles, invitations, and seat enforcement
 
-**Status: Partially implemented; verify end to end.**
+**Status: Invitation flows implemented locally; migration 007 applied per owner confirmation; staging verification remains.**
 
-- [ ] Principal can create/revoke teacher and student links and see uses remaining.
-- [ ] Teacher can create student links only; all links obey institution categories and plan/demo seat limits.
-- [ ] Invitation registration creates the account and institution roster entry once, with a clear error for duplicate phones/accounts.
+- [x] Principal can create/revoke teacher and student links and see uses remaining.
+- [x] Teacher can create student links only; links obey institution categories and plan/demo seat limits.
+- [x] Invitation registration now creates the account, student roster row, and consumes the invite use in one transaction; duplicate phones return a clear conflict.
+- [x] Apply `supabase/migrations/202611050007_atomic_school_invite_enrollment.sql`. Owner confirmed success on 2026-11-05.
 - [ ] Add teacher/student sign-in and password recovery that preserve institution context.
-- [ ] Confirm concurrent registrations cannot exceed plan seats.
+- [ ] Verify concurrent registrations cannot exceed plan seats in staging; the transaction locks the school and invite rows before seat checks.
 
 ## Step 5 — Tenant branding and learner experience
 
-**Status: Partially implemented; surface audit required.**
+**Status: Branding is wired through learner navigation, assessment shell, results, and guidebooks locally. PDF capture now waits for embedded images; real-logo/CORS and tenant-isolation checks remain for staging.**
 
-- [ ] Store/validate institution name, tenant slug, WebP logo, address, and contact data.
-- [ ] Show the institution identity in principal, teacher, student, assessment, result, and downloadable PDF views.
+- [x] Store institution name, tenant slug, and validated WebP logo; principal contact data is stored. Address storage is not confirmed and remains open.
+- [x] Show institution identity in principal/teacher/student navigation and invite onboarding; show the institution name in learner result and guidebook locally.
+- [x] Show institution logo/name/contact in learner result and guidebook cover/pages; result and guidebook downloads capture these views locally.
+- [x] Add a bounded wait for images in report and guidebook PDF capture so tenant logos are not captured before loading completes.
+- [x] Keep school-linked learner assessment within the authenticated learner shell; principal/staff accounts are routed to their school workspace rather than the public registration flow.
+- [ ] Verify Supabase Storage CORS and both PDF exports with a real tenant logo in staging; local code cannot prove the deployed bucket/browser configuration.
 - [ ] Define whether “Powered by Brainorax” is visible by default and whether white-label removal is plan-controlled.
 - [ ] Test tenant isolation for data, uploads, invitation links, and branded exports.
-- [ ] Configure institution availability of the Weekly Challenge and Habit Tracker.
+- [x] Make Weekly Challenge available to all visitors and save results only for signed-in learner accounts; school-linked learners use their normal learner login.
+- [x] Keep Habit Tracker check-ins per learner account and enable the supported school learner tracks by default; school and teacher accounts cannot save learner check-ins.
+- [ ] Add per-institution controls or custom challenge/habit content only if the school pilot requires them; current school offering uses the shared platform content and has no institution-specific toggle.
+- [ ] Complete staging tenant-isolation checks. Local code review found school members and invites filtered by the authenticated `schoolId`, invite redemption uses a token-hash RPC, and logo writes use the authenticated school ID. Public logo reads are intentional; cross-tenant and branded-export behavior still need staging verification.
 
 ## Step 6 — Admin, support, and operations
 
-**Status: Partially implemented; verify.**
+**Status: Local implementation and migration 006 applied; staging validation remains.**
 
-- [ ] Show institutions, demo expiry, plan/seats, payment state, webhook events, discount grants, and support actions in admin.
-- [ ] Record audit history for plan/payment/access changes and complimentary codes.
-- [ ] Add alerts/retry/reconciliation for webhook failures without double activation.
-- [ ] Provide institution onboarding, payment receipts, renewal/expiry messaging, and support instructions.
+- [x] Show institutions, demo expiry, plan/seats, payment state, and support/application controls in the existing admin workspace.
+- [x] Add an Operations & Billing Log view for Razorpay webhook events, 50% coupon reservations/redemptions, 100% complimentary grants, and the latest privileged admin actions.
+- [x] Record admin history for institution access changes, manual exception activation, payment-link creation, application decisions, and coupon/complimentary-pass issue/disable actions.
+- [x] Apply `supabase/migrations/202611050006_school_admin_audit_log.sql` so the new privileged-action history can be written and read. Owner confirmed success on 2026-11-05.
+- [ ] Validate permission boundaries and operational history in staging; existing webhook failures are visible, but retry/reconciliation is performed through Razorpay delivery retry or the principal's secure payment-status refresh.
+- [ ] Provide institution onboarding, payment receipts, renewal/expiry messaging, and support instructions; in-app expiry reminder exists, but automated email/WhatsApp messaging is not configured.
 
 ## Step 7 — Pilot and release checks
 
-**Status: Not started.**
+**Status: Pending staging/release verification.**
 
 - [ ] Verify migrations against a staging Supabase project and document safe apply order.
 - [ ] Test 48-hour expiry, immediate payment, payment after expiry, webhook duplicates, failed/cancelled payment, seat exhaustion, and code redemption.
@@ -132,4 +150,7 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 |---|---|---|
 | 1. Scope and current-workflow audit | Complete | Product scope agreed from owner instructions; repository gaps recorded above. |
 | 2. Two-day demo and upgrade lifecycle | Implemented locally; migration applied, staging pending | Owner confirmed the self-serve demo migration succeeded. Validate 48-hour expiry, upgrade, and retained workspace behavior in staging. |
-| 3. Reliable automatic institution billing | Six-month term, 14-day in-app renewal reminder, and custom quote operations documented locally; prior migrations applied by owner; staging/provider validation pending | New renewals are six calendar months. Principals see the exact expiry date and a reminder during the final 14 days; they can renew the same workspace after expiry. Custom 1,000+ requests are reviewed and quoted manually by the admin, then activated after verified payment. Existing expiry timestamps are preserved. No additional SQL is required for these UI/term updates. Webhook configuration and staging validation remain. |
+| 3. Reliable automatic institution billing | Core flows implemented locally; migrations 002, 004, and 005 confirmed applied; provider/staging validation remains | New renewals are six calendar months. Principals see the exact expiry date and a reminder during the final 14 days; custom 1,000+ requests are reviewed and quoted manually. Discount coupons and complimentary passes are separate and audited. |
+| 4. Roles, invitations, and seat enforcement | Transactional enrollment added locally; migration 007 applied, staging validation pending | Student account, roster entry, and invite-use increment now commit atomically; owner confirmed migration success on 2026-11-05. Confirm concurrency and sign-in recovery before release. |
+| 5. Tenant branding and learner experience | Branding and shared learner activities wired locally; PDF image readiness improved; staging isolation and real-logo verification pending | Institution endpoint returns logo, name, phone and email to linked users; report and guidebook render them. PDF export now waits for images before capture. Weekly Challenge is open to visitors; saved results and Habit Tracker entries are learner-account scoped. Weekly result submission is restricted to student-role accounts. Local review found school member/invite queries and logo writes scoped by school ID; public logo reads are intentional. Schools use shared challenge/habit content without institution-level controls. Real-logo PDF/CORS and full tenant-isolation staging checks remain. No push/deploy yet. |
+| 6. Admin, support, and operations | Local implementation and migration 006 applied; staging validation remains | Owner confirmed migration 006 success on 2026-11-05. Review webhook deliveries, coupon uses, complimentary grants, and privileged admin actions in `/admin/schools` → Operations & billing log. Do not push/deploy until the requested combined release. |
