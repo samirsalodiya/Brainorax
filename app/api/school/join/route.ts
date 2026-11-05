@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     if (normalized.includes("phone_already_registered") || (code === "23505" && normalized.includes("phone"))) {
       return NextResponse.json({ error: "This mobile number is already linked to a Brainorax account. Try signing in with that number, or contact the institution administrator if you think this is a mistake." }, { status: 409 });
     }
-    if (normalized.includes("invite_expired_or_full") || normalized.includes("demo_seats_full") || normalized.includes("school_seats_full")) {
+    if (normalized.includes("invite_expired_or_full") || normalized.includes("demo_seats_full") || normalized.includes("demo_role_seats_full") || normalized.includes("school_seats_full")) {
       return NextResponse.json({ error: "This invitation is full or expired, or the institution has no seats left. Ask the institution administrator for a new link." }, { status: 409 });
     }
     if (normalized.includes("school_inactive")) {

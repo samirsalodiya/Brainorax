@@ -19,8 +19,10 @@ export async function POST(request: NextRequest) {
   const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
   if (!isWebp) return NextResponse.json({ error: "The selected file is not a valid WebP image." }, { status: 400 });
 
-  const { data: school, error: schoolError } = await supabase.from("schools").select("id,tenant_slug").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("id,tenant_slug,demo_only,status,demo_expires_at").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not find this institution. Apply the school branding migration and retry." }, { status: 503 });
+  if (school.demo_only) return NextResponse.json({ error: "Logo changes are available after the institution's 48-hour trial ends and a paid plan is activated." }, { status: 403 });
+  if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   const objectPath = `${school.id}/logo.webp`;
   const { error: uploadError } = await supabase.storage.from("school-branding").upload(objectPath, bytes, { contentType: "image/webp", upsert: true, cacheControl: "3600" });
   if (uploadError) return NextResponse.json({ error: "Logo storage is not ready. Apply the school branding migration and retry." }, { status: 503 });

@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { SCHOOL_TRIAL_QUESTIONS } from "@/components/demo-assessment";
 import { api } from "@/lib/auth-client";
 import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl?: string | null };
+type TrialResult = { studentId: string; studentName: string; category: string; answers: number[]; completedAt: string };
 
 type Stats = {
   school?: SafeSchool;
@@ -26,6 +28,8 @@ export default function SchoolDash() {
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
   const [maxUses, setMaxUses] = useState("10");
   const [invites, setInvites] = useState<Invite[]>([]);
+  const [trialResults, setTrialResults] = useState<TrialResult[]>([]);
+  const [trialResultError, setTrialResultError] = useState("");
   const [memberLoading, setMemberLoading] = useState(false);
   const [memberMessage, setMemberMessage] = useState("");
   const [copiedInviteId, setCopiedInviteId] = useState("");
@@ -67,6 +71,14 @@ export default function SchoolDash() {
       if (alive) setMembers(m.members);
       const i = await api<{ invites: Invite[] }>("/api/school/invites");
       if (alive) setInvites(i.invites);
+      if (s.school?.demoOnly) {
+        try {
+          const results = await api<{ results: TrialResult[] }>("/api/school/trial-results");
+          if (alive) setTrialResults(results.results || []);
+        } catch (cause) {
+          if (alive) setTrialResultError(cause instanceof Error ? cause.message : "Could not load the trial results.");
+        }
+      }
     })();
     return () => {
       alive = false;
@@ -131,6 +143,10 @@ export default function SchoolDash() {
   if (!user || !stats) return <div className="p-10 text-center">Loading school…</div>;
   const maxCluster = Math.max(1, ...Object.values(stats.clusters));
   const enabledCategories = stats.school?.enabledCategories || [];
+  const trialRoleMemberCount = members.filter((member) => member.role === inviteRole).length;
+  const trialRoleReservedCount = invites.filter((invite) => invite.role === inviteRole && !invite.revoked_at && new Date(invite.expires_at).getTime() > Date.now())
+    .reduce((sum, invite) => sum + Math.max(0, invite.max_uses - invite.used_count), 0);
+  const trialRoleSlotsRemaining = Math.max(0, 3 - trialRoleMemberCount - trialRoleReservedCount);
   const subscriptionEndsAt = stats.school?.subscriptionEndsAt ? new Date(stats.school.subscriptionEndsAt) : null;
   const renewalDaysLeft = subscriptionEndsAt ? Math.ceil((subscriptionEndsAt.getTime() - Date.now()) / 86_400_000) : null;
 
@@ -139,9 +155,11 @@ export default function SchoolDash() {
       <h1 className="text-3xl font-extrabold">{stats.school?.name || "School"}</h1>
       <p className="text-violet-900/60">{user.role === "teacher" ? "Teacher workspace" : "Institution administrator workspace"} · student access · assessment progress</p>
 
-      {user.role === "school" ? <form onSubmit={saveBranding} className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><label className="min-w-56 flex-1 text-xs font-bold">School logo · WebP, max 2 MB<input type="file" accept="image/webp,.webp" onChange={(event) => setBrandingFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs dark:border-slate-700" /></label><button disabled={brandingBusy || !brandingFile} className="btn-primary px-4 py-2.5 text-xs font-bold disabled:opacity-50">{brandingBusy ? "Saving logo…" : "Update school logo"}</button>{brandingMessage ? <p role="status" className="w-full text-xs text-slate-600 dark:text-slate-300">{brandingMessage}</p> : null}</form> : null}
+      {user.role === "school" && !stats.school?.demoOnly ? <form onSubmit={saveBranding} className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><label className="min-w-56 flex-1 text-xs font-bold">School logo · WebP, max 2 MB<input type="file" accept="image/webp,.webp" onChange={(event) => setBrandingFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs dark:border-slate-700" /></label><button disabled={brandingBusy || !brandingFile} className="btn-primary px-4 py-2.5 text-xs font-bold disabled:opacity-50">{brandingBusy ? "Saving logo…" : "Update school logo"}</button>{brandingMessage ? <p role="status" className="w-full text-xs text-slate-600 dark:text-slate-300">{brandingMessage}</p> : null}</form> : null}
 
-      {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">48-hour institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 48 hours"}. You can invite up to 5 teacher/student accounts total. Students can open the 20-question preview; answers are not saved and no score, report or PDF is generated. Full assessment and guidebook remain locked.</p><a href="/school/upgrade" className="btn-primary mt-3 inline-flex px-4 py-2 text-xs font-bold">Choose a six-month plan and keep this workspace →</a></div> : null}
+      {stats.school?.demoOnly ? <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">48-hour institution demo · preview mode</p><p className="mt-1 text-xs leading-5">Workspace ends {stats.school.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "after 48 hours"}. Trial allows up to 3 teacher accounts and 3 student accounts. Students can complete a 20-question preview; their selected answers appear below for staff review. No score is generated and trial results cannot be printed or downloaded. Habit Tracker and Weekly Challenge stay available. Logo changes are available after plan activation.</p><a href="/school/upgrade" className="btn-primary mt-3 inline-flex px-4 py-2 text-xs font-bold">Choose a six-month plan and keep this workspace →</a></div> : null}
+
+      {stats.school?.demoOnly ? <section className="print:hidden mt-6 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-extrabold">20-question trial responses</h2><p className="mt-1 text-xs text-slate-500">Staff can review each student's selected answers in this workspace. This unscored preview has no download, print, or export.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">{trialResults.length}/3 completed</span></div>{trialResultError ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">{trialResultError}</p> : trialResults.length ? <div className="mt-4 space-y-3">{trialResults.map((result) => <details key={result.studentId} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><summary className="cursor-pointer"><span className="font-bold">{result.studentName}</span><span className="ml-2 text-xs text-slate-500">{result.category} · completed {new Date(result.completedAt).toLocaleString()}</span></summary><ol className="mt-3 list-decimal space-y-3 pl-5 text-xs leading-5">{SCHOOL_TRIAL_QUESTIONS.map((question, index) => <li key={index}><p className="font-semibold">{question.question.en}</p><p className="mt-1 text-slate-600 dark:text-slate-300">{question.answers.en[result.answers[index]]}</p></li>)}</ol></details>)}</div> : <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-sm text-slate-500">No trial student has completed all 20 questions yet.</p>}</section> : null}
 
       {user.role === "school" && renewalDaysLeft !== null && renewalDaysLeft >= 0 && renewalDaysLeft <= 14 ? <div role="status" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold">{renewalDaysLeft === 0 ? "Your institution plan expires today" : `Institution plan renewal · ${renewalDaysLeft} day${renewalDaysLeft === 1 ? "" : "s"} left`}</p><p className="mt-1 text-xs leading-5">Your current access ends {subscriptionEndsAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. This is an in-dashboard reminder; your workspace remains active through that date. Renewal checkout opens after the current term ends.</p></div> : null}
 
@@ -186,10 +204,10 @@ export default function SchoolDash() {
           <div><h2 className="font-extrabold">Invite teachers and students</h2><p className="mt-1 text-xs text-slate-500">Create an official school link. Each person enters their own details and sets a private password.</p></div>
           <label className="mt-4 block text-xs font-bold">Invite as<select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "student" | "teacher")} className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold dark:bg-slate-900">{user.role === "school" ? <option value="teacher">Teacher</option> : null}<option value="student">Student</option></select></label>
           <label className="mt-3 block text-xs font-bold">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-          {inviteRole === "student" ? <label className="mt-3 block text-xs font-bold">Student registrations allowed on this link<input type="number" min={1} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 dark:border-slate-700 dark:bg-slate-900" /></label> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use and can only be created by the principal.</p>}
-          <button disabled={memberLoading || enabledCategories.length === 0 || !category} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
+          {inviteRole === "student" ? <label className="mt-3 block text-xs font-bold">Student registrations allowed on this link<input type="number" min={1} max={stats.school?.demoOnly ? Math.max(1, trialRoleSlotsRemaining) : 10000} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 px-3 py-3 dark:border-slate-700 dark:bg-slate-900" /></label> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use and can only be created by the principal. Trial limit: 3 teacher accounts total.</p>}
+          <button disabled={memberLoading || enabledCategories.length === 0 || !category || Boolean(stats.school?.demoOnly && trialRoleSlotsRemaining === 0)} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
           {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 dark:bg-slate-900">{memberMessage}</p> : null}
-          <p className="mt-3 text-[10px] leading-4 text-slate-500">Student links expire after 30 days and are limited by this plan’s remaining seats. Teacher links allow one registration.</p>
+          <p className="mt-3 text-[10px] leading-4 text-slate-500">{stats.school?.demoOnly ? `${trialRoleSlotsRemaining} ${inviteRole} trial slot(s) remain. Teacher links allow one registration; student links may reserve the remaining student slots.` : "Student links expire after 30 days and are limited by this plan’s remaining seats. Teacher links allow one registration."}</p>
           <div className="mt-5 space-y-2">{invites.slice(0, 8).map((invite) => {
             const inactive = Boolean(invite.revoked_at) || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses;
             return <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800">
@@ -212,7 +230,7 @@ export default function SchoolDash() {
               <th className="p-3">Top career</th>
               <th className="p-3">Mindset</th>
               <th className="p-3">Aptitude</th>
-              <th className="p-3">Report</th>
+              {!stats.school?.demoOnly ? <th className="p-3">Report</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -223,11 +241,7 @@ export default function SchoolDash() {
                 <td className="p-3">{s.topCareer || "Pending"}</td>
                 <td className="p-3">{s.mindsetScore ?? "—"}</td>
                 <td className="p-3">{s.aptitudeScore ?? "—"}</td>
-                <td className="p-3">
-                  <button onClick={() => window.print()} className="text-violet-700">
-                    Download
-                  </button>
-                </td>
+                {!stats.school?.demoOnly ? <td className="p-3"><button onClick={() => window.print()} className="text-violet-700">Download</button></td> : null}
               </tr>
             ))}
           </tbody>

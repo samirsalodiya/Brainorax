@@ -11,12 +11,12 @@ function migrationError(error: { code?: string; message?: string } | null, demoO
   const code = error?.code || "INVITE_SETUP_FAILED";
   const message = String(error?.message || "").toLowerCase();
   if (["42P01", "PGRST205", "PGRST204", "42703"].includes(code)) {
-    return { error: "School invitation database setup is incomplete. Apply migration 202611040003_school_invite_recovery_and_seat_limits.sql in Supabase, then retry.", code };
+    return { error: "School invitation database setup is incomplete. Apply the latest school trial migration in Supabase, then retry.", code };
   }
   if (["PGRST202", "42883"].includes(code)) {
-    return { error: `The ${demoOnly ? "demo " : "school "}invitation function is missing. Apply migration 202611040003_school_invite_recovery_and_seat_limits.sql in Supabase, then retry.`, code };
+    return { error: `The ${demoOnly ? "demo " : "school "}invitation function is missing. Apply migration 202611050008_school_trial_results_and_separate_demo_seats.sql in Supabase, then retry.`, code };
   }
-  if (message.includes("school_seats_full") || message.includes("demo_seats_full")) {
+  if (message.includes("school_seats_full") || message.includes("demo_seats_full") || message.includes("demo_role_seats_full")) {
     return { error: "The requested link limit exceeds the remaining student seats or demo accounts. Reduce the link limit and retry.", code: "SEATS_FULL" };
   }
   return { error: "Could not create the invitation link. Ask the administrator to apply the latest school invitation migration.", code };
@@ -58,14 +58,17 @@ export async function POST(request: NextRequest) {
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
   if (school.demo_only) {
-    const [{ count: memberCount, error: membersError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
-      supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).in("role", ["teacher", "student"]),
-      supabase.from("school_invites").select("max_uses,used_count").eq("school_id", user.schoolId).is("revoked_at", null).gt("expires_at", new Date().toISOString()),
+    const [{ count: teacherCount, error: teacherError }, { count: studentCount, error: studentError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
+      supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "teacher"),
+      supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "student"),
+      supabase.from("school_invites").select("role,max_uses,used_count").eq("school_id", user.schoolId).is("revoked_at", null).gt("expires_at", new Date().toISOString()),
     ]);
-    if (membersError || inviteError) return NextResponse.json({ error: "Could not check the demo account limit. Apply the latest school invitation migration and retry." }, { status: 503 });
-    const outstanding = (outstandingInvites || []).reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
-    const available = Math.max(0, 5 - (memberCount || 0) - outstanding);
-    if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} demo account slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : "All 5 demo account slots are used or reserved. Revoke an unused invitation or activate a plan." }, { status: 409 });
+    if (teacherError || studentError || inviteError) return NextResponse.json({ error: "Could not check the demo account limits. Apply the latest school trial migration and retry." }, { status: 503 });
+    const memberCount = role === "teacher" ? teacherCount || 0 : studentCount || 0;
+    const reserved = (outstandingInvites || []).filter((invite) => invite.role === role)
+      .reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
+    const available = Math.max(0, 3 - memberCount - reserved);
+    if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} ${role} trial slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : `All 3 ${role} trial slots are used or reserved. Revoke an unused invitation or activate a plan.` }, { status: 409 });
   } else if (role === "student") {
     const [{ count, error: rosterError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
       supabase.from("school_students").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId),
