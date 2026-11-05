@@ -1,4 +1,4 @@
-# Brainorax Blog Editorial & SEO Playbook 
+# Brainorax Blog Editorial & SEO Playbook  
 
 Use this file as the standard before researching, drafting, editing, or publishing a Brainorax blog post. Fill in the article brief at the end for each post. The goal is a useful, accurate article for students and parents; no checklist can guarantee search rankings or ad-network approval.
 
