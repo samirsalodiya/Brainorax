@@ -136,13 +136,14 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 
 ## Step 7 — Pilot and release checks
 
-**Status: Pending staging/release verification.**
+**Status: Production deployment is live; end-to-end staging/production smoke checks remain.**
 
 - [ ] Verify migrations against a staging Supabase project and document safe apply order.
 - [ ] Test 48-hour expiry, immediate payment, payment after expiry, webhook duplicates, failed/cancelled payment, seat exhaustion, and code redemption.
 - [ ] Check principal/teacher/student flows on mobile and desktop, including branding and result/PDF output.
 - [ ] Confirm production environment variables, Razorpay webhook configuration, Vercel deployment, rollback, and support ownership.
 - [ ] Release in small commits; update this checklist and report each commit/deployment result.
+- [x] Deploy the combined implementation to Vercel production. Commit `6032edd` is Ready and aliased to `https://www.brainorax.com`.
 
 ## Progress log
 
@@ -152,5 +153,5 @@ The self-serve demo migration creates a service-role-only RPC and writes the sch
 | 2. Two-day demo and upgrade lifecycle | Implemented locally; migration applied, staging pending | Owner confirmed the self-serve demo migration succeeded. Validate 48-hour expiry, upgrade, and retained workspace behavior in staging. |
 | 3. Reliable automatic institution billing | Core flows implemented locally; migrations 002, 004, and 005 confirmed applied; provider/staging validation remains | New renewals are six calendar months. Principals see the exact expiry date and a reminder during the final 14 days; custom 1,000+ requests are reviewed and quoted manually. Discount coupons and complimentary passes are separate and audited. |
 | 4. Roles, invitations, and seat enforcement | Transactional enrollment added locally; migration 007 applied, staging validation pending | Student account, roster entry, and invite-use increment now commit atomically; owner confirmed migration success on 2026-11-05. Confirm concurrency and sign-in recovery before release. |
-| 5. Tenant branding and learner experience | Branding and shared learner activities wired locally; PDF image readiness improved; staging isolation and real-logo verification pending | Institution endpoint returns logo, name, phone and email to linked users; report and guidebook render them. PDF export now waits for images before capture. Weekly Challenge is open to visitors; saved results and Habit Tracker entries are learner-account scoped. Weekly result submission is restricted to student-role accounts. Local review found school member/invite queries and logo writes scoped by school ID; public logo reads are intentional. Schools use shared challenge/habit content without institution-level controls. Real-logo PDF/CORS and full tenant-isolation staging checks remain. No push/deploy yet. |
-| 6. Admin, support, and operations | Local implementation and migration 006 applied; staging validation remains | Owner confirmed migration 006 success on 2026-11-05. Review webhook deliveries, coupon uses, complimentary grants, and privileged admin actions in `/admin/schools` → Operations & billing log. Do not push/deploy until the requested combined release. |
+| 5. Tenant branding and learner experience | Branding and shared learner activities deployed; staging isolation and real-logo verification pending | Institution endpoint returns logo, name, phone and email to linked users; report and guidebook render them. PDF export now waits for images before capture. Weekly Challenge is open to visitors; saved results and Habit Tracker entries are learner-account scoped. Weekly result submission is restricted to student-role accounts. Local review found school member/invite queries and logo writes scoped by school ID; public logo reads are intentional. Schools use shared challenge/habit content without institution-level controls. Real-logo PDF/CORS and full tenant-isolation checks remain. |
+| 6. Admin, support, and operations | Admin controls and migration 006 deployed; staging validation remains | Owner confirmed migration 006 success on 2026-11-05. Review webhook deliveries, coupon uses, complimentary grants, and privileged admin actions in `/admin/schools` → Operations & billing log. |
