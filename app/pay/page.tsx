@@ -15,7 +15,10 @@ import { trackMetaEvent } from "@/lib/meta-pixel";
 declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Razorpay: new (opts: any) => { open(): void };
+    Razorpay: new (opts: any) => {
+      open(): void;
+      on(event: string, handler: (event: any) => void): void;
+    };
   }
 }
 
