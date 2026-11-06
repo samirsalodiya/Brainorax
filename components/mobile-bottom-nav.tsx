@@ -2,15 +2,45 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { api } from "@/lib/auth-client";
 import { getGuidePrice } from "@/lib/referral";
+
+type MobileTab = {
+  id: string;
+  label: string;
+  href?: string;
+  badge?: string;
+  isPrimary?: boolean;
+  isActive: boolean;
+  icon: (active: boolean) => ReactNode;
+};
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const [accountRole, setAccountRole] = useState<string | null>(null);
+  const [identityChecked, setIdentityChecked] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api<{ user: { role: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => { if (active) setAccountRole(user?.role || null); })
+      .catch(() => { if (active) setAccountRole(null); })
+      .finally(() => { if (active) setIdentityChecked(true); });
+    return () => { active = false; };
+  }, [pathname]);
+
+  useEffect(() => { setMoreOpen(false); }, [pathname]);
 
   // Don't show bottom dock in admin panel
   if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
 
-  const tabs = [
+  const studentArea = ["/dashboard", "/assessment", "/report", "/guide", "/wallet"].some((root) => pathname === root || pathname?.startsWith(`${root}/`));
+  if (studentArea && !identityChecked) return null;
+
+  const tabs: MobileTab[] = [
     {
       id: "home",
       label: "Home",
@@ -128,18 +158,80 @@ export function MobileBottomNav() {
     },
   ];
 
+  const studentTabs: MobileTab[] = [
+    {
+      id: "dashboard", label: "Dashboard", href: "/dashboard", isActive: pathname === "/dashboard",
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>,
+    },
+    {
+      id: "assessment", label: "Assessment", href: "/assessment", isActive: pathname?.startsWith("/assessment"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m-6-12 6-6 6 6M6 15l6 6 6-6" /></svg>,
+    },
+    {
+      id: "habits", label: "Habit Tracker", href: "/dashboard/habits", isActive: pathname?.startsWith("/dashboard/habits"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>,
+    },
+    {
+      id: "weekly", label: "Weekly Challenge", href: "/weekly-challenge", isActive: pathname?.startsWith("/weekly-challenge"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M12 8l1.3 2.7L16 12l-2.7 1.3L12 16l-1.3-2.7L8 12l2.7-1.3z" /></svg>,
+    },
+    {
+      id: "more", label: "More", isActive: ["/guide", "/reviews", "/wallet", "/report"].some((root) => pathname === root || pathname?.startsWith(`${root}/`)),
+      icon: () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>,
+    },
+  ];
+
+  const moreItems = [
+    { label: "Booklet", href: "/guide", icon: "▤", detail: `₹${getGuidePrice()}` },
+    { label: "Reviews", href: "/reviews", icon: "☆" },
+    { label: "Wallet", href: "/wallet", icon: "₹" },
+    { label: "My Report", href: "/report", icon: "▥" },
+    { label: "Career Guide", href: "/guide", icon: "➜" },
+  ];
+
+  const visibleTabs = accountRole === "student" ? studentTabs : tabs;
+
   return (
     <nav
       aria-label="Mobile Bottom App Navigation"
       className="mobile-bottom-dock fixed bottom-0 inset-x-0 z-[9999] md:hidden bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-indigo-950 shadow-[0_-8px_25px_rgba(0,0,0,0.12)] px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))]"
     >
+      {accountRole === "student" && moreOpen ? (
+        <div id="mobile-more-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto grid max-w-md grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
+          {moreItems.map((item) => (
+            <Link key={item.label} href={item.href} onClick={() => setMoreOpen(false)} className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${pathname === item.href || pathname?.startsWith(`${item.href}/`) ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200" : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900"}`}>
+              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>
+              <span>{item.label}</span>
+              {item.detail ? <span className="ml-auto text-[9px] text-slate-500 dark:text-slate-400">{item.detail}</span> : null}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <div className="grid grid-cols-5 items-center justify-around w-full max-w-md mx-auto">
-        {tabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const active = tab.isActive;
+          if (tab.id === "more") {
+            return (
+              <button key={tab.id} type="button" aria-label="More navigation" aria-expanded={moreOpen} aria-controls={moreOpen ? "mobile-more-menu" : undefined} onClick={() => setMoreOpen((open) => !open)} className={`group relative flex flex-col items-center justify-center py-1 transition-all rounded-xl select-none ${active || moreOpen ? "text-indigo-600 dark:text-cyan-400 font-extrabold" : "text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400 font-medium"}`}>
+                <span className={`p-1.5 rounded-xl transition-all ${active || moreOpen ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>
+                <span className="mt-0.5 text-[10px] font-bold leading-none">More</span>
+                {active || moreOpen ? <span className="absolute bottom-0 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400" aria-hidden="true" /> : null}
+              </button>
+            );
+          }
+          if (accountRole === "student") {
+            return (
+              <Link key={tab.id} href={tab.href!} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex flex-col items-center justify-center rounded-xl py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
+                <span className={`p-1.5 rounded-xl transition-all ${active ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>
+                <span className="mt-0.5 max-w-full text-center text-[8px] font-bold leading-[10px]">{tab.label}</span>
+                {active ? <span className="absolute bottom-0 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400" aria-hidden="true" /> : null}
+              </Link>
+            );
+          }
           return (
             <Link
               key={tab.id}
-              href={tab.href}
+              href={tab.href!}
               className={`group relative flex flex-col items-center justify-center py-1 transition-all rounded-xl select-none ${
                 active
                   ? "text-indigo-600 dark:text-cyan-400 font-extrabold"
