@@ -11,7 +11,7 @@ export default async function AccountSettingsPage() {
   if (user.role === "school") redirect("/school/dashboard");
 
   return (
-    <AppShell name={user.name} role={user.role}>
+    <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
       <div className="mb-5">
         <Link href="/dashboard" className="text-sm font-bold text-indigo-600 hover:underline dark:text-cyan-400">← Back to dashboard</Link>
         <h1 className="mt-3 text-3xl font-black font-heading text-slate-900 dark:text-white">Account settings</h1>

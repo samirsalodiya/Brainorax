@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const { data: school, error: schoolError } = await supabase
     .from("schools")
-    .select("id,name,tenant_slug,logo_url,demo_only,enabled_categories")
+    .select("id,name,tenant_slug,demo_only,enabled_categories,payment_status,subscription_ends_at")
     .eq("id", user.school_id)
     .maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify your institution. Please try again." }, { status: 503 });
@@ -48,11 +48,16 @@ export async function POST(request: NextRequest) {
   }
 
   await setSession(user.id);
-  const redirect = user.role === "teacher" ? "/school/dashboard" : school.demo_only ? "/school/demo-preview" : "/assessment";
+  const redirect = user.role === "teacher" ? "/school/dashboard" : "/dashboard";
+  const paidAccess = !school.demo_only && school.payment_status === "paid"
+    && (!school.subscription_ends_at || new Date(school.subscription_ends_at).getTime() > Date.now());
+  const { data: branding } = paidAccess
+    ? await supabase.from("schools").select("logo_url").eq("id", school.id).maybeSingle()
+    : { data: null };
   return NextResponse.json({
     ok: true,
     role: user.role,
     redirect,
-    school: { name: school.name, logoUrl: school.logo_url || null },
+    school: { name: school.name, logoUrl: branding?.logo_url || null },
   });
 }

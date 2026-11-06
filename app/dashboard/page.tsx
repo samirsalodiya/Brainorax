@@ -65,7 +65,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <AppShell name={u.name} role={u.role}>
+    <AppShell name={u.name} role={u.role} schoolMember={Boolean(u.schoolId)}>
       <div className="pop-in">
         <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
           {t("dash_greeting")}, {me.track === "graduate" ? "After Graduate" : me.track === "jobseeker" ? "Job Seeker" : me.track === "workingprofessional" ? "Working Professional" : me.track === "businessowner" ? "Business Owner" : me.track === "parents" ? "Parents" : `Class ${u.classGrade}`} · {trackLabel}

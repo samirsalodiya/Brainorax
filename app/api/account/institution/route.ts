@@ -9,13 +9,16 @@ export async function GET() {
   }
   const { data, error } = await supabase
     .from("schools")
-    .select("name,tenant_slug,phone,email")
+    .select("name,tenant_slug,phone,email,demo_only,payment_status,subscription_ends_at")
     .eq("id", user.schoolId)
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load institution branding." }, { status: 503 });
   if (!data) return NextResponse.json({ institution: null });
-  // Keep institution context available on older databases where the optional
-  // logo column has not been added yet.
-  const { data: branding } = await supabase.from("schools").select("logo_url").eq("id", user.schoolId).maybeSingle();
-  return NextResponse.json({ institution: { name: data.name, logoUrl: branding?.logo_url || null, slug: data.tenant_slug || null, phone: data.phone || null, email: data.email || null } });
+  const paidAccess = !data.demo_only && data.payment_status === "paid"
+    && (!data.subscription_ends_at || new Date(data.subscription_ends_at).getTime() > Date.now());
+  // Institution logo is optional and is shown only for active paid plans.
+  const { data: branding } = paidAccess
+    ? await supabase.from("schools").select("logo_url").eq("id", user.schoolId).maybeSingle()
+    : { data: null };
+  return NextResponse.json({ institution: { name: data.name, logoUrl: branding?.logo_url || null, slug: data.tenant_slug || null, showSchoolLogo: paidAccess && Boolean(branding?.logo_url), phone: data.phone || null, email: data.email || null } });
 }

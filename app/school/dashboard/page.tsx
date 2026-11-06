@@ -166,7 +166,7 @@ export default function SchoolDash() {
       <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm dark:border-cyan-900 dark:bg-cyan-950/30">
         <p className="font-extrabold">Enabled assessment categories</p>
         <div className="mt-2 flex flex-wrap gap-2">{enabledCategories.map((item) => <span key={item} className="rounded-full bg-white px-3 py-1 text-xs font-bold dark:bg-slate-900">{item}</span>)}</div>
-        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Students sign in at brainorax.com/login, open Assessment and receive the question track matching the category assigned below.</p>
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Teachers and students sign in at brainorax.com/school/member-login using the phone and password they set from their invitation. Students open their dashboard with the category assigned below.</p>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
