@@ -23,8 +23,8 @@ export async function POST(request: NextRequest) {
   // ownership with its email or phone and the correct password. This avoids
   // duplicate applications while preserving the one-trial-per-account rule.
   const [byEmail, byPhone] = await Promise.all([
-    supabase.from("schools").select("id,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("email", email).limit(20),
-    supabase.from("schools").select("id,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("phone", phone).limit(20),
+    supabase.from("schools").select("id,name,principal_name,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("email", email).limit(20),
+    supabase.from("schools").select("id,name,principal_name,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("phone", phone).limit(20),
   ]);
   if (byEmail.error || byPhone.error) {
     return NextResponse.json({ error: "Could not check for an existing school account. Please retry." }, { status: 503 });
@@ -45,13 +45,64 @@ export async function POST(request: NextRequest) {
     });
   const existingSchool = schoolCandidates[0];
   if (existingSchool) {
-    const { data: principal, error: principalError } = await supabase.from("users").select("id")
-      .eq("school_id", existingSchool.id).eq("role", "school").maybeSingle();
-    if (principalError || !principal?.id) {
-      console.error("Existing school principal account lookup failed:", principalError?.message);
-      return NextResponse.json({ error: "This school account exists but its principal login needs administrator recovery. Please contact Brainorax support." }, { status: 503 });
+    const { data: principals, error: principalError } = await supabase.from("users").select("id")
+      .eq("school_id", existingSchool.id).eq("role", "school").limit(1);
+    if (principalError) {
+      console.error("Existing school principal account lookup failed:", principalError.message);
+      return NextResponse.json({ error: "Could not load the existing principal login. Please retry." }, { status: 503 });
     }
-    await setSession(String(principal.id));
+    let principalId = principals?.[0]?.id as string | undefined;
+    if (!principalId) {
+      const credentials = verifySecret(password, existingSchool.password_hash, existingSchool.password_salt)
+        ? { hash: existingSchool.password_hash, salt: existingSchool.password_salt }
+        : hashSecret(password);
+      const { error: schoolPasswordError } = await supabase.from("schools").update({
+        password: null, password_hash: credentials.hash, password_salt: credentials.salt,
+      }).eq("id", existingSchool.id);
+      if (schoolPasswordError) {
+        console.error("Existing school password migration failed:", schoolPasswordError.message);
+        return NextResponse.json({ error: "This school workspace needs administrator recovery before sign-in." }, { status: 503 });
+      }
+      const newPrincipalId = randomUUID();
+      const { data: createdPrincipal, error: createPrincipalError } = await supabase.from("users").insert({
+        id: newPrincipalId,
+        name: existingSchool.principal_name || contactName,
+        phone: String(existingSchool.phone || phone).replace(/\D/g, ""),
+        whatsapp: String(existingSchool.phone || phone).replace(/\D/g, ""),
+        class_grade: "-",
+        email: existingSchool.email || email,
+        marketing_consent: false,
+        partner_sharing_consent: false,
+        data_use_consent: false,
+        school_name: existingSchool.name || name,
+        role: "school",
+        referral_code: "",
+        referred_by_code: null,
+        wallet_balance: 0,
+        referral_count: 0,
+        pending_referrals: 0,
+        pin: null,
+        pin_hash: null,
+        pin_salt: null,
+        login_password_hash: credentials.hash,
+        login_password_salt: credentials.salt,
+        school_id: existingSchool.id,
+        created_at: new Date().toISOString(),
+      }).select("id").single();
+      if (createPrincipalError || !createdPrincipal?.id) {
+        // A second submission may have repaired the same account concurrently.
+        const { data: recoveredPrincipals, error: retryError } = await supabase.from("users").select("id")
+          .eq("school_id", existingSchool.id).eq("role", "school").limit(1);
+        if (retryError || !recoveredPrincipals?.[0]?.id) {
+          console.error("Existing school principal recovery failed:", createPrincipalError?.message, retryError?.message);
+          return NextResponse.json({ error: "Could not restore the principal login for this school account. Please retry or contact Brainorax support." }, { status: 503 });
+        }
+        principalId = String(recoveredPrincipals[0].id);
+      } else {
+        principalId = String(createdPrincipal.id);
+      }
+    }
+    await setSession(principalId);
     const demoExpired = Boolean(existingSchool.demo_only && (existingSchool.status !== "active" || !existingSchool.demo_expires_at || new Date(existingSchool.demo_expires_at).getTime() <= Date.now()));
     const planExpired = Boolean(["paid", "pending", "complimentary"].includes(existingSchool.payment_status || "") && existingSchool.subscription_ends_at && new Date(existingSchool.subscription_ends_at).getTime() <= Date.now());
     return NextResponse.json({ ok: true, existing: true, redirect: demoExpired || planExpired ? "/school/upgrade" : "/school/dashboard" });
