@@ -14,10 +14,17 @@ export async function GET(request: NextRequest) {
   const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
-  const { data: school, error: schoolError } = await supabase.from("schools").select("name,tenant_slug,logo_url,status,enabled_categories,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
-  if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
+  const { data: school, error: schoolError } = await supabase.from("schools")
+    .select("name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at")
+    .eq("id", invite.school_id).maybeSingle();
+  if (schoolError) return NextResponse.json({ error: "Could not verify this institution workspace. Please retry shortly." }, { status: 503 });
+  if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
-  return NextResponse.json({ invite: { role: invite.role, category: invite.default_category }, school: { name: school.name, logoUrl: school.logo_url || null } });
+  // Branding is optional and may not exist on older school schemas. Keep it
+  // independent from the required workspace lookup so a missing logo column
+  // never makes a valid student/teacher invitation appear inactive.
+  const { data: branding } = await supabase.from("schools").select("logo_url").eq("id", invite.school_id).maybeSingle();
+  return NextResponse.json({ invite: { role: invite.role, category: invite.default_category }, school: { name: school.name, logoUrl: branding?.logo_url || null } });
 }
 
 export async function POST(request: NextRequest) {
