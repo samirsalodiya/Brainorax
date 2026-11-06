@@ -12,9 +12,9 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal sign-in required." }, { status: 403 });
   if (!await principalHasPaidWorkspace(user.schoolId)) return NextResponse.json({ error: "Activate a paid plan or complimentary pass before configuring student billing." }, { status: 403 });
-  const { data, error } = await supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise,gateway_provider,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle();
+  const { data, error } = await supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_provider,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle();
   if (error) return NextResponse.json({ error: "Apply the school billing migration in Supabase, then reload this page." }, { status: 503 });
-  return NextResponse.json({ settings: { studentAccessMode: data?.student_access_mode || "free", studentFeePaise: data?.student_fee_paise || 0, gatewayProvider: "razorpay", gatewayKeyId: data?.gateway_key_id || "", gatewayConfigured: Boolean(data?.gateway_key_id && data?.gateway_secret_encrypted) } });
+  return NextResponse.json({ settings: { studentAccessMode: data?.student_access_mode || "free", studentPaymentMethod: data?.student_payment_method || "razorpay", studentFeePaise: data?.student_fee_paise || 0, gatewayProvider: "razorpay", gatewayKeyId: data?.gateway_key_id || "", gatewayConfigured: Boolean(data?.gateway_key_id && data?.gateway_secret_encrypted) } });
 }
 
 export async function PUT(request: NextRequest) {
@@ -23,11 +23,12 @@ export async function PUT(request: NextRequest) {
   if (!await principalHasPaidWorkspace(user.schoolId)) return NextResponse.json({ error: "Activate a paid plan or complimentary pass before configuring student billing." }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const mode = body.studentAccessMode === "paid" ? "paid" : "free";
+  const paymentMethod = ["offline", "both"].includes(body.studentPaymentMethod) ? body.studentPaymentMethod : "razorpay";
   const rupees = Number(body.studentFeeRupees || 0);
   const keyId = String(body.gatewayKeyId || "").trim();
   const secret = String(body.gatewaySecret || "").trim();
   if (!Number.isFinite(rupees) || rupees < 0 || rupees > 1_000_000 || (mode === "paid" && rupees < 1)) return NextResponse.json({ error: "Enter a student fee of at least ₹1 for paid access." }, { status: 400 });
-  if (mode === "paid" && (!keyId || (!secret && !body.gatewaySecretSaved))) return NextResponse.json({ error: "Paid student access needs the school's Razorpay Key ID and Key Secret." }, { status: 400 });
+  if (mode === "paid" && paymentMethod !== "offline" && (!keyId || (!secret && !body.gatewaySecretSaved))) return NextResponse.json({ error: "Online student payments need the school's Razorpay Key ID and Key Secret." }, { status: 400 });
   let encrypted: string | undefined;
   if (secret) {
     try { encrypted = encryptSchoolGatewaySecret(secret); }
@@ -37,8 +38,8 @@ export async function PUT(request: NextRequest) {
   if (readError) return NextResponse.json({ error: "Apply the school billing migration in Supabase, then retry." }, { status: 503 });
   const gatewayKeyId = keyId || previous?.gateway_key_id || null;
   const gatewaySecret = encrypted || previous?.gateway_secret_encrypted || null;
-  if (mode === "paid" && (!gatewayKeyId || !gatewaySecret)) return NextResponse.json({ error: "Configure the school's Razorpay credentials before enabling paid access." }, { status: 400 });
-  const { error } = await supabase.from("school_billing_settings").upsert({ school_id: user.schoolId, student_access_mode: mode, student_fee_paise: mode === "free" ? 0 : Math.round(rupees * 100), gateway_provider: "razorpay", gateway_key_id: gatewayKeyId, gateway_secret_encrypted: gatewaySecret, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+  if (mode === "paid" && paymentMethod !== "offline" && (!gatewayKeyId || !gatewaySecret)) return NextResponse.json({ error: "Configure the school's Razorpay credentials before enabling online student payments." }, { status: 400 });
+  const { error } = await supabase.from("school_billing_settings").upsert({ school_id: user.schoolId, student_access_mode: mode, student_payment_method: paymentMethod, student_fee_paise: mode === "free" ? 0 : Math.round(rupees * 100), gateway_provider: "razorpay", gateway_key_id: gatewayKeyId, gateway_secret_encrypted: gatewaySecret, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
   if (error) return NextResponse.json({ error: "Could not save school billing settings." }, { status: 503 });
-  return NextResponse.json({ ok: true, settings: { studentAccessMode: mode, studentFeePaise: mode === "free" ? 0 : Math.round(rupees * 100), gatewayKeyId, gatewayConfigured: Boolean(gatewayKeyId && gatewaySecret) } });
+  return NextResponse.json({ ok: true, settings: { studentAccessMode: mode, studentPaymentMethod: paymentMethod, studentFeePaise: mode === "free" ? 0 : Math.round(rupees * 100), gatewayKeyId, gatewayConfigured: Boolean(gatewayKeyId && gatewaySecret) } });
 }

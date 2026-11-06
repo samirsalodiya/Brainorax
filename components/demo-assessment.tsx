@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/auth-client";
+import { useRef, useState } from "react";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 
 type DemoLanguage = "en" | "hinglish";
@@ -102,68 +101,26 @@ export function DemoAssessment({
   signupHref = "/signup",
   loginHref = "/login?next=%2Fassessment",
   asMain = true,
-  questionCount = 10,
-  schoolPreview = false,
 }: {
   signupHref?: string;
   loginHref?: string;
   asMain?: boolean;
-  questionCount?: 10 | 20;
-  schoolPreview?: boolean;
 } = {}) {
-  const totalQuestions = questionCount === 20 ? 20 : 10;
+  const totalQuestions = 10;
   const questions = QUESTIONS.slice(0, totalQuestions);
   const Container = asMain ? "main" : "div";
   const [language, setLanguage] = useState<DemoLanguage>("en");
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<Array<number | undefined>>(() => Array(QUESTIONS.length).fill(undefined));
   const [showGate, setShowGate] = useState(false);
-  const [previewComplete, setPreviewComplete] = useState(false);
-  const [previewLoading, setPreviewLoading] = useState(schoolPreview);
-  const [previewSaving, setPreviewSaving] = useState(false);
-  const [previewError, setPreviewError] = useState("");
   const trialStarted = useRef(false);
   const question = questions[index];
   const words = WORDS[language];
   const answered = selected.filter((answer) => answer !== undefined).length;
 
-  useEffect(() => {
-    if (!schoolPreview) return;
-    let active = true;
-    api<{ preview: { answers: number[]; completedAt: string } | null }>("/api/school/trial-results")
-      .then(({ preview }) => {
-        if (!active || !preview || preview.answers.length !== totalQuestions) return;
-        setSelected(preview.answers);
-        setIndex(totalQuestions - 1);
-        setPreviewComplete(true);
-      })
-      .catch((cause) => {
-        if (active) setPreviewError(cause instanceof Error ? cause.message : "Could not check your saved preview.");
-      })
-      .finally(() => { if (active) setPreviewLoading(false); });
-    return () => { active = false; };
-  }, [schoolPreview, totalQuestions]);
-
   async function next() {
     if (selected[index] === undefined) return;
     if (index === totalQuestions - 1) {
-      if (schoolPreview) {
-        setPreviewSaving(true);
-        setPreviewError("");
-        try {
-          const answers = selected.slice(0, totalQuestions);
-          if (answers.length !== totalQuestions || answers.some((answer) => answer === undefined)) {
-            throw new Error("Answer all 20 questions before finishing the preview.");
-          }
-          await api("/api/school/trial-results", { method: "POST", body: JSON.stringify({ answers }) });
-          setPreviewComplete(true);
-        } catch (cause) {
-          setPreviewError(cause instanceof Error ? cause.message : "Could not save this preview. Please try again.");
-        } finally {
-          setPreviewSaving(false);
-        }
-        return;
-      }
       setShowGate(true);
       return;
     }
@@ -171,7 +128,7 @@ export function DemoAssessment({
   }
 
   function chooseAnswer(answerIndex: number) {
-    if (!schoolPreview && index === 0 && !trialStarted.current) {
+    if (index === 0 && !trialStarted.current) {
       trialStarted.current = true;
       trackMetaEvent("StartTrial", { content_name: "10-question demo" });
     }
@@ -182,7 +139,7 @@ export function DemoAssessment({
     <Container className="demo-assessment-page min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_34%),linear-gradient(145deg,#f7f8ff,#f8fbff_48%,#f0ebff)] px-2 pb-4 pt-2 dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(6,182,212,0.14),transparent_34%),linear-gradient(145deg,#080d19,#080d19_48%,#151026)] sm:px-5 sm:pb-12 sm:pt-8">
       <section className="mx-auto w-full max-w-4xl" aria-label="Brainorax demo assessment">
         <div className="mb-2.5 sm:mb-3.5">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{schoolPreview ? "INSTITUTION DEMO · LOCAL PREVIEW" : words.demo}</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 sm:text-xs">{words.demo}</p>
           <h1 className="mt-0.5 font-heading text-xl font-black tracking-tight text-slate-950 dark:text-white sm:text-2xl md:text-3xl"><span>{answered}/{totalQuestions} </span>{words.completed}</h1>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-slate-200/70 p-0.5 shadow-inner dark:bg-slate-800 sm:h-2.5" role="progressbar" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={totalQuestions} aria-valuenow={answered}>
@@ -239,16 +196,13 @@ export function DemoAssessment({
           <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-2 dark:border-slate-800/60 sm:mt-6 sm:pt-4">
             <button type="button" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} className="min-h-10 cursor-pointer rounded-full px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 transition-all hover:bg-slate-200/60 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800 sm:min-h-11 sm:px-4 sm:text-xs">{words.back}</button>
             <span className="hidden text-xs font-bold text-slate-400 sm:block">{words.note}</span>
-            <button type="button" onClick={() => void next()} disabled={selected[index] === undefined || previewSaving} className="min-h-10 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-4 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-11 sm:px-5 sm:text-sm">{previewSaving ? "Saving result…" : index === totalQuestions - 1 ? words.finish : words.next}</button>
+            <button type="button" onClick={() => void next()} disabled={selected[index] === undefined} className="min-h-10 cursor-pointer rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-4 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-11 sm:px-5 sm:text-sm">{index === totalQuestions - 1 ? words.finish : words.next}</button>
           </div>
           <p className="mt-3 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">{words.note}</p>
         </div>
       </section>
 
-      {previewError ? <p className="mx-auto mt-4 max-w-4xl rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200" role="alert">{previewError}</p> : null}
-      {schoolPreview && previewComplete ? <section className="print:hidden mx-auto mt-5 max-w-4xl rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100" role="status"><strong>20-question school preview complete.</strong> Your selected answers have been saved for your school to review. This preview has no score and cannot be downloaded or printed. <details className="mt-3"><summary className="cursor-pointer font-bold underline">Review my answers</summary><ol className="mt-3 list-decimal space-y-3 pl-5">{questions.map((item, questionIndex) => <li key={questionIndex}><p className="font-semibold">{item.question[language]}</p><p className="mt-1">{item.answers[language][selected[questionIndex] ?? 0]}</p></li>)}</ol></details><button type="button" onClick={() => { setIndex(0); setSelected(Array(totalQuestions).fill(undefined)); setPreviewComplete(false); setPreviewError(""); }} className="ml-2 mt-3 font-bold underline">Start preview again</button></section> : null}
-
-      {showGate && !schoolPreview ? (
+      {showGate ? (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowGate(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="demo-complete-title" className="w-full max-w-lg rounded-t-[1.75rem] border border-slate-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:rounded-[1.75rem] sm:p-8">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-100 text-2xl dark:bg-indigo-950">✨</div>

@@ -38,13 +38,22 @@ export async function getInstitutionAssessmentAccess(user: User) {
       await supabase.from("schools").update({ status: "paused" }).eq("id", user.schoolId).in("payment_status", ["paid", "pending", "complimentary"]).lte("subscription_ends_at", new Date().toISOString()).eq("status", "active");
     }
   }
-  if (school.demo_only) return { allowed: false, error: false, demoOnly: true, expired, demoExpired, paymentRequired: false };
   const enabledCategories = Array.isArray(school.enabled_categories) ? school.enabled_categories : [];
   const categoryAllowed = enabledCategories.includes(user.classGrade);
-  const [{ data: billing, error: billingError }, { data: payment, error: paymentError }] = await Promise.all([
+  if (school.demo_only) return { allowed: school.status === "active" && !demoExpired && categoryAllowed, error: false, demoOnly: true, expired, demoExpired, paymentRequired: false, categoryAllowed };
+  const [{ data: billing, error: billingError }, initialPayment] = await Promise.all([
     supabase.from("school_billing_settings").select("student_access_mode").eq("school_id", user.schoolId).maybeSingle(),
-    supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").limit(1).maybeSingle(),
+    supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).limit(1).maybeSingle(),
   ]);
+  let payment = initialPayment.data;
+  let paymentError = initialPayment.error;
+  if (paymentError && /expires_at|42703|PGRST204/i.test(`${paymentError.code || ""} ${paymentError.message || ""}`)) {
+    // Keep active schools working during rollout; the new expiry column becomes
+    // authoritative as soon as the matching migration has been applied.
+    const legacyPayment = await supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").limit(1).maybeSingle();
+    payment = legacyPayment.data;
+    paymentError = legacyPayment.error;
+  }
   if (billingError || paymentError) return { allowed: false, error: true, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, paymentRequired: false };
   const paymentRequired = billing?.student_access_mode === "paid" && !payment;
   return { allowed: school.status === "active" && !subscriptionExpired && categoryAllowed && !paymentRequired, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, paymentRequired };

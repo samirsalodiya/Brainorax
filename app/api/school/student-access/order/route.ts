@@ -11,11 +11,12 @@ export async function POST() {
   const workspace = await getSchoolWorkspaceAccess(user.schoolId);
   if (!workspace.allowed) return NextResponse.json({ error: "This school workspace is not active." }, { status: 403 });
   const [{ data: settings, error }, { data: existing, error: paidError }] = await Promise.all([
-    supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle(),
-    supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").limit(1).maybeSingle(),
+    supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle(),
+    supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).limit(1).maybeSingle(),
   ]);
   if (error || paidError) return NextResponse.json({ error: "School billing database setup is required." }, { status: 503 });
   if (!settings || settings.student_access_mode !== "paid") return NextResponse.json({ error: "This school has enabled free student access." }, { status: 409 });
+  if (!["razorpay", "both"].includes(settings.student_payment_method || "razorpay")) return NextResponse.json({ error: "Your school has selected offline payments. Enter the one-time code given by your principal." }, { status: 409 });
   if (existing) return NextResponse.json({ error: "Student access is already active." }, { status: 409 });
   if (!settings.gateway_key_id || !settings.gateway_secret_encrypted) return NextResponse.json({ error: "The school payment gateway is not configured." }, { status: 503 });
   try {

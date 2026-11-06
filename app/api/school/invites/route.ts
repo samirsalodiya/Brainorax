@@ -67,8 +67,9 @@ export async function POST(request: NextRequest) {
     const memberCount = role === "teacher" ? teacherCount || 0 : studentCount || 0;
     const reserved = (outstandingInvites || []).filter((invite) => invite.role === role)
       .reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
-    const available = Math.max(0, 3 - memberCount - reserved);
-    if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} ${role} trial slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : `All 3 ${role} trial slots are used or reserved. Revoke an unused invitation or activate a plan.` }, { status: 409 });
+    const roleLimit = role === "teacher" ? 2 : 3;
+    const available = Math.max(0, roleLimit - memberCount - reserved);
+    if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} ${role} trial slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : `All ${roleLimit} ${role} trial slots are used or reserved. Revoke an unused invitation or activate a plan.` }, { status: 409 });
   } else if (role === "student") {
     const [{ count, error: rosterError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
       supabase.from("school_students").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId),

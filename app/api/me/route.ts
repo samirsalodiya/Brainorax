@@ -28,10 +28,13 @@ export async function GET(request: NextRequest) {
   if (request.nextUrl.searchParams.get("view") === "guide") {
     const access = user.schoolId ? await getInstitutionAssessmentAccess(user) : null;
     if (access?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
+    if (user.schoolId && access && !access.allowed) return NextResponse.json({ error: "Your institution access period has ended." }, { status: 403 });
     if (access?.paymentRequired) return NextResponse.json({ error: "Pay your school's student access fee from your dashboard to unlock this report." }, { status: 403 });
     const { data, error } = await supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
-    return NextResponse.json({ user, assessment: data ? mapAssessment(data) : undefined });
+    const assessment = data ? mapAssessment(data) : undefined;
+    if (assessment && access?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
+    return NextResponse.json({ user, assessment });
   }
 
   // Keep this endpoint scoped to the current account. The old withDb path read
@@ -70,7 +73,7 @@ export async function GET(request: NextRequest) {
   } : user;
   const schoolAccess = user.schoolId && user.role === "student" ? await getInstitutionAssessmentAccess(user) : null;
   if (schoolAccess?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
-  const assessments = schoolAccess?.paymentRequired ? [] : (assessmentsResult.data ?? []).map(mapAssessment);
+  const assessments = schoolAccess && !schoolAccess.allowed ? [] : (assessmentsResult.data ?? []).map(mapAssessment);
   const payments = (paymentsResult.data ?? []).map((item): Payment => ({
     id: item.id, userId: item.user_id, assessmentId: item.assessment_id ?? "", amount: Number(item.amount),
     status: item.status, kind: item.kind ?? "assessment", razorpayId: item.razorpay_id ?? undefined,
@@ -87,6 +90,7 @@ export async function GET(request: NextRequest) {
     status: item.status, requestAt: item.request_at ?? item.created_at, payBeforeAt: item.pay_before_at ?? item.created_at,
   }));
   const assessment = assessments[0];
+  if (assessment && schoolAccess?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
   const hasCompletedAssessment = assessments.some((item) => item.status === "completed" && Boolean(item.report));
 
   // Retry any reward whose payment was captured but whose RPC request briefly failed.

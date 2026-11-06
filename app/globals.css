@@ -199,6 +199,43 @@ h1, h2, h3, h4, .font-heading {
   }
 }
 
+/* Trial reports and booklet pages are view-only and carry a visible product mark. */
+.trial-full-access .no-print button,
+.trial-full-access [data-download-report],
+.trial-full-access [data-print-report] {
+  display: none !important;
+}
+.trial-full-access [data-report-pdf],
+.trial-full-access .pdf-page,
+.trial-full-access .graduate-guide-page,
+.trial-full-access .parents-guide-page,
+.trial-full-access .track-guide-page {
+  position: relative;
+  overflow: hidden;
+}
+.trial-full-access [data-report-pdf]::after,
+.trial-full-access .pdf-page::after,
+.trial-full-access .graduate-guide-page::after,
+.trial-full-access .parents-guide-page::after,
+.trial-full-access .track-guide-page::after {
+  content: "BRAINORAX · TRIAL PREVIEW";
+  position: absolute;
+  z-index: 10;
+  top: 48%;
+  left: 10%;
+  width: 80%;
+  transform: rotate(-28deg);
+  color: rgb(79 70 229 / 14%);
+  font-size: clamp(1.5rem, 5vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-align: center;
+  pointer-events: none;
+}
+@media print {
+  body:has(.trial-full-access) { display: none !important; }
+}
+
 @media print {
   nav,
   .no-print,

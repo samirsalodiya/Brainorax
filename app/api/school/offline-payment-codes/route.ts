@@ -1,0 +1,46 @@
+import { createHash, randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/session";
+import { supabase } from "@/lib/supabase";
+import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+
+export async function POST(request: NextRequest) {
+  const principal = await getSessionUser();
+  if (!principal || principal.role !== "school" || !principal.schoolId) return NextResponse.json({ error: "Only the school principal can issue offline access codes." }, { status: 403 });
+  const workspace = await getSchoolWorkspaceAccess(principal.schoolId);
+  if (!workspace.allowed) return NextResponse.json({ error: "The active school plan is required." }, { status: 403 });
+  const body = await request.json().catch(() => ({}));
+  const studentId = String(body.studentId || "").trim();
+  const reference = String(body.paymentReference || "").trim().slice(0, 120);
+  const method = String(body.paymentMethod || "");
+  if (body.confirmed !== true || !studentId || reference.length < 3 || !["cash", "bank_transfer", "upi", "cheque", "other"].includes(method)) return NextResponse.json({ error: "Select the student, payment method, enter its receipt/reference, and confirm the payment was received." }, { status: 400 });
+  const [{ data: school }, { data: student }, { data: settings }] = await Promise.all([
+    supabase.from("schools").select("demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
+    supabase.from("users").select("id").eq("id", studentId).eq("school_id", principal.schoolId).eq("role", "student").maybeSingle(),
+    supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise").eq("school_id", principal.schoolId).maybeSingle(),
+  ]);
+  if (!school || school.demo_only || !["paid", "complimentary"].includes(school.payment_status) || (school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now())) return NextResponse.json({ error: "Offline student payments are available only with an active six-month school plan." }, { status: 403 });
+  if (!student) return NextResponse.json({ error: "That student is not in this school workspace." }, { status: 404 });
+  if (!settings || settings.student_access_mode !== "paid" || !["offline", "both"].includes(settings.student_payment_method)) return NextResponse.json({ error: "Enable offline payments in Student access settings first." }, { status: 409 });
+  const { data: active, error: activeError } = await supabase.from("school_student_access_payments").select("id").eq("school_id", principal.schoolId).eq("student_user_id", studentId).eq("status", "paid").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).limit(1).maybeSingle();
+  if (activeError) return NextResponse.json({ error: "Could not check the student's current access." }, { status: 503 });
+  if (active) return NextResponse.json({ error: "This student already has active school access." }, { status: 409 });
+  const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
+  const codeHash = createHash("sha256").update(code).digest("hex");
+  const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
+  const { error } = await supabase.from("school_student_offline_access_codes").insert({ school_id: principal.schoolId, student_user_id: studentId, code_hash: codeHash, amount_paise: settings.student_fee_paise, payment_method: method, payment_reference: reference, created_by: principal.id, code_expires_at: expiresAt });
+  if (error) return NextResponse.json({ error: "Apply migration 202611070001_school_full_trial_and_offline_access.sql in Supabase, then retry." }, { status: 503 });
+  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise });
+}
+
+export async function PUT(request: NextRequest) {
+  const student = await getSessionUser();
+  if (!student || student.role !== "student" || !student.schoolId) return NextResponse.json({ error: "School student sign-in required." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const code = String(body.code || "").trim().toUpperCase();
+  if (!/^SCH-[A-F0-9]{12}$/.test(code)) return NextResponse.json({ error: "Enter the offline activation code from your school." }, { status: 400 });
+  const codeHash = createHash("sha256").update(code).digest("hex");
+  const { data, error } = await supabase.rpc("redeem_school_student_offline_code", { p_school_id: student.schoolId, p_student_user_id: student.id, p_code_hash: codeHash });
+  if (error) return NextResponse.json({ error: error.message.includes("CODE_INVALID_OR_USED") ? "This code is invalid, expired, or already used." : "Your school plan or student account could not be verified for this code." }, { status: 409 });
+  return NextResponse.json({ ok: true, expiresAt: data });
+}

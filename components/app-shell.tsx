@@ -27,7 +27,7 @@ export function AppShell({
   const [supportNotifications, setSupportNotifications] = useState<AccountNotification[]>([]);
   const [unreadSupportCount, setUnreadSupportCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean } | null>(null);
 
   const loadSupportNotifications = useCallback(async () => {
     try {
@@ -47,10 +47,10 @@ export function AppShell({
   useEffect(() => {
     if (!name || !["school", "teacher", "student"].includes(role || "")) return;
     let active = true;
-    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean } | null }>("/api/account/institution")
-      .then((result) => { if (active) setInstitutionBrand(result.institution); })
-      .catch(() => { if (active) setInstitutionBrand(null); });
-    return () => { active = false; };
+    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean } | null }>("/api/account/institution")
+      .then((result) => { if (active) { setInstitutionBrand(result.institution); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
+      .catch(() => { if (active) { setInstitutionBrand(null); document.body.classList.remove("trial-full-access"); } });
+    return () => { active = false; document.body.classList.remove("trial-full-access"); };
   }, [name, role]);
 
   async function toggleNotifications() {
@@ -96,7 +96,7 @@ export function AppShell({
   }
 
   return (
-    <div className={`min-h-screen aptora-grid ${role === "student" ? "md:flex" : ""}`}>
+    <div className={`min-h-screen aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
       {role === "student" ? (
         <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-indigo-100/70 md:bg-white/75 md:p-4 md:backdrop-blur-xl dark:md:border-slate-800 dark:md:bg-slate-950/75">
           <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
