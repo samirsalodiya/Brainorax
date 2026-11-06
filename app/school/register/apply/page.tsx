@@ -15,10 +15,12 @@ export default function InstitutionRegistrationPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [principalEmail, setPrincipalEmail] = useState("");
   const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [complimentaryCode, setComplimentaryCode] = useState("");
-  const hasExistingAccountError = (message: string) => /already (?:uses|has)|account already/i.test(message);
+  const hasExistingAccountError = (message: string) => /already (?:uses|has|attached)|account already/i.test(message);
+  const schoolSignInHref = principalEmail ? `/school?email=${encodeURIComponent(principalEmail)}` : "/school";
 
   async function uploadLogoIfSelected() {
     if (!logoFile) return true;
@@ -72,12 +74,12 @@ export default function InstitutionRegistrationPage() {
       <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-cyan-700 dark:text-cyan-300">Institution onboarding</p>
       <h1 className="mt-2 text-3xl font-black">Create your school, college, or university workspace</h1>
       <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Submit your institution details to create the workspace and sign in automatically to a 48-hour free trial. If Brainorax issued a complimentary full-access pass, enter it below to activate the selected six-month plan instead.</p>
-      {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}{hasExistingAccountError(error) ? <> <Link href="/school" className="font-black underline">Open school sign-in</Link></> : null}</p> : null}
+      {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}{hasExistingAccountError(error) ? <> <Link href={schoolSignInHref} className="font-black underline">Open existing school account</Link></> : null}</p> : null}
       <form onSubmit={submitDetails} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-xs font-bold">Institution name<input required name="institutionName" maxLength={140} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="e.g. Sunrise College" /></label>
         <label className="text-xs font-bold">Institution type<select required name="institutionType" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="school">School</option><option value="college">College</option><option value="university">University</option></select></label>
         <label className="text-xs font-bold">Principal / coordinator name<input required name="contactName" maxLength={100} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
-        <label className="text-xs font-bold">Work email<input required type="email" name="email" autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
+        <label className="text-xs font-bold">Work email<input required type="email" name="email" value={principalEmail} onChange={(event) => setPrincipalEmail(event.target.value)} autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>
         <label className="text-xs font-bold">Principal contact phone<input required name="phone" inputMode="numeric" pattern="[0-9+() -]{10,18}" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="10-digit mobile number" /></label>
         <label className="text-xs font-bold">Principal dashboard password<input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="At least 8 characters" /></label>
         <label className="text-xs font-bold">Confirm password<input required type="password" name="confirmPassword" minLength={8} maxLength={128} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" /></label>

@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { hashSecret } from "@/lib/secret-hash";
+import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
@@ -19,6 +19,44 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Complete the institution details, choose at least one assessment track, and set a password of 8 or more characters." }, { status: 400 });
   }
 
+  // Reuse an existing principal workspace when the registering person proves
+  // ownership with its email or phone and the correct password. This avoids
+  // duplicate applications while preserving the one-trial-per-account rule.
+  const [byEmail, byPhone] = await Promise.all([
+    supabase.from("schools").select("id,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("email", email).limit(20),
+    supabase.from("schools").select("id,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("phone", phone).limit(20),
+  ]);
+  if (byEmail.error || byPhone.error) {
+    return NextResponse.json({ error: "Could not check for an existing school account. Please retry." }, { status: 503 });
+  }
+  const schoolCandidates = [...(byEmail.data || []), ...(byPhone.data || [])]
+    .filter((school, index, items) => items.findIndex((candidate) => candidate.id === school.id) === index)
+    .filter((school) => {
+      const identityMatches = school.email?.toLowerCase() === email || String(school.phone || "").replace(/\D/g, "") === phone;
+      const passwordMatches = school.password === password || verifySecret(password, school.password_hash, school.password_salt);
+      return identityMatches && passwordMatches;
+    })
+    .sort((a, b) => {
+      const aExact = a.email?.toLowerCase() === email && String(a.phone || "").replace(/\D/g, "") === phone;
+      const bExact = b.email?.toLowerCase() === email && String(b.phone || "").replace(/\D/g, "") === phone;
+      if (aExact !== bExact) return aExact ? -1 : 1;
+      if ((a.status === "active") !== (b.status === "active")) return a.status === "active" ? -1 : 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  const existingSchool = schoolCandidates[0];
+  if (existingSchool) {
+    const { data: principal, error: principalError } = await supabase.from("users").select("id")
+      .eq("school_id", existingSchool.id).eq("role", "school").maybeSingle();
+    if (principalError || !principal?.id) {
+      console.error("Existing school principal account lookup failed:", principalError?.message);
+      return NextResponse.json({ error: "This school account exists but its principal login needs administrator recovery. Please contact Brainorax support." }, { status: 503 });
+    }
+    await setSession(String(principal.id));
+    const demoExpired = Boolean(existingSchool.demo_only && (existingSchool.status !== "active" || !existingSchool.demo_expires_at || new Date(existingSchool.demo_expires_at).getTime() <= Date.now()));
+    const planExpired = Boolean(["paid", "pending", "complimentary"].includes(existingSchool.payment_status || "") && existingSchool.subscription_ends_at && new Date(existingSchool.subscription_ends_at).getTime() <= Date.now());
+    return NextResponse.json({ ok: true, existing: true, redirect: demoExpired || planExpired ? "/school/upgrade" : "/school/dashboard" });
+  }
+
   const schoolSecret = hashSecret(password);
   const principalSecret = hashSecret(password);
   const slugBase = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "institution";
@@ -33,7 +71,7 @@ export async function POST(request: NextRequest) {
   });
   if (error) {
     const message = `${error.message} ${error.details || ""}`;
-    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "An institution or Brainorax account already uses this email or phone. Sign in or use different contact details." }, { status: 409 });
+    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "This email or phone is already attached to an account. Use the existing principal sign-in to reopen that workspace; the same contact cannot create a second 48-hour trial." }, { status: 409 });
     if (message.includes("SCHOOL_DEMO_DETAILS_INVALID")) return NextResponse.json({ error: "Choose a valid institution type and assessment track." }, { status: 400 });
     console.error("School self-serve demo registration failed:", error.message);
     return NextResponse.json({ error: "The school demo setup is not ready. Apply migration 202611050001_school_self_serve_two_day_demo.sql in Supabase, then retry." }, { status: 503 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -14,6 +14,11 @@ export default function SchoolLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const existingEmail = new URLSearchParams(window.location.search).get("email");
+    if (existingEmail) setEmail(existingEmail);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
