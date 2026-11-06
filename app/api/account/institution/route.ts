@@ -9,9 +9,13 @@ export async function GET() {
   }
   const { data, error } = await supabase
     .from("schools")
-    .select("name,logo_url,tenant_slug,phone,email")
+    .select("name,tenant_slug,phone,email")
     .eq("id", user.schoolId)
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load institution branding." }, { status: 503 });
-  return NextResponse.json({ institution: data ? { name: data.name, logoUrl: data.logo_url || null, slug: data.tenant_slug || null, phone: data.phone || null, email: data.email || null } : null });
+  if (!data) return NextResponse.json({ institution: null });
+  // Keep institution context available on older databases where the optional
+  // logo column has not been added yet.
+  const { data: branding } = await supabase.from("schools").select("logo_url").eq("id", user.schoolId).maybeSingle();
+  return NextResponse.json({ institution: { name: data.name, logoUrl: branding?.logo_url || null, slug: data.tenant_slug || null, phone: data.phone || null, email: data.email || null } });
 }

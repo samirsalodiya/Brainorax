@@ -93,5 +93,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: schemaError ? 503 : 400 });
   }
   await setSession(userId);
-  return NextResponse.json({ ok: true, role, redirect: role === "student" ? (school.demo_only ? "/school/demo-preview" : "/assessment") : "/school/dashboard" }, { status: 201 });
+  return NextResponse.json({ ok: true, role, redirect: role === "student" ? "/dashboard" : "/school/dashboard" }, { status: 201 });
 }

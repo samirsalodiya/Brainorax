@@ -41,7 +41,7 @@ export function SiteNav({
             setAccountDestination("");
             return;
           }
-          const destination = user.role === "admin" ? "/admin" : user.role === "school" ? "/school/dashboard" : "/dashboard";
+          const destination = user.role === "admin" ? "/admin" : user.role === "school" || user.role === "teacher" ? "/school/dashboard" : "/dashboard";
           setAccountDestination(destination);
           if (pathname === "/") router.replace(destination);
         })

@@ -42,7 +42,7 @@ export default function DashboardPage() {
     api<Me>("/api/me").then((d) => {
       if (!d.user) router.push("/login");
       else if (d.user.role === "admin") router.push("/admin");
-      else if (d.user.role === "school") router.push("/school/dashboard");
+      else if (d.user.role === "school" || d.user.role === "teacher") router.push("/school/dashboard");
       else setMe(d);
     });
   }, [router]);
