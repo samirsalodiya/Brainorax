@@ -125,7 +125,7 @@ export default function AdminPage() {
 
   // Free Codes State
   const [freeCodes, setFreeCodes] = useState<FreeCode[]>([]);
-  const [freeCodeType, setFreeCodeType] = useState<"free" | "discount" | "school_demo" | "school_comp">("free");
+  const [freeCodeType, setFreeCodeType] = useState<"free" | "discount" | "school_comp">("free");
   const [freeCodeKind, setFreeCodeKind] = useState<"assessment" | "combo" | "guide">("combo");
   const [freeCodeDiscount, setFreeCodeDiscount] = useState<40 | 50>(50);
   const [freeCodeLabel, setFreeCodeLabel] = useState("");
@@ -183,14 +183,6 @@ export default function AdminPage() {
     setFreeCodeDetail("");
     try {
       const expiresAt = freeCodeExpiresAt ? new Date(freeCodeExpiresAt).toISOString() : undefined;
-      if (freeCodeType === "school_demo") {
-        const res = await api<{ ok: boolean; code: string; message: string; expiresAt: string }>("/api/admin/school-demo-passes", {
-          method: "POST", body: JSON.stringify({ expiresAt }),
-        });
-        setNewCode(res.code);
-        setFreeCodeDetail(`One-time school demo pass: 48 hours, up to 3 teachers and 3 students. Redeem before ${new Date(res.expiresAt).toLocaleString()}.`);
-        return;
-      }
       if (freeCodeType === "school_comp") {
         if (!schoolCompPlans.length) throw new Error("Choose at least one eligible institution plan.");
         const res = await api<{ code: string }>("/api/admin/school-comp-passes", {
@@ -1633,14 +1625,14 @@ export default function AdminPage() {
                 </div>
                 <h4 className="mt-2 text-xl font-black text-white font-heading">Generate Free Access Codes</h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Generate learner assessment codes, learner coupons, school demo passes, and complimentary institution plans. Institution codes are handled separately from learner codes.
+                  Generate learner assessment codes, learner coupons, and complimentary institution plans. School registrations receive their 48-hour demo automatically.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-4">
                 <div>
                   <p className="text-sm font-black text-cyan-200">School, college, or university codes</p>
-                  <p className="mt-1 text-xs text-slate-400">Choose a school code type in the generator below. Demo passes start with BD-; six-month complimentary passes start with SCHFREE.</p>
+                  <p className="mt-1 text-xs text-slate-400">School registrations get the 48-hour demo automatically. Generate an SCHFREE complimentary six-month full-access pass below for a school you want to sponsor.</p>
                 </div>
                 <Link href="/admin/schools" className="rounded-xl border border-cyan-500/40 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900/40">Open School Partners →</Link>
               </div>
@@ -1651,11 +1643,10 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-bold uppercase text-slate-400">Code type</label>
-                    <select value={freeCodeType} onChange={(e) => setFreeCodeType(e.target.value as "free" | "discount" | "school_demo" | "school_comp")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
+                    <select value={freeCodeType} onChange={(e) => setFreeCodeType(e.target.value as "free" | "discount" | "school_comp")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
                       <option value="free">Free access · bypass payment</option>
                       <option value="discount">Social coupon · discount</option>
-                      <option value="school_demo">School · 48-hour demo pass</option>
-                      <option value="school_comp">Institution · 6-month complimentary plan</option>
+                      <option value="school_comp">School · full-access complimentary plan</option>
                     </select>
                   </div>
                   <div>
@@ -1669,26 +1660,26 @@ export default function AdminPage() {
                       <select value={freeCodeKind} onChange={(e) => setFreeCodeKind(e.target.value as "assessment" | "combo" | "guide")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
                         <option value="combo">Full Combo (Test + Book) — ₹0</option><option value="assessment">Assessment Only — ₹0</option><option value="guide">Career Guide Book Only — ₹0</option>
                       </select>
-                    </> : freeCodeType === "school_demo" ? <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3 text-xs leading-5 text-cyan-100">One redemption · 48 hours · maximum 3 teacher accounts and 3 student accounts.</div> : <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3">
+                    </> : <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3">
                       <label className="text-[10px] font-bold uppercase text-emerald-200">Eligible seat plans</label>
                       <div className="flex flex-wrap gap-3 text-xs text-white">{[{ code: "students_100", label: "100 seats" }, { code: "students_300", label: "300 seats" }, { code: "students_500", label: "500 seats" }].map((plan) => <label key={plan.code} className="flex items-center gap-1.5"><input type="checkbox" checked={schoolCompPlans.includes(plan.code)} onChange={(event) => setSchoolCompPlans((current) => event.target.checked ? [...current, plan.code] : current.filter((item) => item !== plan.code))} />{plan.label}</label>)}</div>
                       <label className="block text-[10px] font-bold uppercase text-emerald-200">Maximum redemptions<input type="number" min={1} max={100000} value={schoolCompUseLimit} onChange={(event) => setSchoolCompUseLimit(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white" /></label>
                     </div>}
                   </div>
-                  {freeCodeType !== "school_demo" ? <div>
+                  <div>
                     <label className="text-[10px] font-bold uppercase text-slate-400">Campaign / admin note</label>
                     <input
                       type="text"
                       value={freeCodeLabel}
                       onChange={(e) => setFreeCodeLabel(e.target.value)}
-                      placeholder={freeCodeType === "discount" ? "e.g. Sunday Reel · November" : freeCodeType === "school_comp" ? "e.g. School pilot access" : freeCodeType === "school_demo" ? "Optional admin note" : "e.g. For Riya · tester"}
+                      placeholder={freeCodeType === "discount" ? "e.g. Sunday Reel · November" : freeCodeType === "school_comp" ? "e.g. School pilot access" : "e.g. For Riya · tester"}
                       className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-500"
                     />
-                  </div> : null}
+                  </div>
                   <div>
                     <label className="text-[10px] font-bold uppercase text-slate-400">Expiry date &amp; time · optional</label>
                     <input type="datetime-local" value={freeCodeExpiresAt} onChange={(e) => setFreeCodeExpiresAt(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500" />
-                    <p className="mt-1 text-[10px] text-slate-500">{freeCodeType === "school_demo" ? "Leave blank to use the default 30-day pass expiry. A selected date/time must be in the future." : "Leave blank for no automatic expiry. For school passes, a selected date/time is the last moment they can be redeemed."}</p>
+                    <p className="mt-1 text-[10px] text-slate-500">Leave blank for no automatic expiry. For complimentary school passes, a selected date/time is the last moment they can be redeemed.</p>
                   </div>
                 </div>
                 {freeCodeType === "school_comp" ? <p className="text-[10px] text-emerald-200">This grants the selected six-month plan without payment. The generated code starts with SCHFREE.</p> : null}
@@ -1698,7 +1689,7 @@ export default function AdminPage() {
                   disabled={freeCodeCreating}
                   className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {freeCodeCreating ? "Generating..." : freeCodeType === "discount" ? "🎟 Generate Discount Coupon" : freeCodeType === "school_demo" ? "🏫 Generate 48-hour Demo Pass" : freeCodeType === "school_comp" ? "🎓 Generate Complimentary Pass" : "🎁 Generate Free Code"}
+                  {freeCodeCreating ? "Generating..." : freeCodeType === "discount" ? "🎟 Generate Discount Coupon" : freeCodeType === "school_comp" ? "🎓 Generate Complimentary Full-Access Pass" : "🎁 Generate Free Code"}
                 </button>
 
                 {newCode && (
