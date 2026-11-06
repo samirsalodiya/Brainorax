@@ -26,7 +26,7 @@ type Me = {
 
 export default function WalletPage() {
   const [me, setMe] = useState<Me | null>({ user: null });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [upi, setUpi] = useState("");
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -303,7 +303,7 @@ export default function WalletPage() {
   const locked = !me.canWithdraw;
 
   return (
-    <AppShell name={u.name} role={u.role}>
+    <AppShell name={u.name} role={u.role} schoolMember={Boolean(u.schoolId)}>
       <div className="pop-in space-y-6">
         <div>
           <h1 className="text-3xl md:text-4xl font-black font-heading text-slate-900 dark:text-white">

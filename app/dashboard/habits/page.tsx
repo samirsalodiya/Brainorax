@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { HABIT_IDS, HABIT_TRACKS } from "@/lib/habit-tracker";
 import type { HabitId, HabitTrack } from "@/lib/habit-tracker";
+import type { User } from "@/lib/types";
 import { jsPDF } from "jspdf";
 
 type Entry = { checkin_date: string; habits: Partial<Record<HabitId, boolean>>; updated_at: string };
@@ -21,6 +22,8 @@ function previousMonth(month: string, delta: number) {
 
 export default function HabitTrackerPage() {
   const router = useRouter();
+  const [viewer, setViewer] = useState<User | null>(null);
+  const [identityReady, setIdentityReady] = useState(false);
   const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState<HabitsResponse | null>(null);
   const [todayValues, setTodayValues] = useState<Record<HabitId, boolean>>(emptyHabits);
@@ -33,6 +36,21 @@ export default function HabitTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api<{ user: User | null }>("/api/me?view=identity")
+      .then(({ user }) => {
+        if (!active) return;
+        if (!user) router.replace("/login?next=%2Fdashboard%2Fhabits");
+        else setViewer(user);
+      })
+      .catch(() => {
+        if (active) setError("Could not verify your account. Please reload the tracker.");
+      })
+      .finally(() => { if (active) setIdentityReady(true); });
+    return () => { active = false; };
+  }, [router]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -213,7 +231,9 @@ export default function HabitTrackerPage() {
   const lockMinutes = Math.ceil((lockRemainingMs % 3_600_000) / 60_000);
   const visibleCheckedCount = Object.values(editing ? todayValues : savedTodayValues ?? emptyHabits()).filter(Boolean).length;
 
-  return <AppShell>
+  if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your student workspace…</div>;
+
+  return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">{copy ? "Daily Habits · Personal tracker" : "Daily Habits · Aapka personal tracker"}</p><h1 className="mt-1 font-heading text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">{copy ? "Small steps, your pace" : "Chhote steps, aapki pace"}</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy ? "Six areas, five habits each. Check in privately—this is a reflection tool, not a test or a streak to maintain." : "Chhe areas, har ek mein paanch habits. Apna private check-in karein—yeh reflection tool hai, test ya streak nahi."}</p></div>
