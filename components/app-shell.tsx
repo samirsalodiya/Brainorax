@@ -73,6 +73,15 @@ export function AppShell({
   const links = role === "school" || role === "teacher"
     ? [{ href: "/school/dashboard", label: role === "teacher" ? "Staff workspace" : "School workspace" }]
     : studentLinks;
+  const studentIcons: Record<string, string> = {
+    Dashboard: "⌂",
+    "Habit Tracker": "✓",
+    "Weekly Challenge": "✦",
+    Assessment: "▤",
+    "My Report": "▥",
+    "Career Guide": "➜",
+    Wallet: "₹",
+  };
 
   async function logout() {
     await api("/api/auth/logout", { method: "POST" });
@@ -80,7 +89,39 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen aptora-grid">
+    <div className={`min-h-screen aptora-grid ${role === "student" ? "md:flex" : ""}`}>
+      {role === "student" ? (
+        <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-indigo-100/70 md:bg-white/75 md:p-4 md:backdrop-blur-xl dark:md:border-slate-800 dark:md:bg-slate-950/75">
+          <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Student Portal</p>
+            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Your learning space and progress</p>
+          </div>
+          <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
+          <nav aria-label="Student dashboard" className="space-y-2">
+            {studentLinks.map((link) => {
+              const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
+                    ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200"
+                    : "border-slate-200/80 bg-white/65 text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"}`}
+                >
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`} aria-hidden="true">{studentIcons[link.label] || "•"}</span>
+                  <span>{link.label}</span>
+                  {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-auto rounded-2xl border border-indigo-100 bg-white/60 p-3 text-[11px] leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">
+            Keep exploring, one step at a time.
+          </div>
+        </aside>
+      ) : null}
+      <div className="min-w-0 flex-1">
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           {institutionBrand ? (
@@ -91,7 +132,7 @@ export function AppShell({
           ) : <Logo size="responsive" href="/dashboard" />}
           
           {/* Middle links: Desktop Only (Mobile has bottom dock) */}
-          <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold py-1">
+          {role !== "student" ? <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold py-1">
             {links.map((l) => {
               const active = path === l.href;
               return (
@@ -108,7 +149,7 @@ export function AppShell({
                 </Link>
               );
             })}
-          </div>
+          </div> : null}
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             {name && role !== "school" ? <div className="relative">
@@ -135,8 +176,9 @@ export function AppShell({
           </div>
         </div>
       </nav>
-      <main className="mx-auto w-full max-w-6xl px-3 sm:px-4 py-3 sm:py-6 md:py-8">{children}</main>
+      <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       {path === "/report" ? <div className="no-print"><SiteFooter /></div> : null}
+      </div>
     </div>
   );
 }
