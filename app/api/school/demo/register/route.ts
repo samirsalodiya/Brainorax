@@ -19,27 +19,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Complete the institution details, choose at least one assessment track, and set a password of 8 or more characters." }, { status: 400 });
   }
 
-  // Reuse an existing principal workspace when the registering person proves
-  // ownership with its email or phone and the correct password. This avoids
-  // duplicate applications while preserving the one-trial-per-account rule.
-  const [byEmail, byPhone] = await Promise.all([
-    supabase.from("schools").select("id,name,principal_name,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("email", email).limit(20),
-    supabase.from("schools").select("id,name,principal_name,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at").eq("phone", phone).limit(20),
-  ]);
-  if (byEmail.error || byPhone.error) {
+  // A principal workspace is identified by its work email. Phone numbers can
+  // be shared with learner accounts or another institution's principal.
+  const { data: byEmail, error: schoolLookupError } = await supabase.from("schools")
+    .select("id,name,principal_name,email,phone,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,created_at")
+    .ilike("email", email).limit(20);
+  if (schoolLookupError) {
     return NextResponse.json({ error: "Could not check for an existing school account. Please retry." }, { status: 503 });
   }
-  const schoolCandidates = [...(byEmail.data || []), ...(byPhone.data || [])]
-    .filter((school, index, items) => items.findIndex((candidate) => candidate.id === school.id) === index)
+  const schoolCandidates = (byEmail || [])
     .filter((school) => {
-      const identityMatches = school.email?.toLowerCase() === email || String(school.phone || "").replace(/\D/g, "") === phone;
+      const identityMatches = school.email?.toLowerCase() === email;
       const passwordMatches = school.password === password || verifySecret(password, school.password_hash, school.password_salt);
       return identityMatches && passwordMatches;
     })
     .sort((a, b) => {
-      const aExact = a.email?.toLowerCase() === email && String(a.phone || "").replace(/\D/g, "") === phone;
-      const bExact = b.email?.toLowerCase() === email && String(b.phone || "").replace(/\D/g, "") === phone;
-      if (aExact !== bExact) return aExact ? -1 : 1;
       if ((a.status === "active") !== (b.status === "active")) return a.status === "active" ? -1 : 1;
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
@@ -122,7 +116,7 @@ export async function POST(request: NextRequest) {
   });
   if (error) {
     const message = `${error.message} ${error.details || ""}`;
-    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "This email or phone is already attached to an account. Use the existing principal sign-in to reopen that workspace; the same contact cannot create a second 48-hour trial." }, { status: 409 });
+    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "A school workspace already uses this work email. Sign in to reopen that workspace or use a different work email. Phone numbers can be shared across separate account types." }, { status: 409 });
     if (message.includes("SCHOOL_DEMO_DETAILS_INVALID")) return NextResponse.json({ error: "Choose a valid institution type and assessment track." }, { status: 400 });
     console.error("School self-serve demo registration failed:", error.message);
     return NextResponse.json({ error: "The school demo setup is not ready. Apply migration 202611050001_school_self_serve_two_day_demo.sql in Supabase, then retry." }, { status: 503 });

@@ -51,10 +51,6 @@ export async function POST(request: NextRequest) {
   if (existing && (existing.status !== "paused" || existing.payment_status !== "pending" || !verifySecret(password, existing.password_hash, existing.password_salt))) {
     return NextResponse.json({ error: "This work email already has an institution account or pending checkout. Sign in or use the same password to resume checkout." }, { status: 409 });
   }
-  const { data: phoneOwner, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();
-  if (phoneError) return NextResponse.json({ error: "Could not validate the principal's phone number. Please retry." }, { status: 503 });
-  if (phoneOwner) return NextResponse.json({ error: "This phone is already linked to a Brainorax account. Use a different principal contact number." }, { status: 409 });
-
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) return NextResponse.json({ error: "Online school checkout is not configured yet. Please contact Brainorax." }, { status: 503 });
