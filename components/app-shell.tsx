@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SiteFooter } from "./site-footer";
+import { SchoolStudentAccess } from "@/components/school-student-access";
 
 type AccountNotification = { id: string; kind: "support" | "weekly_challenge"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
 
@@ -182,6 +183,7 @@ export function AppShell({
         </div>
       </nav>
       <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
+      {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       {path === "/report" ? <div className="no-print"><SiteFooter /></div> : null}
       </div>
     </div>

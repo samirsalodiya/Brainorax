@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   await setSession(user.id);
   const redirect = user.role === "teacher" ? "/school/dashboard" : "/dashboard";
-  const paidAccess = !school.demo_only && school.payment_status === "paid"
+  const paidAccess = !school.demo_only && ["paid", "complimentary"].includes(school.payment_status)
     && (!school.subscription_ends_at || new Date(school.subscription_ends_at).getTime() > Date.now());
   const { data: branding } = paidAccess
     ? await supabase.from("schools").select("logo_url").eq("id", school.id).maybeSingle()

@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const institutionAccess = await getInstitutionAssessmentAccess(user);
   if (institutionAccess.demoOnly) return NextResponse.json({ error: "Institution demo mode only provides the 20-question local preview. Full assessments are locked." }, { status: 403 });
   if (institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
-  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
+  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const forceNew = Boolean(body.forceNew);
   const [latestResult, paymentResult] = await Promise.all([

@@ -17,6 +17,7 @@ export async function GET() {
   const institutionAccess = await getInstitutionAssessmentAccess(user);
   if (institutionAccess.demoOnly) return NextResponse.json({ error: "Assessment history and results are unavailable in institution demo mode." }, { status: 403 });
   if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
+  if (user.schoolId && institutionAccess.paymentRequired) return NextResponse.json({ error: "Pay your school's student access fee from your dashboard to unlock assessment history." }, { status: 403 });
   const responseAssessment = institutionAccess.allowed && !assessment.paymentId
     ? { ...assessment, paymentId: "institution" }
     : assessment;

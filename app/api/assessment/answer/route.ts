@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   const institutionAccess = await getInstitutionAssessmentAccess(user);
   if (institutionAccess.demoOnly) return NextResponse.json({ error: "Institution demo answers are not saved. Open the 20-question preview instead." }, { status: 403 });
   if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
-  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: "Your institution assessment category is not active. Contact your school coordinator." }, { status: 403 });
+  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "Your institution assessment category is not active. Contact your school coordinator." }, { status: 403 });
 
   const result = await retryReferralCodeCollision(() => withDb((db) => {
     const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);

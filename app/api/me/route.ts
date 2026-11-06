@@ -10,6 +10,7 @@ import {
   retryReferralCodeCollision,
 } from "@/lib/referral";
 import { recordReferralReward } from "@/lib/referral-rewards";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
@@ -25,6 +26,9 @@ export async function GET(request: NextRequest) {
   // The guide page needs only the signed-in profile and latest result. Avoid
   // loading wallet, referral, and payment history just to display the booklet.
   if (request.nextUrl.searchParams.get("view") === "guide") {
+    const access = user.schoolId ? await getInstitutionAssessmentAccess(user) : null;
+    if (access?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
+    if (access?.paymentRequired) return NextResponse.json({ error: "Pay your school's student access fee from your dashboard to unlock this report." }, { status: 403 });
     const { data, error } = await supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
     return NextResponse.json({ user, assessment: data ? mapAssessment(data) : undefined });
@@ -64,7 +68,9 @@ export async function GET(request: NextRequest) {
     schoolId: row.school_id ?? undefined,
     createdAt: row.created_at,
   } : user;
-  const assessments = (assessmentsResult.data ?? []).map(mapAssessment);
+  const schoolAccess = user.schoolId && user.role === "student" ? await getInstitutionAssessmentAccess(user) : null;
+  if (schoolAccess?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
+  const assessments = schoolAccess?.paymentRequired ? [] : (assessmentsResult.data ?? []).map(mapAssessment);
   const payments = (paymentsResult.data ?? []).map((item): Payment => ({
     id: item.id, userId: item.user_id, assessmentId: item.assessment_id ?? "", amount: Number(item.amount),
     status: item.status, kind: item.kind ?? "assessment", razorpayId: item.razorpay_id ?? undefined,

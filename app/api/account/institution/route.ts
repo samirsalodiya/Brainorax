@@ -9,12 +9,12 @@ export async function GET() {
   }
   const { data, error } = await supabase
     .from("schools")
-    .select("name,tenant_slug,phone,email,demo_only,payment_status,subscription_ends_at")
+    .select("name,tenant_slug,phone,email,status,demo_only,payment_status,subscription_ends_at")
     .eq("id", user.schoolId)
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load institution branding." }, { status: 503 });
   if (!data) return NextResponse.json({ institution: null });
-  const paidAccess = !data.demo_only && data.payment_status === "paid"
+  const paidAccess = data.status === "active" && !data.demo_only && ["paid", "complimentary"].includes(data.payment_status)
     && (!data.subscription_ends_at || new Date(data.subscription_ends_at).getTime() > Date.now());
   // Institution logo is optional and is shown only for active paid plans.
   const { data: branding } = paidAccess
