@@ -1,14 +1,33 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const CHANNEL_URL = "https://whatsapp.com/channel/0029Vb9BOBW6xCSHeBZ5RK2S";
 
 export function WhatsAppChannelWidget() {
   const pathname = usePathname();
+  const [visible, setVisible] = useState(false);
 
-  // Keep the floating channel link out of the admin workspace.
-  if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
+  useEffect(() => {
+    let active = true;
+    setVisible(false);
+    fetch("/api/me?view=identity", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (active) setVisible(!data?.user?.schoolId);
+      })
+      .catch(() => {
+        // Fail closed so an institution member is never shown the community link
+        // when identity cannot be confirmed.
+        if (active) setVisible(false);
+      });
+    return () => { active = false; };
+  }, [pathname]);
+
+  // Keep the Brainorax community link off institution-linked student, teacher,
+  // and principal accounts; they should use their own institution workspace.
+  if (!visible || pathname?.startsWith("/admin") || pathname?.startsWith("/school/") || pathname === "/school" || pathname === "/signup") return null;
 
   return (
     <a

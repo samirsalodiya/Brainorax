@@ -17,6 +17,7 @@ export function RouteGlobalWidgets() {
   const isAdmin = pathname?.startsWith("/admin");
   const isDemo = pathname === "/demo";
   const isOffer = pathname === "/offer";
+  const isInstitutionWorkspace = pathname === "/school" || pathname?.startsWith("/school/");
   const privateRoots = ["/dashboard", "/assessment", "/report", "/guide", "/wallet", "/pay", "/login", "/signup", "/school"];
   const isPrivate = Boolean(isAdmin || privateRoots.some((root) => pathname === root || pathname?.startsWith(`${root}/`)));
 
@@ -26,7 +27,7 @@ export function RouteGlobalWidgets() {
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {!isSignup && !isDemo && !isOffer ? <PwaInstallPrompt /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
-      {!isSignup && !isDemo && !isOffer && !isAdmin ? <WhatsAppChannelWidget /> : null}
+      {!isSignup && !isDemo && !isOffer && !isAdmin && !isInstitutionWorkspace ? <WhatsAppChannelWidget /> : null}
       {!isPrivate ? <BrainoraxGuideWidget /> : null}
     </>
   );
