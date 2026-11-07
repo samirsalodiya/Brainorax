@@ -88,9 +88,6 @@ export function AppShell({
     { href: "/wallet", label: "Wallet" },
   ];
 
-  const links = role === "school" || role === "teacher"
-    ? [{ href: "/school/dashboard", label: role === "teacher" ? "Staff workspace" : "School workspace" }, { href: "/dashboard/habits", label: "Habit Tracker" }, { href: "/weekly-challenge", label: "Weekly Challenge" }]
-    : studentLinks;
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
     "Habit Tracker": "✓",
@@ -146,31 +143,14 @@ export function AppShell({
       <div className="min-w-0 flex-1">
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          {institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
-            <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex max-w-[42vw] items-center gap-2 rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
-              <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-10 max-w-40 shrink-0 rounded-lg object-contain" />
-            </Link>
-          ) : <Logo size="responsive" href="/dashboard" />}
-          
-          {/* Middle links: Desktop Only (Mobile has bottom dock) */}
-          {role !== "student" ? <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold py-1">
-            {links.map((l) => {
-              const active = path === l.href;
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs md:text-sm font-bold transition-all ${
-                    active
-                      ? "bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 text-white shadow-md shadow-indigo-500/20"
-                      : "text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/50 dark:hover:bg-slate-800/50"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </div> : null}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
+              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
+                <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
+              </Link>
+            ) : <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} />}
+            {institutionBrand?.name && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[24vw] truncate text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
+          </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             {name && ["school", "teacher", "student"].includes(role || "") ? <div className="relative">

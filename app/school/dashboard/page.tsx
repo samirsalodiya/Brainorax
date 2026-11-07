@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { SchoolBillingPanel } from "@/components/school-billing-panel";
@@ -22,6 +23,7 @@ type Stats = {
 
 export default function SchoolDash() {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [nowMs, setNowMs] = useState(0);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -199,6 +201,13 @@ export default function SchoolDash() {
             {navigation.map((item) => {
               const active = activeSection === item.id;
               return <button key={item.id} type="button" onClick={() => setActiveSection(item.id)} aria-current={active ? "page" : undefined} className={`flex min-h-[68px] items-center gap-3 rounded-xl border p-3 text-left transition-colors ${active ? "border-indigo-300 bg-indigo-50 text-indigo-900 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800"}`}><span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`}>{item.icon}</span><span className="min-w-0"><span className="block text-xs font-extrabold sm:text-sm">{item.label}</span><span className={`mt-0.5 hidden text-[10px] sm:block ${active ? "text-indigo-700 dark:text-cyan-200" : "text-slate-600 dark:text-slate-400"}`}>{item.detail}</span></span></button>;
+            })}
+            {[
+              { href: "/dashboard/habits", label: "Habit Tracker", icon: "✓", detail: "Personal daily check-in" },
+              { href: "/weekly-challenge", label: "Weekly Challenge", icon: "✦", detail: "Weekly 20-question challenge" },
+            ].map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-[68px] items-center gap-3 rounded-xl border p-3 text-left transition-colors ${active ? "border-indigo-300 bg-indigo-50 text-indigo-900 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800"}`}><span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`}>{item.icon}</span><span className="min-w-0"><span className="block text-xs font-extrabold sm:text-sm">{item.label}</span><span className={`mt-0.5 hidden text-[10px] sm:block ${active ? "text-indigo-700 dark:text-cyan-200" : "text-slate-600 dark:text-slate-400"}`}>{item.detail}</span></span>{active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}</Link>;
             })}
           </nav>
           <div className="mt-3 hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 lg:block">{isTrial ? "48-hour product trial · 2 teachers · 3 students" : `${stats.school?.institutionType || "Institution"} workspace`}</div>
