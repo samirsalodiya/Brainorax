@@ -68,11 +68,15 @@ export default function DashboardPage() {
     <AppShell name={u.name} role={u.role} schoolMember={Boolean(u.schoolId)}>
       <div className="pop-in">
         <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-          {t("dash_greeting")}, {me.track === "graduate" ? "After Graduate" : me.track === "jobseeker" ? "Job Seeker" : me.track === "workingprofessional" ? "Working Professional" : me.track === "businessowner" ? "Business Owner" : me.track === "parents" ? "Parents" : `Class ${u.classGrade}`} · {trackLabel}
+          {t("dash_greeting")} · Student Dashboard
         </p>
         <h1 className="text-3xl md:text-4xl font-black font-heading text-slate-900 dark:text-white mt-1">
-          Hey {u.name.split(" ")[0]}
+          Welcome, {u.name.split(" ")[0]}
         </h1>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <span className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200">{u.classGrade || "Student"}</span>
+          <span className="inline-flex rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200">{trackLabel}</span>
+        </div>
         <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
           {t("dash_sub")}
         </p>
