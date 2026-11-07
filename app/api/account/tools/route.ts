@@ -27,16 +27,17 @@ export async function GET(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "Please log in to continue." }, { status: 401 });
 
   if (request.nextUrl.searchParams.get("export") === "1") {
-    const [profile, assessments, plan, preferences, support] = await Promise.all([
+    const [profile, assessments, plan, guideWorksheets, preferences, support] = await Promise.all([
       supabase.from("users").select("id,name,phone,whatsapp,email,class_grade,school_name,city,role,marketing_consent,marketing_consent_at,partner_sharing_consent,partner_sharing_consent_at,created_at").eq("id", user.id).maybeSingle(),
       supabase.from("assessments").select("id,track,status,question_ids,answers,scores_json,report,created_at,completed_at").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("user_action_plan").select("action_key,title,explanation,completed,completed_at,created_at").eq("user_id", user.id),
+      supabase.from("user_guidebook_worksheets").select("assessment_id,worksheet_kind,worksheet_data,created_at,updated_at").eq("user_id", user.id),
       supabase.from("user_preferences").select("dashboard_reminders,email_reminders,whatsapp_reminders,updated_at").eq("user_id", user.id).maybeSingle(),
       supabase.from("support_requests").select("ticket_code,category,subject,message,status,response,created_at,updated_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
-    const failed = [profile, assessments, plan, preferences, support].find((result) => result.error);
+    const failed = [profile, assessments, plan, guideWorksheets, preferences, support].find((result) => result.error);
     if (failed) return NextResponse.json({ error: "Could not prepare your data export. Apply the account tools database migration and try again." }, { status: 503 });
-    return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), profile: profile.data, assessments: assessments.data, actionPlan: plan.data, preferences: preferences.data, supportRequests: support.data }, null, 2), {
+    return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), profile: profile.data, assessments: assessments.data, actionPlan: plan.data, guidebookWorksheets: guideWorksheets.data, preferences: preferences.data, supportRequests: support.data }, null, 2), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": "attachment; filename=brainorax-account-data.json", "Cache-Control": "no-store" },
     });
   }

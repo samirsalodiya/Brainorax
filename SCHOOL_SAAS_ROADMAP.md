@@ -23,6 +23,8 @@ Extend Brainorax's existing career assessment and guidance product into a tenant
 ## Current progress
 
 - **Implemented in code:** full 48-hour trial access, 2 teacher/3 student invitation caps, one assessment per trial student, staff result and guidebook views, watermark and trial print/download restrictions, trial logo lock, and principal-managed offline student access codes.
+- **Guidebook planning:** result PDFs show category-specific charts; learners can track their 30-day actions, compare two options, and prepare a teacher/parent conversation. Worksheet entries sync privately to the learner account; school staff do not receive those notes.
+- **New database migration:** `supabase/migrations/202611080001_guidebook_worksheet_cloud_sync.sql` must be applied once in Supabase before cross-device worksheet sync is active. Until then, the browser keeps a local copy.
 - **Database migration:** `supabase/migrations/202611070001_school_full_trial_and_offline_access.sql` must be run once in the Brainorax Supabase SQL Editor before the new database-backed caps and offline-code flow are fully active.
 - **Validation:** TypeScript and changed-file ESLint checks pass. The local production build could not fetch the existing Google Fonts because this environment could not reach `fonts.googleapis.com`; Vercel build status is the deployment check.
 - **Release:** GitHub push triggers the connected Vercel production deployment. Verify that Vercel reports Ready and run an end-to-end test of registration, invites, one full assessment, staff result/guidebook, expiry, and offline code redemption.

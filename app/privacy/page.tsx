@@ -55,6 +55,9 @@ export default function PrivacyPage() {
                 <strong>Assessment Responses:</strong> Answers to the 100-question Class 9–12 assessments or 120-question After Graduate and Job Seeker assessments. Job Seeker Module 4 is optional; before it starts, we store the consent choice and time, and skipped items are kept as skips rather than interpreted as low scores.
               </li>
               <li>
+                <strong>Guidebook planning worksheets:</strong> Notes, comparison details, due dates, and progress that you choose to save. They are tied to your account and assessment, and are not shown to school staff through the school workspace.
+              </li>
+              <li>
                 <strong>Financial &amp; Payout Data:</strong> UPI Virtual Payment Address (VPA) for processing verified referral reward payouts. We do not store raw debit/credit card numbers or bank PINs on our servers. Payment transactions are securely processed by <strong>Razorpay Software Pvt. Ltd.</strong>, a PCI-DSS Level 1 certified RBI-authorized payment aggregator.
               </li>
               <li>
@@ -74,7 +77,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-2">
               <li>Generating category-specific guidance: exploratory student insights or a descriptive Job Seeker reflection based on selected answers.</li>
               <li>Computing stream fitness (Science PCM/PCB, Commerce, Arts/Humanities, Technical Diploma) and top 3 career tracks.</li>
-              <li>Generating an English result report PDF and, where available, connecting responses to relevant guidebook worksheets.</li>
+              <li>Generating an English result report PDF and saving optional guidebook worksheet entries to your account so you can continue on another signed-in device.</li>
               <li>Tracking referral credits and executing UPI payouts upon reaching the 10-referral threshold.</li>
               <li>Displaying user reviews upon voluntary submission and administrative moderation.</li>
               <li>Processing secure digital payments via Razorpay payment gateway.</li>
