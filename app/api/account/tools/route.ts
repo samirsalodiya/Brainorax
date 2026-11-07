@@ -92,7 +92,11 @@ export async function POST(request: NextRequest) {
 
   if (body.action === "preferences") {
     const dashboard = Boolean(body.dashboard_reminders);
-    const email = Boolean(body.email_reminders);
+    const currentPreferences = typeof body.email_reminders === "boolean"
+      ? null
+      : await supabase.from("user_preferences").select("email_reminders").eq("user_id", user.id).maybeSingle();
+    if (currentPreferences?.error) return NextResponse.json({ error: "Could not load reminder preferences. Please try again." }, { status: 503 });
+    const email = typeof body.email_reminders === "boolean" ? body.email_reminders : Boolean(currentPreferences?.data?.email_reminders);
     // WhatsApp delivery is deliberately disabled until the official API and template approval are configured.
     const { data, error } = await supabase.from("user_preferences").upsert({ user_id: user.id, dashboard_reminders: dashboard, email_reminders: email, whatsapp_reminders: false, updated_at: new Date().toISOString() }).select("dashboard_reminders,email_reminders,whatsapp_reminders").single();
     if (error) return NextResponse.json({ error: "Could not save reminder preferences. Please try again." }, { status: 503 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { habitTrackForProfile } from "@/lib/habit-tracker";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -18,16 +19,48 @@ export async function GET() {
   const { data: challengeNotices } = await supabase.from("weekly_challenge_notifications")
     .select("id,title,message,href,week_key,version,user_read_at,created_at")
     .eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
+  const [{ data: preferences }, { data: todayCheckin }, { data: latestCheckin }] = await Promise.all([
+    supabase.from("user_preferences").select("dashboard_reminders").eq("user_id", user.id).maybeSingle(),
+    supabase.from("daily_habit_checkins").select("checkin_date").eq("user_id", user.id).eq("checkin_date", istToday()).maybeSingle(),
+    supabase.from("daily_habit_checkins").select("updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const habitRemindersEnabled = preferences?.dashboard_reminders !== false;
+  const supportedRole = ["school", "teacher", "student"].includes(user.role);
+  if (todayCheckin) {
+    await supabase.from("habit_reminder_notifications").update({ resolved_at: new Date().toISOString() })
+      .eq("user_id", user.id).lte("reminder_date", istToday()).is("resolved_at", null);
+  }
+  if (habitRemindersEnabled && supportedRole && habitTrackForProfile(user.classGrade, user.role) && !todayCheckin) {
+    const anchor = latestCheckin?.updated_at ?? user.createdAt;
+    if (anchor && Date.now() - Date.parse(anchor) >= 24 * 60 * 60_000) {
+      const today = istToday();
+      const inserted = await supabase.from("habit_reminder_notifications").upsert(
+        { user_id: user.id, reminder_date: today },
+        { onConflict: "user_id,reminder_date", ignoreDuplicates: true },
+      );
+      // An unapplied migration should not take down the rest of the notification centre.
+      if (!inserted.error) {
+        await supabase.from("habit_reminder_notifications").update({ resolved_at: new Date().toISOString() })
+          .eq("user_id", user.id).lt("reminder_date", today).is("resolved_at", null);
+      }
+    }
+  }
+  const { data: habitReminders } = habitRemindersEnabled
+    ? await supabase.from("habit_reminder_notifications")
+      .select("id,reminder_date,user_read_at,created_at")
+      .eq("user_id", user.id).is("resolved_at", null).order("created_at", { ascending: false }).limit(5)
+    : { data: [] };
   const notifications = [
     ...(data ?? []).map((item) => ({ ...item, kind: "support", title: item.subject, message: item.response, href: "/dashboard#support", created_at: item.updated_at })),
     ...(challengeNotices ?? []).map((item) => ({ ...item, kind: "weekly_challenge", ticket_code: `WEEK ${item.week_key}`, subject: item.title, status: "published", response: item.message, updated_at: item.created_at })),
-  ].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 20);
+    ...(habitReminders ?? []).map((item) => ({ id: item.id, kind: "habit_reminder", ticket_code: "", subject: "Habit Tracker reminder", status: "reminder", response: "Today's personal Habit Tracker check-in is still waiting. Your answers stay private.", href: "/dashboard/habits", updated_at: item.created_at, user_read_at: item.user_read_at })),
+  ].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)).slice(0, 20);
   return NextResponse.json({
     notifications,
     unreadCount: notifications.filter((item) => !item.user_read_at).length,
+    habitRemindersEnabled,
   }, { headers: { "Cache-Control": "no-store" } });
 }
-
 export async function POST() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Please log in to continue." }, { status: 401 });
@@ -43,5 +76,13 @@ export async function POST() {
     .update({ user_read_at: new Date().toISOString() })
     .eq("user_id", user.id)
     .is("user_read_at", null);
+  await supabase.from("habit_reminder_notifications")
+    .update({ user_read_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .is("user_read_at", null);
   return NextResponse.json({ ok: true });
+}
+
+function istToday() {
+  return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 }

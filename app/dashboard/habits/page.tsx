@@ -231,7 +231,7 @@ export default function HabitTrackerPage() {
   const lockMinutes = Math.ceil((lockRemainingMs % 3_600_000) / 60_000);
   const visibleCheckedCount = Object.values(editing ? todayValues : savedTodayValues ?? emptyHabits()).filter(Boolean).length;
 
-  if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your student workspace…</div>;
+  if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
 
   return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-8">

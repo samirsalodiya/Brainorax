@@ -181,6 +181,12 @@ export function MobileBottomNav() {
     },
   ];
 
+  const staffTabs: MobileTab[] = [
+    { id: "workspace", label: accountRole === "teacher" ? "Staff" : "School", href: "/school/dashboard", isActive: pathname?.startsWith("/school/dashboard"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg> },
+    { id: "habits", label: "Habit Tracker", href: "/dashboard/habits", isActive: pathname?.startsWith("/dashboard/habits"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" /></svg> },
+    { id: "weekly", label: "Weekly Challenge", href: "/weekly-challenge", isActive: pathname?.startsWith("/weekly-challenge"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Zm7 12 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg> },
+  ];
+
   const moreItems = [
     { label: "Booklet", href: "/guide", icon: "▤", detail: `₹${getGuidePrice()}` },
     { label: "Reviews", href: "/reviews", icon: "☆" },
@@ -189,7 +195,11 @@ export function MobileBottomNav() {
     { label: "Career Guide", href: "/guide", icon: "➜" },
   ];
 
-  const visibleTabs = accountRole === "student" ? studentTabs : tabs;
+  const staffRole = accountRole === "school" || accountRole === "teacher";
+  const staffArea = pathname?.startsWith("/school/") || pathname?.startsWith("/dashboard/habits") || pathname?.startsWith("/weekly-challenge");
+  if (staffArea && !identityChecked) return null;
+  if (staffArea && accountRole !== "student" && !staffRole) return null;
+  const visibleTabs = accountRole === "student" ? studentTabs : staffRole ? staffTabs : tabs;
 
   return (
     <nav
@@ -207,7 +217,7 @@ export function MobileBottomNav() {
           ))}
         </div>
       ) : null}
-      <div className="grid grid-cols-5 items-center justify-around w-full max-w-md mx-auto">
+      <div className={`grid ${staffRole ? "grid-cols-3" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
           if (tab.id === "more") {
@@ -219,7 +229,7 @@ export function MobileBottomNav() {
               </button>
             );
           }
-          if (accountRole === "student") {
+          if (accountRole === "student" || staffRole) {
             return (
               <Link key={tab.id} href={tab.href!} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex flex-col items-center justify-center rounded-xl py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
                 <span className={`p-1.5 rounded-xl transition-all ${active ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>

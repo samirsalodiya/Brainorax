@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to save today's check-in." }, { status: 401 });
-  if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is available for learner accounts with a supported category." }, { status: 403 });
+  if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is not enabled for this account." }, { status: 403 });
   let body: { date?: string; habits?: Partial<Record<HabitId, boolean>> };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid check-in data." }, { status: 400 }); }
   const today = istToday();
@@ -76,5 +76,7 @@ export async function PUT(request: NextRequest) {
     if (!result.data) return NextResponse.json({ error: "You can edit this check-in 12 hours after its last save." }, { status: 429 });
     saved = result.data;
   }
+  await supabase.from("habit_reminder_notifications").update({ resolved_at: updatedAt })
+    .eq("user_id", user.id).eq("reminder_date", today).is("resolved_at", null);
   return NextResponse.json({ entry: saved, editAvailableAt: new Date(Date.parse(saved.updated_at) + EDIT_LOCK_MS).toISOString() });
 }

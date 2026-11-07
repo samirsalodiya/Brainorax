@@ -347,6 +347,8 @@ export const HABIT_TRACKS: Record<HabitTrack, { label: string; sections: HabitSe
 export const HABIT_IDS = HABIT_TRACKS.class_9_10.sections.flatMap((section) => section.habits.map((habit) => habit.id));
 
 export function habitTrackForProfile(classGrade: string, role: string): HabitTrack | null {
+  // Teachers and institution principals use the adult work-and-wellbeing track.
+  if (role === "teacher" || role === "school") return "working_professional";
   if (role !== "student") return null;
   const value = classGrade.toLowerCase().replace(/[–—]/g, "-").trim();
   if (/^(class\s*)?(9|10)$/.test(value)) return "class_9_10";
