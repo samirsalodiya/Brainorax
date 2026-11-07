@@ -28,14 +28,19 @@ export async function GET(request: NextRequest) {
   const access = await getSchoolWorkspaceAccess(user.schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   const [{ data, error }, { data: school }] = await Promise.all([
-    supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
+    supabase.from("school_invites").select("id,created_by,role,default_category,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
     supabase.from("schools").select("name,tenant_slug").eq("id", user.schoolId).maybeSingle(),
   ]);
   if (error) return NextResponse.json(migrationError(error), { status: 503 });
+  const creatorIds = [...new Set((data || []).map((invite) => invite.created_by).filter((id): id is string => Boolean(id)))];
+  const { data: creators } = creatorIds.length
+    ? await supabase.from("users").select("id,name").in("id", creatorIds)
+    : { data: [] };
+  const creatorNames = new Map((creators || []).map((creator) => [creator.id, creator.name]));
   const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
-  const invites = (data || []).map(({ token_encrypted, ...invite }) => {
+  const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
-    return { ...invite, inviteUrl: token ? `${request.nextUrl.origin}${joinPath}?token=${encodeURIComponent(token)}` : null };
+    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${request.nextUrl.origin}${joinPath}?token=${encodeURIComponent(token)}` : null };
   });
   return NextResponse.json({ invites });
 }
@@ -92,7 +97,7 @@ export async function POST(request: NextRequest) {
     const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
-      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
+      const fetched = await supabase.from("school_invites").select("id,created_by,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
       created = fetched.data;
       error = fetched.error;
     }
@@ -100,7 +105,7 @@ export async function POST(request: NextRequest) {
     const result = await supabase.rpc("create_school_paid_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
-      const fetched = await supabase.from("school_invites").select("id,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
+      const fetched = await supabase.from("school_invites").select("id,created_by,role,default_category,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
       created = fetched.data;
       error = fetched.error;
     }
@@ -113,8 +118,10 @@ export async function POST(request: NextRequest) {
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
-  const { token_encrypted: _encryptedToken, ...safeInvite } = created;
-  return NextResponse.json({ ok: true, invite: safeInvite, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
+  const safeInvite = { ...created };
+  delete safeInvite.token_encrypted;
+  delete safeInvite.created_by;
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
