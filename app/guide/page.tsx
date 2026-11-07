@@ -435,7 +435,7 @@ export default function GuidePage() {
   }
 
   if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
-    return <SchoolGuidebook name={dbUser.name} institutionName={dbUser.schoolName} classGrade={dbUser.classGrade} role={dbUser.role} report={assessment.report} onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <SchoolGuidebook name={dbUser.name} institutionName={dbUser.schoolName} classGrade={dbUser.classGrade} assessmentId={assessment.id} role={dbUser.role} report={assessment.report} onDownload={handlePrintOrPdf} downloading={downloading} />;
   }
 
   // Keep the unauthenticated booklet sample short and English-only. It is a

@@ -8,6 +8,7 @@ import { waitForPdfImages } from "@/lib/pdf-assets";
 import { ShareBar } from "@/components/share-bar";
 import { BandLegend, HBarChart, ScoreTable, VBarChart } from "@/components/charts";
 import { ThemeToggle } from "@/components/theme";
+import { GraduateReportChart } from "@/components/report-charts";
 import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
@@ -321,6 +322,10 @@ function GraduateReportView({
           <p className="mt-2 text-sm leading-relaxed">{t(2)}</p>
         </section>
         <section className="rounded-2xl border border-cyan-100 bg-cyan-50 p-5"><h3 className="text-lg font-black">{lang === "hinglish" ? "Assessment snapshot" : "Assessment snapshot"}</h3><p className="mt-2 text-sm">{totalAnswered} {lang === "hinglish" ? "responses record hue across" : "responses recorded across"} {profile.modules.length} {lang === "hinglish" ? "modules." : "modules."} {lang === "hinglish" ? "Neeche ke themes aapke selected answers se nikle descriptive signals hain." : "The themes below are descriptive signals from your selected responses."}</p></section>
+        <GraduateReportChart profile={profile} hinglish={lang === "hinglish"} translateTheme={(label) => {
+          for (const item of translatedModules.flatMap((module) => module.themes)) if (item.theme.label === label) return t(item.textIndex);
+          return label;
+        }} />
         <section className="space-y-4">
           <h3 className="text-xl font-black">{t(3)}</h3>
           <div className="grid gap-4 md:grid-cols-2">

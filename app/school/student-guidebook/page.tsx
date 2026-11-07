@@ -17,5 +17,5 @@ export default function SchoolStudentGuidebookPage() {
   }, []);
   if (error) return <AppShell name="School staff" role="school"><section className="rounded-2xl bg-white p-6 dark:bg-slate-950"><h1 className="text-xl font-black">Guidebook unavailable</h1><p className="mt-2 text-sm">{error}</p><a className="btn-primary mt-4 inline-flex px-4 py-2 text-sm" href="/school/dashboard">Return to school dashboard</a></section></AppShell>;
   if (!data) return <AppShell name="School staff" role="school"><p className="p-8 text-center">Loading student guidebook…</p></AppShell>;
-  return <SchoolGuidebook name={data.student.name} institutionName={data.schoolName} classGrade={data.student.classGrade} role={data.staffRole} report={data.assessment.report} onDownload={() => undefined} downloading={false} />;
+  return <SchoolGuidebook name={data.student.name} institutionName={data.schoolName} classGrade={data.student.classGrade} assessmentId={data.assessment.id} role={data.staffRole} report={data.assessment.report} onDownload={() => undefined} downloading={false} />;
 }

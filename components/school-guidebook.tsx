@@ -5,11 +5,13 @@ import { AppShell } from "@/components/app-shell";
 import { useLanguage } from "@/components/language-context";
 import type { LanguageCode } from "@/lib/languages";
 import type { CareerReport, User } from "@/lib/types";
+import { GuidebookWorksheet } from "@/components/guidebook-worksheets";
 
 type Props = {
   name: string;
   institutionName?: string;
   classGrade: string;
+  assessmentId?: string;
   role: User["role"];
   report: CareerReport;
   onDownload: (language: GuideLanguage) => void;
@@ -92,7 +94,7 @@ const seniorStagePagesHi: Record<number, StagePage> = {
   13: { title: "Agle 30 din: course planning", intro: "Research ko verified shortlist aur flexible preparation plan mein badlein. Dates aur requirements badal sakte hain, isliye notices dobara check karein.", actions: ["Week 1: teen tak courses aur institutions shortlist karein.", "Week 2: official sources se eligibility, selection steps aur dates verify karein.", "Week 3: documents aur costs checklist banayein; unclear baatein poochhein.", "Week 4: trusted adviser ke saath options compare karke agla preparation step chunein."] },
 };
 
-export function SchoolGuidebook({ name, institutionName, classGrade, role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
+export function SchoolGuidebook({ name, institutionName, classGrade, assessmentId = "preview", role, report, onDownload, downloading, previewOnly = false, onBack }: Props) {
   const { lang: sharedLanguage, setLang } = useLanguage();
   const [language, setLanguage] = useState<GuideLanguage>("en");
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; phone: string | null; email: string | null } | null>(null);
@@ -177,7 +179,10 @@ export function SchoolGuidebook({ name, institutionName, classGrade, role, repor
               <h2 className="mt-8 text-3xl font-black tracking-tight">{page.title}</h2>
               <p className="mt-4 text-base leading-7 text-slate-700">{index === 1 && !previewOnly && (careers.length > 0 || strengths.length > 0) ? <>{copy.results}{strengths.length ? <b>{strengths.join(", ")}</b> : (language === "hinglish" ? "kuch areas explore karne ke liye" : "several areas to explore")}{careers.length ? <>{copy.careerAreas}<b>{careers.map((career) => career.title).join(", ")}</b></> : null}{copy.useAsPrompts}</> : page.intro}</p>
               <h3 className="mt-8 text-sm font-black uppercase tracking-wider text-cyan-800">{copy.worksheet}</h3>
-              <ol className="mt-3 space-y-4">{page.actions.map((action, actionIndex) => <li key={action} className="flex gap-3 rounded-2xl border border-slate-200 p-4"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-black text-white">{actionIndex + 1}</span><span className="text-sm leading-6">{action}</span></li>)}</ol>
+              {previewOnly || ![4, 11, 13].includes(index) ? <ol className="mt-3 space-y-4">{page.actions.map((action, actionIndex) => <li key={action} className="flex gap-3 rounded-2xl border border-slate-200 p-4"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-black text-white">{actionIndex + 1}</span><span className="text-sm leading-6">{action}</span></li>)}</ol> : <p className="mt-2 text-xs text-slate-600">{language === "hinglish" ? "Yahan bhare gaye notes aur progress is device par save rahenge." : "Your entries and progress on this page are saved on this device."}</p>}
+              {!previewOnly && index === 4 && <div className="mt-5"><GuidebookWorksheet kind="compare-options" assessmentId={assessmentId} language={language} /></div>}
+              {!previewOnly && index === 11 && <div className="mt-5"><GuidebookWorksheet kind="conversation" assessmentId={assessmentId} language={language} /></div>}
+              {!previewOnly && index === 13 && <div className="mt-5"><GuidebookWorksheet kind="action-plan" assessmentId={assessmentId} language={language} /></div>}
               {index === 1 && !previewOnly && <div className="mt-6 rounded-2xl bg-indigo-50 p-4"><p className="text-xs font-black uppercase tracking-wider text-indigo-800">{copy.strengths}</p><p className="mt-2 text-sm text-slate-700">{strengths.length ? strengths.join(" · ") : copy.strengthsEmpty}</p></div>}
             </div>
             <p className="mt-8 border-t border-slate-200 pt-3 text-xs text-slate-500">{copy.sources} Page {index + (previewOnly ? 1 : 2)} of {previewOnly ? 2 : 15}</p>

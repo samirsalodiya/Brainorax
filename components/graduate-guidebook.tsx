@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
 import type { Assessment, User } from "@/lib/types";
+import { GuidebookWorksheet } from "@/components/guidebook-worksheets";
 
 const pages = [
   {
@@ -185,7 +186,7 @@ export function GraduateGuidebook({
                 <div className="border-b-2 border-indigo-600 pb-4"><p className="text-xs font-bold uppercase tracking-widest text-indigo-700">{text(brandIndex)} · {pageIndex + 1}/{pages.length}</p><h2 className="mt-2 text-2xl font-black">{text(base)}</h2></div>
                 <p className="mt-6 rounded-2xl bg-indigo-50 p-4 text-sm leading-relaxed">{text(base + 1)}</p>
                 <h3 className="mt-6 font-extrabold">{pageIndex === 0 ? text(prioritiesHeading) : text(practicalStepsIndex)}</h3>
-                <ul className="mt-3 space-y-3">{page.actions.map((_, actionIndex) => <li key={actionIndex} className="flex gap-3 rounded-xl border border-slate-100 p-3 text-sm leading-relaxed"><span className="font-black text-indigo-600">{actionIndex + 1}.</span><span>{text(base + 2 + actionIndex)}</span></li>)}</ul>
+                {![6, 8, 12].includes(pageIndex) ? <ul className="mt-3 space-y-3">{page.actions.map((_, actionIndex) => <li key={actionIndex} className="flex gap-3 rounded-xl border border-slate-100 p-3 text-sm leading-relaxed"><span className="font-black text-indigo-600">{actionIndex + 1}.</span><span>{text(base + 2 + actionIndex)}</span></li>)}</ul> : <p className="mt-2 text-xs text-slate-600">{lang === "hinglish" ? "Yahan bhare gaye notes aur progress is device par save rahenge." : "Your entries and progress on this page are saved on this device."}</p>}
                 {pageIndex === 0 && profile && (
                   <div className="mt-6 space-y-4">
                     {profile.priorities.length > 0 && <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4"><h3 className="font-extrabold">{text(prioritiesHeading)}</h3><ul className="mt-2 list-disc pl-5 text-sm">{profile.priorities.map((priority, index) => <li key={priority}>{text(priorityBase + index)}</li>)}</ul></div>}
@@ -193,6 +194,9 @@ export function GraduateGuidebook({
                   </div>
                 )}
                 {pageIndex === 1 && profile && <div className="mt-5 grid gap-3 sm:grid-cols-2">{profile.modules.map((module) => <div key={module.id} className="rounded-xl border border-slate-200 p-3"><strong className="text-sm">{text(moduleIndex.get(module.id)!)}</strong><ul className="mt-2 space-y-1 text-xs">{module.themes.map((theme) => <li key={theme.label}>• {text(moduleIndex.get(`${module.id}:${theme.label}`)!)} · {theme.count}</li>)}</ul></div>)}</div>}
+                {pageIndex === 6 && <div className="mt-5"><GuidebookWorksheet kind="action-plan" assessmentId={assessment.id} language={lang === "hinglish" ? "hinglish" : "en"} /></div>}
+                {pageIndex === 8 && <div className="mt-5"><GuidebookWorksheet kind="compare-options" assessmentId={assessment.id} language={lang === "hinglish" ? "hinglish" : "en"} /></div>}
+                {pageIndex === 12 && <div className="mt-5"><GuidebookWorksheet kind="conversation" assessmentId={assessment.id} language={lang === "hinglish" ? "hinglish" : "en"} /></div>}
               </div>
               <footer className="mt-8 border-t border-slate-200 pt-3 text-xs text-slate-500">{text(sourceTexts.length - 2)} · {user.name}<br />{text(footerIndex)}</footer>
             </article>
