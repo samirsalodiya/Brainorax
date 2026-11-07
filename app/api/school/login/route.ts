@@ -3,6 +3,7 @@ import { withDb, id, iso } from "@/lib/db";
 import { setSession } from "@/lib/session";
 import { retryReferralCodeCollision } from "@/lib/referral";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
+import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
   const school = await withDb((db) => db.schools.find((s) => {
     if (s.email.toLowerCase() !== email || !(s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt))) return false;
     // Principals retain billing access after a demo or paid term expires.
-    if (s.demoOnly || (["paid", "pending"].includes(s.paymentStatus || "") && s.subscriptionEndsAt && new Date(s.subscriptionEndsAt).getTime() <= Date.now())) return true;
+    if (s.demoOnly || (["paid", "pending", "complimentary"].includes(s.paymentStatus || "") && s.subscriptionEndsAt && new Date(s.subscriptionEndsAt).getTime() <= Date.now())) return true;
     return (s.status || "active") === "active";
   }));
   if (!school) {
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
   }));
   await setSession(principal.id);
   const demoExpired = Boolean(school.demoOnly && ((school.status || "active") !== "active" || !school.demoExpiresAt || new Date(school.demoExpiresAt).getTime() <= Date.now()));
-  const subscriptionExpired = Boolean(["paid", "pending"].includes(school.paymentStatus || "") && school.subscriptionEndsAt && new Date(school.subscriptionEndsAt).getTime() <= Date.now());
+  const graceEndsAt = schoolPlanGraceEndsAt(school.subscriptionEndsAt);
+  const subscriptionExpired = Boolean(["paid", "pending", "complimentary"].includes(school.paymentStatus || "") && school.subscriptionEndsAt && graceEndsAt !== null && graceEndsAt <= Date.now());
   return NextResponse.json({ ok: true, redirect: demoExpired || subscriptionExpired ? "/school/upgrade" : "/school/dashboard", school: { id: school.id, name: school.name, principalName: school.principalName } });
 }

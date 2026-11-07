@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
-import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { getSchoolWorkspaceAccess, getInstitutionAssessmentAccess } from "@/lib/school-access";
 
 export async function GET() {
   const user = await getSessionUser();
   if (!user || user.role !== "student" || !user.schoolId) return NextResponse.json({ required: false });
   const workspace = await getSchoolWorkspaceAccess(user.schoolId);
   if (!workspace.allowed) return NextResponse.json({ error: "Your school trial or plan has expired. Contact your principal." }, { status: 403 });
+  const assessmentAccess = await getInstitutionAssessmentAccess(user);
+  if (assessmentAccess.error) return NextResponse.json({ error: "Could not check your school access." }, { status: 503 });
+  if (assessmentAccess.allowed) return NextResponse.json({ required: false, paid: true, grace: Boolean(assessmentAccess.inRenewalGrace) });
   const { data: school } = await supabase.from("schools").select("demo_only").eq("id", user.schoolId).maybeSingle();
   if (school?.demo_only) return NextResponse.json({ required: false, paid: true, trial: true });
   const { data: settings, error } = await supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_key_id").eq("school_id", user.schoolId).maybeSingle();

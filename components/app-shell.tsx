@@ -27,7 +27,7 @@ export function AppShell({
   const [supportNotifications, setSupportNotifications] = useState<AccountNotification[]>([]);
   const [unreadSupportCount, setUnreadSupportCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
 
   const loadSupportNotifications = useCallback(async () => {
     try {
@@ -47,7 +47,7 @@ export function AppShell({
   useEffect(() => {
     if (!name || !["school", "teacher", "student"].includes(role || "")) return;
     let active = true;
-    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean } | null }>("/api/account/institution")
+    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
       .then((result) => { if (active) { setInstitutionBrand(result.institution); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
       .catch(() => { if (active) { setInstitutionBrand(null); document.body.classList.remove("trial-full-access"); } });
     return () => { active = false; document.body.classList.remove("trial-full-access"); };
@@ -182,6 +182,7 @@ export function AppShell({
           </div>
         </div>
       </nav>
+      {role === "student" && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">Your school plan has expired.</p><p className="mt-1 text-xs leading-5">Contact your school administrator to restore assessments and school reports. Your account and saved records are kept. Habit Tracker and Weekly Challenge remain available with Brainorax branding.{institutionBrand.phone ? ` School: ${institutionBrand.phone}.` : ""}</p><div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/dashboard/habits" className="underline">Habit Tracker</Link><Link href="/weekly-challenge" className="underline">Weekly Challenge</Link></div></aside> : null}
       <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       {path === "/report" ? <div className="no-print"><SiteFooter /></div> : null}

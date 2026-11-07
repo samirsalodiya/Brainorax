@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-access";
 import { setSession } from "@/lib/session";
 import { verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
   }
 
   const access = await getSchoolWorkspaceAccess(user.school_id);
-  if (!access.allowed) {
+  const expiredStudentFreeAccess = user.role === "student" && Boolean(access.subscriptionExpired && !access.demoExpired);
+  if (!access.allowed && !expiredStudentFreeAccess) {
     const message = access.error
       ? "Could not verify institution access. Please retry."
       : access.expired
@@ -49,8 +50,9 @@ export async function POST(request: NextRequest) {
 
   await setSession(user.id);
   const redirect = user.role === "teacher" ? "/school/dashboard" : "/dashboard";
+  const graceEndsAt = schoolPlanGraceEndsAt(school.subscription_ends_at);
   const paidAccess = !school.demo_only && ["paid", "complimentary"].includes(school.payment_status)
-    && (!school.subscription_ends_at || new Date(school.subscription_ends_at).getTime() > Date.now());
+    && (!school.subscription_ends_at || (graceEndsAt !== null && graceEndsAt > Date.now()));
   const { data: branding } = paidAccess
     ? await supabase.from("schools").select("logo_url").eq("id", school.id).maybeSingle()
     : { data: null };

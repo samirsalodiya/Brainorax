@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
-import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 export async function POST(request: NextRequest) {
   const principal = await getSessionUser();
@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
     supabase.from("users").select("id").eq("id", studentId).eq("school_id", principal.schoolId).eq("role", "student").maybeSingle(),
     supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise").eq("school_id", principal.schoolId).maybeSingle(),
   ]);
-  if (!school || school.demo_only || !["paid", "complimentary"].includes(school.payment_status) || (school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now())) return NextResponse.json({ error: "Offline student payments are available only with an active six-month school plan." }, { status: 403 });
+  const graceEnd = schoolPlanGraceEndsAt(school?.subscription_ends_at);
+  if (!school || school.demo_only || !["paid", "complimentary"].includes(school.payment_status) || (school.subscription_ends_at && (!graceEnd || graceEnd <= Date.now()))) return NextResponse.json({ error: "Offline student payments are available only with an active six-month school plan." }, { status: 403 });
   if (!student) return NextResponse.json({ error: "That student is not in this school workspace." }, { status: 404 });
   if (!settings || settings.student_access_mode !== "paid" || !["offline", "both"].includes(settings.student_payment_method)) return NextResponse.json({ error: "Enable offline payments in Student access settings first." }, { status: 409 });
   const { data: active, error: activeError } = await supabase.from("school_student_access_payments").select("id").eq("school_id", principal.schoolId).eq("student_user_id", studentId).eq("status", "paid").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).limit(1).maybeSingle();

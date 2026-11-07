@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -23,7 +24,8 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school) return NextResponse.json({ error: "Could not find this institution. Apply the school branding migration and retry." }, { status: 503 });
   if (school.demo_only) return NextResponse.json({ error: "Logo changes are available after the 48-hour trial ends and a paid plan or complimentary pass activates the institution." }, { status: 403 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
-  if (!["paid", "complimentary"].includes(school.payment_status) || (school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now())) return NextResponse.json({ error: "A current paid plan or complimentary pass is required to change school branding." }, { status: 403 });
+  const graceEnd = schoolPlanGraceEndsAt(school.subscription_ends_at);
+  if (!["paid", "complimentary"].includes(school.payment_status) || (school.subscription_ends_at && (!graceEnd || graceEnd <= Date.now()))) return NextResponse.json({ error: "A current paid plan or complimentary pass is required to change school branding." }, { status: 403 });
   const objectPath = `${school.id}/logo.webp`;
   const { error: uploadError } = await supabase.storage.from("school-branding").upload(objectPath, bytes, { contentType: "image/webp", upsert: true, cacheControl: "3600" });
   if (uploadError) return NextResponse.json({ error: "Logo storage is not ready. Apply the school branding migration and retry." }, { status: 503 });

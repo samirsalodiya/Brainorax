@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { encryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
+import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 async function principalHasPaidWorkspace(schoolId: string) {
   const { data, error } = await supabase.from("schools").select("status,demo_only,payment_status,subscription_ends_at").eq("id", schoolId).maybeSingle();
-  return !error && Boolean(data && data.status === "active" && !data.demo_only && ["paid", "complimentary"].includes(data.payment_status) && (!data.subscription_ends_at || Date.parse(data.subscription_ends_at) > Date.now()));
+  const graceEnd = schoolPlanGraceEndsAt(data?.subscription_ends_at);
+  return !error && Boolean(data && data.status === "active" && !data.demo_only && ["paid", "complimentary"].includes(data.payment_status) && (!data.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now())));
 }
 
 export async function GET() {
