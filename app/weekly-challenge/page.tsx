@@ -128,16 +128,6 @@ export default function WeeklyChallengePage() {
           {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
         </div>
       </section>
-      <section className="mt-5 rounded-3xl border border-violet-200 bg-white/85 p-5 shadow-lg dark:border-violet-900/50 dark:bg-slate-950/75 sm:p-7">
-        <p className="text-xs font-black uppercase tracking-[.16em] text-violet-700 dark:text-violet-300">{language === "en" ? "Social offer · 50% off" : "Social offer · 50% chhoot"}</p>
-        <h2 className="mt-2 font-heading text-2xl font-black text-slate-900 dark:text-white">{language === "en" ? "Follow, comment and get the campaign coupon" : "Follow karein, comment karein aur campaign coupon paayein"}</h2>
-        <ol className="mt-4 grid gap-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:grid-cols-3">
-          <li className="rounded-2xl bg-violet-50 p-4 dark:bg-violet-950/30"><b>1.</b> {language === "en" ? "Follow Brainorax on Instagram or Facebook." : "Instagram ya Facebook par Brainorax ko follow karein."}</li>
-          <li className="rounded-2xl bg-violet-50 p-4 dark:bg-violet-950/30"><b>2.</b> {language === "en" ? "Comment “50% OFF” on the current challenge post." : "Current challenge post par “50% OFF” comment karein."}</li>
-          <li className="rounded-2xl bg-violet-50 p-4 dark:bg-violet-950/30"><b>3.</b> {language === "en" ? "Check your inbox. If the code is not sent automatically, DM Brainorax “50% OFF”. Enter the active coupon at checkout." : "Apna DM check karein. Code automatically na aaye, toh Brainorax ko “50% OFF” DM karein. Checkout par active coupon daalein."}</li>
-        </ol>
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{language === "en" ? "Coupon availability and expiry depend on the active campaign." : "Coupon ki availability aur expiry active campaign par depend karti hai."}</p>
-      </section>
       {authPromptOpen ? <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/65 p-4" role="dialog" aria-modal="true" aria-labelledby="challenge-result-title">
         <div className="w-full max-w-md rounded-3xl border border-indigo-200 bg-white p-6 shadow-2xl dark:border-indigo-900 dark:bg-slate-950 sm:p-7">
           <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-300">{language === "en" ? "Challenge complete" : "Challenge poora hua"}</p><h2 id="challenge-result-title" className="mt-1 font-heading text-2xl font-black text-slate-900 dark:text-white">{language === "en" ? "Save your result" : "Apna result save karein"}</h2></div><button onClick={() => setAuthPromptOpen(false)} aria-label="Close" className="rounded-full border border-slate-300 px-3 py-1 font-bold dark:border-slate-700">×</button></div>
