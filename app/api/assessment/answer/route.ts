@@ -117,5 +117,12 @@ export async function POST(req: NextRequest) {
   if ("error" in result) {
     return NextResponse.json({ error: result.error, needPay: result.needPay }, { status: result.status || 400 });
   }
-  return NextResponse.json({ assessment: result.assessment });
+  // The institution entitlement is verified on every answer, but it is not
+  // stored on the assessment row. Preserve the virtual entitlement in the API
+  // response so the client does not mistake a school learner for a personal
+  // 10-question trial after saving an answer.
+  const assessment = institutionAccess.allowed
+    ? { ...result.assessment, paymentId: "institution", guideUnlocked: true }
+    : result.assessment;
+  return NextResponse.json({ assessment });
 }
