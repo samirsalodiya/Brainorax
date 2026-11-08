@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { HABIT_IDS, HABIT_TRACKS } from "@/lib/habit-tracker";
@@ -22,6 +22,8 @@ function previousMonth(month: string, delta: number) {
 
 export default function HabitTrackerPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const habitPath = pathname.startsWith("/school/") ? "/school/habits" : "/dashboard/habits";
   const [viewer, setViewer] = useState<User | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   const [month, setMonth] = useState(currentMonth());
@@ -42,7 +44,7 @@ export default function HabitTrackerPage() {
     api<{ user: User | null }>("/api/me?view=identity")
       .then(({ user }) => {
         if (!active) return;
-        if (!user) router.replace("/login?next=%2Fdashboard%2Fhabits");
+        if (!user) router.replace(`/login?next=${encodeURIComponent(habitPath)}`);
         else setViewer(user);
       })
       .catch(() => {
@@ -50,7 +52,7 @@ export default function HabitTrackerPage() {
       })
       .finally(() => { if (active) setIdentityReady(true); });
     return () => { active = false; };
-  }, [router]);
+  }, [habitPath, router]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -65,10 +67,10 @@ export default function HabitTrackerPage() {
       setEditing(!savedValues);
     } catch (reason) {
       const text = reason instanceof Error ? reason.message : "Could not load your tracker.";
-      if (text.toLowerCase().includes("sign in")) router.replace("/login?next=%2Fdashboard%2Fhabits");
+      if (text.toLowerCase().includes("sign in")) router.replace(`/login?next=${encodeURIComponent(habitPath)}`);
       else setError(text);
     } finally { setLoading(false); }
-  }, [month, router]);
+  }, [habitPath, month, router]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
