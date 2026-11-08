@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Assessment, CareerReport, GraduateProfile, User } from "@/lib/types";
 
 type Roadmap = {
@@ -114,19 +114,89 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     const matched = ranking.filter((item) => item.score > 0).slice(0, 3).map((item) => item.path.id);
     return [...matched, ...careerPaths.map((path) => path.id)].filter((id, index, all) => all.indexOf(id) === index).slice(0, 3);
   }, [isGraduate, report, graduateProfile]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
-  const [downloading, setDownloading] = useState(false);
-  const selected = roadmaps.find((path) => path.id === selectedId);
-  const isJunior = assessment.track === "junior";
-  const junior = assessment.track === "junior";
   const skillIds = isGraduate ? ["grad-marketing", "grad-creative"] : ["digital-marketing", "design"];
   const otherCategoryPaths = roadmaps.filter((path) => !recommendedIds.includes(path.id) && !skillIds.includes(path.id)).slice(0, 5);
   const skillPaths = roadmaps.filter((path) => skillIds.includes(path.id));
-  const programChoices = selected ? getProgramChoices(selected, isGraduate) : [];
-  const selectedProgram = programChoices.find((program) => program.id === selectedProgramId);
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
+  const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
+  const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x: number; y: number; panX: number; panY: number; pointerId: number } | null>(null);
+  const [pan, setPan] = useState({ x: 24, y: 24 });
+  const [zoom, setZoom] = useState(1);
+  const junior = assessment.track === "junior";
+
+  const mindMap = useMemo(() => {
+    const makeCategory = (roadmap: Roadmap, group: string): MindNode => {
+      const programs = getProgramChoices(roadmap, isGraduate).slice(0, 5);
+      const subjectNodes = roadmap.subjects.slice(0, 5).map((subject, index): MindNode => {
+        const relatedProgram = programs[index % Math.max(1, programs.length)];
+        const topics = relatedProgram?.study || roadmap.skills;
+        const roles = relatedProgram?.roles || roadmap.roles;
+        return {
+          id: `subject:${roadmap.id}:${index}`,
+          label: subject,
+          kind: "subject",
+          roadmap,
+          children: [
+            ...topics.slice(0, 4).map((topic, topicIndex) => ({ id: `topic:${roadmap.id}:${index}:${topicIndex}`, label: topic, kind: "topic" as const, roadmap })),
+            ...roles.slice(0, 2).map((role, roleIndex) => ({ id: `subject-role:${roadmap.id}:${index}:${roleIndex}`, label: `Career: ${role}`, kind: "career" as const, roadmap })),
+          ],
+        };
+      });
+      const courseChildren: MindNode[] = programs.map((program) => ({
+        id: `program:${roadmap.id}:${program.id}`,
+        label: program.title,
+        kind: "program",
+        roadmap,
+        program,
+        children: [
+          { id: `duration:${program.id}`, label: `Typical duration · ${program.duration}`, kind: "detail", roadmap, program },
+          { id: `study:${program.id}`, label: "Subjects / topics to study", kind: "branch", roadmap, program, children: program.study.map((topic, index) => ({ id: `study-topic:${program.id}:${index}`, label: topic, kind: "topic" as const, roadmap, program })) },
+          { id: `career:${program.id}`, label: "Related career pathways", kind: "branch", roadmap, program, children: program.roles.map((role, index) => ({ id: `career-role:${program.id}:${index}`, label: role, kind: "career" as const, roadmap, program })) },
+        ],
+      }));
+      return {
+        id: `category:${roadmap.id}`,
+        label: roadmap.title,
+        kind: group === "suggested" ? "recommended" : group === "skill" ? "skill" : "category",
+        roadmap,
+        children: [
+          ...subjectNodes,
+          { id: `courses:${roadmap.id}`, label: `Courses & diploma choices (${courseChildren.length})`, kind: "branch", roadmap, children: courseChildren },
+          { id: `careers:${roadmap.id}`, label: `Career pathways (${roadmap.roles.length})`, kind: "branch", roadmap, children: roadmap.roles.map((role, index) => ({ id: `career-overview:${roadmap.id}:${index}`, label: role, kind: "career" as const, roadmap })) },
+        ],
+      };
+    };
+    return {
+      id: "root",
+      label: "Brainorax career mind map",
+      kind: "root" as const,
+      children: [
+        { id: "group:suggested", label: "Your 3 assessment suggestions", kind: "group" as const, children: recommendedIds.map((id) => makeCategory(roadmaps.find((path) => path.id === id)!, "suggested")) },
+        { id: "group:other", label: "Explore 5 other career fields", kind: "group" as const, children: otherCategoryPaths.map((path) => makeCategory(path, "other")) },
+        { id: "group:skills", label: "Build 2 practical skills", kind: "group" as const, children: skillPaths.map((path) => makeCategory(path, "skill")) },
+      ],
+    } satisfies MindNode;
+  }, [isGraduate, otherCategoryPaths, recommendedIds, roadmaps, skillPaths]);
+  const layout = useMemo(() => layoutMindMap(mindMap, new Set(expandedIds)), [mindMap, expandedIds]);
+  const activeRoadmap = selectedRoadmap;
+  const activeProgram = selectedProgram || (activeRoadmap ? { id: activeRoadmap.id, title: activeRoadmap.title, duration: activeRoadmap.study, study: activeRoadmap.subjects, roles: activeRoadmap.roles } : null);
+
+  function toggleNode(node: MindNode) {
+    if (node.children?.length) setExpandedIds((current) => current.includes(node.id) ? current.filter((id) => id !== node.id) : [...current, node.id]);
+    if (node.roadmap) {
+      setSelectedRoadmap(node.roadmap);
+      setSelectedProgram(node.program || null);
+    } else if (node.kind === "group") {
+      setSelectedRoadmap(null);
+      setSelectedProgram(null);
+    }
+  }
+
   const downloadRoadmap = async () => {
-    if (!selected) return;
+    if (!activeRoadmap || !activeProgram) return;
     const node = document.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
     if (!node) return;
     const pdfHost = node.parentElement;
@@ -150,7 +220,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         if (page) pdf.addPage();
         pdf.addImage(image, "JPEG", 0, -offset, pageWidth, imageHeight);
       }
-      pdf.save(`Brainorax_Roadmap_${selected.id}${selectedProgram ? `_${selectedProgram.id}` : ""}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`);
+      pdf.save(`Brainorax_Roadmap_${activeRoadmap.id}_${activeProgram.id}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`);
       canvas.width = 0;
       canvas.height = 0;
     } catch (error) {
@@ -165,23 +235,75 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     }
   };
 
-  return <section className="no-print space-y-5 rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-cyan-50 p-5 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 sm:p-7">
-    <div className="mb-3">
-      <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700 dark:text-cyan-300">Personal career mind map</p><h3 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Choose a path, then open its branches</h3><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">Your first three options come from your assessment. Five more career areas and two practical skill paths are available below. Open one box at a time to see course choices and details.</p>
+  const expandedSet = new Set(expandedIds);
+  return <section className="no-print overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-sm">
+    <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white p-5 sm:p-7">
+      <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-1 text-2xl font-black">Explore your career branches</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Click a box to open or close its branches. Assessment suggestions, five other fields and two skill paths all lead to subjects, topics and related careers.</p></div>
+      <div className="flex items-center gap-2" aria-label="Mind map zoom controls"><button type="button" onClick={() => setZoom((value) => Math.max(.55, +(value - .15).toFixed(2)))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold" aria-label="Zoom out">−</button><span className="min-w-12 text-center text-xs font-bold text-slate-600">{Math.round(zoom * 100)}%</span><button type="button" onClick={() => setZoom((value) => Math.min(1.6, +(value + .15).toFixed(2)))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold" aria-label="Zoom in">+</button><button type="button" onClick={() => { setZoom(1); setPan({ x: 24, y: 24 }); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold">Reset</button></div>
+    </header>
+    <p className="px-5 pt-3 text-xs text-slate-500 sm:px-7">Drag the canvas to pan · use + / − to zoom · click a node’s arrow to expand or collapse.</p>
+    <div ref={viewportRef} className="relative h-[68vh] min-h-[500px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button")) return; dragRef.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y, pointerId: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { const drag = dragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; setPan({ x: drag.panX + event.clientX - drag.x, y: drag.panY + event.clientY - drag.y }); }} onPointerUp={(event) => { if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+      <div className="absolute left-0 top-0 origin-top-left transition-transform duration-150" style={{ width: layout.width, height: layout.height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+        <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
+          {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
+        </svg>
+        {layout.nodes.map(({ node, x, y }) => {
+          const open = expandedSet.has(node.id);
+          const colors = NODE_COLORS[node.kind] || NODE_COLORS.default;
+          return <button key={node.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
+            {node.children?.length ? <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black ${colors.icon}`}>{open ? "−" : "+"}</span> : <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colors.dot}`} />}
+            <span className="line-clamp-3 text-[13px] font-semibold leading-5">{node.label}</span>
+          </button>;
+        })}
+      </div>
     </div>
-    <div className="space-y-2"><h4 className="text-sm font-black uppercase tracking-wide text-indigo-700 dark:text-cyan-300">Suggested by your assessment</h4>{recommendedIds.map((id, index) => {
-      const path = roadmaps.find((item) => item.id === id)!;
-      return <button key={id} type="button" onClick={() => { setSelectedId(id); setSelectedProgramId(null); }} aria-pressed={selectedId === id} className={`block w-full rounded-xl border px-4 py-3 text-left font-bold transition ${selectedId === id ? "border-indigo-500 bg-indigo-50 text-indigo-900 dark:bg-indigo-950 dark:text-white" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white"}`}><span className="mr-3 text-xs font-black text-indigo-600 dark:text-cyan-300">{index + 1}.</span>{path.title}</button>;
-    })}</div>
-    <div className="space-y-2"><h4 className="text-sm font-black uppercase tracking-wide text-cyan-800 dark:text-cyan-300">Explore 5 more career categories</h4>{otherCategoryPaths.map((path, index) => <button key={path.id} type="button" onClick={() => { setSelectedId(path.id); setSelectedProgramId(null); }} aria-pressed={selectedId === path.id} className={`block w-full rounded-xl border px-4 py-3 text-left font-bold transition ${selectedId === path.id ? "border-cyan-500 bg-cyan-50 text-cyan-950 dark:bg-cyan-950 dark:text-white" : "border-slate-200 bg-white text-slate-800 hover:border-cyan-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white"}`}><span className="mr-3 text-xs font-black text-cyan-700 dark:text-cyan-300">{index + 1}.</span>{path.title}</button>)}</div>
-    <div className="space-y-2"><h4 className="text-sm font-black uppercase tracking-wide text-violet-800 dark:text-violet-300">Explore 2 skills to learn</h4>{skillPaths.map((path, index) => <button key={path.id} type="button" onClick={() => { setSelectedId(path.id); setSelectedProgramId(null); }} aria-pressed={selectedId === path.id} className={`block w-full rounded-xl border px-4 py-3 text-left font-bold transition ${selectedId === path.id ? "border-violet-500 bg-violet-50 text-violet-950 dark:bg-violet-950 dark:text-white" : "border-slate-200 bg-white text-slate-800 hover:border-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white"}`}><span className="mr-3 text-xs font-black text-violet-700 dark:text-violet-300">{index + 1}.</span>{isGraduate && path.id === "grad-marketing" ? "Digital marketing skills" : path.id.endsWith("marketing") ? "Digital marketing skills" : "Video editing & creative production skills"}</button>)}</div>
-    {selected ? <div className="space-y-4 rounded-2xl border border-indigo-200 bg-white/80 p-4 dark:border-slate-700 dark:bg-slate-900/70 sm:p-6">
-      <div className="rounded-xl bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-600 p-4 text-white"><p className="text-xs font-black uppercase tracking-widest text-cyan-100">{selected.group} · {isGraduate ? "After Graduate" : isJunior ? "Class 9–10" : "Class 11–12"}</p><h4 className="mt-1 text-xl font-black">{selected.title}</h4><p className="mt-2 text-sm leading-6">{selected.why}</p></div>
-      <div className="pl-3"><div className="mb-2 border-l-2 border-indigo-400 pl-4"><span className="inline-block rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-950 dark:bg-indigo-950 dark:text-white">Choose a course or learning route</span></div><div className="ml-4 space-y-2 border-l-2 border-cyan-400 pl-4">{programChoices.slice(0, 5).map((program, index) => <button key={program.id} type="button" onClick={() => setSelectedProgramId(program.id)} aria-pressed={selectedProgramId === program.id} className={`block w-full rounded-lg border px-3 py-2.5 text-left text-sm font-semibold ${selectedProgramId === program.id ? "border-cyan-500 bg-cyan-50 text-cyan-950 dark:bg-cyan-950 dark:text-white" : "border-slate-200 bg-white text-slate-800 hover:border-cyan-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white"}`}><span className="mr-2 font-black text-cyan-700 dark:text-cyan-300">{index + 1}.</span>{program.title}</button>)}</div></div>
-      {selectedProgram ? <article className="ml-4 space-y-3 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:border-violet-900 dark:bg-slate-800"><h5 className="text-lg font-black text-slate-900 dark:text-white">{selectedProgram.title}</h5><p className="text-sm leading-6 text-slate-700 dark:text-slate-200"><b>Typical duration:</b> {selectedProgram.duration}</p><div><h6 className="text-sm font-black">What you may study</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{selectedProgram.study.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h6 className="text-sm font-black">Related work to explore</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{selectedProgram.roles.map((item) => <li key={item}>{item}</li>)}</ul></div><p className="text-xs leading-5 text-slate-600 dark:text-slate-300">These are representative subjects only. Course syllabus, duration, entry rules and recognition depend on the board/institute and admission year; verify them with the official prospectus before choosing.</p></article> : <p className="rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">Choose one branch above to open its duration, subjects and related work.</p>}
-      {selectedProgram && <><button type="button" onClick={downloadRoadmap} disabled={downloading} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{downloading ? "Preparing PDF…" : "Download this selected roadmap PDF"}</button><div className="pointer-events-none fixed left-[-12000px] top-0 -z-10 w-[900px]" aria-hidden="true"><RoadmapPdf roadmap={selected} program={selectedProgram} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div></>}
-    </div> : <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">Select a mind-map box to open its course branches and details.</p>}
+    {activeRoadmap && activeProgram && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white p-4 sm:px-7"><p className="text-sm text-slate-600"><b className="text-slate-900">Selected:</b> {activeRoadmap.title} · {activeProgram.title}</p><button type="button" onClick={downloadRoadmap} disabled={downloading} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{downloading ? "Preparing PDF…" : "Download selected roadmap PDF"}</button></div>}
+    {activeRoadmap && activeProgram && <div className="pointer-events-none fixed left-[-12000px] top-0 -z-10 w-[900px]" aria-hidden="true"><RoadmapPdf roadmap={activeRoadmap} program={activeProgram} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div>}
+    <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
+}
+
+type MindNode = { id: string; label: string; kind: "root" | "group" | "recommended" | "category" | "skill" | "subject" | "program" | "branch" | "detail" | "topic" | "career"; children?: MindNode[]; roadmap?: Roadmap; program?: ProgramChoice };
+const NODE_WIDTH = 240;
+const NODE_HEIGHT = 70;
+const COLUMN_GAP = 345;
+const ROW_GAP = 28;
+const NODE_COLORS: Record<string, { node: string; icon: string; dot: string; edge: string }> = {
+  root: { node: "border-indigo-300 bg-indigo-100", icon: "bg-indigo-600 text-white", dot: "bg-indigo-600", edge: "#818cf8" },
+  group: { node: "border-sky-300 bg-sky-100", icon: "bg-sky-600 text-white", dot: "bg-sky-600", edge: "#38bdf8" },
+  recommended: { node: "border-violet-300 bg-violet-100", icon: "bg-violet-600 text-white", dot: "bg-violet-600", edge: "#a78bfa" },
+  category: { node: "border-emerald-300 bg-emerald-100", icon: "bg-emerald-600 text-white", dot: "bg-emerald-600", edge: "#34d399" },
+  skill: { node: "border-amber-300 bg-amber-100", icon: "bg-amber-500 text-white", dot: "bg-amber-500", edge: "#fbbf24" },
+  subject: { node: "border-cyan-300 bg-cyan-100", icon: "bg-cyan-600 text-white", dot: "bg-cyan-600", edge: "#22d3ee" },
+  program: { node: "border-rose-300 bg-rose-100", icon: "bg-rose-500 text-white", dot: "bg-rose-500", edge: "#fb7185" },
+  branch: { node: "border-teal-300 bg-teal-100", icon: "bg-teal-600 text-white", dot: "bg-teal-600", edge: "#2dd4bf" },
+  detail: { node: "border-fuchsia-300 bg-fuchsia-100", icon: "bg-fuchsia-600 text-white", dot: "bg-fuchsia-600", edge: "#e879f9" },
+  topic: { node: "border-lime-300 bg-lime-100", icon: "bg-lime-600 text-white", dot: "bg-lime-600", edge: "#a3e635" },
+  career: { node: "border-orange-300 bg-orange-100", icon: "bg-orange-500 text-white", dot: "bg-orange-500", edge: "#fb923c" },
+  default: { node: "border-slate-300 bg-slate-100", icon: "bg-slate-600 text-white", dot: "bg-slate-600", edge: "#94a3b8" },
+};
+function layoutMindMap(root: MindNode, expanded: Set<string>) {
+  const nodes: Array<{ node: MindNode; x: number; y: number }> = [];
+  const edges: Array<{ from: { id: string; x: number; y: number }; to: { id: string; x: number; y: number }; color: string }> = [];
+  const subtreeHeight = (node: MindNode): number => {
+    const children = expanded.has(node.id) ? node.children || [] : [];
+    return children.length ? children.reduce((sum, child) => sum + subtreeHeight(child), 0) + ROW_GAP * (children.length - 1) : NODE_HEIGHT;
+  };
+  const place = (node: MindNode, depth: number, top: number, parent?: { id: string; x: number; y: number }) => {
+    const height = subtreeHeight(node);
+    const x = 36 + depth * COLUMN_GAP;
+    const y = top + (height - NODE_HEIGHT) / 2;
+    const point = { id: node.id, x, y };
+    nodes.push({ node, x, y });
+    if (parent) edges.push({ from: parent, to: point, color: (NODE_COLORS[node.kind] || NODE_COLORS.default).edge });
+    const children = expanded.has(node.id) ? node.children || [] : [];
+    let childTop = top;
+    children.forEach((child) => { place(child, depth + 1, childTop, point); childTop += subtreeHeight(child) + ROW_GAP; });
+    return height;
+  };
+  const height = place(root, 0, 28);
+  const maxDepth = Math.max(0, ...nodes.map((node) => node.x / COLUMN_GAP));
+  return { nodes, edges, width: 72 + maxDepth * COLUMN_GAP + NODE_WIDTH, height: Math.max(180, height + 56) };
 }
 
 function RoadmapPdf({ roadmap, program, junior, graduate, user, assessment, institution }: { roadmap: Roadmap; program: ProgramChoice; junior: boolean; graduate: boolean; user: User; assessment: Assessment; institution: { name: string; logoUrl: string | null } | null }) {
