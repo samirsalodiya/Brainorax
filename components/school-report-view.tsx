@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme";
 import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, CareerReport, User } from "@/lib/types";
 import { SchoolReportCharts } from "@/components/report-charts";
+import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 
 type Props = {
   user: User;
@@ -71,6 +72,8 @@ export function SchoolReportView({ user, assessment, report, lang, pdfLoading, g
       </section>
 
       <SchoolReportCharts miScores={report.miScores} streamScores={report.streamScores} hinglish={hinglish} />
+
+      <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} />
 
       <section className="space-y-4"><div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">{label("Options to explore", "Explore karne layak options")}</p><h3 className="mt-1 text-xl font-black">{junior ? label("Keep a few Class 11 pathways open", "Class 11 ke kuch pathways explore karein") : label("Compare courses and directions before deciding", "Faisle se pehle courses aur directions compare karein")}</h3><p className="mt-1 text-sm text-slate-600">{label("Your assessment surfaced these areas for further research. They are prompts, not rankings or predictions.", "Assessment ne in areas ko aage research ke liye dikhaya hai. Yeh prompts hain, ranking ya prediction nahi.")}</p></div>
         <div className="grid gap-4">{paths.map((path, index) => <article key={path.title} className="rounded-2xl border border-slate-200 p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wider text-indigo-700">{label("Explore option", "Explore karne layak option")} {index + 1}</p><Link href={assessment.guideUnlocked ? `/guide#school-guide-page-${guidePageFor(index)}` : "/pay?kind=guide"} className="text-sm font-bold text-indigo-700 underline">{assessment.guideUnlocked ? label("Open related worksheet", "Related worksheet kholein") : label("Unlock related worksheet", "Related worksheet unlock karein")} →</Link></div><h4 className="mt-2 text-lg font-black">{hinglish ? romanizeHindi(path.titleHi) : path.title}</h4><p className="mt-2 text-sm leading-relaxed text-slate-700">{hinglish ? romanizeHindi(path.reasonHi) : path.reason}</p><p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-500">{label("Try exploring", "Explore karke dekhein")}</p><p className="mt-1 text-sm">{(hinglish ? path.learnHi : path.learn)?.slice(0, 2).join(" · ") || label("Read about the day-to-day work and learning route.", "Daily work aur learning route ke baare mein padhein.")}</p></article>)}</div>

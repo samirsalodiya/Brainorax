@@ -18,6 +18,7 @@ import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
 import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 import { SchoolReportView } from "@/components/school-report-view";
+import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
@@ -326,6 +327,7 @@ function GraduateReportView({
           for (const item of translatedModules.flatMap((module) => module.themes)) if (item.theme.label === label) return t(item.textIndex);
           return label;
         }} />
+        <CareerRoadmapExplorer user={user} assessment={assessment} report={assessment.report!} institution={null} graduateProfile={profile} />
         <section className="space-y-4">
           <h3 className="text-xl font-black">{t(3)}</h3>
           <div className="grid gap-4 md:grid-cols-2">
