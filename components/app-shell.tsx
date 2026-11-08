@@ -178,6 +178,18 @@ export function AppShell({
           </div>
         </div>
       </nav>
+      {(role === "school" || role === "teacher") && path !== "/school/dashboard" ? <nav aria-label="Institution workspace navigation" className="no-print border-b border-indigo-100/70 bg-white/55 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/45 sm:px-4">
+        <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto">
+          {[
+            { href: "/school/dashboard", label: "School workspace" },
+            { href: "/dashboard/habits", label: "Habit Tracker" },
+            { href: "/weekly-challenge", label: "Weekly Challenge" },
+          ].map((item) => {
+            const active = path === item.href || (item.href !== "/school/dashboard" && Boolean(path?.startsWith(`${item.href}/`)));
+            return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${active ? "border-indigo-300 bg-indigo-600 text-white dark:border-cyan-700 dark:bg-cyan-700" : "border-indigo-100 bg-white/80 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}>{item.label}</Link>;
+          })}
+        </div>
+      </nav> : null}
       {role === "student" && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">Your school plan has expired.</p><p className="mt-1 text-xs leading-5">Contact your school administrator to restore assessments and school reports. Your account and saved records are kept. Habit Tracker and Weekly Challenge remain available with Brainorax branding.{institutionBrand.phone ? ` School: ${institutionBrand.phone}.` : ""}</p><div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/dashboard/habits" className="underline">Habit Tracker</Link><Link href="/weekly-challenge" className="underline">Weekly Challenge</Link></div></aside> : null}
       <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
