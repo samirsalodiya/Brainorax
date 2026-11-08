@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Assessment, CareerReport, GraduateProfile, User } from "@/lib/types";
 
 type Roadmap = {
@@ -122,6 +122,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
   const [downloading, setDownloading] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const mobileViewInitialized = useRef(false);
   const dragRef = useRef<{ x: number; y: number; panX: number; panY: number; pointerId: number } | null>(null);
   const [pan, setPan] = useState({ x: 24, y: 24 });
   const [zoom, setZoom] = useState(1);
@@ -181,6 +182,25 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     } satisfies MindNode;
   }, [isGraduate, otherCategoryPaths, recommendedIds, roadmaps, skillPaths]);
   const layout = useMemo(() => layoutMindMap(mindMap, new Set(expandedIds)), [mindMap, expandedIds]);
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || window.innerWidth > 640) return;
+
+    const focusId = expandedIds.at(-1) || "root";
+    const focused = layout.nodes.find(({ node }) => node.id === focusId);
+    if (!focused) return;
+
+    const isExpanded = expandedIds.includes(focusId);
+    const focusX = isExpanded ? focused.x + NODE_WIDTH + COLUMN_GAP / 2 : focused.x + NODE_WIDTH / 2;
+    const focusY = focused.y + NODE_HEIGHT / 2;
+    const mobileZoom = mobileViewInitialized.current ? zoom : 0.72;
+    mobileViewInitialized.current = true;
+    setZoom(mobileZoom);
+    setPan({
+      x: viewport.clientWidth / 2 - focusX * mobileZoom,
+      y: viewport.clientHeight / 2 - focusY * mobileZoom,
+    });
+  }, [expandedIds, layout, zoom]);
   const activeRoadmap = selectedRoadmap;
   const activeProgram = selectedProgram || (activeRoadmap ? { id: activeRoadmap.id, title: activeRoadmap.title, duration: activeRoadmap.study, study: activeRoadmap.subjects, roles: activeRoadmap.roles } : null);
 
