@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { SchoolBillingPanel } from "@/components/school-billing-panel";
 import { SchoolOfflinePayments } from "@/components/school-offline-payments";
+import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
@@ -203,6 +204,8 @@ export default function SchoolDash() {
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Review your students and assessment progress.</p>
         </>}
       </header>
+
+      <InstitutionSignInHelp principal={isPrincipal} institutionName={stats.school?.name} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/90 lg:sticky lg:top-24">

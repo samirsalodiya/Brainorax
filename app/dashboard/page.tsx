@@ -12,6 +12,7 @@ import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
 import { CommunityDashboardCards } from "@/components/community-dashboard-cards";
+import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 
 type Me = {
   user: User | null;
@@ -80,6 +81,8 @@ export default function DashboardPage() {
         <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
           {t("dash_sub")}
         </p>
+
+        {u.schoolId ? <div className="mt-5"><InstitutionSignInHelp /></div> : null}
 
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {/* Wallet Card */}

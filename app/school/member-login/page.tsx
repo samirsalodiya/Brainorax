@@ -67,7 +67,8 @@ function SchoolMemberLoginForm() {
             </span>
           </label>
           <button disabled={loading || phone.length !== 10 || password.length < 8} className="btn-primary mt-5 w-full py-3 disabled:opacity-60">{loading ? "Signing in…" : "Enter my school workspace"}</button>
-          <p className="mt-4 text-center text-xs text-slate-500">Need access? Ask your principal or teacher for a new invitation link.</p>
+          <div className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300"><p><strong className="text-slate-900 dark:text-white">Forgot your password?</strong> Contact your principal for help with your existing account. Don&apos;t register again; your account stays linked to your school.</p><p className="mt-2">You can sign in through this browser without installing the app. Installing Brainorax from your browser menu is optional and gives you a quick Home Screen shortcut.</p></div>
+          <p className="mt-3 text-center text-xs text-slate-500">Need access? Ask your principal to create a new invitation if you have not joined yet.</p>
         </form>
       </main>
       <SiteFooter />
