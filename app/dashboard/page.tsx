@@ -82,7 +82,7 @@ export default function DashboardPage() {
           {t("dash_sub")}
         </p>
 
-        {u.schoolId ? <div className="mt-5"><InstitutionSignInHelp /></div> : null}
+        {u.schoolId ? <InstitutionSignInHelp /> : null}
 
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {/* Wallet Card */}
