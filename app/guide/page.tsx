@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
-import { GraduateGuidebook } from "@/components/graduate-guidebook";
+import { CareerRoadmapPage } from "@/components/career-roadmap-page";
 import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { ParentsGuidebook } from "@/components/parents-guidebook";
 import { ReflectionGuidebook } from "@/components/reflection-guidebook";
@@ -393,15 +393,7 @@ export default function GuidePage() {
   }
 
   if (dbUser && assessment?.track === "graduate" && assessment.report?.graduateProfile) {
-    if (assessment.guideUnlocked) return (
-      <GraduateGuidebook
-        user={dbUser}
-        assessment={assessment}
-        lang={lang}
-        onDownload={handlePrintOrPdf}
-        downloading={downloading}
-      />
-    );
+    if (assessment.guideUnlocked) return <CareerRoadmapPage user={dbUser} assessment={assessment} report={assessment.report} />;
     return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="After Graduate" description="A role-research, practical-skills, work-evidence and application-planning workbook connected to your assessment themes." />;
   }
 
@@ -435,7 +427,7 @@ export default function GuidePage() {
   }
 
   if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
-    return <SchoolGuidebook name={dbUser.name} institutionName={dbUser.schoolName} classGrade={dbUser.classGrade} assessmentId={assessment.id} role={dbUser.role} report={assessment.report} assessment={assessment} user={dbUser} onDownload={handlePrintOrPdf} downloading={downloading} />;
+    return <CareerRoadmapPage user={dbUser} assessment={assessment} report={assessment.report} />;
   }
 
   // Keep the unauthenticated booklet sample short and English-only. It is a
