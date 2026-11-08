@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { useLanguage } from "@/components/language-context";
 import type { LanguageCode } from "@/lib/languages";
-import type { CareerReport, User } from "@/lib/types";
+import type { Assessment, CareerReport, User } from "@/lib/types";
+import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 import { GuidebookWorksheet } from "@/components/guidebook-worksheets";
 
 type Props = {
@@ -14,6 +15,8 @@ type Props = {
   assessmentId?: string;
   role: User["role"];
   report: CareerReport;
+  assessment?: Assessment;
+  user?: User;
   onDownload: (language: GuideLanguage) => void;
   downloading: boolean;
   previewOnly?: boolean;
@@ -95,7 +98,7 @@ const seniorStagePagesHi: Record<number, StagePage> = {
   13: { title: "Agle 30 din: course planning", intro: "Research ko verified shortlist aur flexible preparation plan mein badlein. Dates aur requirements badal sakte hain, isliye notices dobara check karein.", actions: ["Week 1: teen tak courses aur institutions shortlist karein.", "Week 2: official sources se eligibility, selection steps aur dates verify karein.", "Week 3: documents aur costs checklist banayein; unclear baatein poochhein.", "Week 4: trusted adviser ke saath options compare karke agla preparation step chunein."] },
 };
 
-export function SchoolGuidebook({ name, institutionName, classGrade, assessmentId = "preview", role, report, onDownload, downloading, previewOnly = false, enableWorksheets = true, onBack }: Props) {
+export function SchoolGuidebook({ name, institutionName, classGrade, assessmentId = "preview", role, report, assessment, user, onDownload, downloading, previewOnly = false, enableWorksheets = true, onBack }: Props) {
   const { lang: sharedLanguage, setLang } = useLanguage();
   const [language, setLanguage] = useState<GuideLanguage>("en");
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; phone: string | null; email: string | null } | null>(null);
@@ -169,6 +172,7 @@ export function SchoolGuidebook({ name, institutionName, classGrade, assessmentI
           </div>
         </div>
         {previewOnly && <p className="no-print mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{copy.preview}</p>}
+        {!previewOnly && assessment && user && <div className="no-print mb-6"><CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution ? { name: institution.name, logoUrl: institution.logoUrl } : null} /></div>}
         <div className="booklet-container mx-auto max-w-4xl space-y-5">
           {!previewOnly && <section className="pdf-page flex min-h-[680px] flex-col justify-between rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 p-8 text-white shadow-xl sm:p-12">
             <div>{institution?.logoUrl ? <img src={institution.logoUrl} crossOrigin="anonymous" alt={`${institution.name} logo`} className="mb-5 h-16 w-16 rounded-2xl bg-white object-contain p-2" /> : null}<p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">{institution?.name || institutionName?.trim() || "Brainorax"} · Student edition</p><h2 className="mt-16 text-4xl font-black leading-tight sm:text-5xl">{language === "hinglish" ? "Aapki Career Exploration aur Action Guide" : "Your Career Exploration & Action Guide"}</h2><p className="mt-5 max-w-2xl text-lg text-slate-200">{language === "hinglish" ? "Subjects, courses aur agle steps ko curiosity aur reliable information ke saath explore karne ke liye practical workbook." : "A practical workbook to explore subjects, courses and next steps with curiosity and reliable information."}</p></div>

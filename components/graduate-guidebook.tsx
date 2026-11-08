@@ -6,6 +6,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
 import type { Assessment, User } from "@/lib/types";
 import { GuidebookWorksheet } from "@/components/guidebook-worksheets";
+import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 
 const pages = [
   {
@@ -177,6 +178,7 @@ export function GraduateGuidebook({
         <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">After Graduate</p><h1 className="text-2xl font-black text-slate-900 dark:text-white">Career Guidebook</h1></div>
         <div className="flex items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={downloading || (lang !== "en" && translations.length !== sourceTexts.length)} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{downloading ? "Preparing PDF…" : "Download guide PDF"}</button></div>
       </div>
+      {assessment.report && <div className="no-print mx-auto mb-6 max-w-4xl"><CareerRoadmapExplorer user={user} assessment={assessment} report={assessment.report} institution={null} graduateProfile={profile} /></div>}
       <div className="graduate-guide-pages mx-auto max-w-4xl space-y-6">
         {pages.map((page, pageIndex) => {
           const base = pageIndex * pageStride;
