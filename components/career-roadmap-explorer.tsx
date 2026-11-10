@@ -205,7 +205,6 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [generationNoticeVisible, setGenerationNoticeVisible] = useState(false);
   const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -370,8 +369,6 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     if (!node) return;
     const roadmapToGenerate = activeRoadmap;
     setDownloading(true);
-    setGenerationNoticeVisible(true);
-    window.setTimeout(() => setGenerationNoticeVisible(false), 5000);
     setPdfError("");
     try {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -433,6 +430,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const blob = pdf.output("blob");
       if (blob.size < 100) throw new Error("The generated PDF is empty.");
       setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
+      downloadRoadmapFile(blob, filename);
       void saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob })
         .catch((storageError) => console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError));
     } catch (error) {
@@ -442,16 +440,19 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       setDownloading(false);
     }
   };
-  const downloadPreparedRoadmapPdf = () => {
-    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id) return;
-    const url = URL.createObjectURL(preparedPdf.blob);
+  const downloadRoadmapFile = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = preparedPdf.filename;
+    anchor.download = filename;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+  const downloadPreparedRoadmapPdf = () => {
+    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id) return;
+    downloadRoadmapFile(preparedPdf.blob, preparedPdf.filename);
   };
 
   const expandedSet = new Set(expandedIds);
@@ -524,10 +525,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         })}
       </div>
     </div>
-    {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Generating…" : "Generate guide book PDF"}</button>}</div></div></div>}
+    {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
     {activeRoadmap && <div className="pointer-events-none fixed top-0 w-[900px]" style={{ left: "-12000px", zIndex: 0 }} aria-hidden="true"><RoadmapPdf roadmap={activeRoadmap} programs={activePrograms} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div>}
     {previewOpen && activeRoadmap && preparedPdf?.categoryId === activeRoadmap.id && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
-    {generationNoticeVisible && typeof document !== "undefined" ? <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" role="status" aria-live="polite"><section className="w-full max-w-sm rounded-3xl border border-white/40 bg-white p-7 text-center shadow-2xl"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-2xl text-white">✦</div><p className="mt-4 text-xs font-black uppercase tracking-[.2em] text-indigo-600">Brainorax Career Guide</p><h2 className="mt-2 text-xl font-black text-slate-900">Your guidebook is generating</h2><p className="mt-2 text-sm leading-6 text-slate-600">Don’t close this tab while we prepare your PDF.</p><div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full animate-pulse rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500" /></div><p className="mt-2 text-xs font-semibold text-slate-500">This notice closes in 5 seconds.</p></section></div> : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
 }
