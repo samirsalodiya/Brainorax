@@ -11,7 +11,6 @@ export type SavedRoadmapPdf = {
 
 const DATABASE_NAME = "brainorax-roadmap-downloads";
 const STORE_NAME = "pdfs";
-const MAX_SAVED_PER_USER = 12;
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -36,14 +35,21 @@ export async function saveRoadmapPdf(item: Omit<SavedRoadmapPdf, "createdAt">): 
     transaction.onerror = () => reject(transaction.error || new Error("Could not save the roadmap PDF."));
     transaction.onabort = () => reject(transaction.error || new Error("Could not save the roadmap PDF."));
   });
-  const records = await listSavedRoadmapPdfs(item.userId);
-  const expired = records.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(MAX_SAVED_PER_USER);
-  if (expired.length) {
-    const cleanup = database.transaction(STORE_NAME, "readwrite");
-    for (const old of expired) cleanup.objectStore(STORE_NAME).delete(`${old.userId}:${old.categoryId}`);
-  }
   database.close();
   window.dispatchEvent(new CustomEvent("brainorax:roadmap-saved", { detail: { userId: item.userId } }));
+}
+
+export async function deleteSavedRoadmapPdf(userId: string, categoryId: string): Promise<void> {
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    transaction.objectStore(STORE_NAME).delete(`${userId}:${categoryId}`);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not delete the saved roadmap PDF."));
+    transaction.onabort = () => reject(transaction.error || new Error("Could not delete the saved roadmap PDF."));
+  });
+  database.close();
+  window.dispatchEvent(new CustomEvent("brainorax:roadmap-saved", { detail: { userId } }));
 }
 
 export async function listSavedRoadmapPdfs(userId: string): Promise<SavedRoadmapPdf[]> {
