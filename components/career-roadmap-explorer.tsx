@@ -394,7 +394,17 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
             width: pageWidth - 20,
             windowWidth: Math.max(850, node.scrollWidth),
             autoPaging: "text",
-            html2canvas: { scale: 1.45, backgroundColor: "#ffffff", logging: false, useCORS: true },
+            html2canvas: {
+              scale: 1.25,
+              backgroundColor: "#ffffff",
+              logging: false,
+              useCORS: true,
+              onclone: (clonedDocument) => {
+                const clonedNode = clonedDocument.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
+                const clonedHost = clonedNode?.parentElement;
+                if (clonedHost) Object.assign(clonedHost.style, { position: "fixed", left: "0px", top: "0px", zIndex: "1", width: "900px", pointerEvents: "none" });
+              },
+            },
             callback: () => resolve(),
           });
         } catch (error) { reject(error); }
@@ -421,9 +431,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const categoryFilename = safeFilenamePart(roadmapToGenerate.title);
       const filename = `${schoolFilename}_${studentFilename}_${categoryFilename}_Career_Roadmap.pdf`;
       const blob = pdf.output("blob");
-      try { await saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob }); }
-      catch (storageError) { console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError); }
+      if (blob.size < 100) throw new Error("The generated PDF is empty.");
       setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
+      void saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob })
+        .catch((storageError) => console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError));
     } catch (error) {
       console.error("Career roadmap PDF generation failed:", error);
       setPdfError("We couldn't generate the PDF. Please try again.");
