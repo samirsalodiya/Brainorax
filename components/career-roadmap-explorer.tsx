@@ -207,7 +207,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const viewportRef = useRef<HTMLDivElement>(null);
   const mobileViewInitialized = useRef(false);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number } | null>(null);
+  const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
+  const dragMovedRef = useRef(false);
   const [pan, setPan] = useState({ x: 24, y: 24 });
   const [zoom, setZoom] = useState(1);
   const junior = assessment.track === "junior";
@@ -332,23 +333,41 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdfHost.style.zIndex = "9999";
       }
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
-      const canvas = await html2canvas(node, { scale: 1.8, backgroundColor: "#ffffff", logging: false, windowWidth: Math.max(850, node.scrollWidth) });
+      const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const imageHeight = canvas.height * pageWidth / canvas.width;
-      const image = canvas.toDataURL("image/jpeg", 0.9);
-      for (let offset = 0, page = 0; offset < imageHeight - 0.5; offset += pageHeight, page++) {
-        if (page) pdf.addPage();
-        pdf.addImage(image, "JPEG", 0, -offset, pageWidth, imageHeight);
+      const pageMargin = 12;
+      await new Promise<void>((resolve, reject) => {
+        try {
+          pdf.html(node, {
+            margin: [pageMargin, 10, pageMargin, 10],
+            width: pageWidth - 20,
+            windowWidth: Math.max(850, node.scrollWidth),
+            autoPaging: "text",
+            html2canvas: { scale: 1.45, backgroundColor: "#ffffff", logging: false, useCORS: true },
+            callback: () => resolve(),
+          });
+        } catch (error) { reject(error); }
+      });
+      const pageCount = pdf.getNumberOfPages();
+      const header = `${institution?.name || user.schoolName?.trim() || "Brainorax"} · ${activeRoadmap.title}`;
+      for (let page = 1; page <= pageCount; page++) {
+        pdf.setPage(page);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(7);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(header, 10, 6.5, { maxWidth: pageWidth - 20 });
+        pdf.setDrawColor(226, 232, 240);
+        pdf.line(10, 8, pageWidth - 10, 8);
+        pdf.line(10, pageHeight - 8, pageWidth - 10, pageHeight - 8);
+        pdf.text("Brainorax · Career exploration guide", 10, pageHeight - 5);
+        pdf.text(`Page ${page} of ${pageCount}`, pageWidth - 10, pageHeight - 5, { align: "right" });
       }
       const filename = `Brainorax_Roadmap_${activeRoadmap.id}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`;
       try { await saveRoadmapPdf({ userId: user.id, categoryId: activeRoadmap.id, categoryName: activeRoadmap.title, filename, blob: pdf.output("blob") }); }
       catch (storageError) { console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError); }
       pdf.save(filename);
-      canvas.width = 0;
-      canvas.height = 0;
     } catch (error) {
       console.error("Career roadmap PDF generation failed:", error);
       window.print();
@@ -366,18 +385,26 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white p-5 sm:p-7">
       <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-1 text-2xl font-black">Explore your career branches</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Open a subject to see related courses, approximate duration, possible first posts and 2026 salary estimates. This pattern applies to Class 9–10, Class 11–12 and graduate pathways.</p></div>
     </header>
-    <p className="px-5 pt-3 text-xs leading-5 text-slate-500 sm:px-7">Drag to move · pinch or use the on-map + / − controls to zoom · select a node to expand or collapse. Salary is an approximate India starting range in lakh per year for 2026, after the required qualification; location, employer and experience can change it.</p>
-    <div ref={viewportRef} className="relative h-[68vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
-      if ((event.target as HTMLElement).closest("button")) return;
+    <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <p className="text-xs leading-5 text-slate-600">Drag from a node or blank space to move · pinch or use − / + to zoom · tap a node to expand. Salary figures are approximate India 2026 ranges.</p>
+      <div className="flex shrink-0 items-center justify-between gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:justify-start" aria-label="Mind map zoom controls">
+        <button type="button" onClick={() => zoomAt(zoom / 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom out">−</button>
+        <span className="min-w-11 text-center text-xs font-bold text-slate-600" aria-live="polite">{Math.round(zoom * 100)}%</span>
+        <button type="button" onClick={() => zoomAt(zoom * 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom in">+</button>
+        <button type="button" onClick={resetView} className="rounded-lg px-2 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Reset</button>
+      </div>
+    </div>
+    <div ref={viewportRef} className="relative h-[68vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
       event.currentTarget.setPointerCapture(event.pointerId);
       if (pointersRef.current.size === 1) gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       else if (pointersRef.current.size === 2) {
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
-        gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom };
+        gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
       }
     }} onPointerMove={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
@@ -387,9 +414,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
-        const nextZoom = clampZoom(gesture.zoom * Math.hypot(second.x - first.x, second.y - first.y) / Math.max(1, gesture.distance));
+        const distance = Math.hypot(second.x - first.x, second.y - first.y);
+        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
+        const nextZoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
         setZoom(nextZoom); setPan({ x: centerX - gesture.worldX * nextZoom, y: centerY - gesture.worldY * nextZoom });
       } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
+        if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) dragMovedRef.current = true;
         setPan({ x: gesture.panX + event.clientX - bounds.left - gesture.x, y: gesture.panY + event.clientY - bounds.top - gesture.y });
       }
     }} onPointerUp={(event) => {
@@ -397,13 +427,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const remaining = [...pointersRef.current.entries()][0];
       if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: pan.x, panY: pan.y };
       else gestureRef.current = null;
-    }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; }}>
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-lg" aria-label="Mind map zoom controls">
-        <button type="button" onClick={() => zoomAt(zoom / 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom out">−</button>
-        <span className="min-w-11 text-center text-xs font-bold text-slate-600" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => zoomAt(zoom * 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom in">+</button>
-        <button type="button" onClick={resetView} className="rounded-lg px-2 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Reset</button>
-      </div>
+    }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
       <div className="absolute left-0 top-0 origin-top-left transition-transform duration-150" style={{ width: layout.width, height: layout.height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
@@ -411,7 +435,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         {layout.nodes.map(({ node, x, y }) => {
           const open = expandedSet.has(node.id);
           const colors = NODE_COLORS[node.kind] || NODE_COLORS.default;
-          return <button key={node.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
+          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
             {node.children?.length ? <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black ${colors.icon}`}>{open ? "−" : "+"}</span> : <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colors.dot}`} />}
             <span className="min-w-0">
               <span className="block line-clamp-2 text-[13px] font-semibold leading-4">{node.label}</span>
