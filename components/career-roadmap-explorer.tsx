@@ -379,7 +379,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const bottom = pageHeight - 18;
       const schoolName = institution?.name || user.schoolName?.trim() || "Brainorax";
       const className = user.classGrade || (isGraduate ? "After Graduate" : junior ? "Class 9-10" : "Class 11-12");
-      const clean = (value: string) => value.replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/₹/g, "Rs ").replace(/•/g, "-");
+      const clean = (value: string) => value.replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/₹/g, "Rs ").replace(/•/g, "-").replace(/·/g, "|");
+      let currentRunningTitle = "Overview";
       let y = 0;
       const drawPageHeader = () => {
         pdf.setFillColor(79, 70, 229);
@@ -395,12 +396,17 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdf.text(clean(`${user.name} · ${className}`), right, 11, { align: "right" });
         pdf.setDrawColor(226, 232, 240);
         pdf.line(left, 14, right, 14);
-        y = 23;
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(7);
+        pdf.setTextColor(100, 116, 139);
+        const runningHeader = pdf.splitTextToSize(clean(`${roadmapToGenerate.title} | ${currentRunningTitle}`), bodyWidth) as string[];
+        pdf.text(runningHeader[0] || "Career exploration guide", left, 19);
+        y = 27;
       };
       const nextPage = () => { pdf.addPage(); drawPageHeader(); };
       const ensureSpace = (height: number) => { if (y + height > bottom) nextPage(); };
-      const addHeading = (label: string, color: [number, number, number] = [79, 70, 229]) => {
-        ensureSpace(12);
+      const addHeading = (label: string, color: [number, number, number] = [79, 70, 229], keepWithNext = 0) => {
+        ensureSpace(12 + keepWithNext);
         pdf.setFillColor(238, 242, 255);
         pdf.roundedRect(left, y - 5, bodyWidth, 10, 2, 2, "F");
         pdf.setFillColor(color[0], color[1], color[2]);
@@ -427,6 +433,75 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         y += 2;
       };
       const addBullets = (items: string[]) => items.forEach((item) => addParagraph(`- ${item}`, { indent: 2 }));
+      const addInfoCard = (label: string, value: string, accent: [number, number, number] = [8, 145, 178]) => {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        const lines = pdf.splitTextToSize(clean(value), bodyWidth - 18) as string[];
+        const lineHeight = 4.6;
+        const cardHeight = 13 + lines.length * lineHeight;
+        ensureSpace(cardHeight + 2);
+        pdf.setFillColor(248, 250, 252);
+        pdf.setDrawColor(226, 232, 240);
+        pdf.roundedRect(left, y, bodyWidth, cardHeight, 2.5, 2.5, "FD");
+        pdf.setFillColor(accent[0], accent[1], accent[2]);
+        pdf.roundedRect(left, y, 2.2, cardHeight, 1, 1, "F");
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(71, 85, 105);
+        pdf.text(clean(label).toUpperCase(), left + 7, y + 5.5);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(lines, left + 7, y + 10.5, { lineHeightFactor: 1.2 });
+        y += cardHeight + 3;
+      };
+      const addStepCards = (steps: string[]) => steps.forEach((step, index) => {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        const lines = pdf.splitTextToSize(clean(step), bodyWidth - 23) as string[];
+        const lineHeight = 4.8;
+        const cardHeight = Math.max(13, lines.length * lineHeight + 7);
+        ensureSpace(cardHeight + 2);
+        pdf.setFillColor(255, 255, 255);
+        pdf.setDrawColor(221, 214, 254);
+        pdf.roundedRect(left, y, bodyWidth, cardHeight, 2, 2, "FD");
+        pdf.setFillColor(124, 58, 237);
+        pdf.circle(left + 6.5, y + cardHeight / 2, 3.2, "F");
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(255, 255, 255);
+        pdf.text(String(index + 1), left + 6.5, y + cardHeight / 2 + 1, { align: "center" });
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(lines, left + 13, y + (cardHeight - lines.length * lineHeight) / 2 + 4, { lineHeightFactor: 1.15 });
+        y += cardHeight + 2;
+      });
+      const addRoleCard = (role: string, estimate: string) => {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        const roleLines = pdf.splitTextToSize(clean(role), bodyWidth - 18) as string[];
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(9);
+        const estimateLines = pdf.splitTextToSize(clean(estimate), bodyWidth - 18) as string[];
+        const cardHeight = 12 + roleLines.length * 4.6 + estimateLines.length * 4.4;
+        ensureSpace(cardHeight + 2);
+        pdf.setFillColor(255, 247, 237);
+        pdf.setDrawColor(253, 186, 116);
+        pdf.roundedRect(left, y, bodyWidth, cardHeight, 2.5, 2.5, "FD");
+        pdf.setFillColor(234, 88, 12);
+        pdf.circle(left + 5.5, y + 6, 1.3, "F");
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(roleLines, left + 9, y + 7, { lineHeightFactor: 1.15 });
+        const estimateY = y + 8 + roleLines.length * 4.6;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8.7);
+        pdf.setTextColor(67, 56, 202);
+        pdf.text(estimateLines, left + 9, estimateY, { lineHeightFactor: 1.15 });
+        y += cardHeight + 3;
+      };
       drawPageHeader();
       pdf.setProperties({
         title: `${roadmapToGenerate.title} Career Roadmap · ${user.name}`,
@@ -447,33 +522,35 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       pdf.text(clean(`${user.name} · ${className} · ${new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}`), left + 7, y + 29);
       y += 44;
       addParagraph(roadmapToGenerate.why, { size: 11, color: [51, 65, 85] });
-      addParagraph(`This guide explores ${activePrograms.length} routes in the selected category. It is a planning aid, not a fixed choice or a job, admission or salary guarantee.`, { size: 9, color: [100, 116, 139] });
-      addHeading("A realistic study routine", [217, 119, 6]);
-      addParagraph(isGraduate
+      addHeading("Your roadmap at a glance", [8, 145, 178], 18);
+      addInfoCard("Included pathways", `${activePrograms.length} course and career routes for ${roadmapToGenerate.title}. Each route includes subjects, estimated duration, work steps, possible first roles and approximate 2026 pay guidance.`);
+      addInfoCard("How to use this guide", "Compare a few routes, check their subject and eligibility requirements, then verify current details with official institutions or authorities. This guide supports exploration; it does not guarantee admission, employment or salary.", [124, 58, 237]);
+      addInfoCard("A realistic study routine", isGraduate
         ? "Set aside about 60-90 focused minutes on five days each week for the selected course, skill practice or exam foundations, with one weekly review. Adjust the pace to your responsibilities and the current official syllabus."
         : junior
           ? "Spend about 30-45 minutes on four or five days each week exploring the subject alongside schoolwork, then try one small practical activity at the weekend. Keep board-study time and ask a teacher or family member to help adjust the pace."
-          : "Spend about 45-60 focused minutes on five days each week on the chosen subject, reading or portfolio practice alongside board preparation. For competitive exams, use the latest official syllabus and a sustainable schedule.");
+          : "Spend about 45-60 focused minutes on five days each week on the chosen subject, reading or portfolio practice alongside board preparation. For competitive exams, use the latest official syllabus and a sustainable schedule.", [217, 119, 6]);
+      addInfoCard("Try this first", roadmapToGenerate.project, [5, 150, 105]);
       activePrograms.forEach((program, index) => {
+        currentRunningTitle = `Path ${index + 1}: ${program.title}`;
         nextPage();
-        addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178]);
+        addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178], 20);
         addParagraph(program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
-        addHeading("Course duration", [8, 145, 178]);
-        addParagraph(program.duration, { bold: true, color: [67, 56, 202] });
-        addHeading("Subjects and learning focus", [8, 145, 178]);
+        addInfoCard("Approximate course / qualification duration", program.duration);
+        addHeading("Subjects and learning focus", [8, 145, 178], 16);
         addBullets(program.study);
-        addHeading("Steps toward work", [124, 58, 237]);
-        addBullets(program.pathway || [
+        addHeading("Steps toward work", [124, 58, 237], 18);
+        addStepCards(program.pathway || [
           `Check the current entry route and prerequisites for ${program.title}`,
           `Study core topics such as ${program.study.slice(0, 2).join(" and ")}`,
           "Complete supervised practical work, projects or internships when required",
           `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`,
           "Verify recognition, fees, registration and current vacancies before applying",
         ]);
-        addHeading("Possible roles · approximate 2026 pay guidance", [234, 88, 12]);
-        program.roles.forEach((role) => addParagraph(`${role} — ${salaryEstimate(roadmapToGenerate.id, role)}`, { size: 9, bold: true, color: [67, 56, 202] }));
+        addHeading("Possible roles · approximate 2026 pay guidance", [234, 88, 12], 20);
+        program.roles.forEach((role) => addRoleCard(role, salaryEstimate(roadmapToGenerate.id, role)));
         if (program.sources?.length) {
-          addHeading("References to verify", [8, 145, 178]);
+          addHeading("References to verify", [8, 145, 178], 16);
           program.sources.forEach((source) => addParagraph(`${source.label}: ${source.url}`, { size: 8, color: [71, 85, 105] }));
         }
       });
