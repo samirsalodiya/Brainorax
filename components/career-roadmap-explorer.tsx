@@ -399,7 +399,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
-      event.currentTarget.setPointerCapture(event.pointerId);
+      const nodeTarget = (event.target as HTMLElement).closest<HTMLElement>("[data-mindmap-node]");
+      (nodeTarget || event.currentTarget).setPointerCapture(event.pointerId);
       if (pointersRef.current.size === 1) gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       else if (pointersRef.current.size === 2) {
         const [first, second] = [...pointersRef.current.values()];
