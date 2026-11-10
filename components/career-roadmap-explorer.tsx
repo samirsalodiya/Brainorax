@@ -365,62 +365,135 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 0, y: 0 }); };
   const generateRoadmapPdf = async () => {
     if (!activeRoadmap) return;
-    const node = document.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
-    if (!node) return;
     const roadmapToGenerate = activeRoadmap;
     setDownloading(true);
     setPdfError("");
     try {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const left = 16;
+      const right = pageWidth - 16;
+      const bodyWidth = right - left;
+      const bottom = pageHeight - 18;
+      const schoolName = institution?.name || user.schoolName?.trim() || "Brainorax";
+      const className = user.classGrade || (isGraduate ? "After Graduate" : junior ? "Class 9-10" : "Class 11-12");
+      const clean = (value: string) => value.replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/₹/g, "Rs ").replace(/•/g, "-");
+      let y = 0;
+      const drawPageHeader = () => {
+        pdf.setFillColor(79, 70, 229);
+        pdf.rect(0, 0, pageWidth * 0.68, 4, "F");
+        pdf.setFillColor(6, 182, 212);
+        pdf.rect(pageWidth * 0.68, 0, pageWidth * 0.32, 4, "F");
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(55, 65, 81);
+        pdf.text(clean(schoolName), left, 11);
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(clean(`${user.name} · ${className}`), right, 11, { align: "right" });
+        pdf.setDrawColor(226, 232, 240);
+        pdf.line(left, 14, right, 14);
+        y = 23;
+      };
+      const nextPage = () => { pdf.addPage(); drawPageHeader(); };
+      const ensureSpace = (height: number) => { if (y + height > bottom) nextPage(); };
+      const addHeading = (label: string, color: [number, number, number] = [79, 70, 229]) => {
+        ensureSpace(12);
+        pdf.setFillColor(238, 242, 255);
+        pdf.roundedRect(left, y - 5, bodyWidth, 10, 2, 2, "F");
+        pdf.setFillColor(color[0], color[1], color[2]);
+        pdf.circle(left + 4, y, 1.3, "F");
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(clean(label), left + 8, y + 1);
+        y += 12;
+      };
+      const addParagraph = (value: string, options: { size?: number; color?: [number, number, number]; indent?: number; bold?: boolean } = {}) => {
+        const size = options.size ?? 9.5;
+        const indent = options.indent ?? 0;
+        const lineHeight = size * 0.48;
+        pdf.setFont("helvetica", options.bold ? "bold" : "normal");
+        pdf.setFontSize(size);
+        pdf.setTextColor(...(options.color ?? [51, 65, 85]));
+        const lines = pdf.splitTextToSize(clean(value), bodyWidth - indent) as string[];
+        for (const line of lines) {
+          ensureSpace(lineHeight + 1);
+          pdf.text(line, left + indent, y);
+          y += lineHeight;
+        }
+        y += 2;
+      };
+      const addBullets = (items: string[]) => items.forEach((item) => addParagraph(`- ${item}`, { indent: 2 }));
+      drawPageHeader();
       pdf.setProperties({
         title: `${roadmapToGenerate.title} Career Roadmap · ${user.name}`,
         subject: `${roadmapToGenerate.title} course and career pathways`,
         author: user.name,
-        creator: institution?.name || user.schoolName?.trim() || "Brainorax",
+        creator: schoolName,
       });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const pageMargin = 12;
-      let renderTimeout: number | undefined;
-      await Promise.race([new Promise<void>((resolve, reject) => {
-        try {
-          pdf.html(node, {
-            margin: [pageMargin, 10, pageMargin, 10],
-            width: pageWidth - 20,
-            windowWidth: Math.max(850, node.scrollWidth),
-            autoPaging: "text",
-            html2canvas: {
-              scale: 1.25,
-              backgroundColor: "#ffffff",
-              logging: false,
-              useCORS: true,
-              onclone: (clonedDocument) => {
-                const clonedNode = clonedDocument.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
-                const clonedHost = clonedNode?.parentElement;
-                if (clonedHost) Object.assign(clonedHost.style, { position: "fixed", left: "0px", top: "0px", zIndex: "1", width: "900px", pointerEvents: "none" });
-              },
-            },
-            callback: () => resolve(),
-          });
-        } catch (error) { reject(error); }
-      }), new Promise<never>((_, reject) => { renderTimeout = window.setTimeout(() => reject(new Error("PDF rendering timed out")), 60_000); })]).finally(() => {
-        if (renderTimeout !== undefined) window.clearTimeout(renderTimeout);
+      pdf.setFillColor(79, 70, 229);
+      pdf.roundedRect(left, y, bodyWidth, 35, 4, 4, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
+      pdf.text(clean(`${roadmapToGenerate.group} · CAREER EXPLORATION`), left + 7, y + 9);
+      pdf.setFontSize(20);
+      pdf.text(pdf.splitTextToSize(clean(roadmapToGenerate.title), bodyWidth - 14), left + 7, y + 19);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.text(clean(`${user.name} · ${className} · ${new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}`), left + 7, y + 29);
+      y += 44;
+      addParagraph(roadmapToGenerate.why, { size: 11, color: [51, 65, 85] });
+      addParagraph(`This guide explores ${activePrograms.length} routes in the selected category. It is a planning aid, not a fixed choice or a job, admission or salary guarantee.`, { size: 9, color: [100, 116, 139] });
+      addHeading("A realistic study routine", [217, 119, 6]);
+      addParagraph(isGraduate
+        ? "Set aside about 60-90 focused minutes on five days each week for the selected course, skill practice or exam foundations, with one weekly review. Adjust the pace to your responsibilities and the current official syllabus."
+        : junior
+          ? "Spend about 30-45 minutes on four or five days each week exploring the subject alongside schoolwork, then try one small practical activity at the weekend. Keep board-study time and ask a teacher or family member to help adjust the pace."
+          : "Spend about 45-60 focused minutes on five days each week on the chosen subject, reading or portfolio practice alongside board preparation. For competitive exams, use the latest official syllabus and a sustainable schedule.");
+      activePrograms.forEach((program, index) => {
+        nextPage();
+        addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178]);
+        addParagraph(program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
+        addHeading("Course duration", [8, 145, 178]);
+        addParagraph(program.duration, { bold: true, color: [67, 56, 202] });
+        addHeading("Subjects and learning focus", [8, 145, 178]);
+        addBullets(program.study);
+        addHeading("Steps toward work", [124, 58, 237]);
+        addBullets(program.pathway || [
+          `Check the current entry route and prerequisites for ${program.title}`,
+          `Study core topics such as ${program.study.slice(0, 2).join(" and ")}`,
+          "Complete supervised practical work, projects or internships when required",
+          `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`,
+          "Verify recognition, fees, registration and current vacancies before applying",
+        ]);
+        addHeading("Possible roles · approximate 2026 pay guidance", [234, 88, 12]);
+        program.roles.forEach((role) => addParagraph(`${role} — ${salaryEstimate(roadmapToGenerate.id, role)}`, { size: 9, bold: true, color: [67, 56, 202] }));
+        if (program.sources?.length) {
+          addHeading("References to verify", [8, 145, 178]);
+          program.sources.forEach((source) => addParagraph(`${source.label}: ${source.url}`, { size: 8, color: [71, 85, 105] }));
+        }
       });
+      addHeading("Skills to build", [8, 145, 178]);
+      addBullets(roadmapToGenerate.skills);
+      addHeading("What to verify before choosing", [217, 119, 6]);
+      addBullets(roadmapToGenerate.checks);
+      addHeading("A practical first action", [5, 150, 105]);
+      addParagraph(roadmapToGenerate.project);
+      addParagraph("Pay figures are indicative India 2026 planning guidance, not a promise of job, income or placement. Government pay follows official service rules; private-sector pay varies by location, employer, experience and qualification. Verify current eligibility, course duration, fees and registration rules from official sources.", { size: 8, color: [100, 116, 139] });
       const pageCount = pdf.getNumberOfPages();
-      const header = `${institution?.name || user.schoolName?.trim() || "Brainorax"} · ${roadmapToGenerate.title}`;
       for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
         pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(7);
+        pdf.setFontSize(8);
         pdf.setTextColor(100, 116, 139);
-        pdf.text(header, 10, 6.5, { maxWidth: pageWidth - 20 });
         pdf.setDrawColor(226, 232, 240);
-        pdf.line(10, 8, pageWidth - 10, 8);
-        pdf.line(10, pageHeight - 8, pageWidth - 10, pageHeight - 8);
-        pdf.text("Brainorax · Career exploration guide", 10, pageHeight - 5);
-        pdf.text(`Page ${page} of ${pageCount}`, pageWidth - 10, pageHeight - 5, { align: "right" });
+        pdf.line(left, pageHeight - 12, right, pageHeight - 12);
+        pdf.text("Brainorax · Career exploration guide", left, pageHeight - 7);
+        pdf.text(`Page ${page} of ${pageCount}`, right, pageHeight - 7, { align: "right" });
       }
       const safeFilenamePart = (value: string) => value.trim().replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "");
       const schoolFilename = safeFilenamePart(institution?.name || user.schoolName?.trim() || "Brainorax");
@@ -526,7 +599,6 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       </div>
     </div>
     {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
-    {activeRoadmap && <div className="pointer-events-none fixed top-0 w-[900px]" style={{ left: "-12000px", zIndex: 0 }} aria-hidden="true"><RoadmapPdf roadmap={activeRoadmap} programs={activePrograms} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div>}
     {previewOpen && activeRoadmap && preparedPdf?.categoryId === activeRoadmap.id && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
@@ -573,40 +645,4 @@ function layoutMindMap(root: MindNode, expanded: Set<string>) {
   const height = place(root, 0, 28);
   const maxDepth = Math.max(0, ...nodes.map((node) => node.x / COLUMN_GAP));
   return { nodes, edges, width: 72 + maxDepth * COLUMN_GAP + NODE_WIDTH, height: Math.max(180, height + 56) };
-}
-
-function RoadmapPdf({ roadmap, programs, junior, graduate, user, assessment, institution }: { roadmap: Roadmap; programs: ProgramChoice[]; junior: boolean; graduate: boolean; user: User; assessment: Assessment; institution: { name: string; logoUrl: string | null } | null }) {
-  const studyPlan = graduate
-    ? "Starting routine: set aside about 60–90 focused minutes on five days each week for the selected course, skill sample or exam foundation, with one weekly review. This is a planning suggestion, not an exam-success formula; competitive-exam preparation should follow the latest official syllabus and a sustainable personal schedule."
-    : junior
-      ? "Starting routine: spend about 30–45 minutes on four or five days each week exploring the subject alongside schoolwork, then do one small practical activity at the weekend. Protect board-study time and adjust the pace with a teacher or family member."
-      : "Starting routine: spend about 45–60 focused minutes on five days each week on the chosen subject, reading or portfolio practice alongside board preparation. For a competitive exam, use the current official syllabus and plan a separate, realistic study schedule."
-  const makeSummary = (program: ProgramChoice) => program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It can lead toward ${program.roles.slice(0, 2).join(" or ")}; the required credential, practical experience and hiring criteria depend on the exact role and institution.`
-  const makePathway = (program: ProgramChoice) => program.pathway || [
-    `Check the entry route and prerequisites for ${program.title} from the current official institution or board notice`,
-    `Study the core topics: ${program.study.slice(0, 2).join(" and ")}`,
-    "Complete supervised practical work, projects or internships where the course requires them",
-    `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`,
-    "Compare current local vacancies and verify recognition, fees and any registration rules before applying",
-  ]
-  return <article data-career-roadmap-pdf className="space-y-5 bg-white p-6 text-slate-900 sm:p-8">
-    <header className="flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-5 text-white">
-      <div className="flex items-center gap-3">{institution?.logoUrl ? <img src={institution.logoUrl} alt="Institution logo" crossOrigin="anonymous" className="h-12 w-12 rounded-xl bg-white object-contain p-1" /> : null}<div><p className="text-xs font-bold uppercase tracking-wider">{institution?.name || user.schoolName?.trim() || "Brainorax"}</p><h2 className="mt-1 text-xl font-black">Personal career roadmap</h2></div></div>
-      <div className="text-right text-xs"><p className="font-bold">{user.name}</p><p>{user.classGrade || (graduate ? "After Graduate" : junior ? "Class 9–10" : "Class 11–12")}</p><p>{new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></div>
-    </header>
-    <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5"><p className="text-xs font-black uppercase tracking-widest text-indigo-700">Selected category · {roadmap.group}</p><h3 className="mt-1 text-2xl font-black">{roadmap.title}</h3><p className="mt-2 text-sm leading-6">{roadmap.why}</p><p className="mt-3 text-xs text-slate-600">For {graduate ? "After Graduate career exploration" : junior ? "Class 9–10 exploration" : "Class 11–12 course and career planning"}. This PDF covers only this selected category and its {programs.length} available routes. It is an exploration guide, not a fixed choice or job guarantee.</p></section>
-    <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5"><h3 className="font-black">A realistic study routine to start</h3><p className="mt-1 text-sm leading-6">{studyPlan}</p></section>
-    <h3 className="text-xl font-black text-indigo-900">Career and course routes in this category</h3>
-    {programs.map((program, index) => <section key={program.id} className="break-inside-avoid rounded-2xl border border-cyan-200 bg-cyan-50 p-5">
-      <p className="text-xs font-black uppercase tracking-widest text-cyan-800">Path {index + 1}</p><h3 className="mt-1 text-xl font-black">{program.title}</h3><p className="mt-2 text-sm leading-6">{makeSummary(program)}</p>
-      <p className="mt-3 rounded-lg border border-cyan-100 bg-white p-3 text-sm leading-6"><b>Approximate course / qualification duration:</b> {program.duration}</p>
-      <h4 className="mt-4 font-black">Subjects and learning focus</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{program.study.map((item) => <li key={item}>{item}</li>)}</ul>
-      <h4 className="mt-4 font-black">Step-by-step route toward work</h4><ol className="mt-2 space-y-2 text-sm">{makePathway(program).map((step, stepIndex) => <li key={`${program.id}-${stepIndex}`} className="flex gap-3 rounded-lg border border-violet-100 bg-white p-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-600 text-xs font-black text-white">{stepIndex + 1}</span><span>{step}</span></li>)}</ol>
-      <h4 className="mt-4 font-black">Possible first roles and 2026 pay guidance</h4><ul className="mt-2 space-y-2 text-sm">{program.roles.map((role) => <li key={role} className="rounded-lg border border-cyan-100 bg-white p-3"><p>{role}</p><p className="mt-1 font-bold text-indigo-800">{salaryEstimate(roadmap.id, role)}</p></li>)}</ul>
-      {program.sources?.length ? <div className="mt-4"><h4 className="font-black">Official references to check</h4><ul className="mt-1 list-disc pl-5 text-xs leading-5">{program.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="text-indigo-700 underline">{source.label}</a></li>)}</ul></div> : null}
-    </section>)}
-    <section className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="font-black">Skills to build</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{roadmap.skills.map((item) => <li key={item}>{item}</li>)}</ul></div><div className="rounded-2xl border border-amber-200 bg-amber-50 p-5"><h3 className="font-black">What to verify before choosing</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{roadmap.checks.map((item) => <li key={item}>{item}</li>)}</ul></div></section>
-    <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5"><h3 className="font-black">A first practical action</h3><p className="mt-1 text-sm leading-6">{roadmap.project}</p></section>
-    <footer className="rounded-xl bg-slate-900 p-4 text-xs leading-5 text-white">Pay figures are indicative India 2026 planning guidance, not a promise of job, income or placement. Government pay follows current official service rules; private-sector pay varies by location, employer, experience and qualification. Verify course duration, eligibility, entrance requirements, fees, professional registration and current vacancies from official sources before deciding. This assessment is exploratory guidance, not a prediction of admission, employment or salary.</footer>
-  </article>;
 }
