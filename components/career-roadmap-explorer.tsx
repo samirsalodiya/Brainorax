@@ -379,6 +379,34 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const bottom = pageHeight - 18;
       const schoolName = institution?.name || user.schoolName?.trim() || "Brainorax";
       const className = user.classGrade || (isGraduate ? "After Graduate" : junior ? "Class 9-10" : "Class 11-12");
+      let schoolLogoDataUrl: string | null = null;
+      if (institution?.logoUrl) {
+        try {
+          const response = await fetch(institution.logoUrl, { mode: "cors", credentials: "omit" });
+          if (response.ok) {
+            const logoBlob = await response.blob();
+            const logoObjectUrl = URL.createObjectURL(logoBlob);
+            try {
+              const logoImage = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(new Error("Could not load institution logo"));
+                image.src = logoObjectUrl;
+              });
+              const canvas = document.createElement("canvas");
+              canvas.width = logoImage.naturalWidth;
+              canvas.height = logoImage.naturalHeight;
+              const context = canvas.getContext("2d");
+              context?.drawImage(logoImage, 0, 0);
+              if (context) schoolLogoDataUrl = canvas.toDataURL("image/png");
+            } finally {
+              URL.revokeObjectURL(logoObjectUrl);
+            }
+          }
+        } catch {
+          // Keep PDF creation available if a school logo is temporarily unreachable.
+        }
+      }
       const clean = (value: string) => value.replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/₹/g, "Rs ").replace(/•/g, "-").replace(/·/g, "|");
       let currentRunningTitle = "Overview";
       let y = 0;
@@ -387,21 +415,33 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdf.rect(0, 0, pageWidth * 0.68, 4, "F");
         pdf.setFillColor(6, 182, 212);
         pdf.rect(pageWidth * 0.68, 0, pageWidth * 0.32, 4, "F");
+        if (schoolLogoDataUrl) {
+          pdf.setFillColor(255, 255, 255);
+          pdf.setDrawColor(226, 232, 240);
+          pdf.roundedRect(left, 6, 15, 15, 2, 2, "FD");
+          pdf.addImage(schoolLogoDataUrl, "PNG", left + 1, 7, 13, 13, undefined, "FAST");
+        }
+        const schoolNameX = left + (schoolLogoDataUrl ? 19 : 0);
+        const studentColumnWidth = 48;
         pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(8);
+        pdf.setFontSize(22);
         pdf.setTextColor(55, 65, 81);
-        pdf.text(clean(schoolName), left, 11);
+        const schoolNameLines = pdf.splitTextToSize(clean(schoolName), right - studentColumnWidth - schoolNameX) as string[];
+        pdf.text(schoolNameLines.slice(0, 2), schoolNameX, 14, { lineHeightFactor: 1.05 });
         pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8.5);
         pdf.setTextColor(100, 116, 139);
-        pdf.text(clean(`${user.name} · ${className}`), right, 11, { align: "right" });
+        pdf.text(clean(user.name), right, 9, { align: "right" });
+        pdf.setFontSize(8);
+        pdf.text(clean(className), right, 14, { align: "right" });
         pdf.setDrawColor(226, 232, 240);
-        pdf.line(left, 14, right, 14);
+        pdf.line(left, 24, right, 24);
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(7);
         pdf.setTextColor(100, 116, 139);
         const runningHeader = pdf.splitTextToSize(clean(`${roadmapToGenerate.title} | ${currentRunningTitle}`), bodyWidth) as string[];
-        pdf.text(runningHeader[0] || "Career exploration guide", left, 19);
-        y = 27;
+        pdf.text(runningHeader[0] || "Career exploration guide", left, 29);
+        y = 37;
       };
       const nextPage = () => { pdf.addPage(); drawPageHeader(); };
       const ensureSpace = (height: number) => {
@@ -526,7 +566,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       pdf.text(pdf.splitTextToSize(clean(roadmapToGenerate.title), bodyWidth - 14), left + 7, y + 19);
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
-      pdf.text(clean(`${user.name} · ${className} · ${new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}`), left + 7, y + 29);
+      pdf.text(clean(`Prepared ${new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}`), left + 7, y + 29);
       y += 44;
       addParagraph(roadmapToGenerate.why, { size: 11, color: [51, 65, 85] });
       addHeading("Your roadmap at a glance", [8, 145, 178], 18);
