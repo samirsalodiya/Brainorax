@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Assessment, CareerReport, GraduateProfile, User } from "@/lib/types";
 import { saveRoadmapPdf } from "@/lib/roadmap-downloads";
 
@@ -206,6 +207,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [downloading, setDownloading] = useState(false);
   const [generationCountdown, setGenerationCountdown] = useState(5);
   const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [pdfError, setPdfError] = useState("");
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
@@ -313,8 +316,20 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   }, [expandedIds, layout, viewportSize]);
   const activeRoadmap = selectedRoadmap;
   useEffect(() => {
+    setPreviewOpen(false);
+    if (!preparedPdf) {
+      setPreviewUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(preparedPdf.blob);
+    setPreviewUrl(url);
+    setPreviewOpen(true);
+    return () => URL.revokeObjectURL(url);
+  }, [preparedPdf]);
+  useEffect(() => {
     setPreparedPdf(null);
     setPdfError("");
+    setPreviewOpen(false);
   }, [activeRoadmap?.id]);
 
   function toggleNode(node: MindNode) {
@@ -380,6 +395,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      pdf.setProperties({
+        title: `${roadmapToGenerate.title} Career Roadmap · ${user.name}`,
+        subject: `${roadmapToGenerate.title} course and career pathways`,
+        author: user.name,
+        creator: institution?.name || user.schoolName?.trim() || "Brainorax",
+      });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       const pageMargin = 12;
@@ -409,7 +430,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdf.text("Brainorax · Career exploration guide", 10, pageHeight - 5);
         pdf.text(`Page ${page} of ${pageCount}`, pageWidth - 10, pageHeight - 5, { align: "right" });
       }
-      const filename = `Brainorax_Roadmap_${roadmapToGenerate.id}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`;
+      const safeFilenamePart = (value: string) => value.trim().replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "");
+      const schoolFilename = safeFilenamePart(institution?.name || user.schoolName?.trim() || "Brainorax");
+      const studentFilename = safeFilenamePart(user.name);
+      const categoryFilename = safeFilenamePart(roadmapToGenerate.title);
+      const filename = `${schoolFilename}_${studentFilename}_${categoryFilename}_Career_Roadmap.pdf`;
       const blob = pdf.output("blob");
       await minimumDelay;
       try { await saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob }); }
@@ -509,8 +534,26 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         })}
       </div>
     </div>
-    {activeRoadmap && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white p-4 sm:px-7"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Your guide book is being generated{generationCountdown > 0 ? ` · ${generationCountdown}s` : " · finishing up"}…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is generated and ready to download.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div>{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Generating guide book…" : "Generate guide book PDF"}</button>}</div>}
+    {activeRoadmap && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white p-4 sm:px-7"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Your guide book is being generated{generationCountdown > 0 ? ` · ${generationCountdown}s` : " · finishing up"}…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is generated and ready.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div>{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview guidebook</button><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button></div> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Generating guide book…" : "Generate guide book PDF"}</button>}</div>}
     {activeRoadmap && <div className="pointer-events-none fixed left-[-12000px] top-0 -z-10 w-[900px]" aria-hidden="true"><RoadmapPdf roadmap={activeRoadmap} programs={activePrograms} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div>}
+    {downloading && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md" role="status" aria-live="polite"><section className="w-full max-w-md rounded-3xl border border-white/30 bg-white p-7 text-center shadow-2xl sm:p-9"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-3xl text-white shadow-lg shadow-indigo-200"><span className="animate-spin">✦</span></div><p className="mt-5 text-xs font-black uppercase tracking-[.2em] text-indigo-600">Brainorax Career Guide</p><h2 className="mt-2 text-2xl font-black text-slate-900">Your guide book is being generated</h2><p className="mt-2 text-sm leading-6 text-slate-600">Preparing {activeRoadmap?.title} for {user.name}. This includes the selected route details and school branding.</p><div className="mt-6 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full animate-pulse rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500" style={{ width: `${Math.min(95, 15 + (5 - generationCountdown) * 16)}%` }} /></div><p className="mt-3 text-xs font-semibold text-slate-500">{generationCountdown > 0 ? `Please wait · ${generationCountdown} seconds` : "Finishing your PDF…"}</p></section></div>, document.body) : null}
+    {previewOpen && preparedPdf && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="roadmap-preview-title" onClick={(event) => { if (event.target === event.currentTarget) setPreviewOpen(false); }}>
+      <div className="flex h-[min(92dvh,900px)] w-full max-w-7xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl">
+        <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-600 px-5 py-4 text-white sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">{institution?.logoUrl ? <img src={institution.logoUrl} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-1" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 font-black">B</span>}<div className="min-w-0"><p className="truncate text-[10px] font-bold uppercase tracking-wider text-cyan-100">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name} · {user.classGrade || (isGraduate ? "After Graduate" : junior ? "Class 9–10" : "Class 11–12")}</p><h2 id="roadmap-preview-title" className="truncate text-lg font-black sm:text-xl">{activeRoadmap?.title || "Career Roadmap"}</h2></div></div>
+          <button type="button" onClick={() => setPreviewOpen(false)} aria-label="Close PDF preview" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-2xl font-bold hover:bg-white/25">×</button>
+        </header>
+        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap?.title || "Career"} roadmap PDF preview`} className="h-full min-h-[55dvh] w-full border-0 bg-slate-100" />
+          <aside className="flex flex-col justify-center gap-4 border-t border-slate-200 bg-slate-50 p-5 sm:p-7 lg:border-l lg:border-t-0">
+            <div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Your guidebook is ready</p><h3 className="mt-2 text-2xl font-black text-slate-900">Preview and download</h3><p className="mt-2 text-sm leading-6 text-slate-600">This PDF is personalized for {user.name} and {institution?.name || user.schoolName?.trim() || "Brainorax"}. It covers only the selected subject and its course routes.</p></div>
+            <div className="rounded-2xl border border-indigo-100 bg-white p-4 text-sm text-slate-700"><p><b>Student:</b> {user.name}</p><p className="mt-1"><b>Institution:</b> {institution?.name || user.schoolName?.trim() || "Brainorax"}</p><p className="mt-1"><b>Category:</b> {activeRoadmap?.title}</p><p className="mt-1"><b>Routes:</b> {activePrograms.length}</p></div>
+            <button type="button" onClick={downloadPreparedRoadmapPdf} className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download Career Guidebook PDF ↓</button>
+            <button type="button" onClick={() => setPreviewOpen(false)} className="w-full rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100">Close preview</button>
+          </aside>
+        </div>
+      </div>
+    </div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
 }
