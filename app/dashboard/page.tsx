@@ -13,6 +13,7 @@ import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/r
 import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
 import { CommunityDashboardCards } from "@/components/community-dashboard-cards";
 import { InstitutionSignInHelp } from "@/components/institution-signin-help";
+import { SavedRoadmaps } from "@/components/saved-roadmaps";
 
 type Me = {
   user: User | null;
@@ -83,6 +84,8 @@ export default function DashboardPage() {
         </p>
 
         {u.schoolId ? <InstitutionSignInHelp /> : null}
+
+        <SavedRoadmaps userId={u.id} />
 
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {/* Wallet Card */}
