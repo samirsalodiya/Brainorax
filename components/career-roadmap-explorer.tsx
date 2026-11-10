@@ -205,11 +205,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [downloading, setDownloading] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
   const dragMovedRef = useRef(false);
-  const [pan, setPan] = useState({ x: 24, y: 24 });
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const junior = assessment.track === "junior";
 
@@ -277,6 +278,15 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const layout = useMemo(() => layoutMindMap(mindMap, new Set(expandedIds)), [mindMap, expandedIds]);
   useEffect(() => {
     const viewport = viewportRef.current;
+    if (!viewport) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setViewportSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const viewport = viewportRef.current;
     if (!viewport || window.innerWidth > 640) return;
 
     const focusId = expandedIds.at(-1) || "root";
@@ -291,11 +301,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       mobileViewInitialized.current = true;
       setZoom(mobileZoom);
     }
+    const maxPanX = Math.max(0, layout.width * mobileZoom - viewport.clientWidth);
+    const maxPanY = Math.max(0, layout.height * mobileZoom - viewport.clientHeight);
     setPan({
-      x: viewport.clientWidth / 2 - focusX * mobileZoom,
-      y: viewport.clientHeight / 2 - focusY * mobileZoom,
+      x: Math.max(-maxPanX, Math.min(0, viewport.clientWidth / 2 - focusX * mobileZoom)),
+      y: Math.max(-maxPanY, Math.min(0, viewport.clientHeight / 2 - focusY * mobileZoom)),
     });
-  }, [expandedIds, layout]);
+  }, [expandedIds, layout, viewportSize]);
   const activeRoadmap = selectedRoadmap;
 
   function toggleNode(node: MindNode) {
@@ -309,16 +321,26 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
 
   const activePrograms = activeRoadmap ? getProgramChoices(activeRoadmap, isGraduate, junior).slice(0, 6) : [];
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
+  const getPanRanges = (scale = zoom) => {
+    return { x: Math.max(0, layout.width * scale - viewportSize.width), y: Math.max(0, layout.height * scale - viewportSize.height) };
+  };
+  const clampPan = (x: number, y: number, scale = zoom) => {
+    const ranges = getPanRanges(scale);
+    return { x: Math.max(-ranges.x, Math.min(0, x)), y: Math.max(-ranges.y, Math.min(0, y)) };
+  };
+  const panRanges = getPanRanges();
+  const horizontalScrollValue = panRanges.x ? Math.round((-pan.x / panRanges.x) * 1000) : 0;
+  const verticalScrollValue = panRanges.y ? Math.round((-pan.y / panRanges.y) * 1000) : 0;
   const zoomAt = (nextZoom: number, screenX?: number, screenY?: number) => {
     const viewport = viewportRef.current;
     const safeZoom = clampZoom(nextZoom);
     if (!viewport) { setZoom(safeZoom); return; }
     const x = screenX ?? viewport.clientWidth / 2;
     const y = screenY ?? viewport.clientHeight / 2;
-    setPan((current) => ({ x: x - ((x - current.x) / zoom) * safeZoom, y: y - ((y - current.y) / zoom) * safeZoom }));
+    setPan((current) => clampPan(x - ((x - current.x) / zoom) * safeZoom, y - ((y - current.y) / zoom) * safeZoom, safeZoom));
     setZoom(safeZoom);
   };
-  const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 24, y: 24 }); };
+  const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 0, y: 0 }); };
   const downloadRoadmap = async () => {
     if (!activeRoadmap) return;
     const node = document.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
@@ -395,6 +417,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       </div>
     </div>
     <div ref={viewportRef} className="relative h-[68vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
+      if ((event.target as HTMLElement).closest("input[type=range]")) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
@@ -418,17 +441,20 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         const distance = Math.hypot(second.x - first.x, second.y - first.y);
         if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
         const nextZoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
-        setZoom(nextZoom); setPan({ x: centerX - gesture.worldX * nextZoom, y: centerY - gesture.worldY * nextZoom });
+        setZoom(nextZoom); setPan(clampPan(centerX - gesture.worldX * nextZoom, centerY - gesture.worldY * nextZoom, nextZoom));
       } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
         if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) dragMovedRef.current = true;
-        setPan({ x: gesture.panX + event.clientX - bounds.left - gesture.x, y: gesture.panY + event.clientY - bounds.top - gesture.y });
+        setPan(clampPan(gesture.panX + event.clientX - bounds.left - gesture.x, gesture.panY + event.clientY - bounds.top - gesture.y));
       }
     }} onPointerUp={(event) => {
+      if ((event.target as HTMLElement).closest("input[type=range]")) return;
       pointersRef.current.delete(event.pointerId);
       const remaining = [...pointersRef.current.entries()][0];
       if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: pan.x, panY: pan.y };
       else gestureRef.current = null;
-    }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
+    }} onPointerCancel={(event) => { if ((event.target as HTMLElement).closest("input[type=range]")) return; pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
+      {panRanges.x > 0 && <input type="range" min="0" max="1000" step="1" value={horizontalScrollValue} aria-label="Scroll mind map horizontally" onChange={(event) => setPan((current) => clampPan(-(panRanges.x * Number(event.target.value)) / 1000, current.y))} className="absolute bottom-1 left-2 right-8 z-30 h-5 w-[calc(100%-2.5rem)] cursor-ew-resize touch-pan-x accent-indigo-600" />}
+      {panRanges.y > 0 && <input type="range" min="0" max="1000" step="1" value={verticalScrollValue} aria-label="Scroll mind map vertically" onChange={(event) => setPan((current) => clampPan(current.x, -(panRanges.y * Number(event.target.value)) / 1000))} className="absolute right-1 top-2 bottom-8 z-30 h-[calc(100%-2.5rem)] w-5 cursor-ns-resize touch-pan-y accent-indigo-600" style={{ writingMode: "vertical-lr", direction: "rtl" }} />}
       <div className="absolute left-0 top-0 origin-top-left transition-transform duration-150" style={{ width: layout.width, height: layout.height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
