@@ -204,6 +204,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [generationCountdown, setGenerationCountdown] = useState(5);
+  const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
+  const [pdfError, setPdfError] = useState("");
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
@@ -309,8 +312,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     });
   }, [expandedIds, layout, viewportSize]);
   const activeRoadmap = selectedRoadmap;
+  useEffect(() => {
+    setPreparedPdf(null);
+    setPdfError("");
+  }, [activeRoadmap?.id]);
 
   function toggleNode(node: MindNode) {
+    if (downloading) return;
     if (node.children?.length) setExpandedIds((current) => current.includes(node.id) ? current.filter((id) => id !== node.id) : [...current, node.id]);
     if (node.roadmap) {
       setSelectedRoadmap(node.roadmap);
@@ -341,18 +349,33 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     setZoom(safeZoom);
   };
   const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 0, y: 0 }); };
-  const downloadRoadmap = async () => {
+  const generateRoadmapPdf = async () => {
     if (!activeRoadmap) return;
     const node = document.querySelector<HTMLElement>("[data-career-roadmap-pdf]");
     if (!node) return;
+    const roadmapToGenerate = activeRoadmap;
     const pdfHost = node.parentElement;
     const originalHostStyle = pdfHost?.getAttribute("style") ?? null;
+    let countdownTimer: number | undefined;
     setDownloading(true);
+    setPdfError("");
+    setGenerationCountdown(5);
+    const minimumDelay = new Promise<void>((resolve) => {
+      let seconds = 5;
+      countdownTimer = window.setInterval(() => {
+        seconds -= 1;
+        setGenerationCountdown(Math.max(0, seconds));
+        if (seconds <= 0 && countdownTimer !== undefined) {
+          window.clearInterval(countdownTimer);
+          resolve();
+        }
+      }, 1000);
+    });
     try {
       if (pdfHost) {
         pdfHost.style.left = "0px";
         pdfHost.style.top = "0px";
-        pdfHost.style.zIndex = "9999";
+        pdfHost.style.zIndex = "-1";
       }
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const { jsPDF } = await import("jspdf");
@@ -373,7 +396,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         } catch (error) { reject(error); }
       });
       const pageCount = pdf.getNumberOfPages();
-      const header = `${institution?.name || user.schoolName?.trim() || "Brainorax"} · ${activeRoadmap.title}`;
+      const header = `${institution?.name || user.schoolName?.trim() || "Brainorax"} · ${roadmapToGenerate.title}`;
       for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
         pdf.setFont("helvetica", "normal");
@@ -386,20 +409,34 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdf.text("Brainorax · Career exploration guide", 10, pageHeight - 5);
         pdf.text(`Page ${page} of ${pageCount}`, pageWidth - 10, pageHeight - 5, { align: "right" });
       }
-      const filename = `Brainorax_Roadmap_${activeRoadmap.id}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`;
-      try { await saveRoadmapPdf({ userId: user.id, categoryId: activeRoadmap.id, categoryName: activeRoadmap.title, filename, blob: pdf.output("blob") }); }
+      const filename = `Brainorax_Roadmap_${roadmapToGenerate.id}_${user.name.trim().replace(/[^a-z0-9]+/gi, "_")}.pdf`;
+      const blob = pdf.output("blob");
+      await minimumDelay;
+      try { await saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob }); }
       catch (storageError) { console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError); }
-      pdf.save(filename);
+      setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
     } catch (error) {
       console.error("Career roadmap PDF generation failed:", error);
-      window.print();
+      setPdfError("We couldn't generate the PDF. Please try again.");
     } finally {
+      if (countdownTimer !== undefined) window.clearInterval(countdownTimer);
       if (pdfHost) {
         if (originalHostStyle === null) pdfHost.removeAttribute("style");
         else pdfHost.setAttribute("style", originalHostStyle);
       }
       setDownloading(false);
     }
+  };
+  const downloadPreparedRoadmapPdf = () => {
+    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id) return;
+    const url = URL.createObjectURL(preparedPdf.blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = preparedPdf.filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const expandedSet = new Set(expandedIds);
@@ -472,7 +509,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         })}
       </div>
     </div>
-    {activeRoadmap && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white p-4 sm:px-7"><p className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span></p><button type="button" onClick={downloadRoadmap} disabled={downloading} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate selected category PDF"}</button></div>}
+    {activeRoadmap && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white p-4 sm:px-7"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Your guide book is being generated{generationCountdown > 0 ? ` · ${generationCountdown}s` : " · finishing up"}…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is generated and ready to download.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div>{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Generating guide book…" : "Generate guide book PDF"}</button>}</div>}
     {activeRoadmap && <div className="pointer-events-none fixed left-[-12000px] top-0 -z-10 w-[900px]" aria-hidden="true"><RoadmapPdf roadmap={activeRoadmap} programs={activePrograms} junior={junior} graduate={isGraduate} user={user} assessment={assessment} institution={institution} /></div>}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
