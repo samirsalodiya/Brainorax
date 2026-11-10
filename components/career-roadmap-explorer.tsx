@@ -404,18 +404,25 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         y = 27;
       };
       const nextPage = () => { pdf.addPage(); drawPageHeader(); };
-      const ensureSpace = (height: number) => { if (y + height > bottom) nextPage(); };
+      const ensureSpace = (height: number) => {
+        // Keep each card/heading intact and preserve the footer safe area.
+        if (y + height > bottom) nextPage();
+      };
       const addHeading = (label: string, color: [number, number, number] = [79, 70, 229], keepWithNext = 0) => {
-        ensureSpace(12 + keepWithNext);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        const headingLines = pdf.splitTextToSize(clean(label), bodyWidth - 16) as string[];
+        const headingHeight = Math.max(10, headingLines.length * 4.8 + 4);
+        ensureSpace(headingHeight + keepWithNext);
         pdf.setFillColor(238, 242, 255);
-        pdf.roundedRect(left, y - 5, bodyWidth, 10, 2, 2, "F");
+        pdf.roundedRect(left, y - 5, bodyWidth, headingHeight, 2, 2, "F");
         pdf.setFillColor(color[0], color[1], color[2]);
-        pdf.circle(left + 4, y, 1.3, "F");
+        pdf.circle(left + 4, y + (headingHeight - 10) / 2, 1.3, "F");
         pdf.setFont("helvetica", "bold");
         pdf.setFontSize(11);
         pdf.setTextColor(30, 41, 59);
-        pdf.text(clean(label), left + 8, y + 1);
-        y += 12;
+        pdf.text(headingLines, left + 8, y + 1, { lineHeightFactor: 1.1 });
+        y += headingHeight + 2;
       };
       const addParagraph = (value: string, options: { size?: number; color?: [number, number, number]; indent?: number; bold?: boolean } = {}) => {
         const size = options.size ?? 9.5;
@@ -533,8 +540,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       addInfoCard("Try this first", roadmapToGenerate.project, [5, 150, 105]);
       activePrograms.forEach((program, index) => {
         currentRunningTitle = `Path ${index + 1}: ${program.title}`;
-        nextPage();
-        addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178], 20);
+        // Let routes share a page when there is room. The previous version
+        // forced a page break for every route, leaving sparse continuation pages.
+        if (y + 48 > bottom) nextPage();
+        addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178], 24);
         addParagraph(program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
         addInfoCard("Approximate course / qualification duration", program.duration);
         addHeading("Subjects and learning focus", [8, 145, 178], 16);
