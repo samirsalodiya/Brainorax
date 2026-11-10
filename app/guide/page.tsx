@@ -375,7 +375,7 @@ export default function GuidePage() {
       <div className="min-h-screen aptora-grid pb-24">
         <header className="sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5">
-            <Logo size="responsive" />
+            <span aria-label="Loading account branding" className="h-10 w-36" />
             <div className="flex items-center gap-2">
               <ThemeToggle />
             </div>

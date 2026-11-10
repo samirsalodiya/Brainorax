@@ -34,6 +34,7 @@ export function AppShell({
   const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
   const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
   const loadSupportNotifications = useCallback(async () => {
     try {
@@ -83,11 +84,15 @@ export function AppShell({
   }, [notificationsOpen]);
 
   useEffect(() => {
-    if (!name || !["school", "teacher", "student"].includes(role || "")) return;
+    if (!name || !["school", "teacher", "student"].includes(role || "")) {
+      setInstitutionBrandLoaded(true);
+      return;
+    }
     let active = true;
+    setInstitutionBrandLoaded(false);
     api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
-      .then((result) => { if (active) { setInstitutionBrand(result.institution); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
-      .catch(() => { if (active) { setInstitutionBrand(null); document.body.classList.remove("trial-full-access"); } });
+      .then((result) => { if (active) { setInstitutionBrand(result.institution); setInstitutionBrandLoaded(true); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
+      .catch(() => { if (active) { setInstitutionBrand(null); setInstitutionBrandLoaded(true); document.body.classList.remove("trial-full-access"); } });
     return () => { active = false; document.body.classList.remove("trial-full-access"); };
   }, [name, role]);
 
@@ -115,6 +120,7 @@ export function AppShell({
 
   const institutionHabitHref = institutionBrand?.slug ? "/school/habits" : "/dashboard/habits";
   const institutionChallengeHref = institutionBrand?.slug ? "/school/weekly-challenge" : "/weekly-challenge";
+  const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: institutionHabitHref, label: "Habit Tracker" },
@@ -185,7 +191,7 @@ export function AppShell({
               <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
                 <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
               </Link>
-            ) : <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} />}
+            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} />}
             {institutionBrand?.name && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[24vw] truncate text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
           </div>
 
