@@ -230,7 +230,9 @@ export default function GuidePage() {
   const [showSample, setShowSample] = useState(false);
 
   useEffect(() => {
-    api<{ user: User | null; assessment?: Assessment }>("/api/me?view=guide")
+    const requestedAssessmentId = new URLSearchParams(window.location.search).get("assessmentId");
+    const guideEndpoint = requestedAssessmentId ? `/api/me?view=guide&assessmentId=${encodeURIComponent(requestedAssessmentId)}` : "/api/me?view=guide";
+    api<{ user: User | null; assessment?: Assessment }>(guideEndpoint)
       .then((d) => {
         if (d.user) {
           setDbUser(d.user);

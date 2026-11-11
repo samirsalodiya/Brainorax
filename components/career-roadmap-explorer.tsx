@@ -181,11 +181,12 @@ function getProgramChoices(roadmap: Roadmap, graduate: boolean, junior = false):
   return roleRoutes.length ? roleRoutes : [{ id: "route-explore", title: "Explore this field", duration: roadmap.study, study: roadmap.subjects, roles: roadmap.roles }];
 }
 
-export function CareerRoadmapExplorer({ user, assessment, report, institution, graduateProfile }: {
+export function CareerRoadmapExplorer({ user, assessment, report, institution, institutionReady = true, graduateProfile }: {
   user: User;
   assessment: Assessment;
   report: CareerReport;
   institution: { name: string; logoUrl: string | null } | null;
+  institutionReady?: boolean;
   graduateProfile?: GraduateProfile;
 }) {
   const isGraduate = assessment.track === "graduate";
@@ -209,6 +210,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [pendingAutoDownload, setPendingAutoDownload] = useState<string | null>(null);
+  const [skipSavedLinkUpdate, setSkipSavedLinkUpdate] = useState(false);
+  const autoDownloadHandled = useRef(false);
+  const generateRoadmapPdfRef = useRef<(() => Promise<void>) | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
@@ -315,6 +320,32 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   }, [expandedIds, layout, viewportSize]);
   const activeRoadmap = selectedRoadmap;
   useEffect(() => {
+    if (autoDownloadHandled.current || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("downloadRoadmap") !== "1") return;
+    autoDownloadHandled.current = true;
+    const assessmentId = params.get("assessmentId");
+    const categoryId = params.get("roadmapId");
+    if (assessmentId !== assessment.id || !categoryId) {
+      setPdfError("This saved roadmap does not match the currently opened assessment.");
+      return;
+    }
+    const roadmap = roadmaps.find((item) => item.id === categoryId);
+    if (!roadmap) {
+      setPdfError("This roadmap category is not available for your account.");
+      return;
+    }
+    void fetch(`/api/account/roadmap-pdfs?${new URLSearchParams({ assessmentId, categoryId })}`, { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(result.error || "This saved roadmap is no longer available.");
+        setSelectedRoadmap(roadmap);
+        setSkipSavedLinkUpdate(true);
+        setPendingAutoDownload(categoryId);
+      })
+      .catch((error: unknown) => setPdfError(error instanceof Error ? error.message : "This saved roadmap is no longer available."));
+  }, [assessment.id, roadmaps]);
+  useEffect(() => {
     setPreviewOpen(false);
     if (!preparedPdf) {
       setPreviewUrl("");
@@ -366,6 +397,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
   const generateRoadmapPdf = async () => {
     if (!activeRoadmap) return;
     const roadmapToGenerate = activeRoadmap;
+    const shouldPreserveSavedLink = skipSavedLinkUpdate;
+    setSkipSavedLinkUpdate(false);
     setDownloading(true);
     setPdfError("");
     try {
@@ -647,10 +680,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
       downloadRoadmapFile(blob, filename);
       try {
-        await saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob });
+        if (!shouldPreserveSavedLink) await saveRoadmapPdf({ userId: user.id, assessmentId: assessment.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title });
       } catch (storageError) {
         console.error("Roadmap PDF downloaded but account storage failed:", storageError);
-        setPdfError(storageError instanceof Error ? `PDF downloaded, but it could not be saved to your account: ${storageError.message}` : "PDF downloaded, but it could not be saved to your account. Please try again.");
+        setPdfError(storageError instanceof Error ? `PDF downloaded, but its 15-day account link could not be saved: ${storageError.message}` : "PDF downloaded, but its 15-day account link could not be saved. Please try again.");
       }
     } catch (error) {
       console.error("Career roadmap PDF generation failed:", error);
@@ -659,7 +692,23 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       setDownloading(false);
     }
   };
-  const downloadRoadmapFile = (blob: Blob, filename: string) => {
+  useEffect(() => {
+    generateRoadmapPdfRef.current = generateRoadmapPdf;
+  }, [generateRoadmapPdf]);
+
+  useEffect(() => {
+    if (!pendingAutoDownload || activeRoadmap?.id !== pendingAutoDownload || downloading || !institutionReady) return;
+    setPendingAutoDownload(null);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("roadmapId");
+      params.delete("downloadRoadmap");
+      const query = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    }
+    void generateRoadmapPdfRef.current?.();
+  }, [activeRoadmap?.id, pendingAutoDownload, downloading, institutionReady]);
+  function downloadRoadmapFile(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -668,7 +717,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  };
+  }
   const downloadPreparedRoadmapPdf = () => {
     if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id) return;
     downloadRoadmapFile(preparedPdf.blob, preparedPdf.filename);

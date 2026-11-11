@@ -30,7 +30,11 @@ export async function GET(request: NextRequest) {
     if (access?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
     if (user.schoolId && access && !access.allowed) return NextResponse.json({ error: "Your institution access period has ended." }, { status: 403 });
     if (access?.paymentRequired) return NextResponse.json({ error: "Pay your school's student access fee from your dashboard to unlock this report." }, { status: 403 });
-    const { data, error } = await supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
+    const assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
+    const { data, error } = requestedAssessmentId
+      ? await assessmentQuery.eq("id", requestedAssessmentId).maybeSingle()
+      : await assessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
     const assessment = data ? mapAssessment(data) : undefined;
     if (assessment && access?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
