@@ -68,6 +68,38 @@ function getRecommendations(report: CareerReport) {
 
 type ProgramChoice = { id: string; title: string; duration: string; study: string[]; roles: string[]; summary?: string; pathway?: string[]; sources?: { label: string; url: string }[] };
 
+function entryGuidance(program: ProgramChoice, junior: boolean, graduate: boolean) {
+  const title = program.title.toLowerCase();
+  if (/mbbs|doctor|nursing|pharmacy|allied health|clinical|medical/.test(title)) {
+    return "Healthcare entry is course- and regulator-specific. Check the current official entrance notice, required Class 11–12 subjects, age/marks rules where applicable, recognized campus and registration requirements before choosing.";
+  }
+  if (/law|advocate|judiciar|civil judge/.test(title)) {
+    return "Verify the recognized law-course route, current admission criteria and professional enrolment rules. Judicial recruitment and legal practice have separate eligibility steps; use the relevant official Bar, State or High Court notice.";
+  }
+  if (/civil services|ias|ips|state pcs/.test(title)) {
+    return "Civil-service exams are selection routes, not degree courses. Check the latest UPSC or State Public Service Commission notice for degree, age, attempt, service and medical eligibility.";
+  }
+  if (graduate) {
+    return "Compare current entry-level vacancies for this route. Confirm whether a specific degree, license, portfolio or experience is required; regulated work must meet the relevant authority’s current rules.";
+  }
+  if (junior) {
+    return "At Class 9–10, use this route to explore. Check your board’s subject options and the target course’s official entry requirements; after Class 10, diploma and Class 11–12 routes can have different prerequisites.";
+  }
+  return "For Class 11–12, compare the subject combination and entrance requirements with the current official prospectus for the exact course and campus. Requirements can differ by institution, year and admission route.";
+}
+
+function studyRoutine(program: ProgramChoice, junior: boolean, graduate: boolean) {
+  const focus = program.study.slice(0, 2).join(" and ");
+  if (junior) return `A flexible starting routine: 30–45 minutes on four or five days a week for ${focus}, alongside board study. Try one small activity, then review what was difficult. Adjust with a teacher or family member; this is a suggestion, not a required workload.`;
+  if (graduate) return `A flexible starting routine: 45–60 minutes on four or five days a week for ${focus}, plus one practical sample or supervised task when suitable. Review progress weekly and adjust around work, study and the official syllabus.`;
+  return `A flexible starting routine: 45–60 minutes on four or five days a week for ${focus}, alongside board preparation. Use short practice and a weekly review; for entrance exams, follow the latest official syllabus and adapt the pace to your circumstances.`;
+}
+
+function progressionGuidance(program: ProgramChoice) {
+  const firstRoles = program.roles.slice(0, 2).join(" and ");
+  return `Possible starting directions include ${firstRoles}. After gaining relevant experience, verified qualifications and feedback, explore specialist or senior responsibilities shown in current vacancies. Progression, selection and income are not guaranteed; regulated roles may require additional registration or experience.`;
+}
+
 function durationSummary(duration: string) {
   if (/mbbs: 4\.5 years of academic study plus 1 year/i.test(duration)) return "4.5y academics + 1y internship";
   if (/integrated law is commonly 5 years after class 12; a 3-year ll\.b\./i.test(duration)) return "5y integrated law · 3y LL.B. after bachelor's";
@@ -605,6 +637,15 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         pdf.text(estimateLines, left + 9, estimateY, { lineHeightFactor: 1.15 });
         y += cardHeight + 3;
       };
+      const addExternalReference = (label: string, url: string) => {
+        ensureSpace(7);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(67, 56, 202);
+        pdf.text(label, left + 2, y);
+        pdf.link(left + 2, y - 3, bodyWidth - 4, 5, { url });
+        y += 6;
+      };
       drawPageHeader(true);
       pdf.setProperties({
         title: `${roadmapToGenerate.title} Career Roadmap · ${user.name}`,
@@ -641,9 +682,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         if (y + 48 > bottom) nextPage();
         addHeading(`PATH ${index + 1} · ${program.title}`, [8, 145, 178], 24);
         addParagraph(program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
+        addInfoCard("Eligibility and entry checks", entryGuidance(program, junior, isGraduate), [217, 119, 6]);
         addInfoCard("Approximate course / qualification duration", program.duration);
         addHeading("Subjects and learning focus", [8, 145, 178], 16);
         addBullets(program.study);
+        addInfoCard("Adaptable study routine", studyRoutine(program, junior, isGraduate), [5, 150, 105]);
         addHeading("Steps toward work", [124, 58, 237], 18);
         addStepCards(program.pathway || [
           `Check the current entry route and prerequisites for ${program.title}`,
@@ -652,11 +695,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
           `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`,
           "Verify recognition, fees, registration and current vacancies before applying",
         ]);
-        addHeading("Possible roles · approximate 2026 pay guidance", [234, 88, 12], 20);
+        addHeading("Possible first roles · approximate 2026 pay guidance", [234, 88, 12], 20);
         program.roles.forEach((role) => addRoleCard(role, salaryEstimate(roadmapToGenerate.id, role)));
+        addInfoCard("Career progression", progressionGuidance(program), [124, 58, 237]);
+        addParagraph("Pay source note: government figures are identified against the relevant official pay rules where available. Other ranges are Brainorax planning estimates for India (2026), not a single official salary dataset; actual pay depends on location, employer, qualification and experience. Check current local vacancies before making a decision.", { size: 8, color: [100, 116, 139] });
         if (program.sources?.length) {
           addHeading("References to verify", [8, 145, 178], 16);
-          program.sources.forEach((source) => addParagraph(`${source.label}: ${source.url}`, { size: 8, color: [71, 85, 105] }));
+          program.sources.forEach((source) => addExternalReference(source.label, source.url));
         }
       });
       addHeading("Skills to build", [8, 145, 178]);
@@ -666,6 +711,26 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       addHeading("A practical first action", [5, 150, 105]);
       addParagraph(roadmapToGenerate.project);
       addParagraph("Pay figures are indicative India 2026 planning guidance, not a promise of job, income or placement. Government pay follows official service rules; private-sector pay varies by location, employer, experience and qualification. Verify current eligibility, course duration, fees and registration rules from official sources.", { size: 8, color: [100, 116, 139] });
+      // Finish with a dedicated, reusable safety page in every category PDF.
+      nextPage();
+      addHeading("Fees dene se pehle verify karein · Education fraud awareness", [217, 119, 6], 12);
+      addParagraph("Social-media ads, direct messages and WhatsApp forwards can imitate real institutions. Pause before sharing documents or paying. These checks are practical safeguards, not a guarantee that an offer is legitimate.");
+      addStepCards([
+        "Be cautious of guaranteed admission, job or salary claims, urgent countdowns, secret-seat offers, and requests to pay before you can verify the details.",
+        "Verify the exact institution, course, campus and study mode through the applicable official regulator. For universities, check UGC alerts and recognition; for technical programmes, check the relevant AICTE approval. A logo or accreditation badge in an ad is not proof.",
+        "Confirm total fees, refund terms, written offer conditions and receipt. Independently find the institution’s official contact details and confirm the account/payment link before paying; do not rely only on a number or link sent by an ad.",
+        "Keep the advertisement URL, messages, offer letter and payment receipt. Never share an OTP, password, card PIN or banking login to secure admission.",
+        "If an online payment fraud happens in India, report promptly at 1930 or cybercrime.gov.in. For an Indian consumer grievance, contact the National Consumer Helpline at 1915. Elsewhere, use the relevant country’s official reporting service."
+      ]);
+      addParagraph("Official India links · checked November 2026. Recognition lists, rules and contact details can change; recheck them at the time you apply or pay.", { size: 8, color: [100, 116, 139] });
+      addExternalReference("UGC · Fake-university alerts and higher-education information", "https://www.ugc.gov.in/universitydetails/HEIs_Violating_Regulations");
+      addExternalReference("AICTE · Official site for technical-education approval information", "https://www.aicte-india.org/");
+      addExternalReference("National Cyber Crime Reporting Portal · report cyber financial fraud", "https://cybercrime.gov.in/");
+      addExternalReference("National Consumer Helpline · 1915 and grievance options", "https://consumerhelpline.gov.in/public/index.php/contact");
+      addHeading("Pay and vacancy references", [8, 145, 178], 8);
+      addParagraph("Private-role ranges above are Brainorax planning estimates for India (2026), not an official or guaranteed salary survey. Compare active vacancies by location and experience. Government pay is governed by the relevant official pay rules and recruitment notice.", { size: 8.5, color: [71, 85, 105] });
+      addExternalReference("National Career Service · current job and career information", "https://www.ncs.gov.in/");
+      addExternalReference("Department of Expenditure · Central Pay Commission documents", "https://doe.gov.in/en/central-pay-commission");
       const pageCount = pdf.getNumberOfPages();
       for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
