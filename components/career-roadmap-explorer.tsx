@@ -770,9 +770,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
-      event.currentTarget.setPointerCapture(event.pointerId);
       if (pointersRef.current.size === 1) gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       else if (pointersRef.current.size === 2) {
+        // Capture multi-touch pointers for pinch zoom. Single-pointer capture
+        // is deferred until an actual drag so clicks still reach node buttons.
+        for (const pointerId of pointersRef.current.keys()) event.currentTarget.setPointerCapture(pointerId);
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
         gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
@@ -783,7 +785,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       event.preventDefault();
       pointersRef.current.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
       const gesture = gestureRef.current;
-      if (event.pointerType === "touch" && gesture?.kind !== "pinch") return;
+      if (event.pointerType === "touch" && gesture?.kind !== "pinch") {
+        if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) && !event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
+        return;
+      }
       if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
@@ -792,7 +797,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         const nextZoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
         setZoom(nextZoom); setPan(clampPan(centerX - gesture.worldX * nextZoom, centerY - gesture.worldY * nextZoom, nextZoom));
       } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
-        if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) dragMovedRef.current = true;
+        if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) {
+          dragMovedRef.current = true;
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
+        }
         setPan(clampPan(gesture.panX + event.clientX - bounds.left - gesture.x, gesture.panY + event.clientY - bounds.top - gesture.y));
       }
     }} onPointerUp={(event) => {
