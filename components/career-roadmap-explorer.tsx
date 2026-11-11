@@ -375,11 +375,20 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const activePrograms = activeRoadmap ? getProgramChoices(activeRoadmap, isGraduate, junior).slice(0, 6) : [];
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
   const getPanRanges = (scale = zoom) => {
-    return { x: Math.max(0, layout.width * scale - viewportSize.width), y: Math.max(0, layout.height * scale - viewportSize.height) };
+    // Keep a small, symmetric edge margin so users can pull the map in every
+    // direction even when the root/outer branches are near a canvas edge.
+    const marginX = Math.min(120, viewportSize.width * .4);
+    const marginY = Math.min(120, viewportSize.height * .4);
+    return {
+      minX: Math.min(0, viewportSize.width - layout.width * scale) - marginX,
+      maxX: marginX,
+      minY: Math.min(0, viewportSize.height - layout.height * scale) - marginY,
+      maxY: marginY,
+    };
   };
   const clampPan = (x: number, y: number, scale = zoom) => {
     const ranges = getPanRanges(scale);
-    return { x: Math.max(-ranges.x, Math.min(0, x)), y: Math.max(-ranges.y, Math.min(0, y)) };
+    return { x: Math.max(ranges.minX, Math.min(ranges.maxX, x)), y: Math.max(ranges.minY, Math.min(ranges.maxY, y)) };
   };
   const zoomAt = (nextZoom: number, screenX?: number, screenY?: number) => {
     const viewport = viewportRef.current;
