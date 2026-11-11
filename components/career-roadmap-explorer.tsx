@@ -735,13 +735,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       <p className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs leading-5 text-slate-600 sm:px-7">Drag with a mouse or one finger to move · pinch to zoom on touchscreens · click or tap a node to expand. Use the controls above to adjust zoom.</p>
     </div>
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div ref={viewportRef} className="relative h-[68vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
+    <div ref={viewportRef} className="relative h-[72vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
-      const nodeTarget = (event.target as HTMLElement).closest<HTMLElement>("[data-mindmap-node]");
-      (nodeTarget || event.currentTarget).setPointerCapture(event.pointerId);
+      event.currentTarget.setPointerCapture(event.pointerId);
       if (pointersRef.current.size === 1) gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       else if (pointersRef.current.size === 2) {
         const [first, second] = [...pointersRef.current.values()];
@@ -751,6 +750,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     }} onPointerMove={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
       if (!pointersRef.current.has(event.pointerId)) return;
+      event.preventDefault();
       pointersRef.current.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
       const gesture = gestureRef.current;
       if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
@@ -770,7 +770,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: pan.x, panY: pan.y };
       else gestureRef.current = null;
     }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
-      <div className="absolute left-0 top-0 origin-top-left transition-transform duration-150" style={{ width: layout.width, height: layout.height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+      <div className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
         </svg>
