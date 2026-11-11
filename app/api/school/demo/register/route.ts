@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         data_use_consent: false,
         school_name: existingSchool.name || name,
         role: "school",
-        referral_code: "",
+        referral_code: null,
         referred_by_code: null,
         wallet_balance: 0,
         referral_count: 0,
