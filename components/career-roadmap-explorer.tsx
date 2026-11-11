@@ -630,8 +630,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       if (blob.size < 100) throw new Error("The generated PDF is empty.");
       setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
       downloadRoadmapFile(blob, filename);
-      void saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob })
-        .catch((storageError) => console.warn("Roadmap PDF could not be saved for dashboard access on this device:", storageError));
+      try {
+        await saveRoadmapPdf({ userId: user.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title, filename, blob });
+      } catch (storageError) {
+        console.error("Roadmap PDF downloaded but account storage failed:", storageError);
+        setPdfError(storageError instanceof Error ? `PDF downloaded, but it could not be saved to your account: ${storageError.message}` : "PDF downloaded, but it could not be saved to your account. Please try again.");
+      }
     } catch (error) {
       console.error("Career roadmap PDF generation failed:", error);
       setPdfError("We couldn't generate the PDF. Please try again.");
