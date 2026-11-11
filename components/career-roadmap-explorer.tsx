@@ -410,40 +410,56 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
       const clean = (value: string) => value.replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/₹/g, "Rs ").replace(/•/g, "-").replace(/·/g, "|");
       let currentRunningTitle = "Overview";
       let y = 0;
-      const drawPageHeader = () => {
+      const drawPageHeader = (coverPage = false) => {
         pdf.setFillColor(79, 70, 229);
         pdf.rect(0, 0, pageWidth * 0.68, 4, "F");
         pdf.setFillColor(6, 182, 212);
         pdf.rect(pageWidth * 0.68, 0, pageWidth * 0.32, 4, "F");
-        if (schoolLogoDataUrl) {
-          pdf.setFillColor(255, 255, 255);
+        if (coverPage) {
+          const identityTop = 7;
+          const logoSize = 22;
+          if (schoolLogoDataUrl) {
+            pdf.setFillColor(255, 255, 255);
+            pdf.setDrawColor(226, 232, 240);
+            pdf.roundedRect(left, identityTop, logoSize, logoSize, 2.5, 2.5, "FD");
+            pdf.addImage(schoolLogoDataUrl, "PNG", left + 1, identityTop + 1, logoSize - 2, logoSize - 2, undefined, "FAST");
+          }
+          const schoolNameX = left + (schoolLogoDataUrl ? 27 : 0);
+          const identityFontSize = 15;
+          const studentColumnWidth = 62;
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(identityFontSize);
+          pdf.setTextColor(55, 65, 81);
+          const schoolNameLines = pdf.splitTextToSize(clean(schoolName), right - studentColumnWidth - schoolNameX - 4) as string[];
+          pdf.text(schoolNameLines.slice(0, 2), schoolNameX, 14, { lineHeightFactor: 1.05 });
+          const studentNameLines = pdf.splitTextToSize(clean(user.name), studentColumnWidth) as string[];
+          pdf.setTextColor(30, 41, 59);
+          pdf.text(studentNameLines.slice(0, 2), right, 13, { align: "right", lineHeightFactor: 1.05 });
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(clean(className), right, 28, { align: "right" });
           pdf.setDrawColor(226, 232, 240);
-          pdf.roundedRect(left, 6, 15, 15, 2, 2, "FD");
-          pdf.addImage(schoolLogoDataUrl, "PNG", left + 1, 7, 13, 13, undefined, "FAST");
+          pdf.line(left, 34, right, 34);
+          pdf.setFontSize(7.5);
+          const runningHeader = pdf.splitTextToSize(clean(`${roadmapToGenerate.title} | Overview`), bodyWidth) as string[];
+          pdf.text(runningHeader[0] || "Career exploration guide", left, 40);
+          y = 47;
+          return;
         }
-        const schoolNameX = left + (schoolLogoDataUrl ? 19 : 0);
-        const studentColumnWidth = 48;
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(22);
-        pdf.setTextColor(55, 65, 81);
-        const schoolNameLines = pdf.splitTextToSize(clean(schoolName), right - studentColumnWidth - schoolNameX) as string[];
-        pdf.text(schoolNameLines.slice(0, 2), schoolNameX, 14, { lineHeightFactor: 1.05 });
+
+        // Continuation pages keep a compact section marker only. School
+        // branding and the student's identity belong on the cover page.
         pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(8.5);
-        pdf.setTextColor(100, 116, 139);
-        pdf.text(clean(user.name), right, 9, { align: "right" });
         pdf.setFontSize(8);
-        pdf.text(clean(className), right, 14, { align: "right" });
-        pdf.setDrawColor(226, 232, 240);
-        pdf.line(left, 24, right, 24);
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(7);
         pdf.setTextColor(100, 116, 139);
         const runningHeader = pdf.splitTextToSize(clean(`${roadmapToGenerate.title} | ${currentRunningTitle}`), bodyWidth) as string[];
-        pdf.text(runningHeader[0] || "Career exploration guide", left, 29);
-        y = 37;
+        pdf.text(runningHeader[0] || "Career exploration guide", left, 12);
+        pdf.setDrawColor(226, 232, 240);
+        pdf.line(left, 17, right, 17);
+        y = 23;
       };
-      const nextPage = () => { pdf.addPage(); drawPageHeader(); };
+      const nextPage = () => { pdf.addPage(); drawPageHeader(false); };
       const ensureSpace = (height: number) => {
         // Keep each card/heading intact and preserve the footer safe area.
         if (y + height > bottom) nextPage();
@@ -549,7 +565,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, g
         pdf.text(estimateLines, left + 9, estimateY, { lineHeightFactor: 1.15 });
         y += cardHeight + 3;
       };
-      drawPageHeader();
+      drawPageHeader(true);
       pdf.setProperties({
         title: `${roadmapToGenerate.title} Career Roadmap · ${user.name}`,
         subject: `${roadmapToGenerate.title} course and career pathways`,
