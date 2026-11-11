@@ -219,6 +219,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const mobileViewInitialized = useRef(false);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
+  const touchPanRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const dragMovedRef = useRef(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -744,7 +745,27 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       <p className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs leading-5 text-slate-600 sm:px-7">Drag with a mouse or one finger to move · pinch to zoom on touchscreens · click or tap a node to expand. Use the controls above to adjust zoom.</p>
     </div>
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div ref={viewportRef} className="relative h-[72vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
+    <div ref={viewportRef} className="relative h-[72vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onTouchStart={(event) => {
+      if (event.touches.length !== 1) { touchPanRef.current = null; return; }
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const touch = event.touches[0];
+      touchPanRef.current = { x: touch.clientX - bounds.left, y: touch.clientY - bounds.top, panX: pan.x, panY: pan.y };
+      dragMovedRef.current = false;
+    }} onTouchMove={(event) => {
+      if (event.touches.length !== 1 || !touchPanRef.current) return;
+      if (event.cancelable) event.preventDefault();
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const touch = event.touches[0];
+      const x = touch.clientX - bounds.left; const y = touch.clientY - bounds.top;
+      if (Math.abs(x - touchPanRef.current.x) > 6 || Math.abs(y - touchPanRef.current.y) > 6) dragMovedRef.current = true;
+      setPan(clampPan(touchPanRef.current.panX + x - touchPanRef.current.x, touchPanRef.current.panY + y - touchPanRef.current.y));
+    }} onTouchEnd={(event) => {
+      if (event.touches.length === 1) {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const touch = event.touches[0];
+        touchPanRef.current = { x: touch.clientX - bounds.left, y: touch.clientY - bounds.top, panX: pan.x, panY: pan.y };
+      } else touchPanRef.current = null;
+    }} onTouchCancel={() => { touchPanRef.current = null; }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
@@ -762,6 +783,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       event.preventDefault();
       pointersRef.current.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
       const gesture = gestureRef.current;
+      if (event.pointerType === "touch" && gesture?.kind !== "pinch") return;
       if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
