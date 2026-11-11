@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
   const schoolCandidates = (byEmail || [])
     .filter((school) => {
-      const identityMatches = school.email?.toLowerCase() === email;
+      const identityMatches = school.email?.trim().toLowerCase() === email;
       const passwordMatches = school.password === password || verifySecret(password, school.password_hash, school.password_salt);
       return identityMatches && passwordMatches;
     })
@@ -116,7 +116,15 @@ export async function POST(request: NextRequest) {
   });
   if (error) {
     const message = `${error.message} ${error.details || ""}`;
-    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "A school workspace already uses this work email. Sign in to reopen that workspace or use a different work email. Phone numbers can be shared across separate account types." }, { status: 409 });
+    if (message.includes("SCHOOL_DEMO_ACCOUNT_EXISTS")) return NextResponse.json({ error: "A school workspace already uses this work email. Sign in to reopen that workspace or use a different work email." }, { status: 409 });
+    if (error.code === "23505") {
+      const { data: matchingSchools, error: matchingSchoolError } = await supabase.from("schools")
+        .select("id,email").ilike("email", email).limit(20);
+      const exactSchoolExists = !matchingSchoolError && (matchingSchools || []).some((school) => school.email?.trim().toLowerCase() === email);
+      if (exactSchoolExists) return NextResponse.json({ error: "A school workspace already uses this work email. Sign in to reopen that workspace." }, { status: 409 });
+      console.error("School demo registration hit a non-email unique constraint:", error.message, error.details);
+      return NextResponse.json({ error: "Registration conflicted with an existing database record, but this work email is not registered to a school. Please retry once; if it continues, contact Brainorax support with the time of the attempt." }, { status: 409 });
+    }
     if (message.includes("SCHOOL_DEMO_DETAILS_INVALID")) return NextResponse.json({ error: "Choose a valid institution type and assessment track." }, { status: 400 });
     console.error("School self-serve demo registration failed:", error.message);
     return NextResponse.json({ error: "The school demo setup is not ready. Apply migration 202611050001_school_self_serve_two_day_demo.sql in Supabase, then retry." }, { status: 503 });

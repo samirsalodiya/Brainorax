@@ -49,7 +49,15 @@ export async function POST(request: NextRequest) {
     if (message.includes("SCHOOL_COMP_PASS_INVALID")) return NextResponse.json({ error: "This complimentary pass is inactive, expired, or invalid." }, { status: 400 });
     if (message.includes("SCHOOL_COMP_PASS_PLAN")) return NextResponse.json({ error: "This pass is not valid for the selected plan. Choose an eligible plan or contact Brainorax." }, { status: 400 });
     if (message.includes("SCHOOL_COMP_PASS_USED")) return NextResponse.json({ error: "This complimentary pass has reached its redemption limit." }, { status: 409 });
-    if (message.includes("SCHOOL_COMP_ACCOUNT_EXISTS") || error.code === "23505") return NextResponse.json({ error: "This institution email or principal phone already has an account. Sign in or use different details." }, { status: 409 });
+    if (message.includes("SCHOOL_COMP_ACCOUNT_EXISTS")) return NextResponse.json({ error: "An institution workspace already uses this work email. Sign in to that workspace or use another work email." }, { status: 409 });
+    if (error.code === "23505") {
+      const { data: matchingSchools, error: matchingSchoolError } = await supabase.from("schools")
+        .select("id,email").ilike("email", email).limit(20);
+      const exactSchoolExists = !matchingSchoolError && (matchingSchools || []).some((school) => school.email?.trim().toLowerCase() === email);
+      if (exactSchoolExists) return NextResponse.json({ error: "An institution workspace already uses this work email. Sign in to that workspace." }, { status: 409 });
+      console.error("School complimentary redemption hit a non-email unique constraint:", error.message, error.details);
+      return NextResponse.json({ error: "Activation conflicted with an existing database record, but this work email is not registered to an institution. Please retry once; if it continues, contact Brainorax support." }, { status: 409 });
+    }
     if (message.includes("SCHOOL_COMP_PLAN_INVALID") || message.includes("SCHOOL_COMP_DETAILS_INVALID")) return NextResponse.json({ error: "The selected plan or institution details are invalid." }, { status: 400 });
     console.error("School complimentary pass redemption failed:", error.message);
     return NextResponse.json({ error: "Complimentary activation is not ready. Apply migration 202611050005_school_plan_comp_passes.sql in Supabase, then retry." }, { status: 503 });
