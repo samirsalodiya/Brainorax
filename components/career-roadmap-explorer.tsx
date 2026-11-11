@@ -381,9 +381,6 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     const ranges = getPanRanges(scale);
     return { x: Math.max(-ranges.x, Math.min(0, x)), y: Math.max(-ranges.y, Math.min(0, y)) };
   };
-  const panRanges = getPanRanges();
-  const horizontalScrollValue = panRanges.x ? Math.round((-pan.x / panRanges.x) * 1000) : 0;
-  const verticalScrollValue = panRanges.y ? Math.round((-pan.y / panRanges.y) * 1000) : 0;
   const zoomAt = (nextZoom: number, screenX?: number, screenY?: number) => {
     const viewport = viewportRef.current;
     const safeZoom = clampZoom(nextZoom);
@@ -724,21 +721,21 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   };
 
   const expandedSet = new Set(expandedIds);
-  return <section className="no-print overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-sm">
-    <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white p-5 sm:p-7">
-      <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-1 text-2xl font-black">Explore your career branches</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Open a subject to see related courses, approximate duration, possible first posts and 2026 salary estimates. This pattern applies to Class 9–10, Class 11–12 and graduate pathways.</p></div>
-    </header>
-    <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-      <p className="text-xs leading-5 text-slate-600">Drag from a node or blank space to move · pinch or use − / + to zoom · tap a node to expand. Salary figures are approximate India 2026 ranges.</p>
-      <div className="flex shrink-0 items-center justify-between gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:justify-start" aria-label="Mind map zoom controls">
+  return <section className="no-print space-y-4 text-slate-900">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-1 text-2xl font-black">Explore your career branches</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Open a subject to explore courses, study topics, possible roles and approximate 2026 salary ranges.</p></div>
+        <div className="flex w-full shrink-0 items-center justify-between gap-1 self-start rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-sm sm:w-auto sm:self-center" aria-label="Mind map zoom controls">
         <button type="button" onClick={() => zoomAt(zoom / 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom out">−</button>
         <span className="min-w-11 text-center text-xs font-bold text-slate-600" aria-live="polite">{Math.round(zoom * 100)}%</span>
         <button type="button" onClick={() => zoomAt(zoom * 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom in">+</button>
         <button type="button" onClick={resetView} className="rounded-lg px-2 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Reset</button>
       </div>
+      </header>
+      <p className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs leading-5 text-slate-600 sm:px-7">Drag with a mouse or one finger to move · pinch to zoom on touchscreens · click or tap a node to expand. Use the controls above to adjust zoom.</p>
     </div>
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
     <div ref={viewportRef} className="relative h-[68vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
-      if ((event.target as HTMLElement).closest("input[type=range]")) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
@@ -768,14 +765,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         setPan(clampPan(gesture.panX + event.clientX - bounds.left - gesture.x, gesture.panY + event.clientY - bounds.top - gesture.y));
       }
     }} onPointerUp={(event) => {
-      if ((event.target as HTMLElement).closest("input[type=range]")) return;
       pointersRef.current.delete(event.pointerId);
       const remaining = [...pointersRef.current.entries()][0];
       if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: pan.x, panY: pan.y };
       else gestureRef.current = null;
-    }} onPointerCancel={(event) => { if ((event.target as HTMLElement).closest("input[type=range]")) return; pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
-      {panRanges.x > 0 && <input type="range" min="0" max="1000" step="1" value={horizontalScrollValue} aria-label="Scroll mind map horizontally" onChange={(event) => setPan((current) => clampPan(-(panRanges.x * Number(event.target.value)) / 1000, current.y))} className="absolute bottom-1 left-2 right-8 z-30 h-5 w-[calc(100%-2.5rem)] cursor-ew-resize touch-pan-x accent-indigo-600" />}
-      {panRanges.y > 0 && <input type="range" min="0" max="1000" step="1" value={verticalScrollValue} aria-label="Scroll mind map vertically" onChange={(event) => setPan((current) => clampPan(current.x, -(panRanges.y * Number(event.target.value)) / 1000))} className="absolute right-1 top-2 bottom-8 z-30 h-[calc(100%-2.5rem)] w-5 cursor-ns-resize touch-pan-y accent-indigo-600" style={{ writingMode: "vertical-lr", direction: "rtl" }} />}
+    }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
       <div className="absolute left-0 top-0 origin-top-left transition-transform duration-150" style={{ width: layout.width, height: layout.height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
@@ -794,6 +788,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       </div>
     </div>
     {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
+    </div>
     {previewOpen && activeRoadmap && preparedPdf?.categoryId === activeRoadmap.id && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
