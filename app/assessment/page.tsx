@@ -151,22 +151,8 @@ function AssessmentInner() {
   const [translationStatus, setTranslationStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const transCache = useRef<Record<string, { question: string; options: Record<string, string>; section?: string }>>({});
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("brainorax_content_lang_v1") as LanguageCode | null;
-      if (saved && SUPPORTED_LANGUAGES.some((language) => language.code === saved)) setLang(saved);
-    } catch {
-      // Keep English as the default if browser storage is unavailable.
-    }
-  }, []);
-
   function setAssessmentLanguage(code: LanguageCode) {
     setLang(code);
-    try {
-      localStorage.setItem("brainorax_content_lang_v1", code);
-    } catch {
-      // The selected language still applies for this session.
-    }
   }
 
   async function startAssessmentFlow() {
