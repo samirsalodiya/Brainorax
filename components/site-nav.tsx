@@ -16,13 +16,13 @@ export function SiteNav({
   ctaLabel,
   focused = false,
   overlay = false,
-}: { ctaHref?: string; registerHref?: string; loginHref?: string; ctaLabel?: string; focused?: boolean; overlay?: boolean }) {
+  homeHeader = false,
+}: { ctaHref?: string; registerHref?: string; loginHref?: string; ctaLabel?: string; focused?: boolean; overlay?: boolean; homeHeader?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [accountDestination, setAccountDestination] = useState("");
   const pathname = usePathname();
   const router = useRouter();
   const launchOfferActive = isLaunchOfferActive();
-  const comboPrice = getComboPrice();
   const guidePrice = getGuidePrice();
 
   useEffect(() => {
@@ -59,17 +59,23 @@ export function SiteNav({
 
   // Transparent when at very top of page
   const atTop = !scrolled;
-  const navText = overlay
+  const navText = homeHeader
+    ? "text-slate-800 dark:text-slate-100"
+    : overlay
     ? "text-black dark:text-white"
     : atTop
       ? "text-white/90"
       : "text-slate-700 dark:text-slate-200";
-  const navHover = overlay
+  const navHover = homeHeader
+    ? "hover:bg-indigo-50 dark:hover:bg-white/10 hover:text-indigo-700 dark:hover:text-cyan-300"
+    : overlay
     ? "hover:bg-white/35 dark:hover:bg-white/15 hover:backdrop-blur-xl hover:shadow-[0_8px_24px_rgba(255,255,255,0.12)]"
     : atTop
       ? "hover:text-cyan-300"
       : "hover:text-indigo-600 dark:hover:text-cyan-400";
-  const navSurface = overlay
+  const navSurface = homeHeader
+    ? "bg-white shadow-sm dark:bg-slate-900"
+    : overlay
     ? "bg-white/45 shadow-sm backdrop-blur-md dark:bg-slate-950/45"
     : "";
 
@@ -85,7 +91,7 @@ export function SiteNav({
       }`}
     >
       {/* Short offer strip keeps the hero header light and easy to scan. */}
-      <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" || pathname === "/offer" ? "hidden" : ""}`}>
+      <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" || pathname === "/offer" || scrolled ? "hidden" : ""}`}>
         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
           <div className="flex items-center gap-8 px-6">
             <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
@@ -108,22 +114,19 @@ export function SiteNav({
       {/* Main Navbar — transparent at top, glass blur on scroll */}
       <nav
         className={`transition-all duration-300 ${
-          overlay
-            ? scrolled
-              ? "bg-white/15 backdrop-blur-2xl dark:bg-slate-950/25"
-              : "bg-transparent"
-            : ""
+          scrolled
+            ? "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
+            : homeHeader
+              ? "border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95"
+              : overlay
+                ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
+                : ""
         }`}
-        style={overlay ? undefined : atTop ? {
+        style={!overlay && !homeHeader && atTop ? {
           background: "linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 100%)",
           backdropFilter: "none",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
-        } : {
-          backdropFilter: "blur(24px) saturate(200%)",
-          WebkitBackdropFilter: "blur(24px) saturate(200%)",
-          background: "rgba(255,255,255,0.75)",
-          borderBottom: "1px solid rgba(99,102,241,0.15)",
-        }}
+        } : undefined}
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2.5">
           <Logo size="responsive" href={accountDestination || "/"} />
@@ -174,9 +177,11 @@ export function SiteNav({
             <Link href={accountDestination || registerHref} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
               {accountDestination ? "Dashboard" : "Register"}
             </Link>
-            <Link href={ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-white/45 px-3 py-2 text-[10.5px] font-extrabold text-black shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-white/65 hover:shadow-[0_8px_24px_rgba(255,255,255,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-950/45 dark:text-white dark:hover:bg-slate-950/65 sm:px-4 sm:text-xs md:text-sm">
-              {ctaLabel || (accountDestination ? "Dashboard" : launchOfferActive ? "Try 10 Questions" : `Get bundle · ₹${comboPrice}`)}
-            </Link>
+            {focused && ctaLabel ? (
+              <Link href={ctaHref} className="inline-flex whitespace-nowrap rounded-full bg-indigo-600 px-3 py-2 text-[10.5px] font-extrabold text-white shadow-md transition-all duration-200 hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-4 sm:text-xs md:text-sm">
+                {ctaLabel}
+              </Link>
+            ) : null}
           </div>
         </div>
       </nav>

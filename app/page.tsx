@@ -32,48 +32,8 @@ export default function Home() {
 
   return (
     <div translate="no" className="notranslate flex min-h-screen flex-col aptora-grid">
-      <SiteNav overlay />
-
+      <SiteNav homeHeader />
       <CategoryCarouselSection />
-
-      {/* Brand promise stays just below the full-height category carousel. */}
-      <header className="mx-auto w-full max-w-6xl px-4 pt-2 text-center md:pt-4">
-        <p className="text-xs font-bold text-slate-700 dark:text-slate-200 sm:text-sm md:text-base">
-          {t("hero_badge")}
-        </p>
-
-        <h1 className="mt-1.5 font-heading text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-[2.5rem]">
-          {t("hero_h1_part1")}{" "}
-          <span className="gradient-text">{t("hero_h1_part2")}</span>
-        </h1>
-      </header>
-
-      {/* Hero description and actions */}
-      <section className="mx-auto w-full max-w-4xl px-4 pb-8 text-center">
-        <p className="text-sm font-semibold leading-relaxed text-slate-700 dark:text-slate-200 md:text-lg">
-          {t("hero_desc")}
-        </p>
-
-        <p className="mt-1 text-xs italic text-slate-500 dark:text-slate-400 md:text-right">
-          *{t("hero_guidance")}*
-        </p>
-
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/signup"
-            className="btn-primary cursor-pointer px-6 py-2.5 text-sm font-bold shadow-indigo-500/25 md:py-3 md:text-base"
-          >
-            {t("hero_start_btn")}
-          </Link>
-
-          <Link
-            href="/login"
-            className="glass cursor-pointer rounded-full px-6 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-white/90 dark:text-white dark:hover:bg-slate-800/80 md:py-3 md:text-base"
-          >
-            {t("hero_login_btn")}
-          </Link>
-        </div>
-      </section>
 
       {/* Optional guide video */}
       {GUIDE_VIDEO_URL ? (
@@ -382,6 +342,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+
       <FaqSection />
 
       <SiteFooter />

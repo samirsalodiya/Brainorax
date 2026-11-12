@@ -1,85 +1,96 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-context";
 
-const SLIDES = [
+const slides = [
   {
-    label: "Class 9–10 Students",
-    punchline: "Confused about your next step? Find a direction that fits you.",
+    label: "Class 9–10",
+    title: "Find a direction that fits your strengths.",
     image: "/images/carousel/students-class-9-10.webp",
     mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
-    alt: "Student thinking about her future while studying",
+    alt: "Student exploring school subjects and future options",
     href: "/signup?class=9",
     cta: "Explore Class 9–10",
     position: "70% 25%",
   },
   {
-    label: "Class 11–12 Students",
-    punchline: "Not sure which career to choose? Find a path that fits your strengths.",
+    label: "Class 11–12",
+    title: "Explore courses and careers with more clarity.",
     image: "/images/carousel/students-class-11-12.webp",
     mobileImage: "/images/carousel/students-class-11-12-mobile.webp",
-    alt: "Class 11 and 12 student considering her future",
+    alt: "Class 11 and 12 student planning a future career",
     href: "/signup?class=11",
     cta: "Explore Class 11–12",
     position: "70% 25%",
   },
   {
-    label: "Parents",
-    punchline: "Help your child choose with more clarity and confidence.",
+    label: "Parents & families",
+    title: "Make the next step a conversation, not a guess.",
     image: "/images/carousel/parents-family.webp",
     mobileImage: "/images/carousel/parents-family-mobile.webp",
-    alt: "Parents supporting their child's education and career choices",
+    alt: "Family discussing a student's education and career plans",
     href: "/signup?class=9",
     cta: "Explore student guidance",
     position: "70% 25%",
   },
   {
-    label: "Job Seekers",
-    punchline: "Find a career path that matches your strengths.",
+    label: "Graduates & job seekers",
+    title: "Turn your experience into a practical next step.",
     image: "/images/carousel/job-seekers.webp",
-    mobileImage: "/images/carousel/job-seekers-mobile.webp",
-    alt: "A job seeker planning a career path",
-    href: "/signup?class=jobseeker",
+    mobileImage: "/images/carousel/job-seekers-mobile.png",
+    alt: "Graduate reviewing career options on a laptop",
+    href: "/signup?class=graduate",
     cta: "Explore your next step",
     position: "70% 25%",
   },
   {
-    label: "Working Professionals",
-    punchline: "Plan your next career move with confidence.",
+    label: "Working professionals",
+    title: "Plan your next career move with confidence.",
     image: "/images/carousel/working-professionals.webp",
     mobileImage: "/images/carousel/working-professionals-mobile.webp",
-    alt: "A working professional planning career growth",
-    href: "/signup",
+    alt: "Professional reviewing a career plan at a desk",
+    href: "/signup?class=workingprofessional",
     cta: "Explore your next step",
     position: "70% 25%",
   },
   {
-    label: "Business Owners",
-    punchline: "Discover the strengths that can move your business forward.",
+    label: "Business owners",
+    title: "Discover strengths that can move your work forward.",
     image: "/images/carousel/slide-6.webp",
-    mobileImage: "/images/carousel/slide-6-mobile.webp",
-    alt: "Business owner reviewing plans for future growth",
-    href: "/signup",
+    mobileImage: "/images/carousel/slider-6-mobile.webp",
+    alt: "Business owners planning their next steps together",
+    href: "/signup?class=businessowner",
     cta: "Explore your next step",
     position: "70% 25%",
   },
 ];
 
+const quickLinks = [
+  { label: "Class 9–10", href: "/signup?class=9", icon: "✦", hint: "Explore subjects", tone: "from-violet-500 to-indigo-500" },
+  { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Plan a career path", tone: "from-cyan-500 to-blue-600" },
+  { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Find your next step", tone: "from-amber-500 to-orange-500" },
+  { label: "Career Guide", href: "/guide", icon: "⌘", hint: "Explore pathways", tone: "from-violet-500 to-indigo-500" },
+  { label: "Weekly Challenge", href: "/weekly-challenge", icon: "✧", hint: "Try a weekly activity", tone: "from-cyan-500 to-blue-600" },
+  { label: "School Partners", href: "/school/register", icon: "▦", hint: "Create a workspace", tone: "from-amber-500 to-orange-500" },
+];
+
 export function CategoryCarouselSection() {
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
   const { lang } = useLanguage();
   const [translatedSlides, setTranslatedSlides] = useState<string[]>([]);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
-    let active = true;
     if (lang === "en") {
       setTranslatedSlides([]);
       return;
     }
 
-    const source = SLIDES.flatMap((slide) => [slide.label, slide.punchline, slide.alt, slide.cta]);
+    let active = true;
+    const source = slides.flatMap((slide) => [slide.label, slide.title, slide.alt, slide.cta]);
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -97,82 +108,147 @@ export function CategoryCarouselSection() {
   }, [lang]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCurrent((index) => (index + 1) % SLIDES.length);
-    }, 4000);
-
+    if (paused) return;
+    const timer = window.setInterval(() => setCurrent((index) => (index + 1) % slides.length), 5000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
     translatedSlides[slideIndex * 4 + fieldIndex] || fallback;
+  const go = (index: number) => setCurrent((index + slides.length) % slides.length);
+  const previous = () => go(current - 1);
+  const next = () => go(current + 1);
 
   return (
-    <section
-      className="w-full"
-      aria-roledescription="carousel"
-      aria-label="Brainorax career discovery categories"
-    >
-      <div className="relative isolate h-[100svh] min-h-[540px] max-h-[980px] overflow-hidden bg-slate-950">
-        {SLIDES.map((slide, index) => (
-          <div
-            key={slide.label}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-              current === index ? "z-0 opacity-100" : "z-[-1] opacity-0"
-            }`}
-            aria-hidden={current !== index}
-          >
-            {current === index && (
-              <picture className="absolute inset-0 block h-full w-full">
-                <source media="(max-width: 767px)" srcSet={slide.mobileImage} type="image/webp" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.image}
-                  alt={localized(index, 2, slide.alt)}
-                  className="absolute inset-0 h-full w-full object-cover"
-                  style={{ objectPosition: slide.position }}
-                  loading="eager"
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  decoding="async"
-                />
-              </picture>
-            )}
-          </div>
-        ))}
-
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/75 via-slate-950/40 to-slate-950/5" />
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/30 via-transparent to-transparent" />
-
-        {SLIDES.map((slide, index) => (
-          <div
-            key={`${slide.label}-copy`}
-            className={`absolute inset-0 z-[2] flex items-center px-8 transition-opacity duration-700 ease-in-out sm:px-14 md:px-20 lg:px-[9vw] ${
-              current === index ? "opacity-100" : "pointer-events-none opacity-0"
-            }`}
-            translate="yes"
-            aria-hidden={current !== index}
-          >
-            <div className="max-w-[min(620px,76vw)] pb-5 text-white">
-              <p className="mb-4 text-[14.4px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[16.8px]">
-                {localized(index, 0, slide.label)}
-              </p>
-              <h1
-                className="max-w-[60ch] font-heading font-semibold leading-tight tracking-tight drop-shadow-lg"
-                style={{ fontSize: "clamp(26px, 3vw, 42px)" }}
-              >
-                {localized(index, 1, slide.punchline)}
-              </h1>
-              <Link
-                href={slide.href}
-                tabIndex={current === index ? 0 : -1}
-                className="mt-3.5 inline-flex min-h-5 min-w-20 items-center justify-center rounded-full bg-amber-100 px-2.5 py-1 text-[10.5px] font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xs"
-              >
-                {localized(index, 3, slide.cta)}
-              </Link>
+    <>
+        <section
+        className="w-full"
+        aria-roledescription="carousel"
+        aria-label="Brainorax career discovery categories"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+        }}
+        onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; setPaused(true); }}
+        onTouchEnd={(event) => {
+          if (touchStartX.current === null) return;
+          const delta = touchStartX.current - (event.changedTouches[0]?.clientX ?? touchStartX.current);
+          if (Math.abs(delta) > 40) delta > 0 ? next() : previous();
+          touchStartX.current = null;
+          setPaused(false);
+        }}
+      >
+        <div className="relative isolate h-[58svh] min-h-[390px] max-h-[540px] overflow-hidden bg-slate-950 sm:h-[100svh] sm:min-h-[540px] sm:max-h-[980px]">
+          {slides.map((slide, index) => (
+            <div
+              key={slide.label}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${current === index ? "z-0 opacity-100" : "z-[-1] opacity-0"}`}
+              aria-hidden={current !== index}
+            >
+              {current === index && (
+                <picture className="absolute inset-0 block h-full w-full">
+                  <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={slide.image}
+                    alt={localized(index, 2, slide.alt)}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    style={{ objectPosition: slide.position }}
+                    loading="eager"
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding="async"
+                  />
+                </picture>
+              )}
             </div>
+          ))}
+
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/75 via-slate-950/40 to-slate-950/5" />
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/30 via-transparent to-transparent" />
+
+          {slides.map((slide, index) => (
+            <div
+              key={`${slide.label}-copy`}
+              className={`absolute inset-0 z-[2] flex items-center px-6 transition-opacity duration-700 ease-in-out sm:px-14 md:px-20 lg:px-[9vw] ${current === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              aria-hidden={current !== index}
+            >
+              <div className="max-w-[min(620px,82vw)] pb-3 text-white sm:pb-5">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-100 sm:mb-4 sm:text-base">
+                  {localized(index, 0, slide.label)}
+                </p>
+                <h1 className="max-w-[60ch] font-heading text-[clamp(25px,5vw,42px)] font-semibold leading-tight tracking-tight drop-shadow-lg">
+                  {localized(index, 1, slide.title)}
+                </h1>
+                <Link
+                  href={slide.href}
+                  tabIndex={current === index ? 0 : -1}
+                  className="mt-3 inline-flex min-h-10 min-w-24 items-center justify-center rounded-full bg-amber-100 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-5 sm:min-h-11 sm:px-6 sm:text-sm"
+                >
+                  {localized(index, 3, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
+                </Link>
+              </div>
+            </div>
+          ))}
+
+          <button type="button" aria-label="Previous slide" onClick={previous} className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl font-bold text-slate-900 shadow-lg transition hover:scale-105 sm:flex">‹</button>
+          <button type="button" aria-label="Next slide" onClick={next} className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl font-bold text-slate-900 shadow-lg transition hover:scale-105 sm:flex">›</button>
+
+          <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 sm:bottom-7" aria-label="Choose a slide">
+            {slides.map((slide, index) => (
+              <button key={slide.label} type="button" aria-label={`Show slide ${index + 1}`} aria-current={current === index ? "true" : undefined} onClick={() => go(index)} className={`h-1.5 rounded-full transition-all duration-300 ${current === index ? "w-8 bg-amber-300" : "w-2 bg-white/55 hover:bg-white"}`} />
+            ))}
           </div>
-        ))}
-      </div>
-    </section>
+        </div>
+      </section>
+
+      <section className="relative z-10 -mt-1 rounded-t-[28px] bg-white px-3 pb-8 pt-5 shadow-[0_-10px_32px_rgba(255,255,255,.45)] dark:bg-slate-950 sm:rounded-t-[40px] sm:px-6 sm:pb-12 sm:pt-7">
+        <div className="mx-auto max-w-6xl rounded-[24px] border border-slate-200 bg-slate-50/80 p-3 shadow-[0_12px_32px_rgba(15,23,42,.07)] dark:border-slate-800 dark:bg-slate-900/80 sm:rounded-[30px] sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-3 px-1 sm:mb-4">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-[.2em] text-indigo-600 sm:text-[10px]">Brainorax dashboard</p>
+              <h2 className="mt-0.5 font-heading text-sm font-extrabold text-slate-900 dark:text-white sm:text-base">Explore a section</h2>
+            </div>
+            <span className="hidden rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex">Quick links</span>
+          </div>
+          <nav aria-label="Brainorax dashboard shortcuts" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+            {quickLinks.map((item) => (
+              <Link key={item.label} href={item.href} className="group flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center shadow-[0_5px_18px_rgba(15,23,42,.06)] transition duration-200 hover:-translate-y-1 hover:border-indigo-300 hover:bg-gradient-to-br hover:from-indigo-600 hover:to-cyan-500 hover:text-white hover:shadow-[0_14px_28px_rgba(79,70,229,.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-950 sm:min-h-[112px] sm:rounded-[20px]">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${item.tone} text-lg font-black text-white shadow-sm transition group-hover:scale-110`} aria-hidden="true">{item.icon}</span>
+                <span className="text-[10px] font-extrabold leading-tight text-slate-800 group-hover:text-white dark:text-slate-100 sm:text-xs">{item.label}</span>
+                <span className="hidden text-[10px] text-slate-500 group-hover:text-white/80 dark:text-slate-400 sm:block">{item.hint}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mx-auto mt-6 max-w-4xl text-center sm:mt-8">
+            <h2 className="font-heading text-2xl font-extrabold leading-tight text-slate-950 dark:text-white sm:text-3xl lg:text-4xl">
+              Discover Your Strengths with AI. <span className="bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-transparent">Choose Your Future.</span>
+            </h2>
+            <p className="mx-auto mt-2 max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+              Try a free 10-question preview. Explore your full category assessment and career guidebook when you are ready.
+            </p>
+            <p className="mt-1 text-xs italic text-slate-500 dark:text-slate-400">Guidance recommendations only.</p>
+          </div>
+
+          <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row sm:gap-3">
+            <Link
+              href="/demo"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-violet-600 to-blue-500 px-6 py-3 text-center text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(79,70,229,.22)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(79,70,229,.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Try 10-Question Test Demo
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-indigo-200 bg-white px-6 py-3 text-center text-sm font-bold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:bg-slate-800"
+            >
+              Already Registered? Login
+            </Link>
+          </div>
+
+        </div>
+      </section>
+    </>
   );
 }
