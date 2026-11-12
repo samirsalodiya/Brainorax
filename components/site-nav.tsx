@@ -82,7 +82,7 @@ export function SiteNav({
   return (
     <header
       translate="no"
-      className={`notranslate z-50 transition-all duration-[2000ms] ease-in-out ${
+      className={`notranslate z-50 ${
         overlay
           ? scrolled
             ? "fixed left-0 right-0 top-0"
@@ -113,7 +113,7 @@ export function SiteNav({
 
       {/* Main Navbar — transparent at top, glass blur on scroll */}
       <nav
-        className={`transition-all duration-[2000ms] ease-in-out ${
+        className={`transition-[background-color,border-color,border-radius,box-shadow,backdrop-filter,width,max-width,margin] duration-300 ease-out motion-reduce:transition-none ${
           scrolled
             ? "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
             : homeHeader
