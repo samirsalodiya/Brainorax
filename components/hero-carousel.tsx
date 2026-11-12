@@ -190,24 +190,6 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      {/* ── Left / Right Arrow Buttons ── */}
-      <button
-        onClick={prev}
-        aria-label="Previous slide"
-        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 z-10"
-        style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.3)" }}
-      >
-        <span className="text-white text-xl font-bold leading-none">‹</span>
-      </button>
-      <button
-        onClick={next}
-        aria-label="Next slide"
-        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 z-10"
-        style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.3)" }}
-      >
-        <span className="text-white text-xl font-bold leading-none">›</span>
-      </button>
-
       {/* ── Dot Indicators (bottom center) ── */}
       <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
         {slides.map((_, i) => (
