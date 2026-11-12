@@ -3,6 +3,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
+import { HomeSignupReminder } from "@/components/home-signup-reminder";
 import { COMBO_REGULAR_PRICE, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
 import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
 
@@ -33,6 +34,7 @@ export default function Home() {
   return (
     <div translate="no" className="notranslate flex min-h-screen flex-col aptora-grid">
       <SiteNav homeHeader />
+      <HomeSignupReminder />
       <CategoryCarouselSection />
 
       {/* Optional guide video */}

@@ -79,6 +79,7 @@ const quickLinks = [
 export function CategoryCarouselSection() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [typedHeadline, setTypedHeadline] = useState("");
   const { lang } = useLanguage();
   const [translatedSlides, setTranslatedSlides] = useState<string[]>([]);
   const touchStartX = useRef<number | null>(null);
@@ -109,12 +110,32 @@ export function CategoryCarouselSection() {
 
   useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => setCurrent((index) => (index + 1) % slides.length), 5000);
+    const timer = window.setInterval(() => setCurrent((index) => (index + 1) % slides.length), 4000);
     return () => window.clearInterval(timer);
   }, [paused]);
 
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
     translatedSlides[slideIndex * 4 + fieldIndex] || fallback;
+  const activeHeadline = localized(current, 1, slides[current].title);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      setTypedHeadline(activeHeadline);
+      return;
+    }
+
+    setTypedHeadline("");
+    let position = 0;
+    const timer = window.setInterval(() => {
+      position += 1;
+      setTypedHeadline(activeHeadline.slice(0, position));
+      if (position >= activeHeadline.length) window.clearInterval(timer);
+    }, 32);
+
+    return () => window.clearInterval(timer);
+  }, [activeHeadline]);
+
   const go = (index: number) => setCurrent((index + slides.length) % slides.length);
   const previous = () => go(current - 1);
   const next = () => go(current + 1);
@@ -179,7 +200,7 @@ export function CategoryCarouselSection() {
                   {localized(index, 0, slide.label)}
                 </p>
                 <h1 className="max-w-[60ch] font-heading text-[clamp(25px,5vw,42px)] font-semibold leading-tight tracking-tight drop-shadow-lg">
-                  {localized(index, 1, slide.title)}
+                  {index === current ? typedHeadline : localized(index, 1, slide.title)}
                 </h1>
                 <Link
                   href={slide.href}
@@ -191,9 +212,6 @@ export function CategoryCarouselSection() {
               </div>
             </div>
           ))}
-
-          <button type="button" aria-label="Previous slide" onClick={previous} className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl font-bold text-slate-900 shadow-lg transition hover:scale-105 sm:flex">‹</button>
-          <button type="button" aria-label="Next slide" onClick={next} className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl font-bold text-slate-900 shadow-lg transition hover:scale-105 sm:flex">›</button>
 
           <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 sm:bottom-7" aria-label="Choose a slide">
             {slides.map((slide, index) => (

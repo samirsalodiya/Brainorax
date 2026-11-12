@@ -24,7 +24,7 @@ const classByQuery: Record<string, string> = {
   parents: "Parents",
 };
 
-export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query?: AuthQuery }) {
+export function AuthForm({ mode, query = {}, embedded = false, redirectAuthenticated = true }: { mode: "signup" | "login"; query?: AuthQuery; embedded?: boolean; redirectAuthenticated?: boolean }) {
   const router = useRouter();
   const requestedClass = firstQueryValue(query.class)?.toLowerCase();
   const requestedNext = firstQueryValue(query.next);
@@ -52,6 +52,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
   }, [requestedReferralCode]);
 
   useEffect(() => {
+    if (!redirectAuthenticated) return;
     let active = true;
     api<{ user: { role: string } | null }>("/api/me?view=identity")
       .then(({ user }) => {
@@ -64,7 +65,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [mode, requestedNext, router]);
+  }, [mode, requestedNext, redirectAuthenticated, router]);
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
@@ -128,9 +129,9 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
   }
 
   return (
-    <div className={`flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 ${mode === "signup" ? "signup-auth-backdrop" : "aptora-grid"}`}>
-      <div className={`w-full max-w-xl ${mode === "signup" ? "signup-auth-card" : "pop-in glass"} rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden`}>
-        <div className="mb-5 flex items-center justify-between gap-3">
+    <div className={embedded ? "w-full" : `flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 ${mode === "signup" ? "signup-auth-backdrop" : "aptora-grid"}`}>
+      <div className={embedded ? "w-full" : `w-full max-w-xl ${mode === "signup" ? "signup-auth-card" : "pop-in glass"} rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden`}>
+        {!embedded ? <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href="/"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:text-cyan-300"
@@ -145,7 +146,7 @@ export function AuthForm({ mode, query = {} }: { mode: "signup" | "login"; query
           >
             ×
           </Link>
-        </div>
+        </div> : null}
 
         <h1 className={`${mode === "signup" ? "mt-2 sm:mt-4" : "mt-6"} text-2xl font-extrabold font-heading text-slate-900 dark:text-white`}>
           {mode === "signup" ? "Start your Mind Capture" : "Welcome Back"}
