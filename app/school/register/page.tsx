@@ -20,7 +20,7 @@ const benefits = [
 
 const steps = [
   ["01", "Tell us about your institution", "Enter the school, college, or university contact details and choose the assessment tracks you want."],
-  ["02", "Explore your free trial", "Your workspace opens immediately for 48 hours, with up to 3 teacher and 3 student accounts so your team can preview the system."],
+  ["02", "Explore your free trial", "Your workspace opens immediately for 48 hours, with up to 2 teacher and 3 student accounts so your team can preview the system."],
   ["03", "Choose a plan when ready", "After signing in, upgrade the same workspace to a six-month plan. Brainorax may also issue an SCHFREE complimentary pass for full access."],
 ];
 
@@ -41,7 +41,7 @@ export default function SchoolPlansLandingPage() {
             <Link href="/school/register/apply" className="btn-primary px-7 py-4 text-sm font-black">Register your institution →</Link>
             <a href="#plans" className="rounded-2xl border border-slate-300 bg-white/80 px-7 py-4 text-sm font-black text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-white">Explore plans</a>
           </div>
-          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Start with a free 48-hour trial · 3 teacher and 3 student accounts · Upgrade when ready</p>
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Start with a free 48-hour trial · 2 teacher and 3 student accounts · Upgrade when ready</p>
         </div>
         <div className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-3">
           {["Class 9–10", "Class 11–12", "After Graduate"].map((track, index) => <article key={track} className="rounded-2xl border border-white/80 bg-white/85 p-5 text-center shadow-lg shadow-indigo-950/5 backdrop-blur dark:border-slate-700 dark:bg-slate-950/80"><span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-indigo-100 font-black text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">{index + 1}</span><h2 className="mt-3 font-black text-slate-900 dark:text-white">{track}</h2><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Select the tracks that match your learners</p></article>)}
