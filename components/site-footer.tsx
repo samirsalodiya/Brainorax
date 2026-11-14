@@ -92,6 +92,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/partner" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors font-semibold text-indigo-700 dark:text-indigo-300">
+                  🤝 Partner Program
+                </Link>
+              </li>
+              <li>
                 <Link href="/about" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
                   About Brainorax
                 </Link>

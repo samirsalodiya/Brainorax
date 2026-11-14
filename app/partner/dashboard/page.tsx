@@ -1,0 +1,577 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
+
+// ── Types ────────────────────────────────────────────────────────────────────
+type Partner = {
+  id: string; name: string; company: string; email: string; phone: string;
+  status: "active" | "blocked"; planCode: "demo" | "starter" | "growth" | "pro";
+  seatsTotal: number; maxSchools: number;
+  planStartedAt: string | null; planExpiresAt: string | null;
+  demoExpiresAt: string; logoUrl: string | null; brandName: string | null;
+  gatewayKeyId: string | null;
+  priceStudents100: number | null; priceStudents300: number | null; priceStudents500: number | null;
+};
+type School = {
+  id: string; name: string; email: string; phone: string; principalName: string;
+  status: string; demoOnly: boolean; demoExpiresAt: string | null;
+  planCode: string; partnerStudentSeats: number | null; subscriptionEndsAt: string | null;
+  seatLimit: number; logoUrl: string | null;
+};
+type Stats = { totalSchools: number; activeSchools: number; demoSchools: number; usedSeats: number; availableSeats: number };
+type MeResponse = { partner: Partner; stats: Stats; schools: School[] };
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function fmtDate(d: string | null) {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+function isExpired(d: string | null) { return d ? new Date(d).getTime() <= Date.now() : false; }
+
+// ── Stat Card ────────────────────────────────────────────────────────────────
+function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 flex flex-col gap-1">
+      <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{label}</p>
+      <p className={`text-3xl font-black ${color || "text-slate-900 dark:text-white"}`}>{value}</p>
+      {sub && <p className="text-xs text-slate-400">{sub}</p>}
+    </div>
+  );
+}
+
+// ── Tab nav ──────────────────────────────────────────────────────────────────
+const TABS = ["Overview", "Schools", "Buy Plan", "Settings"] as const;
+type Tab = typeof TABS[number];
+
+// ── Badge ────────────────────────────────────────────────────────────────────
+function PlanBadge({ code }: { code: string }) {
+  const colors: Record<string, string> = {
+    demo: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+    starter: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300",
+    growth: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300",
+    pro: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+    partner_demo: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+    partner_managed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+  };
+  return (
+    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colors[code] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>
+      {code.replace(/_/g, " ")}
+    </span>
+  );
+}
+
+// ── Create School Modal ──────────────────────────────────────────────────────
+function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const [form, setForm] = useState({ name: "", principalName: "", email: "", phone: "", password: "", institutionType: "school" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+  const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setError(""); setLoading(true);
+    try {
+      const res = await fetch("/api/partner/schools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Failed."); return; }
+      onCreated();
+    } catch { setError("Network error."); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-7 w-full max-w-md shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">New Demo School (48hr)</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
+        </div>
+        {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
+        <form onSubmit={submit} className="space-y-3.5">
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Institution Name *</label>
+            <input className={inp} value={form.name} onChange={set("name")} placeholder="Green Valley School" required />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Principal Name *</label>
+            <input className={inp} value={form.principalName} onChange={set("principalName")} placeholder="Dr. Suresh Kumar" required />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Work Email *</label>
+            <input type="email" className={inp} value={form.email} onChange={set("email")} placeholder="principal@greenvalley.in" required />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Phone *</label>
+              <input className={inp} value={form.phone} onChange={set("phone")} placeholder="9876543210" maxLength={10} required />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Type</label>
+              <select className={inp} value={form.institutionType} onChange={set("institutionType")}>
+                <option value="school">School</option>
+                <option value="college">College</option>
+                <option value="university">University</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Password (for principal login) *</label>
+            <input type="password" className={inp} value={form.password} onChange={set("password")} placeholder="Min 8 characters" required minLength={8} />
+          </div>
+          <button type="submit" disabled={loading} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-60">
+            {loading ? "Creating…" : "Create Demo School →"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Activate School Modal ─────────────────────────────────────────────────────
+function ActivateModal({ school, availableSeats, onClose, onDone }: { school: School; availableSeats: number; onClose: () => void; onDone: () => void }) {
+  const [seats, setSeats] = useState<100 | 300 | 500>(100);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function activate() {
+    if (seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
+    setError(""); setLoading(true);
+    try {
+      const res = await fetch(`/api/partner/schools/${school.id}/activate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats }) });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Activation failed."); return; }
+      onDone();
+    } catch { setError("Network error."); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-7 w-full max-w-sm shadow-2xl">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">Activate School</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
+        </div>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ko activate karein. Kitne student seats allocate karein?
+        </p>
+        {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
+        <div className="grid grid-cols-3 gap-2.5 mb-6">
+          {([100, 300, 500] as const).map((s) => (
+            <button key={s} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500"}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+          <p>+ 20 teacher accounts included</p>
+          <p>Available seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>
+        </div>
+        <button onClick={activate} disabled={loading || seats > availableSeats} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
+          {loading ? "Activating…" : `Activate with ${seats} seats →`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Dashboard ────────────────────────────────────────────────────────────
+export default function PartnerDashboard() {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [data, setData] = useState<MeResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [activateSchool, setActivateSchool] = useState<School | null>(null);
+
+  // Plan checkout state
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState("");
+
+  // Settings state
+  const [settForm, setSettForm] = useState({ keyId: "", keySecret: "", p100: "", p300: "", p500: "" });
+  const [settLoading, setSettLoading] = useState(false);
+  const [settMsg, setSettMsg] = useState("");
+
+  const fetchMe = useCallback(async () => {
+    try {
+      const res = await fetch("/api/partner/me");
+      if (res.status === 401) { router.push("/partner/login"); return; }
+      if (!res.ok) return;
+      const d: MeResponse = await res.json();
+      setData(d);
+      setSettForm(f => ({
+        ...f,
+        keyId: d.partner.gatewayKeyId || "",
+        p100: d.partner.priceStudents100 ? String(d.partner.priceStudents100) : "",
+        p300: d.partner.priceStudents300 ? String(d.partner.priceStudents300) : "",
+        p500: d.partner.priceStudents500 ? String(d.partner.priceStudents500) : "",
+      }));
+    } finally { setLoading(false); }
+  }, [router]);
+
+  useEffect(() => { fetchMe(); }, [fetchMe]);
+
+  async function logout() {
+    await fetch("/api/partner/logout", { method: "POST" });
+    router.push("/partner/login");
+  }
+
+  async function buyPlan(planCode: string) {
+    setPlanError(""); setPlanLoading(true);
+    try {
+      const res = await fetch("/api/partner/plan/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planCode }) });
+      const orderData = await res.json();
+      if (!res.ok) { setPlanError(orderData.error || "Order failed."); return; }
+
+      // Load Razorpay checkout script dynamically
+      if (typeof (window as any).Razorpay === "undefined") {
+        await new Promise<void>((resolve) => {
+          const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => resolve(); document.head.appendChild(s);
+        });
+      }
+      const rzp = new (window as any).Razorpay({
+        key: orderData.keyId,
+        order_id: orderData.orderId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Brainorax",
+        description: `Partner Plan: ${orderData.planName}`,
+        prefill: { name: orderData.partnerName, email: orderData.email, contact: orderData.phone },
+        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          const vRes = await fetch("/api/partner/plan/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
+          const vData = await vRes.json();
+          if (vRes.ok) { await fetchMe(); setTab("Overview"); alert("Plan activated successfully! 🎉"); }
+          else { setPlanError(vData.error || "Payment verification failed."); }
+        },
+        modal: { ondismiss: () => setPlanLoading(false) },
+      });
+      rzp.open();
+    } catch { setPlanError("Could not start payment."); }
+    finally { setPlanLoading(false); }
+  }
+
+  async function saveSettings(e: React.FormEvent) {
+    e.preventDefault(); setSettMsg(""); setSettLoading(true);
+    try {
+      const res = await fetch("/api/partner/billing-settings", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyId: settForm.keyId, keySecret: settForm.keySecret, price100: Number(settForm.p100) || null, price300: Number(settForm.p300) || null, price500: Number(settForm.p500) || null }),
+      });
+      const d = await res.json();
+      if (!res.ok) { setSettMsg(d.error || "Failed."); return; }
+      setSettMsg("Settings saved successfully!");
+      setSettForm(f => ({ ...f, keySecret: "" }));
+      await fetchMe();
+    } catch { setSettMsg("Network error."); }
+    finally { setSettLoading(false); }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/30 dark:from-[#070b14] dark:to-[#0d1225] flex items-center justify-center">
+        <div className="text-slate-500 dark:text-slate-400 text-sm animate-pulse">Loading dashboard…</div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-red-500">Could not load dashboard. <Link href="/partner/login" className="underline">Login again</Link></p>
+      </div>
+    );
+  }
+
+  const { partner, stats, schools } = data;
+  const isDemo = partner.planCode === "demo";
+  const planActive = isDemo ? new Date(partner.demoExpiresAt).getTime() > Date.now() : (partner.planExpiresAt ? new Date(partner.planExpiresAt).getTime() > Date.now() : false);
+
+  const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
+  const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/20 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14]">
+      {/* Header */}
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-sm font-black flex-shrink-0">🤝</div>
+            <div className="hidden sm:block">
+              <p className="text-xs font-black text-slate-900 dark:text-white leading-none">{partner.company}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400">Partner Dashboard</p>
+            </div>
+          </div>
+          <nav className="flex items-center gap-1">
+            {TABS.map((t) => (
+              <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>{t}</button>
+            ))}
+          </nav>
+          <button onClick={logout} className="text-xs text-slate-500 hover:text-red-500 transition-colors font-medium">Logout</button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+        {/* Plan banner */}
+        {!planActive && (
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 text-sm font-bold">
+              ⚠️ {isDemo ? "Demo expired — purchase a plan to continue" : "Partner plan expired — please renew"}
+            </div>
+            <button onClick={() => setTab("Buy Plan")} className="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-bold hover:bg-amber-700 transition-colors">
+              Buy Plan →
+            </button>
+          </div>
+        )}
+
+        {/* ── OVERVIEW ─────────────────────────────────────────────────── */}
+        {tab === "Overview" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">Overview</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Plan: <PlanBadge code={partner.planCode} /> ·
+                {isDemo
+                  ? ` Demo expires: ${fmtDate(partner.demoExpiresAt)}`
+                  : ` Valid till: ${fmtDate(partner.planExpiresAt)}`}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard label="Total Schools" value={stats.totalSchools} />
+              <StatCard label="Active Schools" value={stats.activeSchools} color="text-emerald-600 dark:text-emerald-400" />
+              <StatCard label="Used Seats" value={stats.usedSeats} sub={`of ${partner.seatsTotal} total`} />
+              <StatCard label="Available Seats" value={stats.availableSeats} color={stats.availableSeats < 100 ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
+            </div>
+
+            {/* Seat bar */}
+            <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Seat Usage</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all"
+                    style={{ width: partner.seatsTotal > 0 ? `${Math.min(100, (stats.usedSeats / partner.seatsTotal) * 100)}%` : "0%" }}
+                  />
+                </div>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-300 flex-shrink-0">
+                  {stats.usedSeats}/{partner.seatsTotal}
+                </span>
+              </div>
+            </div>
+
+            {/* Recent schools */}
+            <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60">
+              <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700/60">
+                <p className="font-bold text-slate-900 dark:text-white text-sm">Recent Schools</p>
+                <button onClick={() => setTab("Schools")} className="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">View all →</button>
+              </div>
+              {schools.length === 0
+                ? <div className="p-8 text-center text-sm text-slate-400">No schools yet. <button onClick={() => setTab("Schools")} className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Create one →</button></div>
+                : schools.slice(0, 4).map((s) => (
+                  <div key={s.id} className="flex items-center justify-between p-4 border-b border-slate-50 dark:border-slate-700/40 last:border-0">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900 dark:text-white">{s.name}</p>
+                      <p className="text-xs text-slate-400">{s.email}</p>
+                    </div>
+                    <PlanBadge code={s.demoOnly ? "partner_demo" : "partner_managed"} />
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        )}
+
+        {/* ── SCHOOLS ──────────────────────────────────────────────────── */}
+        {tab === "Schools" && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">Schools ({stats.totalSchools})</h2>
+              <button onClick={() => setShowCreate(true)} disabled={!planActive && partner.planCode !== "demo"} className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                + New Demo School
+              </button>
+            </div>
+
+            {schools.length === 0
+              ? (
+                <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 p-12 text-center space-y-3">
+                  <p className="text-4xl">🏫</p>
+                  <p className="font-bold text-slate-900 dark:text-white">No schools yet</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Create a 48-hour demo school to show prospects</p>
+                  <button onClick={() => setShowCreate(true)} className="mt-2 px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700">
+                    Create Demo School →
+                  </button>
+                </div>
+              )
+              : schools.map((s) => {
+                const expired = s.demoOnly ? isExpired(s.demoExpiresAt) : isExpired(s.subscriptionEndsAt);
+                const canActivate = s.demoOnly && !expired && planActive && partner.planCode !== "demo";
+                return (
+                  <div key={s.id} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-4 justify-between">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-black text-slate-900 dark:text-white">{s.name}</p>
+                          <PlanBadge code={s.demoOnly ? "partner_demo" : "partner_managed"} />
+                          {expired && <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 text-[10px] font-bold">Expired</span>}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{s.email} · {s.phone}</p>
+                        <p className="text-xs text-slate-400">Principal: {s.principalName}</p>
+                        <p className="text-xs text-slate-400">
+                          {s.demoOnly
+                            ? `Demo expires: ${fmtDate(s.demoExpiresAt)}`
+                            : `Active · ${s.partnerStudentSeats} student seats · valid till ${fmtDate(s.subscriptionEndsAt)}`}
+                        </p>
+                      </div>
+                      <div className="flex flex-col gap-2 items-end">
+                        {canActivate && (
+                          <button onClick={() => setActivateSchool(s)} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                            Activate (Paid) →
+                          </button>
+                        )}
+                        {s.demoOnly && expired && (
+                          <span className="text-xs text-slate-400 italic">Demo expired</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
+        {/* ── BUY PLAN ─────────────────────────────────────────────────── */}
+        {tab === "Buy Plan" && (
+          <div className="space-y-6">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Buy / Renew Plan</h2>
+            {planError && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-400">{planError}</div>}
+            <div className="grid md:grid-cols-3 gap-5">
+              {PARTNER_PLANS.map((plan) => (
+                <div key={plan.code} className={`rounded-2xl border p-6 flex flex-col gap-5 ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
+                  <div>
+                    <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
+                    <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString()}<span className="text-sm font-medium text-slate-500">/yr</span></p>
+                  </div>
+                  <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-300 flex-1">
+                    <li>✅ {plan.seats.toLocaleString()} student seats</li>
+                    <li>✅ Max {plan.maxSchools} schools</li>
+                    <li>✅ 20 teachers / school</li>
+                    <li>✅ 1 year validity</li>
+                  </ul>
+                  <button
+                    onClick={() => buyPlan(plan.code)}
+                    disabled={planLoading}
+                    className={`py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-60 ${plan.highlight ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600"}`}
+                  >
+                    {planLoading ? "Opening…" : `Buy ${plan.name} →`}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Topup */}
+            {!isDemo && planActive && (
+              <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-white">{PARTNER_TOPUP.name}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{PARTNER_TOPUP.description}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">₹{PARTNER_TOPUP.amount.toLocaleString()}</p>
+                  <button onClick={() => buyPlan(PARTNER_TOPUP.code)} disabled={planLoading} className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-60">
+                    Buy Top-up →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── SETTINGS ─────────────────────────────────────────────────── */}
+        {tab === "Settings" && (
+          <div className="space-y-6 max-w-xl">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Payment & Pricing Settings</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Apna Razorpay gateway save karein. School se payment is gateway par aayegi. Pricing optional hai — sirf aapke reference ke liye.
+            </p>
+
+            {settMsg && (
+              <div className={`rounded-xl px-4 py-3 text-sm font-medium border ${settMsg.includes("success") ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700 text-red-700 dark:text-red-400"}`}>
+                {settMsg}
+              </div>
+            )}
+
+            <form onSubmit={saveSettings} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-6 space-y-5">
+              <div>
+                <p className="text-sm font-black text-slate-900 dark:text-white mb-4">Razorpay Gateway</p>
+                {partner.gatewayKeyId && (
+                  <div className="mb-3 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                    ✅ Gateway connected: {partner.gatewayKeyId}
+                  </div>
+                )}
+                <div className="space-y-3">
+                  <div>
+                    <label className={lbl}>Razorpay Key ID</label>
+                    <input className={inp} value={settForm.keyId} onChange={(e) => setSettForm(f => ({ ...f, keyId: e.target.value }))} placeholder="rzp_live_xxxxxxxxxxxx" />
+                  </div>
+                  <div>
+                    <label className={lbl}>Razorpay Key Secret {partner.gatewayKeyId ? "(leave blank to keep existing)" : ""}</label>
+                    <input type="password" className={inp} value={settForm.keySecret} onChange={(e) => setSettForm(f => ({ ...f, keySecret: e.target.value }))} placeholder="••••••••••••••••" />
+                  </div>
+                </div>
+              </div>
+
+              <hr className="border-slate-100 dark:border-slate-700" />
+
+              <div>
+                <p className="text-sm font-black text-slate-900 dark:text-white mb-1">Your School Pricing (₹)</p>
+                <p className="text-xs text-slate-400 mb-4">Sirf aapke reference ke liye. School par actual price aap khud set karein.</p>
+                <div className="grid grid-cols-3 gap-3">
+                  {[{ k: "p100" as const, label: "100 students" }, { k: "p300" as const, label: "300 students" }, { k: "p500" as const, label: "500 students" }].map(({ k, label }) => (
+                    <div key={k}>
+                      <label className={lbl}>{label}</label>
+                      <input type="number" className={inp} value={settForm[k]} onChange={(e) => setSettForm(f => ({ ...f, [k]: e.target.value }))} placeholder="eg 4999" min={1} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button type="submit" disabled={settLoading} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-60">
+                {settLoading ? "Saving…" : "Save Settings →"}
+              </button>
+            </form>
+
+            <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-2">
+              <p className="text-sm font-black text-slate-900 dark:text-white">Account Info</p>
+              <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+                <p>Name: {partner.name}</p>
+                <p>Company: {partner.company}</p>
+                <p>Email: {partner.email}</p>
+                <p>Phone: {partner.phone}</p>
+                <p>Partner ID: {partner.id}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Modals */}
+      {showCreate && (
+        <CreateSchoolModal
+          onClose={() => setShowCreate(false)}
+          onCreated={() => { setShowCreate(false); fetchMe(); setTab("Schools"); }}
+        />
+      )}
+      {activateSchool && (
+        <ActivateModal
+          school={activateSchool}
+          availableSeats={stats.availableSeats}
+          onClose={() => setActivateSchool(null)}
+          onDone={() => { setActivateSchool(null); fetchMe(); }}
+        />
+      )}
+    </div>
+  );
+}
