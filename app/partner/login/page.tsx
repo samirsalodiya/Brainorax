@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { SiteNav } from "@/components/site-nav";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -31,7 +33,9 @@ export default function PartnerLoginPage() {
   const inputCls = "w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14]">
+      <SiteNav ctaHref="/partner#apply" ctaLabel="Become a Partner" />
+      <div className="flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30 mb-4">
@@ -57,16 +61,17 @@ export default function PartnerLoginPage() {
               <input type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
             </div>
             <button type="submit" disabled={loading} className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 transition-opacity disabled:opacity-60 mt-1">
-              {loading ? "Signing in…" : "Dashboard Kholen →"}
+              {loading ? "Signing in…" : "Open Dashboard →"}
             </button>
           </form>
         </div>
 
         <div className="text-center mt-5 space-y-2 text-sm text-slate-500 dark:text-slate-400">
-          <p>Partner nahi hain?{" "}<Link href="/partner#apply" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Apply karein →</Link></p>
-          <p><Link href="/" className="hover:text-indigo-500">← Brainorax Home</Link></p>
+          <p>Not a partner yet?{" "}<Link href="/partner#apply" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Apply now →</Link></p>
         </div>
       </div>
+      </div>
+      <SiteFooter />
     </div>
   );
 }
