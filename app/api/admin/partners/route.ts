@@ -8,7 +8,7 @@ export async function GET() {
 
   const { data: partners, error } = await supabase
     .from("partners")
-    .select("id,name,company,email,phone,city,state,pan,gst,expected_schools,status,plan_code,seats_total,max_schools,plan_started_at,plan_expires_at,demo_expires_at,created_at")
+    .select("id,name,company,email,phone,city,state,pan,gst,expected_schools,status,plan_code,seats_total,max_schools,plan_started_at,plan_expires_at,demo_expires_at,custom_domain,domain_verified,created_at")
     .order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Could not load partners." }, { status: 503 });

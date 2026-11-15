@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
 import { AdminWeeklyChallenge } from "@/components/admin-weekly-challenge";
+import { PartnerProgramPanel } from "@/components/admin-partner-panel";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -1570,48 +1571,54 @@ export default function AdminPage() {
 
           {/* MODULE: SCHOOL PARTNERS */}
           {activeTab === "schools" && (
-            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h4 className="text-lg font-black text-white font-heading">
-                    Institutional School Partners ({data.schools?.length || 0})
-                  </h4>
-                  <p className="text-xs text-slate-400">
-                    B2B bulk student assessment codes and school counselor dashboards.
-                  </p>
-                </div>
-                <Link
-                  href="/admin/schools"
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
-                >
-                  Open B2B Workspace →
-                </Link>
-              </div>
+            <div className="space-y-6">
+              {/* ── PARTNER PROGRAM ──────────────────────────────── */}
+              <PartnerProgramPanel />
 
-              <div className="space-y-3">
-                {data.schools?.map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex items-center justify-between"
+              {/* ── SCHOOL LIST ────────────────────────────────── */}
+              <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h4 className="text-lg font-black text-white font-heading">
+                      Institutional School Partners ({data.schools?.length || 0})
+                    </h4>
+                    <p className="text-xs text-slate-400">
+                      B2B bulk student assessment codes and school counselor dashboards.
+                    </p>
+                  </div>
+                  <Link
+                    href="/admin/schools"
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
                   >
-                    <div>
-                      <h5 className="font-bold text-white text-sm">{s.name}</h5>
-                      <p className="text-xs text-slate-400">
-                        Principal: <span className="text-slate-300 font-semibold">{s.principalName}</span> ·
-                        Contact: {s.email || s.phone}
-                      </p>
+                    Open B2B Workspace →
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  {data.schools?.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex items-center justify-between"
+                    >
+                      <div>
+                        <h5 className="font-bold text-white text-sm">{s.name}</h5>
+                        <p className="text-xs text-slate-400">
+                          Principal: <span className="text-slate-300 font-semibold">{s.principalName}</span> ·
+                          Contact: {s.email || s.phone}
+                        </p>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
+                        {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
+                      </span>
+                      {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
                     </div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
-                      {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
-                    </span>
-                    {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
-                  </div>
-                ))}
-                {!data.schools?.length && (
-                  <div className="py-12 text-center text-slate-500 text-xs">
-                    No school partners onboarded yet. Open the B2B workspace to review the SaaS framework.
-                  </div>
-                )}
+                  ))}
+                  {!data.schools?.length && (
+                    <div className="py-12 text-center text-slate-500 text-xs">
+                      No school partners onboarded yet. Open the B2B workspace to review the SaaS framework.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
