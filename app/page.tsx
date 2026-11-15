@@ -33,7 +33,7 @@ export default function Home() {
 
   return (
     <div translate="no" className="notranslate flex min-h-screen flex-col aptora-grid">
-      <SiteNav homeHeader />
+      <SiteNav overlay />
       <HomeSignupReminder />
       <CategoryCarouselSection />
 
