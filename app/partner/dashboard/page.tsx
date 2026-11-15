@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
 import { Logo } from "@/components/logo";
+import { PartnerInvitePanel } from "@/components/partner-invite-panel";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
@@ -427,6 +428,8 @@ export default function PartnerDashboard() {
 
         {/* ── SCHOOLS ──────────────────────────────────────────────────── */}
         {tab === "Schools" && (
+          <div className="grid lg:grid-cols-[minmax(0,420px)_1fr] gap-6 items-start">
+          <PartnerInvitePanel partnerName={partner.brandName || partner.company} />
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-black text-slate-900 dark:text-white">Schools ({stats.totalSchools})</h2>
@@ -448,7 +451,7 @@ export default function PartnerDashboard() {
               )
               : schools.map((s) => {
                 const expired = s.demoOnly ? isExpired(s.demoExpiresAt) : isExpired(s.subscriptionEndsAt);
-                const canActivate = s.demoOnly && !expired && planActive && partner.planCode !== "demo";
+                const canActivate = s.demoOnly && planActive && partner.planCode !== "demo";
                 return (
                   <div key={s.id} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 justify-between">
@@ -473,13 +476,14 @@ export default function PartnerDashboard() {
                           </button>
                         )}
                         {s.demoOnly && expired && (
-                          <span className="text-xs text-slate-400 italic">Demo expired</span>
+                          <span className="text-xs text-slate-400 italic">Demo expired — activate after payment</span>
                         )}
                       </div>
                     </div>
                   </div>
                 );
               })}
+          </div>
           </div>
         )}
 

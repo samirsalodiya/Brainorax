@@ -23,6 +23,9 @@ export async function POST(request: NextRequest) {
   let partner;
   try { partner = await requirePartner(); }
   catch { return NextResponse.json({ error: "Partner login required." }, { status: 401 }); }
+  if (partner.planCode === "demo") {
+    return NextResponse.json({ error: "Your own logo and payment gateway are available after purchasing a partner plan. Demo accounts use Brainorax branding." }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => ({}));
   const keyId = String(body.keyId || "").trim();
