@@ -40,6 +40,11 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
   const [referralCode, setReferralCode] = useState(requestedReferralCode);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [needs2fa, setNeeds2fa] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
+  const [twoFaError, setTwoFaError] = useState("");
+  // Store last login payload to resend with totpCode
+  const [lastPayload, setLastPayload] = useState<Record<string, unknown>>({});
 
   useEffect(() => {
     if (requestedClass && classByQuery[requestedClass]) {
@@ -82,29 +87,42 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
         throw new Error("Name and category are required for signup.");
       }
 
+      const payload: Record<string, unknown> = {
+        phone,
+        whatsapp: phone,
+        name,
+        classGrade,
+        ...(mode === "signup" ? { dataUseConsent } : {}),
+        referredByCode: mode === "signup" ? referralCode.trim().toUpperCase() : "",
+        deviceId: deviceId(),
+        pin,
+        isSignup: mode === "signup",
+      };
+      setLastPayload(payload);
+
       const res = await api<{
         ok?: boolean;
         needPin?: boolean;
+        needs2fa?: boolean;
         message?: string;
+        error?: string;
         user?: { role: string };
       }>("/api/auth/verify", {
         method: "POST",
-        body: JSON.stringify({
-          phone,
-          whatsapp: phone,
-          name,
-          classGrade,
-          ...(mode === "signup" ? { dataUseConsent } : {}),
-          referredByCode: mode === "signup" ? referralCode.trim().toUpperCase() : "",
-          deviceId: deviceId(),
-          pin,
-          isSignup: mode === "signup",
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (res.needPin) {
         setNeedPin(true);
         setPinMessage(res.message || "New device detected. Enter 4-digit Security PIN.");
+        setLoading(false);
+        return;
+      }
+
+      // 2FA required — show authenticator code screen
+      if (res.needs2fa) {
+        setNeeds2fa(true);
+        if (res.error) setTwoFaError(res.error);
         setLoading(false);
         return;
       }
@@ -126,6 +144,91 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handle2faSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setTwoFaError(""); setLoading(true);
+    try {
+      const res = await api<{ ok?: boolean; needs2fa?: boolean; error?: string; user?: { role: string } }>("/api/auth/verify", {
+        method: "POST",
+        body: JSON.stringify({ ...lastPayload, totpCode: totpCode.replace(/\s/g, "") }),
+      });
+      if (res.needs2fa && res.error) { setTwoFaError(res.error); return; }
+      if (res.user) {
+        window.dispatchEvent(new Event("brainorax:authenticated"));
+        if (res.user.role === "admin") router.push("/admin");
+        else if (res.user.role === "school" || res.user.role === "teacher") router.push("/school/dashboard");
+        else {
+          const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") && requestedNext !== "/login" && requestedNext !== "/signup" ? requestedNext : "/dashboard";
+          router.replace(safeNext);
+        }
+      }
+    } catch (err) { setTwoFaError(err instanceof Error ? err.message : "Authentication failed"); }
+    finally { setLoading(false); }
+  }
+
+  // ── 2FA Screen ─────────────────────────────────────────────────────────────
+  if (needs2fa) {
+    return (
+      <div className={embedded ? "w-full" : `flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 aptora-grid`}>
+        <div className={embedded ? "w-full" : "w-full max-w-md pop-in glass rounded-[28px] p-6 sm:rounded-[32px] sm:p-8 shadow-2xl"}>
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-2xl text-white shrink-0">🔐</span>
+            <div>
+              <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">2-Factor Authentication</h1>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Open your authenticator app for the code</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-700/50 bg-indigo-50/80 dark:bg-indigo-900/20 p-4 mb-4">
+            <p className="text-xs text-indigo-800 dark:text-indigo-300 font-medium">
+              📱 Open <strong>Google Authenticator</strong> (or your TOTP app) and enter the 6-digit code shown for <strong>Brainorax</strong>.
+            </p>
+          </div>
+
+          {twoFaError && (
+            <p className="mb-4 rounded-2xl bg-red-500/10 border border-red-500/20 px-4 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400">
+              {twoFaError}
+            </p>
+          )}
+
+          <form onSubmit={handle2faSubmit} className="space-y-4">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              Authenticator Code
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={8}
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 8))}
+                placeholder="000000"
+                autoFocus
+                className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-4 text-2xl font-black tracking-[0.6em] text-center text-slate-900 dark:text-white placeholder:text-slate-300 placeholder:tracking-normal focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              />
+              <span className="mt-1 block text-[10px] font-normal normal-case text-slate-500">
+                Lost phone? Enter one of your 8-character backup codes instead.
+              </span>
+            </label>
+
+            <button
+              disabled={loading || totpCode.length < 6}
+              className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25 disabled:opacity-50"
+            >
+              {loading ? "Verifying…" : "Verify & Login →"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setNeeds2fa(false); setTotpCode(""); setTwoFaError(""); setPin(""); }}
+              className="w-full text-center text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            >
+              ← Back to login
+            </button>
+          </form>
+        </div>
+      </div>
+    );
   }
 
   return (
