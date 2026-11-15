@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SiteNav } from "@/components/site-nav";
-import { SiteFooter } from "@/components/site-footer";
+
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -33,9 +32,13 @@ export default function PartnerLoginPage() {
   const inputCls = "w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14]">
-      <SiteNav ctaHref="/partner#apply" ctaLabel="Become a Partner" />
-      <div className="flex items-center justify-center px-4 py-16">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14] flex flex-col">
+      {/* Minimal top bar — no Brainorax public nav */}
+      <div className="px-6 py-4 flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-[#0b1020]/60 backdrop-blur-sm">
+        <span className="text-xs font-black tracking-widest text-slate-400 uppercase">Partner Portal</span>
+        <Link href="/" className="text-xs text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">brainorax.com</Link>
+      </div>
+      <div className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30 mb-4">
@@ -71,7 +74,7 @@ export default function PartnerLoginPage() {
         </div>
       </div>
       </div>
-      <SiteFooter />
+      {/* No Brainorax footer in partner portal */}
     </div>
   );
 }

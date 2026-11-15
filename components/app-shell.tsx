@@ -33,7 +33,7 @@ export function AppShell({
   const [notificationPosition, setNotificationPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
   const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
   const loadSupportNotifications = useCallback(async () => {
@@ -90,7 +90,7 @@ export function AppShell({
     }
     let active = true;
     setInstitutionBrandLoaded(false);
-    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
+    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
       .then((result) => { if (active) { setInstitutionBrand(result.institution); setInstitutionBrandLoaded(true); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
       .catch(() => { if (active) { setInstitutionBrand(null); setInstitutionBrandLoaded(true); document.body.classList.remove("trial-full-access"); } });
     return () => { active = false; document.body.classList.remove("trial-full-access"); };
@@ -236,7 +236,7 @@ export function AppShell({
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
       <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
-      {path === "/report" ? <div className="no-print"><SiteFooter /></div> : null}
+      {path === "/report" && !institutionBrand?.partnerManaged ? <div className="no-print"><SiteFooter /></div> : null}
       </div>
     </div>
   );

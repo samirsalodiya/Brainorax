@@ -247,7 +247,7 @@ export default function PartnerDashboard() {
         order_id: orderData.orderId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Brainorax",
+        name: isDemo ? "Brainorax" : partner.company,
         description: `Partner Plan: ${orderData.planName}`,
         prefill: { name: orderData.partnerName, email: orderData.email, contact: orderData.phone },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
@@ -307,8 +307,11 @@ export default function PartnerDashboard() {
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 flex-shrink-0 flex-col sticky top-0 h-screen bg-white dark:bg-[#0b1020] border-r border-slate-200 dark:border-slate-800">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <Logo size="md" href="/partner/dashboard" />
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-900/30 dark:text-cyan-300 dark:border-cyan-700">PARTNER</span>
+          {/* Paid partners: show their company name, not Brainorax logo */}
+          {isDemo
+            ? <><Logo size="md" href="/partner/dashboard" /><span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-900/30 dark:text-cyan-300 dark:border-cyan-700">PARTNER</span></>
+            : <span className="text-sm font-black text-slate-800 dark:text-white truncate">{partner.company}</span>
+          }
         </div>
         <p className="px-5 pt-5 pb-2 text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Partner Workspace</p>
         <nav className="flex-1 px-3 space-y-1">
@@ -337,7 +340,9 @@ export default function PartnerDashboard() {
       <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
         <div className="px-4 md:px-8 h-14 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-black tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase">Brainorax · Partner Workspace</p>
+            <p className="text-[10px] font-black tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase">
+              {isDemo ? "Brainorax · " : ""}{"Partner Workspace"}
+            </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">{tab}</p>
           </div>
           <div className="flex items-center gap-2">
