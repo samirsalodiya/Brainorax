@@ -55,6 +55,130 @@ const TAB_META: Record<Tab, { icon: string; desc: string }> = {
   Settings: { icon: "⚙", desc: "Branding & gateway" },
 };
 
+// ── Partner 2FA Card ──────────────────────────────────────────────────────────
+function PartnerTwoFactorCard() {
+  const [enabled, setEnabled] = useState(false);
+  const [enabledAt, setEnabledAt] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [step, setStep] = useState<"idle" | "scanning" | "confirming" | "done" | "disabling">("idle");
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [secret, setSecret] = useState("");
+  const [code, setCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/partner/2fa").then((r) => r.json()).then((d) => {
+      setEnabled(d.enabled || false); setEnabledAt(d.enabledAt || null); setLoaded(true);
+    }).catch(() => setLoaded(true));
+  }, []);
+
+  async function call(action: string, codeArg?: string) {
+    setBusy(true); setMsg("");
+    try {
+      const r = await fetch("/api/partner/2fa", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, code: codeArg }),
+      });
+      const d = await r.json();
+      if (!r.ok) { setMsg(d.error || "Error."); return null; }
+      return d;
+    } catch { setMsg("Network error."); return null; }
+    finally { setBusy(false); }
+  }
+
+  async function startSetup() {
+    const d = await call("setup");
+    if (!d) return;
+    setQrDataUrl(d.qrDataUrl); setSecret(d.secret); setStep("scanning");
+  }
+  async function confirmSetup() {
+    const d = await call("confirm", code);
+    if (!d) return;
+    setBackupCodes(d.backupCodes || []); setEnabled(true); setStep("done");
+  }
+  async function disable2FA() {
+    const d = await call("disable", code);
+    if (!d) return;
+    setEnabled(false); setEnabledAt(null); setStep("idle"); setCode(""); setMsg("2FA has been disabled.");
+  }
+
+  if (!loaded) return null;
+
+  return (
+    <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <p className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+            🔐 Two-Factor Authentication
+            {enabled
+              ? <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300">🟢 Active</span>
+              : <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 dark:bg-slate-700 dark:text-slate-400">Off</span>
+            }
+          </p>
+          <p className="text-xs text-slate-400 mt-0.5">Use Google Authenticator — protects your account even if password is stolen.</p>
+          {enabled && enabledAt && <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">Active since {new Date(enabledAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>}
+        </div>
+      </div>
+
+      {/* Not enabled — show setup button */}
+      {step === "idle" && !enabled && (
+        <button onClick={startSetup} disabled={busy} className="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors">
+          {busy ? "Setting up…" : "🔐 Enable Two-Factor Authentication"}
+        </button>
+      )}
+
+      {/* QR scan step */}
+      {step === "scanning" && (
+        <div className="space-y-3">
+          <p className="text-xs font-black text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">Step 1 — Scan QR Code</p>
+          <p className="text-xs text-slate-500">Open Google Authenticator → tap <strong>+</strong> → Scan QR code</p>
+          {qrDataUrl && <div className="flex justify-center"><img src={qrDataUrl} alt="2FA QR Code" className="rounded-xl border-4 border-white dark:border-slate-700 shadow-lg" width={180} height={180} /></div>}
+          <p className="text-xs text-slate-400 text-center">Can&apos;t scan? Use this key: <code className="font-mono text-indigo-600 dark:text-indigo-300 text-[11px] break-all">{secret.match(/.{1,4}/g)?.join(" ")}</code></p>
+          <p className="text-xs font-black text-emerald-700 dark:text-emerald-300 uppercase tracking-wide mt-2">Step 2 — Enter Code</p>
+          <input type="text" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" className="w-full text-center text-xl font-black tracking-[0.5em] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 outline-none focus:border-indigo-500" />
+          <button onClick={confirmSetup} disabled={busy || code.length < 6} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 disabled:opacity-50">{busy ? "Verifying…" : "✅ Confirm & Enable 2FA"}</button>
+        </div>
+      )}
+
+      {/* Backup codes */}
+      {step === "done" && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20 p-4 space-y-3">
+            <p className="text-xs font-black text-amber-800 dark:text-amber-300">⚠️ Save backup codes — shown only once!</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {backupCodes.map((c) => <code key={c} className="font-mono text-sm font-black text-center bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-700 rounded-lg px-2 py-1.5 tracking-widest select-all">{c}</code>)}
+            </div>
+            <button type="button" onClick={() => { navigator.clipboard.writeText(backupCodes.join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="w-full py-2 rounded-xl bg-amber-100 dark:bg-amber-800/40 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-300 dark:border-amber-700">
+              {copied ? "Copied ✓" : "📋 Copy All Backup Codes"}
+            </button>
+          </div>
+          <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">🎉 2FA is now active on your partner account!</p>
+        </div>
+      )}
+
+      {/* Disable */}
+      {enabled && step !== "done" && step !== "scanning" && (
+        step !== "disabling"
+          ? <button onClick={() => { setStep("disabling"); setCode(""); setMsg(""); }} className="text-xs text-red-500 hover:text-red-700 font-medium underline">Disable 2FA</button>
+          : <div className="space-y-3 rounded-xl border border-red-200 dark:border-red-700/50 bg-red-50 dark:bg-red-900/20 p-4">
+              <p className="text-xs font-black text-red-700 dark:text-red-300">Enter your 6-digit code to disable 2FA</p>
+              <input type="text" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" className="w-full text-center text-xl font-black tracking-[0.5em] rounded-xl border border-red-200 dark:border-red-700 bg-white dark:bg-slate-900 px-4 py-3 outline-none focus:border-red-500" />
+              <div className="flex gap-2">
+                <button onClick={() => { setStep("idle"); setCode(""); setMsg(""); }} className="flex-1 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300">Cancel</button>
+                <button onClick={disable2FA} disabled={busy || code.length < 6} className="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 disabled:opacity-50">{busy ? "Disabling…" : "Disable 2FA"}</button>
+              </div>
+            </div>
+      )}
+
+      {msg && <p className={`rounded-xl px-4 py-3 text-sm border ${msg.includes("disabled") ? "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" : "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300"}`}>{msg}</p>}
+    </div>
+  );
+}
+
 // ── Badge ────────────────────────────────────────────────────────────────────
 function PlanBadge({ code }: { code: string }) {
   const colors: Record<string, string> = {
@@ -652,6 +776,9 @@ export default function PartnerDashboard() {
                 {settLoading ? "Saving…" : "Save Settings →"}
               </button>
             </form>
+
+            {/* ── TWO-FACTOR AUTHENTICATION ──────────────────────── */}
+            <PartnerTwoFactorCard />
 
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-2">
               <p className="text-sm font-black text-slate-900 dark:text-white">Account Info</p>
