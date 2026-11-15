@@ -368,10 +368,6 @@ export default function PartnerPage() {
                 <div><label className={labelCls}>{t.f.email}</label><input type="email" className={inputCls} value={form.email} onChange={set("email")} placeholder="ravi@sharma.com" required /></div>
                 <div><label className={labelCls}>{t.f.phone}</label><input className={inputCls} value={form.phone} onChange={set("phone")} placeholder="9876543210" maxLength={10} required /></div>
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div><label className={labelCls}>{t.f.city}</label><input className={inputCls} value={form.city} onChange={set("city")} placeholder="Jaipur" /></div>
-                <div><label className={labelCls}>{t.f.state}</label><input className={inputCls} value={form.state} onChange={set("state")} placeholder="Rajasthan" /></div>
-              </div>
               <div>
                 <label className={labelCls}>{t.f.schools}</label>
                 <input type="number" className={inputCls} value={form.expectedSchools} onChange={set("expectedSchools")} placeholder="10" min={1} />
