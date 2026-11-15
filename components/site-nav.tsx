@@ -57,22 +57,14 @@ export function SiteNav({
     };
   }, [pathname, router]);
 
-  // Transparent when at very top of page
-  const atTop = !scrolled;
-  const navText = homeHeader
-    ? "text-slate-800 dark:text-slate-100"
-    : overlay
+  // Keep the same rounded navigation surface at the top and after scrolling.
+  // Only its page positioning/offer strip changes on scroll, never its shape.
+  const navText = overlay
     ? "text-black dark:text-white"
-    : atTop
-      ? "text-white/90"
-      : "text-slate-700 dark:text-slate-200";
-  const navHover = homeHeader
-    ? "hover:bg-indigo-50 dark:hover:bg-white/10 hover:text-indigo-700 dark:hover:text-cyan-300"
-    : overlay
+    : "text-slate-700 dark:text-slate-200";
+  const navHover = overlay
     ? "hover:bg-white/35 dark:hover:bg-white/15 hover:backdrop-blur-xl hover:shadow-[0_8px_24px_rgba(255,255,255,0.12)]"
-    : atTop
-      ? "hover:text-cyan-300"
-      : "hover:text-indigo-600 dark:hover:text-cyan-400";
+    : "hover:text-indigo-600 dark:hover:text-cyan-400";
   const navSurface = homeHeader
     ? "bg-white shadow-sm dark:bg-slate-900"
     : overlay
@@ -114,19 +106,10 @@ export function SiteNav({
       {/* Main Navbar — transparent at top, glass blur on scroll */}
       <nav
         className={`transition-[background-color,border-color,border-radius,box-shadow,backdrop-filter,width,max-width,margin] duration-100 ease-out motion-reduce:transition-none ${
-          scrolled
-            ? "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
-            : homeHeader
-              ? "border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95"
-              : overlay
-                ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
-                : ""
+          overlay
+            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
+            : "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
         }`}
-        style={!overlay && !homeHeader && atTop ? {
-          background: "linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 100%)",
-          backdropFilter: "none",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
-        } : undefined}
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2.5">
           <Logo size="responsive" href={accountDestination || "/"} />
