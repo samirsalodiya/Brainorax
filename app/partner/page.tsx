@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
@@ -179,6 +180,7 @@ type FormData = {
 };
 
 export default function PartnerPage() {
+  const router = useRouter();
   const [lang, setLang] = useState<Lang>("en");
   const [form, setForm] = useState<FormData>({ name: "", company: "", email: "", phone: "", city: "", state: "", pan: "", gst: "", expectedSchools: "", password: "", confirm: "" });
   const [loading, setLoading] = useState(false);
@@ -207,7 +209,7 @@ export default function PartnerPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || t.errFail); return; }
-      setSuccess(true);
+      router.push(data.redirect || "/partner/dashboard");
     } catch { setError(t.errNet); }
     finally { setLoading(false); }
   }
@@ -369,10 +371,6 @@ export default function PartnerPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div><label className={labelCls}>{t.f.city}</label><input className={inputCls} value={form.city} onChange={set("city")} placeholder="Jaipur" /></div>
                 <div><label className={labelCls}>{t.f.state}</label><input className={inputCls} value={form.state} onChange={set("state")} placeholder="Rajasthan" /></div>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div><label className={labelCls}>{t.f.pan}</label><input className={inputCls} value={form.pan} onChange={set("pan")} placeholder="ABCDE1234F" maxLength={10} /></div>
-                <div><label className={labelCls}>{t.f.gst}</label><input className={inputCls} value={form.gst} onChange={set("gst")} placeholder="22ABCDE1234F1Z5" maxLength={15} /></div>
               </div>
               <div>
                 <label className={labelCls}>{t.f.schools}</label>

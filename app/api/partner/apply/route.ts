@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { hashSecret } from "@/lib/secret-hash";
+import { setPartnerSession } from "@/lib/partner-session";
 import { supabase } from "@/lib/supabase";
 
 export async function POST(request: NextRequest) {
@@ -12,8 +13,6 @@ export async function POST(request: NextRequest) {
   const password = String(body.password || "");
   const city = String(body.city || "").trim().slice(0, 80);
   const state = String(body.state || "").trim().slice(0, 80);
-  const pan = String(body.pan || "").trim().toUpperCase().slice(0, 10);
-  const gst = String(body.gst || "").trim().toUpperCase().slice(0, 15);
   const expectedSchools = Number(body.expectedSchools) || null;
 
   if (!name || !company || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || password.length < 8 || password.length > 128) {
@@ -26,16 +25,15 @@ export async function POST(request: NextRequest) {
   }
 
   const { hash, salt } = hashSecret(password);
+  const partnerId = randomUUID();
   const { error } = await supabase.from("partners").insert({
-    id: randomUUID(),
+    id: partnerId,
     name,
     company,
     email,
     phone,
     city: city || null,
     state: state || null,
-    pan: pan || null,
-    gst: gst || null,
     expected_schools: expectedSchools,
     password_hash: hash,
     password_salt: salt,
@@ -51,5 +49,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Registration failed. Please retry." }, { status: 503 });
   }
 
-  return NextResponse.json({ ok: true, message: "Application received. We will review and activate your partner account within 24 hours." }, { status: 201 });
+  await setPartnerSession(partnerId);
+  return NextResponse.json({ ok: true, redirect: "/partner/dashboard" }, { status: 201 });
 }
