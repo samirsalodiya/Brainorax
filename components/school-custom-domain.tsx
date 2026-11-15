@@ -10,6 +10,8 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
   const [domainSaved, setDomainSaved] = useState<string | null>(null);
   const [domainVerified, setDomainVerified] = useState(false);
   const [domainVerifiedAt, setDomainVerifiedAt] = useState<string | null>(null);
+  const [managedByPartner, setManagedByPartner] = useState(false);
+  const [partnerBrandName, setPartnerBrandName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
   const [copied, setCopied] = useState(false);
@@ -23,6 +25,8 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       setDomainInput(d.domain || "");
       setDomainVerified(d.verified || false);
       setDomainVerifiedAt(d.verifiedAt || null);
+      setManagedByPartner(Boolean(d.managedByPartner));
+      setPartnerBrandName(d.partnerBrandName || null);
     } catch {}
   }, []);
 
@@ -111,6 +115,10 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
         <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           🔒 Custom domain is available after activating a paid school plan.{" "}
           <a href="/school/upgrade" className="underline font-bold">View plans →</a>
+        </div>
+      ) : managedByPartner ? (
+        <div className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-900 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100">
+          This school automatically uses {partnerBrandName || "its partner"}&apos;s domain{domainSaved ? <>: <strong>{domainSaved}</strong></> : ""}. Domain changes are managed only from the partner dashboard.
         </div>
       ) : (
         <>

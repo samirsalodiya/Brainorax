@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 
 const PROXY_WORKER_HOST =
   process.env.PARTNER_PROXY_WORKER_HOST ||
@@ -30,6 +31,17 @@ export async function GET() {
     return NextResponse.json({ error: "Only the school admin can manage custom domain." }, { status: 403 });
   }
 
+  const inheritance = await getPartnerSchoolInheritance(user.schoolId);
+  if (inheritance) {
+    return NextResponse.json({
+      domain: inheritance.customDomain,
+      verified: inheritance.domainVerified,
+      verifiedAt: null,
+      managedByPartner: true,
+      partnerBrandName: inheritance.brandName,
+    });
+  }
+
   const { data } = await supabase
     .from("schools")
     .select("custom_domain,domain_verified,domain_verified_at")
@@ -48,6 +60,13 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !user.schoolId || user.role !== "school") {
     return NextResponse.json({ error: "School admin login required" }, { status: 401 });
+  }
+
+  const inheritance = await getPartnerSchoolInheritance(user.schoolId);
+  if (inheritance) {
+    return NextResponse.json({
+      error: `${inheritance.brandName || "Your partner"} manages this school domain. The school automatically uses the partner domain and cannot replace it.`,
+    }, { status: 403 });
   }
 
   // Check school has paid plan (not demo)

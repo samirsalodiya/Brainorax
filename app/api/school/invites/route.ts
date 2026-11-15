@@ -4,8 +4,16 @@ import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
 import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
+import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
+
+async function inviteOrigin(request: NextRequest, schoolId: string) {
+  const inheritance = await getPartnerSchoolInheritance(schoolId);
+  return inheritance?.domainVerified && inheritance.customDomain
+    ? `https://${inheritance.customDomain}`
+    : request.nextUrl.origin;
+}
 
 function migrationError(error: { code?: string; message?: string } | null, demoOnly = false) {
   const code = error?.code || "INVITE_SETUP_FAILED";
@@ -37,10 +45,11 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("users").select("id,name").in("id", creatorIds)
     : { data: [] };
   const creatorNames = new Map((creators || []).map((creator) => [creator.id, creator.name]));
+  const [origin, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
   const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
   const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
-    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${request.nextUrl.origin}${joinPath}?token=${encodeURIComponent(token)}` : null };
+    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${origin}${joinPath}?token=${encodeURIComponent(token)}` : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
   return NextResponse.json({ invites });
 }
@@ -114,7 +123,7 @@ export async function POST(request: NextRequest) {
     console.error("School invite creation failed:", { code: error?.code, message: error?.message });
     return NextResponse.json(migrationError(error, Boolean(school.demo_only)), { status: String(error?.message || "").toLowerCase().includes("seats_full") ? 409 : 503 });
   }
-  const origin = request.nextUrl.origin;
+  const origin = await inviteOrigin(request, user.schoolId);
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
