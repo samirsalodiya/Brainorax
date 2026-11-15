@@ -1,38 +1,36 @@
 /**
- * Brainorax Partner Custom Domain Proxy Worker
- * Deploy this ONCE on Cloudflare (free tier) as: brainorax-proxy.YOURACCOUNT.workers.dev
+ * Brainorax Proxy Worker v2
+ * Handles both PARTNER custom domains and SCHOOL custom domains.
  *
- * Partner DNS setup:
- *   CNAME  app  →  brainorax-proxy.YOURACCOUNT.workers.dev
+ * Partner domain → passes X-Partner-Domain header
+ * School domain  → passes X-School-Domain header
  *
- * This worker proxies all requests to brainorax.com while passing the
- * original custom domain in the X-Partner-Domain header so Next.js
- * middleware can identify which partner's branding to load.
- *
- * Cloudflare free plan limits: 100,000 requests/day — plenty for starting out.
- * Upgrade to Workers Paid ($5/month) for unlimited requests when needed.
+ * Both are detected by looking up the incoming Host in Supabase.
+ * For speed / free tier: we pass the host and let Next.js middleware resolve it.
  */
 
-const BRAINORAX_ORIGIN = "https://www.brainorax.com"; // Your production URL
+const BRAINORAX_ORIGIN = "https://brainorax.com";
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const customDomain = request.headers.get("host") || "";
+    const incomingHost = request.headers.get("host") || "";
 
-    // Don't proxy if already on brainorax.com (safety check)
-    if (customDomain.includes("brainorax.com") || customDomain.includes("workers.dev")) {
+    // Block direct workers.dev access
+    if (
+      incomingHost.includes("brainorax.com") ||
+      incomingHost.includes("workers.dev") ||
+      incomingHost.includes("vercel.app")
+    ) {
       return new Response("Not found", { status: 404 });
     }
 
-    // Build the proxied URL pointing to our Vercel app
     const targetUrl = new URL(url.pathname + url.search, BRAINORAX_ORIGIN);
 
-    // Clone headers and add our custom domain header
+    // Forward request with custom domain headers so Next.js middleware can resolve it
     const headers = new Headers(request.headers);
-    headers.set("X-Partner-Domain", customDomain);
-    headers.set("X-Forwarded-Host", customDomain);
-    // Remove host header so Vercel accepts the request as brainorax.com
+    headers.set("X-Custom-Domain", incomingHost);   // Generic — Next.js checks both tables
+    headers.set("X-Forwarded-Host", incomingHost);
     headers.delete("host");
 
     const proxyRequest = new Request(targetUrl.toString(), {
@@ -45,12 +43,12 @@ export default {
     try {
       const response = await fetch(proxyRequest);
 
-      // Handle redirects: rewrite Location header to use custom domain
+      // Handle redirects: rewrite Location to stay on custom domain
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get("location");
         if (location) {
           const redirectUrl = new URL(location, BRAINORAX_ORIGIN);
-          redirectUrl.host = customDomain;
+          redirectUrl.host = incomingHost;
           redirectUrl.protocol = url.protocol;
           const newHeaders = new Headers(response.headers);
           newHeaders.set("location", redirectUrl.toString());
@@ -61,9 +59,8 @@ export default {
         }
       }
 
-      // Clone response with security headers
       const newHeaders = new Headers(response.headers);
-      newHeaders.set("X-Powered-By", "Partner Platform"); // hide Brainorax
+      newHeaders.set("X-Powered-By", "Partner Platform");
       newHeaders.delete("server");
 
       return new Response(response.body, {
@@ -72,10 +69,7 @@ export default {
         headers: newHeaders,
       });
     } catch (err) {
-      return new Response("Service temporarily unavailable. Please try again.", {
-        status: 503,
-        headers: { "Content-Type": "text/plain" },
-      });
+      return new Response("Service temporarily unavailable.", { status: 503 });
     }
   },
 };
