@@ -61,7 +61,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
           </p>
           <p className="text-xs opacity-80">
             Schools join as a 48-hour demo. A school uses one plan slot and seats only when you click <strong>Activate (Paid)</strong> after receiving payment.
-            {slots.isDemo && " Demo partners: 1 school with 1 teacher + 3 students, Brainorax branding."}
+            {slots.isDemo && " Demo partners: up to 2 schools, each with 1 teacher + 3 students, Brainorax branding."}
           </p>
         </div>
       )}

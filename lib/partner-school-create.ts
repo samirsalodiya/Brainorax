@@ -3,7 +3,7 @@ import { hashSecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
 
 // Demo-partner (no plan purchased) limits: 1 school, 1 teacher + 3 students, Brainorax branding only.
-export const DEMO_PARTNER_MAX_SCHOOLS = 1;
+export const DEMO_PARTNER_MAX_SCHOOLS = 2;
 export const DEMO_PARTNER_SCHOOL_SEATS = 4; // 1 teacher + 3 students
 export const PAID_PARTNER_DEMO_SCHOOL_SEATS = 25; // 5 students + 20 teachers
 

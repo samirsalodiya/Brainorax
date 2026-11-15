@@ -53,8 +53,22 @@ function JoinForm() {
               : <Logo size="md" href="/" />}
           </div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white">Register your institution</h1>
-          {info && <p className="text-sm text-slate-500 dark:text-slate-400">Invited by <strong className="text-slate-700 dark:text-slate-200">{info.partner.name}</strong> · {info.demoHours}-hour free demo</p>}
+          {info && <p className="text-sm text-slate-500 dark:text-slate-400">Invited by <strong className="text-slate-700 dark:text-slate-200">{info.partner.name}</strong></p>}
         </div>
+
+        {/* Prominent demo notice */}
+        {info && (
+          <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-950/30 px-4 py-3 text-sm">
+            <p className="font-black text-amber-900 dark:text-amber-200">⚠️ This is a FREE {info.demoHours}-hour demo account</p>
+            <p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">
+              After the demo, your account will expire and show a &ldquo;Contact your administrator&rdquo; message.
+              For a full paid plan, your administrator must activate your account through <strong>Brainorax</strong>.
+              If you have already paid and your account is not activated,
+              contact Brainorax support at{" "}
+              <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.
+            </p>
+          </div>
+        )}
 
         {linkError ? (
           <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-red-200 dark:border-red-700/40 p-8 text-center space-y-3">
@@ -85,9 +99,13 @@ function JoinForm() {
               <div><label className={lbl}>Confirm Password *</label><input type="password" className={input} value={form.confirm} onChange={set("confirm")} placeholder="Repeat password" required minLength={8} /></div>
             </div>
             <button id="partner-join-submit" type="submit" disabled={loading} className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 disabled:opacity-60">
-              {loading ? "Creating workspace…" : "Start 48-hour demo →"}
+              {loading ? "Creating workspace…" : "Start free demo →"}
             </button>
-            <p className="text-[11px] text-slate-400 text-center">After the demo, contact your administrator to activate the full plan.</p>
+            <p className="text-[11px] text-slate-400 text-center">
+              This is a <strong>{info?.demoHours}-hour demo</strong> — not a paid subscription.
+              For a full plan, ask your administrator to activate via Brainorax. Issues?{" "}
+              <a href="mailto:support@brainorax.com" className="underline text-indigo-500">support@brainorax.com</a>
+            </p>
           </form>
         )}
       </div>
