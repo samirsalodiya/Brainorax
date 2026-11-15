@@ -213,7 +213,7 @@ export default function PartnerDashboard() {
   const [domainLoading, setDomainLoading] = useState(false);
   const [domainMsg, setDomainMsg] = useState("");
   const [domainCopied, setDomainCopied] = useState(false);
-  const proxyWorkerHost = process.env.NEXT_PUBLIC_PROXY_WORKER_HOST || "brainorax-proxy.brainorax.workers.dev";
+  const proxyWorkerHost = process.env.NEXT_PUBLIC_PROXY_WORKER_HOST || "brainorax-proxy.samirsalodiya.workers.dev";
 
   const fetchMe = useCallback(async () => {
     try {

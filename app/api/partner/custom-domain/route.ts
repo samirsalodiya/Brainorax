@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Expected CNAME target (the Cloudflare Worker URL)
-    const expectedCname = process.env.PARTNER_PROXY_WORKER_HOST || "brainorax-proxy.brainorax.workers.dev";
+    const expectedCname = process.env.PARTNER_PROXY_WORKER_HOST || "brainorax-proxy.samirsalodiya.workers.dev";
     const actualCname = await checkCname(data.custom_domain);
 
     if (!actualCname) {
