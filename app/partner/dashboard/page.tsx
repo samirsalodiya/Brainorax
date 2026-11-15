@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
+import { Logo } from "@/components/logo";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
@@ -34,9 +35,10 @@ function isExpired(d: string | null) { return d ? new Date(d).getTime() <= Date.
 // ── Stat Card ────────────────────────────────────────────────────────────────
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
-    <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 flex flex-col gap-1">
-      <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{label}</p>
-      <p className={`text-3xl font-black ${color || "text-slate-900 dark:text-white"}`}>{value}</p>
+    <div className="relative bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 flex flex-col gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+      <span className="absolute top-4 right-4 w-8 h-8 rounded-lg border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-500" /></span>
+      <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">{label}</p>
+      <p className={`text-3xl font-black mt-2 ${color || "text-slate-900 dark:text-white"}`}>{value}</p>
       {sub && <p className="text-xs text-slate-400">{sub}</p>}
     </div>
   );
@@ -45,6 +47,12 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
 // ── Tab nav ──────────────────────────────────────────────────────────────────
 const TABS = ["Overview", "Schools", "Buy Plan", "Settings"] as const;
 type Tab = typeof TABS[number];
+const TAB_META: Record<Tab, { icon: string; desc: string }> = {
+  Overview: { icon: "▦", desc: "Workspace summary" },
+  Schools: { icon: "🏫", desc: "Create & manage schools" },
+  "Buy Plan": { icon: "◈", desc: "Seats & capacity" },
+  Settings: { icon: "⚙", desc: "Branding & gateway" },
+};
 
 // ── Badge ────────────────────────────────────────────────────────────────────
 function PlanBadge({ code }: { code: string }) {
@@ -294,27 +302,57 @@ export default function PartnerDashboard() {
   const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/20 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-sm font-black flex-shrink-0">🤝</div>
-            <div className="hidden sm:block">
-              <p className="text-xs font-black text-slate-900 dark:text-white leading-none">{partner.company}</p>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400">Partner Dashboard</p>
-            </div>
-          </div>
-          <nav className="flex items-center gap-1">
-            {TABS.map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>{t}</button>
-            ))}
-          </nav>
-          <button onClick={logout} className="text-xs text-slate-500 hover:text-red-500 transition-colors font-medium">Logout</button>
+    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-indigo-50/20 to-slate-100 dark:from-[#070b14] dark:via-[#0d1225] dark:to-[#070b14]">
+      {/* Sidebar */}
+      <aside className="hidden md:flex w-64 flex-shrink-0 flex-col sticky top-0 h-screen bg-white dark:bg-[#0b1020] border-r border-slate-200 dark:border-slate-800">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <Logo size="md" href="/partner/dashboard" />
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-900/30 dark:text-cyan-300 dark:border-cyan-700">PARTNER</span>
         </div>
+        <p className="px-5 pt-5 pb-2 text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Partner Workspace</p>
+        <nav className="flex-1 px-3 space-y-1">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              id={`partner-nav-${t.replace(/\s+/g, "-").toLowerCase()}`}
+              onClick={() => setTab(t)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${tab === t ? "bg-indigo-50 dark:bg-indigo-900/30 ring-1 ring-indigo-200 dark:ring-indigo-700" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"}`}
+            >
+              <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${tab === t ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon}</span>
+              <span>
+                <span className={`block text-sm font-bold ${tab === t ? "text-indigo-700 dark:text-indigo-300" : "text-slate-800 dark:text-slate-200"}`}>{t}</span>
+                <span className="block text-[11px] text-slate-400">{TAB_META[t].desc}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800">
+          <button id="partner-logout" onClick={logout} className="w-full px-3 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors">⎋ Logout</button>
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+        <div className="px-4 md:px-8 h-14 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase">Brainorax · Partner Workspace</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{tab}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline text-sm font-bold text-slate-700 dark:text-slate-200">{partner.company}</span>
+            <button onClick={logout} className="md:hidden text-xs text-slate-500 hover:text-red-500 font-medium">Logout</button>
+          </div>
+        </div>
+        {/* Mobile tabs */}
+        <nav className="md:hidden flex gap-1 px-4 pb-2 overflow-x-auto">
+          {TABS.map((t) => (
+            <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon} {t}</button>
+          ))}
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+      <main className="w-full max-w-6xl px-4 md:px-8 py-8 space-y-8">
         {/* Plan banner */}
         {!planActive && (
           <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -330,14 +368,17 @@ export default function PartnerDashboard() {
         {/* ── OVERVIEW ─────────────────────────────────────────────────── */}
         {tab === "Overview" && (
           <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">Overview</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                Plan: <PlanBadge code={partner.planCode} /> ·
-                {isDemo
-                  ? ` Demo expires: ${fmtDate(partner.demoExpiresAt)}`
-                  : ` Valid till: ${fmtDate(partner.planExpiresAt)}`}
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-black tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase">School Distribution</p>
+                <h1 className="text-3xl font-black text-slate-900 dark:text-white mt-1">{partner.company} Workspace</h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Your command center for school onboarding, seat allocation and billing.</p>
+              </div>
+              <span className="inline-flex items-center gap-2 self-start md:self-auto px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 text-[11px] font-black text-amber-700 dark:text-amber-300 uppercase">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <PlanBadge code={partner.planCode} />
+                {isDemo ? ` Demo till ${fmtDate(partner.demoExpiresAt)}` : ` Valid till ${fmtDate(partner.planExpiresAt)}`}
+              </span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard label="Total Schools" value={stats.totalSchools} />
@@ -556,6 +597,7 @@ export default function PartnerDashboard() {
           </div>
         )}
       </main>
+      </div>
 
       {/* Modals */}
       {showCreate && (
