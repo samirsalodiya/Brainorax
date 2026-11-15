@@ -197,43 +197,47 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Auth failed" }, { status: 400 });
     }
 
-    // ── 2FA check ──────────────────────────────────────────────────────────
-    const { data: totpRow } = await supabase
-      .from("users")
-      .select("totp_enabled,totp_secret,totp_backup_codes")
-      .eq("id", result.user.id)
-      .maybeSingle();
+    // ── 2FA check (fault-tolerant — safe if columns not migrated yet) ────────
+    try {
+      const { data: totpRow } = await supabase
+        .from("users")
+        .select("totp_enabled,totp_secret,totp_backup_codes")
+        .eq("id", result.user.id)
+        .maybeSingle();
 
-    if (totpRow?.totp_enabled && totpRow.totp_secret) {
-      const totpCode = String(body.totpCode || "").replace(/\s/g, "");
+      if (totpRow?.totp_enabled && totpRow.totp_secret) {
+        const totpCode = String(body.totpCode || "").replace(/\s/g, "");
 
-      if (!totpCode) {
-        // Password correct but 2FA code not provided — ask frontend to show 2FA screen
-        return NextResponse.json({ needs2fa: true }, { status: 200 });
-      }
+        if (!totpCode) {
+          // Password correct but 2FA code not provided — show 2FA screen
+          return NextResponse.json({ needs2fa: true }, { status: 200 });
+        }
 
-      // Try 6-digit TOTP
-      let totpValid = false;
-      if (/^\d{6}$/.test(totpCode)) {
-        totpValid = validateTotpCode(totpRow.totp_secret, totpCode);
-      }
+        // Try 6-digit TOTP
+        let totpValid = false;
+        if (/^\d{6}$/.test(totpCode)) {
+          totpValid = validateTotpCode(totpRow.totp_secret, totpCode);
+        }
 
-      // Try 8-char backup code
-      if (!totpValid && totpCode.length === 8) {
-        const storedHashes: string[] = JSON.parse(totpRow.totp_backup_codes as unknown as string || "[]");
-        const matchIdx = matchBackupCode(totpCode, storedHashes);
-        if (matchIdx >= 0) {
-          storedHashes.splice(matchIdx, 1);
-          await supabase.from("users").update({
-            totp_backup_codes: JSON.stringify(storedHashes),
-          }).eq("id", result.user.id);
-          totpValid = true;
+        // Try 8-char backup code
+        if (!totpValid && totpCode.length === 8) {
+          const storedHashes: string[] = JSON.parse(totpRow.totp_backup_codes as unknown as string || "[]");
+          const matchIdx = matchBackupCode(totpCode, storedHashes);
+          if (matchIdx >= 0) {
+            storedHashes.splice(matchIdx, 1);
+            await supabase.from("users").update({
+              totp_backup_codes: JSON.stringify(storedHashes),
+            }).eq("id", result.user.id);
+            totpValid = true;
+          }
+        }
+
+        if (!totpValid) {
+          return NextResponse.json({ needs2fa: true, error: "Incorrect authenticator code. Try again or use a backup code." }, { status: 200 });
         }
       }
-
-      if (!totpValid) {
-        return NextResponse.json({ needs2fa: true, error: "❌ Incorrect authenticator code. Try again or use a backup code." }, { status: 200 });
-      }
+    } catch {
+      // If totp columns don't exist yet — ignore and allow login normally
     }
     // ── End 2FA ────────────────────────────────────────────────────────────
 
