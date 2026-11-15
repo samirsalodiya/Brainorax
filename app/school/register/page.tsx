@@ -3,10 +3,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 
 const plans = [
-  { seats: "100 students", price: "₹3,999", detail: "Six-month access for up to 100 learners" },
-  { seats: "300 students", price: "₹7,999", detail: "Six-month access for up to 300 learners", featured: true },
-  { seats: "500 students", price: "₹13,999", detail: "Six-month access for up to 500 learners" },
-  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for six-month capacity and campus pricing" },
+  { seats: "100 students", price: "School ₹3,999 · College/University ₹9,999", detail: "One-year access for up to 100 learners" },
+  { seats: "300 students", price: "School ₹9,999 · College/University ₹29,999", detail: "One-year access for up to 300 learners", featured: true },
+  { seats: "500 students", price: "School ₹19,999 · College/University ₹49,999", detail: "One-year access for up to 500 learners" },
+  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for annual capacity and campus pricing" },
 ];
 
 const benefits = [
@@ -21,7 +21,7 @@ const benefits = [
 const steps = [
   ["01", "Tell us about your institution", "Enter the school, college, or university contact details and choose the assessment tracks you want."],
   ["02", "Explore your free trial", "Your workspace opens immediately for 48 hours, with up to 2 teacher and 3 student accounts so your team can preview the system."],
-  ["03", "Choose a plan when ready", "After signing in, upgrade the same workspace to a six-month plan. Brainorax may also issue an SCHFREE complimentary pass for full access."],
+  ["03", "Choose a plan when ready", "After signing in, upgrade the same workspace to an annual plan. Brainorax may also issue an SCHFREE complimentary pass for full access."],
 ];
 
 export default function SchoolPlansLandingPage() {

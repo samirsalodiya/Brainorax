@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { activateSchoolPayment } from "@/lib/school-billing";
 import { supabase } from "@/lib/supabase";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { finalizeSchoolCoupon } from "@/lib/school-coupons";
 
 export const runtime = "nodejs";
@@ -111,8 +111,8 @@ export async function POST(request: NextRequest) {
       await saveEvent({ eventId, eventType, orderId, paymentId, status: "ignored", error: "Captured payment is not an institution plan." });
       return NextResponse.json({ ok: true, ignored: true });
     }
-    if (!schoolId || !planCode || !plan?.amount || !Number.isSafeInteger(planAmount) ||
-        !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(discountPercent) ||
+    if (!schoolId || !planCode || !plan || !Number.isSafeInteger(planAmount) ||
+        !Number.isSafeInteger(originalAmount) || ![0, 50].includes(discountPercent) ||
         planAmount !== expectedAmount || order.id !== orderId ||
         payment.id !== paymentId || payment.order_id !== orderId || payment.status !== "captured" ||
         payment.amount !== order.amount || payment.currency !== "INR" || order.currency !== "INR" ||
@@ -123,11 +123,11 @@ export async function POST(request: NextRequest) {
 
     const { data: school, error: schoolError } = await supabase
       .from("schools")
-      .select("id,plan_code,plan_amount")
+      .select("id,institution_type,plan_code,plan_amount")
       .eq("id", schoolId)
       .maybeSingle();
     if (schoolError) throw new Error(`Could not load school checkout: ${schoolError.message}`);
-    if (!school || school.plan_code !== planCode || Number(school.plan_amount) !== planAmount) {
+    if (!school || originalAmount !== getInstitutionPlanAmount(planCode, school.institution_type) || school.plan_code !== planCode || Number(school.plan_amount) !== planAmount) {
       await saveEvent({ eventId, eventType, orderId, paymentId, status: "ignored", error: "Institution plan no longer matches this order." });
       return NextResponse.json({ ok: true, ignored: true });
     }

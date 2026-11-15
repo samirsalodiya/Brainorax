@@ -3,7 +3,7 @@ import Razorpay from "razorpay";
 import { activateSchoolPayment } from "@/lib/school-billing";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { finalizeSchoolCoupon } from "@/lib/school-coupons";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function POST() {
 
   const { data: school, error: schoolError } = await supabase
     .from("schools")
-    .select("id,status,payment_status,payment_reference,payment_order_id,plan_code,plan_amount,subscription_ends_at")
+    .select("id,institution_type,status,payment_status,payment_reference,payment_order_id,plan_code,plan_amount,subscription_ends_at")
     .eq("id", user.schoolId)
     .maybeSingle();
   if (schoolError || !school) {
@@ -59,7 +59,7 @@ export async function POST() {
     const expectedAmount = discountPercent === 50 ? Math.round(originalAmount * 0.5) : originalAmount;
     if (order.notes?.product !== "brainorax_school_annual_plan" ||
         order.notes?.schoolId !== school.id || order.notes?.planCode !== school.plan_code ||
-        !plan?.amount || !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(discountPercent) ||
+        !plan || !Number.isSafeInteger(originalAmount) || originalAmount !== getInstitutionPlanAmount(String(order.notes?.planCode || ""), school.institution_type) || ![0, 50].includes(discountPercent) ||
         Number(order.notes?.planAmount) !== expectedAmount ||
         Number(order.notes?.planAmount) !== Number(school.plan_amount) ||
         order.currency !== "INR" || order.amount !== Number(school.plan_amount) * 100) {

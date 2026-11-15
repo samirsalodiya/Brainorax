@@ -75,9 +75,9 @@ const tracks = [
 ];
 
 const plans = [
-  { name: "100 students", seats: "Up to 100 seats", price: "₹3,999 / 6 months", note: "Six-month institution access" },
-  { name: "300 students", seats: "Up to 300 seats", price: "₹7,999 / 6 months", note: "Six-month institution access" },
-  { name: "500 students", seats: "Up to 500 seats", price: "₹13,999 / 6 months", note: "Six-month institution access" },
+  { name: "100 students", seats: "Up to 100 seats", price: "School ₹3,999 · College/University ₹9,999", note: "One-year institution access" },
+  { name: "300 students", seats: "Up to 300 seats", price: "School ₹9,999 · College/University ₹29,999", note: "One-year institution access" },
+  { name: "500 students", seats: "Up to 500 seats", price: "School ₹19,999 · College/University ₹49,999", note: "One-year institution access" },
   { name: "1,000+ · Custom", seats: "Custom capacity", price: "Request a quote", note: "Pricing confirmed by Brainorax" },
 ];
 
