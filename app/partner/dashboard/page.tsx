@@ -24,7 +24,13 @@ type School = {
   seatLimit: number; logoUrl: string | null;
 };
 type Stats = { totalSchools: number; activeSchools: number; demoSchools: number; usedSeats: number; availableSeats: number };
-type MeResponse = { partner: Partner; stats: Stats; schools: School[] };
+type SchoolSale = { orderId: string; schoolName: string; seats: number; amountPaise: number; status: string; paymentId: string | null; createdAt: string; paidAt: string | null };
+type MeResponse = { partner: Partner; stats: Stats; schools: School[]; schoolSales: SchoolSale[] };
+
+type RazorpaySchoolCheckout = new (options: Record<string, unknown>) => { open: () => void };
+function getSchoolCheckoutConstructor() {
+  return (window as Window & { Razorpay?: RazorpaySchoolCheckout }).Razorpay;
+}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function fmtDate(d: string | null) {
@@ -264,19 +270,42 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, availableSeats, onClose, onDone }: { school: School; availableSeats: number; onClose: () => void; onDone: () => void }) {
+function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices, onClose, onDone }: { school: School; availableSeats: number; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; onClose: () => void; onDone: () => void }) {
   const [seats, setSeats] = useState<100 | 300 | 500>(100);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function activate() {
     if (seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
+    const price = prices[seats];
+    if (!gatewayKeyId || !price) { setError("Connect your Razorpay gateway and set this school plan price in Settings first."); return; }
     setError(""); setLoading(true);
     try {
-      const res = await fetch(`/api/partner/schools/${school.id}/activate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats }) });
+      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats }) });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || "Activation failed."); return; }
-      onDone();
+      if (!res.ok) { setError(data.error || "Could not start checkout."); return; }
+      if (!getSchoolCheckoutConstructor()) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script"); script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.onload = () => resolve(); script.onerror = () => reject(new Error("Could not load Razorpay checkout.")); document.head.appendChild(script);
+        });
+      }
+      const RazorpayCheckout = getSchoolCheckoutConstructor();
+      if (!RazorpayCheckout) throw new Error("Razorpay checkout did not load.");
+      const checkout = new RazorpayCheckout({
+        key: data.keyId, order_id: data.orderId, amount: data.amount, currency: data.currency,
+        name: brandName, description: `School plan · ${data.seats} students`,
+        prefill: { name: data.schoolName, email: data.schoolEmail, contact: data.schoolPhone },
+        notes: { school: data.schoolName, seats: String(data.seats) },
+        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          const verified = await fetch("/api/partner/schools/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
+          const result = await verified.json();
+          if (!verified.ok) { setError(result.error || "Payment verification failed."); return; }
+          onDone();
+        },
+        modal: { ondismiss: () => setLoading(false) },
+      });
+      checkout.open();
     } catch { setError("Network error."); }
     finally { setLoading(false); }
   }
@@ -288,8 +317,8 @@ function ActivateModal({ school, availableSeats, onClose, onDone }: { school: Sc
           <h3 className="text-lg font-black text-slate-900 dark:text-white">Activate School</h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ko activate karein. Kitne student seats allocate karein?
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye plan choose karke partner gateway par payment collect karein.
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
@@ -301,10 +330,11 @@ function ActivateModal({ school, availableSeats, onClose, onDone }: { school: Sc
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
-          <p>Available seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>
+          <p>School pays partner: ₹{(prices[seats] || 0).toLocaleString("en-IN")}</p>
+          <p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>
         </div>
         <button onClick={activate} disabled={loading || seats > availableSeats} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
-          {loading ? "Activating…" : `Activate with ${seats} seats →`}
+          {loading ? "Opening checkout…" : `Collect ₹${(prices[seats] || 0).toLocaleString("en-IN")} & activate →`}
         </button>
       </div>
     </div>
@@ -480,6 +510,7 @@ export default function PartnerDashboard() {
   }
 
   const { partner, stats, schools } = data;
+  const schoolSales = data.schoolSales || [];
   const isDemo = partner.planCode === "demo";
   const planActive = isDemo ? new Date(partner.demoExpiresAt).getTime() > Date.now() : (partner.planExpiresAt ? new Date(partner.planExpiresAt).getTime() > Date.now() : false);
 
@@ -672,6 +703,20 @@ export default function PartnerDashboard() {
                   </div>
                 );
               })}
+            {schoolSales.length > 0 && (
+              <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800/60">
+                <h3 className="font-black text-slate-900 dark:text-white">School sales & payment records</h3>
+                <p className="mt-1 text-xs text-slate-500">These school-plan payments are collected by you. School student fees are separate and belong to each school.</p>
+                <div className="mt-4 space-y-2">
+                  {schoolSales.map((sale) => (
+                    <div key={sale.orderId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5 text-xs dark:border-slate-700">
+                      <div><p className="font-bold text-slate-800 dark:text-white">{sale.schoolName} · {sale.seats} students</p><p className="text-slate-400">Order {sale.orderId}{sale.paymentId ? ` · Payment ${sale.paymentId}` : ""}</p></div>
+                      <div className="text-right"><p className="font-black text-slate-800 dark:text-white">₹{(sale.amountPaise / 100).toLocaleString("en-IN")}</p><p className={sale.status === "paid" ? "text-emerald-600" : "text-amber-600"}>{sale.status === "paid" ? `Paid · ${fmtDate(sale.paidAt)}` : "Checkout pending"}</p></div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
           </div>
         )}
@@ -728,7 +773,7 @@ export default function PartnerDashboard() {
           <div className="space-y-6 max-w-xl">
             <h2 className="text-xl font-black text-slate-900 dark:text-white">Payment & Pricing Settings</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Apna Razorpay gateway save karein. School se payment is gateway par aayegi. Pricing optional hai — sirf aapke reference ke liye.
+              Apna Razorpay gateway aur school ko bechne wale plans ke apne prices save karein. School-plan payments aapke gateway mein aayengi. School ke students se li gayi fees school ke apne gateway mein jayengi.
             </p>
 
             {settMsg && (
@@ -760,8 +805,8 @@ export default function PartnerDashboard() {
               <hr className="border-slate-100 dark:border-slate-700" />
 
               <div>
-                <p className="text-sm font-black text-slate-900 dark:text-white mb-1">Your School Pricing (₹)</p>
-                <p className="text-xs text-slate-400 mb-4">Sirf aapke reference ke liye. School par actual price aap khud set karein.</p>
+                <p className="text-sm font-black text-slate-900 dark:text-white mb-1">Price for schools (₹)</p>
+                <p className="text-xs text-slate-400 mb-4">Aap har seat package ka price khud set karte hain. School checkout par yahi amount aapke Razorpay account mein collect hoga.</p>
                 <div className="grid grid-cols-3 gap-3">
                   {[{ k: "p100" as const, label: "100 students" }, { k: "p300" as const, label: "300 students" }, { k: "p500" as const, label: "500 students" }].map(({ k, label }) => (
                     <div key={k}>
@@ -920,6 +965,9 @@ export default function PartnerDashboard() {
         <ActivateModal
           school={activateSchool}
           availableSeats={stats.availableSeats}
+          gatewayKeyId={partner.gatewayKeyId}
+          brandName={partner.brandName || partner.company}
+          prices={{ 100: partner.priceStudents100, 300: partner.priceStudents300, 500: partner.priceStudents500 }}
           onClose={() => setActivateSchool(null)}
           onDone={() => { setActivateSchool(null); fetchMe(); }}
         />

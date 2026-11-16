@@ -7,10 +7,11 @@ export async function GET() {
   if (!partner) return NextResponse.json({ error: "Partner login required." }, { status: 401 });
 
   // Fetch school stats
-  const { data: schools } = await supabase
-    .from("schools")
-    .select("id,name,status,demo_only,demo_expires_at,partner_student_seats,subscription_ends_at,seat_limit,logo_url,email,phone,principal_name,plan_code")
-    .eq("partner_id", partner.id);
+  const [{ data: schools, error: schoolsError }, { data: schoolOrders, error: ordersError }] = await Promise.all([
+    supabase.from("schools").select("id,name,status,demo_only,demo_expires_at,partner_student_seats,subscription_ends_at,seat_limit,logo_url,email,phone,principal_name,plan_code").eq("partner_id", partner.id),
+    supabase.from("partner_school_orders").select("order_id,school_id,seats,amount_paise,status,payment_id,created_at,paid_at").eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(50),
+  ]);
+  if (schoolsError || ordersError) return NextResponse.json({ error: "Could not load partner records." }, { status: 503 });
 
   const now = Date.now();
   const activeSchools = (schools || []).filter(
@@ -44,6 +45,16 @@ export async function GET() {
       subscriptionEndsAt: s.subscription_ends_at,
       seatLimit: s.seat_limit,
       logoUrl: s.logo_url,
+    })),
+    schoolSales: (schoolOrders || []).map((order) => ({
+      orderId: order.order_id,
+      schoolName: schools?.find((school) => school.id === order.school_id)?.name || "School",
+      seats: order.seats,
+      amountPaise: order.amount_paise,
+      status: order.status,
+      paymentId: order.payment_id,
+      createdAt: order.created_at,
+      paidAt: order.paid_at,
     })),
   });
 }

@@ -4,7 +4,6 @@ import Razorpay from "razorpay";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { decryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
-import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
@@ -14,16 +13,15 @@ export async function POST(request: NextRequest) {
   const paymentId = String(body.razorpay_payment_id || "");
   const signature = String(body.razorpay_signature || "");
   if (!orderId || !paymentId || !signature) return NextResponse.json({ error: "Payment confirmation details are incomplete." }, { status: 400 });
-  const [{ data: pending, error: paymentError }, { data: settings, error: settingsError }, { data: school, error: schoolError }, inheritance] = await Promise.all([
+  const [{ data: pending, error: paymentError }, { data: settings, error: settingsError }, { data: school, error: schoolError }] = await Promise.all([
     supabase.from("school_student_access_payments").select("id,amount_paise,status").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("order_id", orderId).maybeSingle(),
     supabase.from("school_billing_settings").select("gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle(),
     supabase.from("schools").select("subscription_ends_at,status,demo_only,payment_status").eq("id", user.schoolId).maybeSingle(),
-    getPartnerSchoolInheritance(user.schoolId),
   ]);
   if (paymentError || settingsError || schoolError) return NextResponse.json({ error: "Could not validate the school payment setup." }, { status: 503 });
   if (!school || school.status !== "active" || school.demo_only || !["paid", "complimentary"].includes(school.payment_status)) return NextResponse.json({ error: "Student fee collection requires an active paid or complimentary school plan." }, { status: 403 });
-  const gatewayKeyId = inheritance ? inheritance.gatewayKeyId : settings?.gateway_key_id;
-  const gatewaySecretEncrypted = inheritance ? inheritance.gatewaySecretEncrypted : settings?.gateway_secret_encrypted;
+  const gatewayKeyId = settings?.gateway_key_id;
+  const gatewaySecretEncrypted = settings?.gateway_secret_encrypted;
   if (!pending || !gatewayKeyId || !gatewaySecretEncrypted) return NextResponse.json({ error: "This order is not linked to an active payment gateway." }, { status: 403 });
   try {
     const secret = decryptSchoolGatewaySecret(gatewaySecretEncrypted);

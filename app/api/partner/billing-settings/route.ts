@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePartner } from "@/lib/partner-session";
-import { encryptSchoolGatewaySecret, decryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
+import { encryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 import { supabase } from "@/lib/supabase";
 
 export async function GET() {
@@ -34,9 +34,15 @@ export async function POST(request: NextRequest) {
   const p300 = Number(body.price300) || null;
   const p500 = Number(body.price500) || null;
 
-  if (keyId && (!keySecret || keyId.length < 8 || keySecret.length < 8)) {
-    return NextResponse.json({ error: "Please provide both Razorpay Key ID and Key Secret." }, { status: 400 });
+  for (const price of [p100, p300, p500]) {
+    if (price !== null && (!Number.isSafeInteger(price) || price < 1 || price > 10_000_000)) {
+      return NextResponse.json({ error: "School plan prices must be whole rupee amounts between ₹1 and ₹10,000,000." }, { status: 400 });
+    }
   }
+
+  if (keyId && (keyId.length < 8 || !keyId.startsWith("rzp_"))) return NextResponse.json({ error: "Enter a valid Razorpay Key ID." }, { status: 400 });
+  if (keyId && keyId !== partner.gatewayKeyId && !keySecret) return NextResponse.json({ error: "Provide the Razorpay Key Secret when changing the Key ID." }, { status: 400 });
+  if (keySecret && keySecret.length < 8) return NextResponse.json({ error: "Razorpay Key Secret is too short." }, { status: 400 });
 
   const updateData: Record<string, unknown> = {
     price_students_100: p100,
@@ -46,9 +52,6 @@ export async function POST(request: NextRequest) {
 
   if (keyId && keySecret) {
     // Validate the key looks like a Razorpay key before storing
-    if (!keyId.startsWith("rzp_")) {
-      return NextResponse.json({ error: "Invalid Razorpay Key ID format (should start with rzp_)." }, { status: 400 });
-    }
     let encryptedSecret: string;
     try {
       encryptedSecret = encryptSchoolGatewaySecret(keySecret);
