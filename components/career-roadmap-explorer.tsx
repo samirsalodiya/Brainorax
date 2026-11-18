@@ -237,12 +237,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const skillPaths = roadmaps.filter((path) => skillIds.includes(path.id));
   // Open the recommendation branch on first load so the guide is immediately
   // usable instead of showing an apparently empty canvas with a single hidden
-  // root trigger. Preselect the top recommended path so its PDF action is ready
-  // as soon as the personalized guidebook opens.
+  // root trigger. A career category is selected only after the learner taps it.
   const [expandedIds, setExpandedIds] = useState<string[]>(["root", "group:suggested"]);
-  const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(() =>
-    roadmaps.find((path) => path.id === recommendedIds[0]) || null
-  );
+  const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -887,7 +884,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         {layout.nodes.map(({ node, x, y }) => {
           const open = expandedSet.has(node.id);
           const colors = NODE_COLORS[node.kind] || NODE_COLORS.default;
-          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
+          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute z-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ position: "absolute", left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT, display: "flex", visibility: "visible", opacity: 1, pointerEvents: "auto", zIndex: 2, color: "#0f172a", backgroundColor: NODE_FILL[node.kind] || NODE_FILL.default, borderColor: NODE_BORDER[node.kind] || NODE_BORDER.default, borderStyle: "solid", borderWidth: 1 }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
             {node.children?.length ? <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black ${colors.icon}`}>{open ? "−" : "+"}</span> : <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colors.dot}`} />}
             <span className="min-w-0">
               <span className="block line-clamp-2 text-[13px] font-semibold leading-4">{node.label}</span>
@@ -923,6 +920,8 @@ const NODE_COLORS: Record<string, { node: string; icon: string; dot: string; edg
   career: { node: "border-orange-300 bg-orange-100", icon: "bg-orange-500 text-white", dot: "bg-orange-500", edge: "#fb923c" },
   default: { node: "border-slate-300 bg-slate-100", icon: "bg-slate-600 text-white", dot: "bg-slate-600", edge: "#94a3b8" },
 };
+const NODE_FILL: Record<string, string> = { root: "#e0e7ff", group: "#e0f2fe", recommended: "#ede9fe", category: "#d1fae5", skill: "#fef3c7", subject: "#cffafe", program: "#ffe4e6", branch: "#ccfbf1", detail: "#fae8ff", topic: "#ecfccb", career: "#ffedd5", default: "#f1f5f9" };
+const NODE_BORDER: Record<string, string> = { root: "#a5b4fc", group: "#7dd3fc", recommended: "#c4b5fd", category: "#6ee7b7", skill: "#fcd34d", subject: "#67e8f9", program: "#fda4af", branch: "#5eead4", detail: "#f0abfc", topic: "#bef264", career: "#fdba74", default: "#cbd5e1" };
 function layoutMindMap(root: MindNode, expanded: Set<string>) {
   const nodes: Array<{ node: MindNode; x: number; y: number }> = [];
   const edges: Array<{ from: { id: string; x: number; y: number }; to: { id: string; x: number; y: number }; color: string }> = [];
