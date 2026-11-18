@@ -87,22 +87,22 @@ export default function DashboardPage() {
 
         <SavedRoadmaps userId={u.id} />
 
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-3"}`}>
           {/* Wallet Card */}
-          <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
+          {!u.schoolId ? <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_wallet")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">Rs {u.walletBalance}</p>
             <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} unique rewarded referrals</p>
-          </div>
+          </div> : null}
 
           {/* Referral Lock Card */}
-          <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
+          {!u.schoolId ? <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_referral_lock")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">{u.referralCount}/10</p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-normal">
               10 unique rewarded referrals aur positive balance hone par withdraw active hoga ({u.referralCount}/10 done)
             </p>
-          </div>
+          </div> : null}
 
           {/* Assessment Card */}
           <div className="rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden flex flex-col justify-between">
@@ -122,8 +122,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <ShareBar code={u.referralCode} />
+        <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-2"}`}>
+          {!u.schoolId ? <ShareBar code={u.referralCode} /> : null}
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="font-bold text-slate-900 dark:text-white text-base font-heading">Kya next?</p>
             <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -168,12 +168,12 @@ export default function DashboardPage() {
                 {me.track === "parents" ? "Open Parents Guidebook" : me.track === "businessowner" ? "Open Business Owners Guidebook" : me.track === "workingprofessional" ? "Open Working Professionals Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"} · ₹{guidePrice} →
               </Link>
             ) : (
-              <Link
+              !u.schoolId ? <Link
                 href="/wallet"
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
                 Wallet & history →
-              </Link>
+              </Link> : null
             )}
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function DashboardPage() {
 
         <AccountTools />
 
-        <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
+        {!u.schoolId ? <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
               {me.hasCompletedAssessment ? "No students have joined through your code yet. Share it to start tracking referrals." : "Complete the assessment and view your result to unlock your referral code. Sharing a review is welcome but optional."}
             </p>
           )}
-        </section>
+        </section> : null}
 
         <RetestModal
           open={retestOpen}

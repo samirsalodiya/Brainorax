@@ -19,8 +19,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ user: null });
   }
 
+  const schoolStudent = Boolean(user.schoolId && user.role === "student");
+  const accountUser = schoolStudent
+    ? { ...user, referralCode: "", referredByCode: undefined, walletBalance: 0, referralCount: 0, pendingReferrals: 0 }
+    : user;
+
   if (request.nextUrl.searchParams.get("view") === "identity") {
-    return NextResponse.json({ user });
+    return NextResponse.json({ user: accountUser });
   }
 
   // The guide page needs only the signed-in profile and latest result. Avoid
@@ -38,7 +43,7 @@ export async function GET(request: NextRequest) {
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
     const assessment = data ? mapAssessment(data) : undefined;
     if (assessment && access?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
-    return NextResponse.json({ user, assessment });
+    return NextResponse.json({ user: accountUser, assessment });
   }
 
   // Keep this endpoint scoped to the current account. The old withDb path read
@@ -98,7 +103,7 @@ export async function GET(request: NextRequest) {
   const hasCompletedAssessment = assessments.some((item) => item.status === "completed" && Boolean(item.report));
 
   // Retry any reward whose payment was captured but whose RPC request briefly failed.
-  for (const payment of payments) {
+  for (const payment of schoolStudent ? [] : payments) {
     if (payment.status !== "success" || payment.amount <= 0 || !["guide", "combo"].includes(payment.kind)) continue;
     const code = dbUser.referredByCode;
     if (!code) continue;
@@ -115,7 +120,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Keep legacy referral-code creation behavior, while fetching only this small column.
-  if (hasCompletedAssessment && !dbUser.referralCode) {
+  if (!schoolStudent && hasCompletedAssessment && !dbUser.referralCode) {
     dbUser.referralCode = await retryReferralCodeCollision(async () => {
       const { data: codeRows, error: readError } = await supabase.from("users").select("referral_code").not("referral_code", "is", null);
       if (readError) throw new Error(readError.message);
@@ -161,21 +166,23 @@ export async function GET(request: NextRequest) {
       bookPurchasedAt: guidePayment?.created_at,
     };
   });
-  const referrerResult = dbUser.referredByCode
+  const referrerResult = !schoolStudent && dbUser.referredByCode
     ? await supabase.from("users").select("name").eq("referral_code", dbUser.referredByCode).maybeSingle()
     : { data: null };
-  const safeUser = { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
-  const unusedCredit = payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
-  const canWithdraw = dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
+  const safeUser = schoolStudent
+    ? { ...dbUser, referralCode: "", referredByCode: undefined, walletBalance: 0, referralCount: 0, pendingReferrals: 0 }
+    : { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
+  const unusedCredit = !schoolStudent && payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
+  const canWithdraw = !schoolStudent && dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
   const referralSummary = {
-    signups: enrichedReferrals.filter((referral) => referral.source === "registration").length,
-    testsCompleted: enrichedReferrals.filter((referral) => referral.testCompleted).length,
-    booksPurchased: enrichedReferrals.filter((referral) => referral.bookPurchased).length,
-    rewardsCredited: enrichedReferrals.reduce((total, referral) => total + (referral.status === "paid" ? referral.amount : 0), 0),
+    signups: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.source === "registration").length,
+    testsCompleted: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.testCompleted).length,
+    booksPurchased: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.bookPurchased).length,
+    rewardsCredited: schoolStudent ? 0 : enrichedReferrals.reduce((total, referral) => total + (referral.status === "paid" ? referral.amount : 0), 0),
   };
 
   return NextResponse.json({
-    user: safeUser, assessment, referrals: enrichedReferrals, payments, payouts,
+    user: safeUser, assessment, referrals: schoolStudent ? [] : enrichedReferrals, payments, payouts: schoolStudent ? [] : payouts,
     referrerName: referrerResult.data?.name, unusedCredit, hasCompletedAssessment,
     track: trackFromClass(dbUser.classGrade), canWithdraw, referralSummary,
   });

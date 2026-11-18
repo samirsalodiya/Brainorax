@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
           const referrerHasResult = Boolean(referrer && db.assessments.some(
             (assessment) => assessment.userId === referrer.id && assessment.status === "completed" && Boolean(assessment.report),
           ));
-          if (!referrer || !referrerHasResult) return { error: "Invalid referral code" };
+          if (!referrer || referrer.schoolId || !referrerHasResult) return { error: "Invalid referral code" };
           if (referrer.phone === phone) {
             db.fraudFlags.push({
               id: id(),

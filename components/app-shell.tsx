@@ -33,7 +33,7 @@ export function AppShell({
   const [notificationPosition, setNotificationPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
   const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
   const loadSupportNotifications = useCallback(async () => {
@@ -90,7 +90,7 @@ export function AppShell({
     }
     let active = true;
     setInstitutionBrandLoaded(false);
-    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
+    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; partnerManaged?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
       .then((result) => { if (active) { setInstitutionBrand(result.institution); setInstitutionBrandLoaded(true); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
       .catch(() => { if (active) { setInstitutionBrand(null); setInstitutionBrandLoaded(true); document.body.classList.remove("trial-full-access"); } });
     return () => { active = false; document.body.classList.remove("trial-full-access"); };
@@ -129,7 +129,7 @@ export function AppShell({
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guide" },
     { href: "/wallet", label: "Wallet" },
-  ];
+  ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
@@ -192,7 +192,8 @@ export function AppShell({
                 <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
               </Link>
             ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} />}
-            {institutionBrand?.name && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[24vw] truncate text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
+            {institutionBrand?.name && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[24vw] truncate text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
+            {institutionBrand?.customDomain ? <a href={`https://${institutionBrand.customDomain}`} title={`Open ${institutionBrand.customDomain}`} className="hidden max-w-36 truncate text-[10px] font-semibold text-indigo-600 underline-offset-2 hover:underline dark:text-cyan-300 lg:inline">{institutionBrand.customDomain}</a> : null}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">

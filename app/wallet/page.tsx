@@ -124,6 +124,18 @@ export default function WalletPage() {
     );
   }
 
+  if (me?.user?.schoolId && me.user.role === "student") {
+    return (
+      <AppShell name={me.user.name} role={me.user.role} schoolMember>
+        <section className="mx-auto max-w-2xl rounded-3xl border border-indigo-100 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:text-white">
+          <h1 className="text-2xl font-black">School student account</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">School accounts use the school assessment and guidebook access. Personal referral rewards and wallet payouts are not part of this account.</p>
+          <Link href="/dashboard" className="btn-primary mt-6 inline-flex px-5 py-3 text-sm font-bold">Back to dashboard</Link>
+        </section>
+      </AppShell>
+    );
+  }
+
   // --- UNREGISTERED / NOT LOGGED IN OVERVIEW VIEW ---
   if (!me?.user) {
     return (

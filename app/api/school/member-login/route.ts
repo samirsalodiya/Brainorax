@@ -60,6 +60,9 @@ export async function POST(request: NextRequest) {
     ok: true,
     role: user.role,
     redirect,
-    school: { name: school.name, logoUrl: branding?.logo_url || null },
+    school: {
+      name: paidAccess ? school.name : "Brainorax",
+      logoUrl: paidAccess ? branding?.logo_url || null : "/brainorax-network-icon.webp",
+    },
   });
 }

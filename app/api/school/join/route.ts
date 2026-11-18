@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hashSecret } from "@/lib/secret-hash";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 const tokenHash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools")
-    .select("name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at")
+    .select("name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
     .eq("id", invite.school_id).maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify this institution workspace. Please retry shortly." }, { status: 503 });
   if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
@@ -24,7 +25,17 @@ export async function GET(request: NextRequest) {
   // independent from the required workspace lookup so a missing logo column
   // never makes a valid student/teacher invitation appear inactive.
   const { data: branding } = await supabase.from("schools").select("logo_url").eq("id", invite.school_id).maybeSingle();
-  return NextResponse.json({ invite: { role: invite.role, category: invite.default_category }, school: { name: school.name, logoUrl: branding?.logo_url || null } });
+  const graceEnd = schoolPlanGraceEndsAt(school.subscription_ends_at);
+  const paidBranding = school.status === "active" && !school.demo_only
+    && ["paid", "complimentary"].includes(school.payment_status || "")
+    && (!school.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
+  return NextResponse.json({
+    invite: { role: invite.role, category: invite.default_category },
+    school: {
+      name: paidBranding ? school.name : "Brainorax",
+      logoUrl: paidBranding ? branding?.logo_url || null : "/brainorax-network-icon.webp",
+    },
+  });
 }
 
 export async function POST(request: NextRequest) {

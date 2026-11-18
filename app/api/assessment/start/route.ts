@@ -39,7 +39,10 @@ export async function POST(req: NextRequest) {
   let assessment: Assessment;
 
   if (institutionAccess.demoOnly && latest?.status === "completed") {
-    return NextResponse.json({ alreadyDone: true, assessment: mapAssessment(latest) });
+    return NextResponse.json({
+      alreadyDone: true,
+      assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true },
+    });
   }
 
   if (latest?.status === "in_progress" && (!forceNew || institutionAccess.demoOnly)) {

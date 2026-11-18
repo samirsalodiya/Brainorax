@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
           };
 
       const dbUser = db.users.find((u) => u.id === user.id);
-      if (dbUser && (!dbUser.referralCode || dbUser.referralCode === "")) {
+      if (dbUser && !dbUser.schoolId && (!dbUser.referralCode || dbUser.referralCode === "")) {
         const existingCodes = new Set(db.users.map((u) => u.referralCode).filter(Boolean));
         dbUser.referralCode = generateReferralCode(dbUser.name, existingCodes);
       }

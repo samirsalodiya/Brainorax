@@ -73,24 +73,27 @@ export async function POST(req: NextRequest) {
   let referralCode = "";
   if (kind === "guide" || kind === "combo") {
     const { data: currentUser, error: currentUserError } = await supabase
-      .from("users").select("referred_by_code, phone, device_id").eq("id", user.id).maybeSingle();
+      .from("users").select("referred_by_code, phone, device_id, school_id").eq("id", user.id).maybeSingle();
     if (currentUserError || !currentUser) {
       return NextResponse.json({ error: "Could not verify your referral details. Please retry." }, { status: 503 });
     }
-    const existingCode = String(currentUser.referred_by_code || "").trim().toUpperCase();
+    const existingCode = currentUser.school_id ? "" : String(currentUser.referred_by_code || "").trim().toUpperCase();
+    if (currentUser.school_id && requestedReferralCode) {
+      return NextResponse.json({ error: "School accounts cannot use personal referral codes." }, { status: 400 });
+    }
     if (existingCode && requestedReferralCode && existingCode !== requestedReferralCode) {
       return NextResponse.json({ error: "A referral code is already linked to this account." }, { status: 400 });
     }
     referralCode = existingCode || requestedReferralCode;
     if (referralCode) {
       const [{ data: referrer, error: referrerError }, { data: priorReferral, error: priorReferralError }] = await Promise.all([
-        supabase.from("users").select("id, phone, device_id").eq("referral_code", referralCode).maybeSingle(),
+        supabase.from("users").select("id, phone, device_id, school_id").eq("referral_code", referralCode).maybeSingle(),
         supabase.from("referrals").select("referrer_user_id").eq("referred_user_id", user.id).maybeSingle(),
       ]);
       if (referrerError || priorReferralError) {
         return NextResponse.json({ error: "Could not validate the referral code. Please retry." }, { status: 503 });
       }
-      if (!referrer || referrer.id === user.id) {
+      if (!referrer || referrer.school_id || referrer.id === user.id) {
         return NextResponse.json({ error: "That referral code is not valid." }, { status: 400 });
       }
       const { data: referrerResult, error: resultError } = await supabase
