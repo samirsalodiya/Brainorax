@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Assessment, CareerReport, GraduateProfile, User } from "@/lib/types";
 import { saveRoadmapPdf } from "@/lib/roadmap-downloads";
+import { getStudentPracticeIdeas } from "@/lib/student-practice-plan";
 
 type Roadmap = {
   id: string;
@@ -195,6 +196,15 @@ const PROGRAMS: Record<string, ProgramChoice[]> = {
 };
 
 function getProgramChoices(roadmap: Roadmap, graduate: boolean, junior = false): ProgramChoice[] {
+  if (roadmap.id.startsWith("practice-")) return [{
+    id: `${roadmap.id}-30-day-plan`,
+    title: "30-day practice project",
+    duration: "Four weeks · adjust the pace to schoolwork",
+    study: roadmap.skills,
+    roles: [],
+    summary: roadmap.why,
+    pathway: roadmap.route,
+  }];
   if (PROGRAMS[roadmap.id]) return PROGRAMS[roadmap.id];
   const topics = [...roadmap.subjects, ...roadmap.skills];
   const roleRoutes = roadmap.roles.slice(0, 5).map((role, index) => {
@@ -211,6 +221,23 @@ function getProgramChoices(roadmap: Roadmap, graduate: boolean, junior = false):
     ...roleRoutes,
   ];
   return roleRoutes.length ? roleRoutes : [{ id: "route-explore", title: "Explore this field", duration: roadmap.study, study: roadmap.subjects, roles: roadmap.roles }];
+}
+
+function makePracticeRoadmaps(report: CareerReport): Roadmap[] {
+  return getStudentPracticeIdeas(report.miScores).map((idea) => ({
+    id: idea.id,
+    title: idea.title,
+    group: "Study and practical skill",
+    keywords: [],
+    route: [...idea.weeks],
+    why: `${idea.why} Response signal: ${idea.signal}.`,
+    subjects: [idea.signal],
+    study: "A flexible four-week plan. Keep this alongside schoolwork and change the activity if it is not useful.",
+    skills: idea.skills,
+    project: idea.project,
+    roles: [],
+    checks: ["Choose a school subject you are currently studying.", "Use trusted sources and ask a teacher or family member before practical activities.", "Treat the result as exploration, not a career decision."],
+  }));
 }
 
 export function CareerRoadmapExplorer({ user, assessment, report, institution, institutionReady = true, graduateProfile }: {
@@ -234,7 +261,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const skillIds = isGraduate ? ["grad-marketing", "grad-creative"] : ["digital-marketing", "design"];
   const otherCategoryCandidates = roadmaps.filter((path) => !recommendedIds.includes(path.id) && !skillIds.includes(path.id));
   const otherCategoryPaths = (isGraduate ? [roadmaps.find((path) => path.id === "grad-public-service"), ...otherCategoryCandidates] : otherCategoryCandidates).filter((path, index, all): path is Roadmap => Boolean(path) && all.findIndex((candidate) => candidate?.id === path?.id) === index).slice(0, 5);
-  const skillPaths = roadmaps.filter((path) => skillIds.includes(path.id));
+  const skillPaths = useMemo(() => isGraduate ? roadmaps.filter((path) => skillIds.includes(path.id)) : makePracticeRoadmaps(report), [isGraduate, report, roadmaps]);
   // Open the recommendation branch on first load so the guide is immediately
   // usable instead of showing an apparently empty canvas with a single hidden
   // root trigger. A career category is selected only after the learner taps it.
@@ -262,6 +289,17 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
 
   const mindMap = useMemo(() => {
     const makeCategory = (roadmap: Roadmap, group: string): MindNode => {
+      if (group === "skill") return {
+        id: `category:${roadmap.id}`,
+        label: roadmap.title,
+        kind: "skill",
+        roadmap,
+        children: [
+          { id: `project:${roadmap.id}`, label: `Mini project · ${roadmap.project}`, kind: "branch", roadmap },
+          { id: `plan:${roadmap.id}`, label: "30-day practice plan", kind: "branch", roadmap, children: roadmap.route.map((step, index) => ({ id: `plan:${roadmap.id}:${index}`, label: `Week ${index + 1} · ${step}`, kind: "detail" as const, roadmap })) },
+          { id: `skills:${roadmap.id}`, label: "Skills to practice", kind: "branch", roadmap, children: roadmap.skills.map((skill, index) => ({ id: `skill:${roadmap.id}:${index}`, label: skill, kind: "topic" as const, roadmap })) },
+        ],
+      };
       const programs = getProgramChoices(roadmap, isGraduate, junior).slice(0, 6);
       const makeProgramNode = (program: ProgramChoice, idPrefix: string): MindNode => ({
         id: `${idPrefix}:program:${program.id}`,
@@ -312,12 +350,12 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     };
     return {
       id: "root",
-      label: "Brainorax career mind map",
+      label: "Brainorax study and skill guide",
       kind: "root" as const,
       children: [
-        { id: "group:suggested", label: "Your 3 assessment suggestions", kind: "group" as const, children: recommendedIds.map((id) => makeCategory(roadmaps.find((path) => path.id === id)!, "suggested")) },
-        { id: "group:other", label: "Explore 5 other career fields", kind: "group" as const, children: otherCategoryPaths.map((path) => makeCategory(path, "other")) },
-        { id: "group:skills", label: "Build 2 practical skills", kind: "group" as const, children: skillPaths.map((path) => makeCategory(path, "skill")) },
+        { id: "group:suggested", label: "Study options from your assessment", kind: "group" as const, children: recommendedIds.map((id) => makeCategory(roadmaps.find((path) => path.id === id)!, "suggested")) },
+        { id: "group:other", label: "Explore related study fields", kind: "group" as const, children: otherCategoryPaths.map((path) => makeCategory(path, "other")) },
+        { id: "group:skills", label: `Build ${skillPaths.length} practical skills`, kind: "group" as const, children: skillPaths.map((path) => makeCategory(path, "skill")) },
       ],
     } satisfies MindNode;
   }, [isGraduate, junior, otherCategoryPaths, recommendedIds, roadmaps, skillPaths]);
@@ -366,7 +404,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       setPdfError("This saved roadmap does not match the currently opened assessment.");
       return;
     }
-    const roadmap = roadmaps.find((item) => item.id === categoryId);
+    const roadmap = [...roadmaps, ...skillPaths].find((item) => item.id === categoryId);
     if (!roadmap) {
       setPdfError("This roadmap category is not available for your account.");
       return;
@@ -380,7 +418,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         setPendingAutoDownload(categoryId);
       })
       .catch((error: unknown) => setPdfError(error instanceof Error ? error.message : "This saved roadmap is no longer available."));
-  }, [assessment.id, roadmaps]);
+  }, [assessment.id, roadmaps, skillPaths]);
   useEffect(() => {
     setPreviewOpen(false);
     if (!preparedPdf) {
@@ -409,6 +447,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   }
 
   const activePrograms = activeRoadmap ? getProgramChoices(activeRoadmap, isGraduate, junior).slice(0, 6) : [];
+  const practiceMode = Boolean(activeRoadmap?.id.startsWith("practice-"));
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
   const getPanRanges = (scale = zoom) => {
     // Let users bring the canvas origin back into view after following a deep
@@ -661,7 +700,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       pdf.setTextColor(255, 255, 255);
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(10);
-      pdf.text(clean(`${roadmapToGenerate.group} · CAREER EXPLORATION`), left + 7, y + 9);
+      pdf.text(clean(`${roadmapToGenerate.group} · ${practiceMode ? "STUDY SKILL PLAN" : "CAREER EXPLORATION"}`), left + 7, y + 9);
       pdf.setFontSize(20);
       pdf.text(pdf.splitTextToSize(clean(roadmapToGenerate.title), bodyWidth - 14), left + 7, y + 19);
       pdf.setFont("helvetica", "normal");
@@ -670,15 +709,23 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       y += 44;
       addParagraph(roadmapToGenerate.why, { size: 11, color: [51, 65, 85] });
       addHeading("Your roadmap at a glance", [8, 145, 178], 18);
-      addInfoCard("Included pathways", `${activePrograms.length} course and career routes for ${roadmapToGenerate.title}. Each route includes subjects, estimated duration, work steps, possible first roles and approximate 2026 pay guidance.`);
-      addInfoCard("How to use this guide", "Compare a few routes, check their subject and eligibility requirements, then verify current details with official institutions or authorities. This guide supports exploration; it does not guarantee admission, employment or salary.", [124, 58, 237]);
+      addInfoCard(practiceMode ? "Included practice plan" : "Included pathways", practiceMode ? "One personalized mini-project and a four-week plan. These are study activities, not career predictions." : `${activePrograms.length} course and career routes for ${roadmapToGenerate.title}. Each route includes subjects, estimated duration, work steps, possible first roles and approximate 2026 pay guidance.`);
+      addInfoCard("How to use this guide", practiceMode ? "Try the activities alongside schoolwork, then keep the parts that help. This plan does not measure ability or promise a career outcome." : "Compare a few routes, check their subject and eligibility requirements, then verify current details with official institutions or authorities. This guide supports exploration; it does not guarantee admission, employment or salary.", [124, 58, 237]);
       addInfoCard("A realistic study routine", isGraduate
         ? "Set aside about 60-90 focused minutes on five days each week for the selected course, skill practice or exam foundations, with one weekly review. Adjust the pace to your responsibilities and the current official syllabus."
         : junior
           ? "Spend about 30-45 minutes on four or five days each week exploring the subject alongside schoolwork, then try one small practical activity at the weekend. Keep board-study time and ask a teacher or family member to help adjust the pace."
           : "Spend about 45-60 focused minutes on five days each week on the chosen subject, reading or portfolio practice alongside board preparation. For competitive exams, use the latest official syllabus and a sustainable schedule.", [217, 119, 6]);
       addInfoCard("Try this first", roadmapToGenerate.project, [5, 150, 105]);
-      activePrograms.forEach((program, index) => {
+      if (practiceMode) {
+        addHeading("30-day practice plan", [8, 145, 178], 18);
+        addStepCards(roadmapToGenerate.route);
+        addInfoCard("Mini project", roadmapToGenerate.project, [5, 150, 105]);
+        addHeading("Skills to practice", [124, 58, 237]);
+        addBullets(roadmapToGenerate.skills);
+        addHeading("Keep the activity useful", [217, 119, 6]);
+        addBullets(roadmapToGenerate.checks);
+      } else activePrograms.forEach((program, index) => {
         currentRunningTitle = `Path ${index + 1}: ${program.title}`;
         // Let routes share a page when there is room. The previous version
         // forced a page break for every route, leaving sparse continuation pages.
@@ -707,14 +754,17 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
           program.sources.forEach((source) => addExternalReference(source.label, source.url));
         }
       });
-      addHeading("Skills to build", [8, 145, 178]);
-      addBullets(roadmapToGenerate.skills);
-      addHeading("What to verify before choosing", [217, 119, 6]);
-      addBullets(roadmapToGenerate.checks);
-      addHeading("A practical first action", [5, 150, 105]);
-      addParagraph(roadmapToGenerate.project);
-      addParagraph("Pay figures are indicative India 2026 planning guidance, not a promise of job, income or placement. Government pay follows official service rules; private-sector pay varies by location, employer, experience and qualification. Verify current eligibility, course duration, fees and registration rules from official sources.", { size: 8, color: [100, 116, 139] });
+      if (!practiceMode) {
+        addHeading("Skills to build", [8, 145, 178]);
+        addBullets(roadmapToGenerate.skills);
+        addHeading("What to verify before choosing", [217, 119, 6]);
+        addBullets(roadmapToGenerate.checks);
+        addHeading("A practical first action", [5, 150, 105]);
+        addParagraph(roadmapToGenerate.project);
+        addParagraph("Pay figures are indicative India 2026 planning guidance, not a promise of job, income or placement. Government pay follows official service rules; private-sector pay varies by location, employer, experience and qualification. Verify current eligibility, course duration, fees and registration rules from official sources.", { size: 8, color: [100, 116, 139] });
+      }
       // Finish with a dedicated, reusable safety page in every category PDF.
+      if (!practiceMode) {
       nextPage();
       addHeading("Fees dene se pehle verify karein · Education fraud awareness", [217, 119, 6], 12);
       addParagraph("Social-media ads, direct messages and WhatsApp forwards can imitate real institutions. Pause before sharing documents or paying. These checks are practical safeguards, not a guarantee that an offer is legitimate.");
@@ -734,6 +784,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       addParagraph("Private-role ranges above are Brainorax planning estimates for India (2026), not an official or guaranteed salary survey. Compare active vacancies by location and experience. Government pay is governed by the relevant official pay rules and recruitment notice.", { size: 8.5, color: [71, 85, 105] });
       addExternalReference("National Career Service · current job and career information", "https://www.ncs.gov.in/");
       addExternalReference("Department of Expenditure · Central Pay Commission documents", "https://doe.gov.in/en/central-pay-commission");
+      }
       const pageCount = pdf.getNumberOfPages();
       for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
@@ -894,7 +945,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         })}
       </div>
     </div>
-    {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected category:</b> {activeRoadmap.title}<span className="block text-xs">PDF includes {activePrograms.length} paths with duration, study topics, qualification steps and possible roles.</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
+    {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="block text-xs">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : `PDF includes ${activePrograms.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
     </div>
     {previewOpen && activeRoadmap && preparedPdf?.categoryId === activeRoadmap.id && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>

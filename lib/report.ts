@@ -579,7 +579,7 @@ export function computeReport(
   const miScores: NamedScore[] = [
     named("naturalist", "Naturalist", "नेचुरलिस्ट", avg("realistic") * 0.6 + avg("curiosity") * 0.4),
     named("logical", "Logical-Mathematical", "लॉजिकल-मैथ्स", avg("logical") * 0.55 + avg("numerical") * 0.45),
-    named("musical", "Musical", "म्यूज़िकल", avg("artistic") * 0.7 + 28),
+    named("creative_expression", "Creative expression", "रचनात्मक अभिव्यक्ति", avg("artistic") * 0.7 + 28),
     named("linguistic", "Linguistic", "भाषा", avg("linguistic") * 0.7 + avg("social") * 0.3),
     named("interpersonal", "Interpersonal", "इंटरपर्सनल", avg("social")),
     named("bodily", "Bodily-Kinesthetic", "शारीरिक", avg("realistic") * 0.8 + 15),
@@ -660,10 +660,10 @@ export function computeReport(
     strengths.push("Strong aptitude for structured problem solving.");
     strengthsHi.push("संरचित समस्या-समाधान में मजबूत एप्टीट्यूड।");
   }
-  const topMi = [...miScores].sort((a, b) => b.value - a.value)[0];
-  if (topMi) {
-    strengths.push(`Highest intelligence signal: ${topMi.label}.`);
-    strengthsHi.push(`सबसे ऊँचा इंटेलिजेंस संकेत: ${topMi.labelHi}।`);
+  const topMiScores = [...miScores].filter((score) => score.value === Math.max(...miScores.map((item) => item.value)));
+  if (topMiScores.length) {
+    strengths.push(`Strongest study response signals: ${topMiScores.map((score) => score.label).join(" and ")}.`);
+    strengthsHi.push(`सबसे मज़बूत अध्ययन संकेत: ${topMiScores.map((score) => score.labelHi).join(" और ")}।`);
   }
   const topStream = [...streamScores].sort((a, b) => b.value - a.value)[0];
   if (topStream) {

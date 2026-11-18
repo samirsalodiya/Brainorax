@@ -404,25 +404,43 @@ function ReportInner() {
         import("jspdf"),
       ]);
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const canvas = await html2canvas(report, {
-        scale: isMobile ? 1.3 : 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-        windowWidth: Math.max(900, report.scrollWidth),
-      });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const imageH = (canvas.height * pageW) / canvas.width;
-      const image = canvas.toDataURL("image/jpeg", 0.88);
-
-      for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
-        if (page > 0) pdf.addPage();
-        pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+      const resultPages = Array.from(report.querySelectorAll<HTMLElement>("[data-result-page]"));
+      if (resultPages.length) {
+        for (const [index, pageElement] of resultPages.entries()) {
+          const canvas = await html2canvas(pageElement, {
+            scale: isMobile ? 1.3 : 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            windowWidth: Math.max(900, pageElement.scrollWidth),
+          });
+          if (index > 0) pdf.addPage();
+          const margin = 8;
+          const fit = Math.min((pageW - margin * 2) / canvas.width, (pageH - margin * 2) / canvas.height);
+          const imageW = canvas.width * fit;
+          const imageH = canvas.height * fit;
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - imageW) / 2, (pageH - imageH) / 2, imageW, imageH);
+          canvas.width = canvas.height = 0;
+        }
+      } else {
+        const canvas = await html2canvas(report, {
+          scale: isMobile ? 1.3 : 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+          windowWidth: Math.max(900, report.scrollWidth),
+        });
+        const imageH = (canvas.height * pageW) / canvas.width;
+        const image = canvas.toDataURL("image/jpeg", 0.88);
+        for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
+          if (page > 0) pdf.addPage();
+          pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+        }
+        canvas.width = canvas.height = 0;
       }
-
-      canvas.width = canvas.height = 0;
       const blobUrl = URL.createObjectURL(pdf.output("blob"));
       const link = document.createElement("a");
       link.href = blobUrl;
