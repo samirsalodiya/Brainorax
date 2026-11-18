@@ -235,7 +235,7 @@ export function AppShell({
       </nav> : null}
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
       <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
-      {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
+      {role === "student" && path === "/assessment" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       </div>
     </div>
   );
