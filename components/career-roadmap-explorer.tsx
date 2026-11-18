@@ -235,8 +235,14 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const otherCategoryCandidates = roadmaps.filter((path) => !recommendedIds.includes(path.id) && !skillIds.includes(path.id));
   const otherCategoryPaths = (isGraduate ? [roadmaps.find((path) => path.id === "grad-public-service"), ...otherCategoryCandidates] : otherCategoryCandidates).filter((path, index, all): path is Roadmap => Boolean(path) && all.findIndex((candidate) => candidate?.id === path?.id) === index).slice(0, 5);
   const skillPaths = roadmaps.filter((path) => skillIds.includes(path.id));
-  const [expandedIds, setExpandedIds] = useState<string[]>([]);
-  const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
+  // Open the recommendation branch on first load so the guide is immediately
+  // usable instead of showing an apparently empty canvas with a single hidden
+  // root trigger. Preselect the top recommended path so its PDF action is ready
+  // as soon as the personalized guidebook opens.
+  const [expandedIds, setExpandedIds] = useState<string[]>(["root", "group:suggested"]);
+  const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(() =>
+    roadmaps.find((path) => path.id === recommendedIds[0]) || null
+  );
   const [downloading, setDownloading] = useState(false);
   const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
