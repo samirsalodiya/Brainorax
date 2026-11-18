@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { RetestModal } from "@/components/retest-modal";
@@ -367,29 +367,6 @@ function AssessmentInner() {
         };
       })()
     : milestone !== null ? MILESTONE_DATA[milestone] : null;
-
-  const sectionProgress = useMemo(() => {
-    if (!assessment) return [];
-    if (assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "workingprofessional" || assessment.track === "businessowner" || assessment.track === "parents") {
-      const groups = [...new Set(questions.map((question) => question.categoryGroup || "Graduate module"))];
-      const colors = ["#7C3AED", "#2563EB", "#0891B2", "#DB2777", "#059669", "#D97706"];
-      return groups.map((group, index) => {
-        const ids = questions.filter((question) => question.categoryGroup === group).map((question) => question.id);
-        return {
-          c: "interest" as keyof typeof SECTION_META,
-          color: colors[index % colors.length],
-          done: ids.filter((id) => assessment.answers[id]).length,
-          total: ids.length,
-        };
-      });
-    }
-    const cats = Object.keys(SECTION_META) as Array<keyof typeof SECTION_META>;
-    return cats.map((c) => {
-      const ids = questions.filter((x) => x.category === c).map((x) => x.id);
-      const done = ids.filter((id) => assessment.answers[id]).length;
-      return { c, color: SECTION_META[c].color, done, total: ids.length };
-    });
-  }, [assessment, questions]);
 
   useEffect(() => {
     if (q && assessment?.answers?.[q.id]) {
@@ -1266,25 +1243,6 @@ function AssessmentInner() {
               style={{ width: `${pct}%` }}
             />
           </div>
-
-          {/* Keep the five-part category indicator off the third section. */}
-          {!(q.track === "junior" || q.track === "senior") || !(q.category === "interest" || q.category === "personality") ? (
-            <div className="mt-1.5 sm:mt-2 flex gap-1 sm:gap-1.5">
-              {sectionProgress.map((s, i) => (
-                <div key={`${s.c}-${s.total}-${i}`} className="flex-1">
-                  <div className="h-1 sm:h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: s.total ? `${(s.done / s.total) * 100}%` : 0,
-                        background: s.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : null}
 
           {/* --- KBC STYLED QUESTION & OPTIONS SECTION --- */}
           <div className="pop-in mt-3.5 sm:mt-4">
