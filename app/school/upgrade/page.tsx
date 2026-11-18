@@ -122,7 +122,7 @@ export default function SchoolUpgradePage() {
   }
 
   return <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white"><SiteNav /><main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-10"><section className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
-    <Link href="/school" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← School sign in</Link>
+    <Link href="/school/dashboard" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← Back to school dashboard</Link>
     <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Continue your institution workspace</p>
     <h1 className="mt-2 text-3xl font-black">{info?.demoExpired ? "Your 48-hour demo has ended" : info?.renewal ? "Renew your institution plan" : "Choose an annual plan"}</h1>
     <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{info ? `${info.name} stays yours. Choose a plan and complete secure payment to ${info.renewal ? "renew access to" : "activate"} the existing workspace, principal account, logo, and saved roster.` : "Sign in with the principal email and password used to create the demo. After payment, this same workspace is activated."}</p>
