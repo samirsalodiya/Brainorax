@@ -180,7 +180,7 @@ export default function DashboardPage() {
 
         <CommunityDashboardCards />
 
-        <section className="mt-6 hidden glass flex-col gap-5 rounded-3xl border border-emerald-200/70 p-5 shadow-xl dark:border-emerald-900/60 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex">
+        {!u.schoolId ? <section className="mt-6 hidden glass flex-col gap-5 rounded-3xl border border-emerald-200/70 p-5 shadow-xl dark:border-emerald-900/60 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md shadow-emerald-500/20" aria-hidden="true">
               <svg viewBox="0 0 32 32" className="h-7 w-7" fill="currentColor">
@@ -207,7 +207,7 @@ export default function DashboardPage() {
           >
             {t("dash_whatsapp_cta")} <span className="ml-2" aria-hidden="true">→</span>
           </a>
-        </section>
+        </section> : null}
 
         <AccountTools />
 
