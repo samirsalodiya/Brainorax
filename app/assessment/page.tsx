@@ -101,6 +101,7 @@ function AssessmentInner() {
   const [idx, setIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const [answerError, setAnswerError] = useState("");
   const [retestOpen, setRetestOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [paywallDismissed, setPaywallDismissed] = useState(false);
@@ -516,6 +517,7 @@ function AssessmentInner() {
     }
 
     setSaving(true);
+    setAnswerError("");
     try {
       const res = await fetch("/api/assessment/answer", {
         method: "POST",
@@ -533,6 +535,7 @@ function AssessmentInner() {
         setPayModalOpen(true);
         return;
       }
+      if (!res.ok) throw new Error(data.error || "Your answer could not be saved. Please retry.");
 
       if (data.assessment) {
         setAssessment(data.assessment);
@@ -551,7 +554,11 @@ function AssessmentInner() {
         if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "workingprofessional" || assessment.track === "businessowner" || assessment.track === "parents") && nextIdx === 100)) {
           setMilestone(nextIdx);
         }
+      } else {
+        throw new Error("The assessment did not confirm your answer. Please retry.");
       }
+    } catch (cause) {
+      setAnswerError(cause instanceof Error ? cause.message : "Your answer could not be saved. Please retry.");
     } finally {
       setSaving(false);
     }
@@ -1358,7 +1365,7 @@ function AssessmentInner() {
                 return (
                   <div
                     key={o.id}
-                    onClick={() => setSelectedOption(o.id)}
+                    onClick={() => { setSelectedOption(o.id); setAnswerError(""); }}
                     className="relative w-full cursor-pointer group transition-all duration-150 active:scale-[0.99]"
                   >
                     {/* Horizontal Connector Laser Line */}
@@ -1452,6 +1459,7 @@ function AssessmentInner() {
                 {saving ? t("q_saving") : idx === questions.length - 1 ? "Finish Assessment →" : t("q_next")}
               </button>
             </div>
+            {answerError ? <p role="alert" className="mt-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{answerError}</p> : null}
           </div>
         </div>
       ) : null}
