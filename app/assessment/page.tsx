@@ -1267,22 +1267,24 @@ function AssessmentInner() {
             />
           </div>
 
-          {/* Section-wise segment bar */}
-          <div className="mt-1.5 sm:mt-2 flex gap-1 sm:gap-1.5">
-            {sectionProgress.map((s, i) => (
-              <div key={`${s.c}-${s.total}-${i}`} className="flex-1">
-                <div className="h-1 sm:h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: s.total ? `${(s.done / s.total) * 100}%` : 0,
-                      background: s.color,
-                    }}
-                  />
+          {/* Keep the five-part category indicator off the third section. */}
+          {!(q.track === "junior" || q.track === "senior") || !(q.category === "interest" || q.category === "personality") ? (
+            <div className="mt-1.5 sm:mt-2 flex gap-1 sm:gap-1.5">
+              {sectionProgress.map((s, i) => (
+                <div key={`${s.c}-${s.total}-${i}`} className="flex-1">
+                  <div className="h-1 sm:h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: s.total ? `${(s.done / s.total) * 100}%` : 0,
+                        background: s.color,
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
 
           {/* --- KBC STYLED QUESTION & OPTIONS SECTION --- */}
           <div className="pop-in mt-3.5 sm:mt-4">
