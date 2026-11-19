@@ -348,10 +348,54 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
   const dragMovedRef = useRef(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const panRef = useRef(pan);
+  panRef.current = pan;
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   zoomRef.current = zoom;
   const junior = assessment.track === "junior";
+
+  useEffect(() => {
+    const movePointer = (event: PointerEvent) => {
+      if (!pointersRef.current.has(event.pointerId)) return;
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      if (event.cancelable) event.preventDefault();
+      const bounds = viewport.getBoundingClientRect();
+      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      pointersRef.current.set(event.pointerId, point);
+      const gesture = gestureRef.current;
+      if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
+        const [first, second] = [...pointersRef.current.values()];
+        const centerX = (first.x + second.x) / 2;
+        const centerY = (first.y + second.y) / 2;
+        const distance = Math.hypot(second.x - first.x, second.y - first.y);
+        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
+        const nextZoom = Math.max(.35, Math.min(2.2, gesture.zoom * distance / Math.max(1, gesture.distance)));
+        setZoom(nextZoom);
+        setPan({ x: centerX - gesture.worldX * nextZoom, y: centerY - gesture.worldY * nextZoom });
+      } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
+        if (Math.abs(point.x - gesture.x) > 6 || Math.abs(point.y - gesture.y) > 6) dragMovedRef.current = true;
+        setPan({ x: gesture.panX + point.x - gesture.x, y: gesture.panY + point.y - gesture.y });
+      }
+    };
+    const endPointer = (event: PointerEvent) => {
+      if (!pointersRef.current.has(event.pointerId)) return;
+      pointersRef.current.delete(event.pointerId);
+      const remaining = [...pointersRef.current.entries()][0];
+      if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
+      else gestureRef.current = null;
+      if (event.type === "pointercancel" && !remaining) dragMovedRef.current = false;
+    };
+    window.addEventListener("pointermove", movePointer, { passive: false });
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+    return () => {
+      window.removeEventListener("pointermove", movePointer);
+      window.removeEventListener("pointerup", endPointer);
+      window.removeEventListener("pointercancel", endPointer);
+    };
+  }, []);
 
   const mindMap = useMemo(() => {
     const makeCategory = (roadmap: Roadmap, group: string): MindNode => {
@@ -917,44 +961,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       pointersRef.current.set(event.pointerId, point);
       if (pointersRef.current.size === 1) {
         gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
-        // Capture the original hit element so drag events keep bubbling to
-        // this viewport even after the pointer leaves its visible bounds.
-        const captureTarget = event.target instanceof HTMLElement ? event.target : event.currentTarget;
-        captureTarget.setPointerCapture(event.pointerId);
       }
       else if (pointersRef.current.size === 2) {
-        // Keep both touch pointers on the viewport while the gesture becomes pinch.
-        for (const pointerId of pointersRef.current.keys()) event.currentTarget.setPointerCapture(pointerId);
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
         gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
       }
-    }} onPointerMove={(event) => {
-      const bounds = event.currentTarget.getBoundingClientRect();
-      if (!pointersRef.current.has(event.pointerId)) return;
-      event.preventDefault();
-      pointersRef.current.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
-      const gesture = gestureRef.current;
-      if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
-        const [first, second] = [...pointersRef.current.values()];
-        const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
-        const distance = Math.hypot(second.x - first.x, second.y - first.y);
-        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
-        const nextZoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
-        setZoom(nextZoom); setPan(clampPan(centerX - gesture.worldX * nextZoom, centerY - gesture.worldY * nextZoom));
-      } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
-        if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) {
-          dragMovedRef.current = true;
-          if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
-        }
-        setPan(clampPan(gesture.panX + event.clientX - bounds.left - gesture.x, gesture.panY + event.clientY - bounds.top - gesture.y));
-      }
-    }} onPointerUp={(event) => {
-      pointersRef.current.delete(event.pointerId);
-      const remaining = [...pointersRef.current.entries()][0];
-      if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: pan.x, panY: pan.y };
-      else gestureRef.current = null;
-    }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); gestureRef.current = null; dragMovedRef.current = false; }}>
+    }}>
       <div className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
