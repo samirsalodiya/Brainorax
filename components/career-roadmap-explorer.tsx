@@ -49,10 +49,10 @@ const GRADUATE_ROADMAPS: Roadmap[] = [
 ];
 
 const FOUR_PATHWAYS = [
-  { id: "arts", label: "Arts & humanities", aliases: ["arts", "humanities"], routes: ["humanities", "education-psychology", "design"] },
-  { id: "commerce", label: "Commerce", aliases: ["commerce"], routes: ["commerce", "entrepreneurship", "digital-marketing"] },
-  { id: "science", label: "Science", aliases: ["science"], routes: ["engineering", "health", "agri-environment"] },
-  { id: "diploma", label: "Diploma", aliases: ["diploma"], routes: ["diploma"] },
+  { id: "arts", label: "Arts & humanities", routes: ["humanities", "education-psychology", "design"] },
+  { id: "commerce", label: "Commerce", routes: ["commerce", "entrepreneurship", "digital-marketing"] },
+  { id: "science", label: "Science", routes: ["engineering", "health", "agri-environment"] },
+  { id: "diploma", label: "Diploma", routes: ["diploma"] },
 ] as const;
 
 function getRecommendations(report: CareerReport) {
@@ -416,9 +416,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         { id: "group:suggested", label: isGraduate ? "Directions from your reflection" : "Your 4 study directions to explore first", kind: "group" as const, children: isGraduate
           ? recommendedIds.map((id) => makeCategory(roadmaps.find((path) => path.id === id)!, "suggested"))
           : FOUR_PATHWAYS.map((pathway) => {
-            const streamScore = report.streamScores.find((score) => pathway.aliases.some((alias) => score.label.toLowerCase().includes(alias)));
             const routes = pathway.routes.map((id) => roadmaps.find((path) => path.id === id)).filter((path): path is Roadmap => Boolean(path));
-            return { id: `recommended-pathway:${pathway.id}`, label: `${pathway.label}${streamScore ? ` · ${streamScore.value}/100` : ""}`, subtitle: "Study direction · open to see subjects, courses and career routes", kind: "recommended" as const, children: routes.map((path) => makeCategory(path, "suggested")) };
+            return { id: `recommended-pathway:${pathway.id}`, label: pathway.label, subtitle: "Study direction · open to see subjects, courses and career routes", kind: "recommended" as const, children: routes.map((path) => makeCategory(path, "suggested")) };
           }) },
         { id: "group:other", label: isGraduate ? "Explore other career directions" : "Browse all four study pathways", kind: "group" as const, children: isGraduate
           ? otherCategoryPaths.map((path) => makeCategory(path, "other"))
