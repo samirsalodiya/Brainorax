@@ -345,6 +345,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pointerDownNodesRef = useRef(new Map<number, HTMLButtonElement | null>());
   const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
   const dragMovedRef = useRef(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -381,19 +382,25 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     };
     const endPointer = (event: PointerEvent) => {
       if (!pointersRef.current.has(event.pointerId)) return;
+      const tapTarget = pointerDownNodesRef.current.get(event.pointerId) || null;
+      const wasTap = !dragMovedRef.current && event.type === "pointerup";
       pointersRef.current.delete(event.pointerId);
+      pointerDownNodesRef.current.delete(event.pointerId);
       const remaining = [...pointersRef.current.entries()][0];
       if (remaining) gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
-      else gestureRef.current = null;
-      if (event.type === "pointercancel" && !remaining) dragMovedRef.current = false;
+      else {
+        gestureRef.current = null;
+        if (wasTap) tapTarget?.click();
+        if (event.type === "pointercancel" || wasTap) dragMovedRef.current = false;
+      }
     };
-    window.addEventListener("pointermove", movePointer, { passive: false });
-    window.addEventListener("pointerup", endPointer);
-    window.addEventListener("pointercancel", endPointer);
+    window.addEventListener("pointermove", movePointer, { capture: true, passive: false });
+    window.addEventListener("pointerup", endPointer, true);
+    window.addEventListener("pointercancel", endPointer, true);
     return () => {
-      window.removeEventListener("pointermove", movePointer);
-      window.removeEventListener("pointerup", endPointer);
-      window.removeEventListener("pointercancel", endPointer);
+      window.removeEventListener("pointermove", movePointer, true);
+      window.removeEventListener("pointerup", endPointer, true);
+      window.removeEventListener("pointercancel", endPointer, true);
     };
   }, []);
 
@@ -959,6 +966,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
+      const hitNode = event.target instanceof Element ? event.target.closest("[data-mindmap-node]") : null;
+      pointerDownNodesRef.current.set(event.pointerId, hitNode instanceof HTMLButtonElement ? hitNode : null);
+      event.currentTarget.setPointerCapture(event.pointerId);
       if (pointersRef.current.size === 1) {
         gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       }
