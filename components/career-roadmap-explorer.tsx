@@ -49,10 +49,10 @@ const GRADUATE_ROADMAPS: Roadmap[] = [
 ];
 
 const FOUR_PATHWAYS = [
-  { id: "commerce", label: "Commerce", routes: ["commerce", "entrepreneurship", "digital-marketing"] },
-  { id: "science", label: "Science", routes: ["engineering", "health", "agri-environment"] },
-  { id: "arts", label: "Arts & humanities", routes: ["humanities", "education-psychology", "design"] },
-  { id: "diploma", label: "Diploma & applied", routes: ["diploma"] },
+  { id: "arts", label: "Arts & humanities", aliases: ["arts", "humanities"], routes: ["humanities", "education-psychology", "design"] },
+  { id: "commerce", label: "Commerce", aliases: ["commerce"], routes: ["commerce", "entrepreneurship", "digital-marketing"] },
+  { id: "science", label: "Science", aliases: ["science"], routes: ["engineering", "health", "agri-environment"] },
+  { id: "diploma", label: "Diploma", aliases: ["diploma"], routes: ["diploma"] },
 ] as const;
 
 function getRecommendations(report: CareerReport) {
@@ -355,14 +355,14 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const mindMap = useMemo(() => {
     const makeCategory = (roadmap: Roadmap, group: string): MindNode => {
       if (group === "skill") return {
-        id: `category:${roadmap.id}`,
+        id: `category:${group}:${roadmap.id}`,
         label: roadmap.title,
         kind: "skill",
         roadmap,
         children: [
-          { id: `project:${roadmap.id}`, label: `Mini project · ${roadmap.project}`, kind: "branch", roadmap },
-          { id: `plan:${roadmap.id}`, label: "30-day practice plan", kind: "branch", roadmap, children: roadmap.route.map((step, index) => ({ id: `plan:${roadmap.id}:${index}`, label: `Week ${index + 1} · ${step}`, kind: "detail" as const, roadmap })) },
-          { id: `skills:${roadmap.id}`, label: "Skills to practice", kind: "branch", roadmap, children: roadmap.skills.map((skill, index) => ({ id: `skill:${roadmap.id}:${index}`, label: skill, kind: "topic" as const, roadmap })) },
+          { id: `project:${group}:${roadmap.id}`, label: `Mini project · ${roadmap.project}`, kind: "branch", roadmap },
+          { id: `plan:${group}:${roadmap.id}`, label: "30-day practice plan", kind: "branch", roadmap, children: roadmap.route.map((step, index) => ({ id: `plan:${group}:${roadmap.id}:${index}`, label: `Week ${index + 1} · ${step}`, kind: "detail" as const, roadmap })) },
+          { id: `skills:${group}:${roadmap.id}`, label: "Skills to practice", kind: "branch", roadmap, children: roadmap.skills.map((skill, index) => ({ id: `skill:${group}:${roadmap.id}:${index}`, label: skill, kind: "topic" as const, roadmap })) },
         ],
       };
       const programs = getProgramChoices(roadmap, isGraduate, junior).slice(0, 10);
@@ -387,24 +387,24 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
           ? relatedIds.map((id) => programs.find((program) => program.id === id)).filter((program): program is ProgramChoice => Boolean(program))
           : programs;
         return {
-          id: `subject:${roadmap.id}:${index}`,
+          id: `subject:${group}:${roadmap.id}:${index}`,
           label: subject,
           subtitle: "Part of subject combinations · check entry rules",
           kind: "subject",
           roadmap,
-          children: relatedPrograms.length ? [{ id: `subject-course-route:${roadmap.id}:${index}`, label: `Linked courses & fields (${relatedPrograms.length})`, kind: "branch" as const, roadmap, children: relatedPrograms.map((program) => makeProgramNode(program, `subject:${roadmap.id}:${index}`)) }] : [{ id: `subject-no-route:${roadmap.id}:${index}`, label: "No mapped course route yet · check with a counsellor", kind: "detail" as const, roadmap }],
+          children: relatedPrograms.length ? [{ id: `subject-course-route:${group}:${roadmap.id}:${index}`, label: `Linked courses & fields (${relatedPrograms.length})`, kind: "branch" as const, roadmap, children: relatedPrograms.map((program) => makeProgramNode(program, `subject:${group}:${roadmap.id}:${index}`)) }] : [{ id: `subject-no-route:${group}:${roadmap.id}:${index}`, label: "No mapped course route yet · check with a counsellor", kind: "detail" as const, roadmap }],
         };
       });
-      const courseChildren = programs.map((program) => makeProgramNode(program, `category:${roadmap.id}`));
+      const courseChildren = programs.map((program) => makeProgramNode(program, `category:${group}:${roadmap.id}`));
       return {
-        id: `category:${roadmap.id}`,
+        id: `category:${group}:${roadmap.id}`,
         label: roadmap.title,
         kind: group === "suggested" ? "recommended" : group === "skill" ? "skill" : "category",
         roadmap,
         children: [
           ...subjectNodes,
-          { id: `courses:${roadmap.id}`, label: `Courses & diploma choices (${courseChildren.length})`, kind: "branch", roadmap, children: courseChildren },
-          { id: `careers:${roadmap.id}`, label: `Possible roles (${roadmap.roles.length})`, kind: "branch", roadmap, children: roadmap.roles.map((role, index) => ({ id: `career-overview:${roadmap.id}:${index}`, label: role, kind: "career" as const, roadmap })) },
+          { id: `courses:${group}:${roadmap.id}`, label: `Courses & diploma choices (${courseChildren.length})`, kind: "branch", roadmap, children: courseChildren },
+          { id: `careers:${group}:${roadmap.id}`, label: `Possible roles (${roadmap.roles.length})`, kind: "branch", roadmap, children: roadmap.roles.map((role, index) => ({ id: `career-overview:${group}:${roadmap.id}:${index}`, label: role, kind: "career" as const, roadmap })) },
         ],
       };
     };
@@ -413,9 +413,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       label: "Brainorax study and skill guide",
       kind: "root" as const,
       children: [
-        { id: "group:suggested", label: isGraduate ? "Directions from your reflection" : "Your top 2 study directions to explore first", kind: "group" as const, children: isGraduate
+        { id: "group:suggested", label: isGraduate ? "Directions from your reflection" : "Your 4 study directions to explore first", kind: "group" as const, children: isGraduate
           ? recommendedIds.map((id) => makeCategory(roadmaps.find((path) => path.id === id)!, "suggested"))
-          : [...report.streamScores].sort((a, b) => b.value - a.value).slice(0, 2).map((score, index) => ({ id: `recommended-stream:${index}`, label: `${score.label} · ${score.value}/100`, subtitle: "Personalized starting point · explore below", kind: "recommended" as const })) },
+          : FOUR_PATHWAYS.map((pathway) => {
+            const streamScore = report.streamScores.find((score) => pathway.aliases.some((alias) => score.label.toLowerCase().includes(alias)));
+            const routes = pathway.routes.map((id) => roadmaps.find((path) => path.id === id)).filter((path): path is Roadmap => Boolean(path));
+            return { id: `recommended-pathway:${pathway.id}`, label: `${pathway.label}${streamScore ? ` · ${streamScore.value}/100` : ""}`, subtitle: "Study direction · open to see subjects, courses and career routes", kind: "recommended" as const, children: routes.map((path) => makeCategory(path, "suggested")) };
+          }) },
         { id: "group:other", label: isGraduate ? "Explore other career directions" : "Browse all four study pathways", kind: "group" as const, children: isGraduate
           ? otherCategoryPaths.map((path) => makeCategory(path, "other"))
           : FOUR_PATHWAYS.map((pathway) => ({ id: `pathway:${pathway.id}`, label: pathway.label, kind: "category" as const, children: pathway.routes.map((id) => roadmaps.find((path) => path.id === id)).filter((path): path is Roadmap => Boolean(path)).map((path) => makeCategory(path, "other")) })) },
