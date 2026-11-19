@@ -152,7 +152,7 @@ export function AppShell({
   }
 
   return (
-    <div className={`${fullHeight ? "h-[100dvh] min-h-0 overflow-hidden" : "min-h-screen"} aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
+    <div className={`${fullHeight ? role === "student" ? "h-[calc(100dvh-4rem)] min-h-0 overflow-hidden md:h-[100dvh]" : "h-[100dvh] min-h-0 overflow-hidden" : "min-h-screen"} aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
       {role === "student" ? (
         <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-indigo-100/70 md:bg-white/75 md:p-4 md:backdrop-blur-xl dark:md:border-slate-800 dark:md:bg-slate-950/75">
           <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
