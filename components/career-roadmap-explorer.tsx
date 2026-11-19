@@ -358,77 +358,118 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const junior = assessment.track === "junior";
 
   useEffect(() => {
-    const viewport = viewportRef.current;
+    const vp = viewportRef.current;
+    if (!vp) return;
 
-    const setDragging = (on: boolean) => {
-      isDraggingRef.current = on;
-      // Disable pointer-events on canvas while dragging so nodes don't eat events
-      if (canvasRef.current) {
-        canvasRef.current.style.pointerEvents = on ? "none" : "";
-      }
+    // Helper: disable/enable canvas pointer-events during drag
+    const setCanvasPE = (on: boolean) => {
+      if (canvasRef.current) canvasRef.current.style.pointerEvents = on ? "none" : "";
     };
 
-    const movePointer = (event: PointerEvent) => {
-      if (!pointersRef.current.has(event.pointerId)) return;
-      const vp = viewportRef.current;
-      if (!vp) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
       const bounds = vp.getBoundingClientRect();
-      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      pointersRef.current.set(event.pointerId, point);
-      const gesture = gestureRef.current;
-      if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && pointersRef.current.size === 1) {
-        const dx = point.x - gesture.x;
-        const dy = point.y - gesture.y;
-        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-          dragMovedRef.current = true;
-          setDragging(true);
-        }
-        const nextPan = { x: gesture.panX + dx, y: gesture.panY + dy };
-        panRef.current = nextPan;
-        setPan(nextPan);
-      } else if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
-        const [first, second] = [...pointersRef.current.values()];
-        const centerX = (first.x + second.x) / 2;
-        const centerY = (first.y + second.y) / 2;
-        const distance = Math.hypot(second.x - first.x, second.y - first.y);
-        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) {
-          dragMovedRef.current = true;
-          setDragging(true);
-        }
-        const nextZoom = Math.max(.35, Math.min(2.2, gesture.zoom * distance / Math.max(1, gesture.distance)));
-        const nextPan = { x: centerX - gesture.worldX * nextZoom, y: centerY - gesture.worldY * nextZoom };
-        zoomRef.current = nextZoom;
-        panRef.current = nextPan;
-        setZoom(nextZoom);
-        setPan(nextPan);
+      const pt = { x: e.clientX - bounds.left, y: e.clientY - bounds.top };
+      if (pointersRef.current.size === 0) {
+        dragMovedRef.current = false;
+        isDraggingRef.current = false;
       }
-    };
-
-    const endPointer = (event: PointerEvent) => {
-      if (!pointersRef.current.has(event.pointerId)) return;
-      pointersRef.current.delete(event.pointerId);
-      setDragging(false);
-      const remaining = [...pointersRef.current.entries()][0];
-      if (remaining) {
-        gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
+      pointersRef.current.set(e.pointerId, pt);
+      if (pointersRef.current.size >= 2) {
+        // 2-finger pinch
+        dragMovedRef.current = false;
+        const [a, b] = [...pointersRef.current.values()];
+        const cx = (a.x + b.x) / 2; const cy = (a.y + b.y) / 2;
+        gestureRef.current = {
+          kind: "pinch",
+          distance: Math.hypot(b.x - a.x, b.y - a.y),
+          zoom: zoomRef.current,
+          worldX: (cx - panRef.current.x) / zoomRef.current,
+          worldY: (cy - panRef.current.y) / zoomRef.current,
+          centerX: cx, centerY: cy,
+        };
       } else {
-        gestureRef.current = null;
-        if (event.type === "pointercancel") dragMovedRef.current = false;
+        // 1-finger pan
+        gestureRef.current = {
+          kind: "pan",
+          pointerId: e.pointerId,
+          x: pt.x, y: pt.y,
+          panX: panRef.current.x,
+          panY: panRef.current.y,
+        };
       }
     };
 
-    const handleWheel = (event: WheelEvent) => {
-      if (!viewport || !event.cancelable) return;
-      event.preventDefault();
-      const bounds = viewport.getBoundingClientRect();
-      const pointerX = event.clientX - bounds.left;
-      const pointerY = event.clientY - bounds.top;
-      const currentZoom = zoomRef.current;
-      const nextZoom = Math.max(.35, Math.min(2.2, currentZoom * (event.deltaY < 0 ? 1.1 : .9)));
-      const currentPan = panRef.current;
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pointersRef.current.has(e.pointerId)) return;
+      const bounds = vp.getBoundingClientRect();
+      const pt = { x: e.clientX - bounds.left, y: e.clientY - bounds.top };
+      pointersRef.current.set(e.pointerId, pt);
+      const gesture = gestureRef.current;
+
+      if (gesture?.kind === "pan" && gesture.pointerId === e.pointerId && pointersRef.current.size === 1) {
+        const dx = pt.x - gesture.x;
+        const dy = pt.y - gesture.y;
+        if (!isDraggingRef.current && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+          isDraggingRef.current = true;
+          dragMovedRef.current = true;
+          // Transfer pointer capture to viewport so we always receive events
+          try { vp.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+          setCanvasPE(true);
+        }
+        if (isDraggingRef.current) {
+          const nextPan = { x: gesture.panX + dx, y: gesture.panY + dy };
+          panRef.current = nextPan;
+          setPan(nextPan);
+        }
+      } else if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
+        const [a, b] = [...pointersRef.current.values()];
+        const cx = (a.x + b.x) / 2; const cy = (a.y + b.y) / 2;
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        if (!isDraggingRef.current && (Math.abs(dist - gesture.distance) > 6 || Math.abs(cx - gesture.centerX) > 6)) {
+          isDraggingRef.current = true;
+          dragMovedRef.current = true;
+          setCanvasPE(true);
+        }
+        if (isDraggingRef.current) {
+          const nextZoom = Math.max(0.35, Math.min(2.2, gesture.zoom * dist / Math.max(1, gesture.distance)));
+          const nextPan = { x: cx - gesture.worldX * nextZoom, y: cy - gesture.worldY * nextZoom };
+          zoomRef.current = nextZoom;
+          panRef.current = nextPan;
+          setZoom(nextZoom);
+          setPan(nextPan);
+        }
+      }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!pointersRef.current.has(e.pointerId)) return;
+      try { vp.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      pointersRef.current.delete(e.pointerId);
+      isDraggingRef.current = false;
+      setCanvasPE(false);
+      if (pointersRef.current.size === 0) {
+        gestureRef.current = null;
+        if (e.type === "pointercancel") dragMovedRef.current = false;
+      } else {
+        const [remId, remPt] = [...pointersRef.current.entries()][0];
+        gestureRef.current = { kind: "pan", pointerId: remId, x: remPt.x, y: remPt.y, panX: panRef.current.x, panY: panRef.current.y };
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!e.cancelable) return;
+      e.preventDefault();
+      const bounds = vp.getBoundingClientRect();
+      const px = e.clientX - bounds.left;
+      const py = e.clientY - bounds.top;
+      const curZoom = zoomRef.current;
+      const nextZoom = Math.max(0.35, Math.min(2.2, curZoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+      const curPan = panRef.current;
       const nextPan = {
-        x: pointerX - ((pointerX - currentPan.x) / currentZoom) * nextZoom,
-        y: pointerY - ((pointerY - currentPan.y) / currentZoom) * nextZoom,
+        x: px - ((px - curPan.x) / curZoom) * nextZoom,
+        y: py - ((py - curPan.y) / curZoom) * nextZoom,
       };
       zoomRef.current = nextZoom;
       panRef.current = nextPan;
@@ -436,16 +477,19 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       setPan(nextPan);
     };
 
-    // Use window-level capture so pointer events reach us even when over child nodes
-    window.addEventListener("pointermove", movePointer, { capture: true, passive: true });
-    window.addEventListener("pointerup", endPointer, true);
-    window.addEventListener("pointercancel", endPointer, true);
-    viewport?.addEventListener("wheel", handleWheel, { passive: false });
+    // Native listeners — fire before React synthetic events, most reliable for pan
+    vp.addEventListener("pointerdown", onPointerDown, { passive: false });
+    vp.addEventListener("pointermove", onPointerMove, { passive: true });
+    vp.addEventListener("pointerup", onPointerUp);
+    vp.addEventListener("pointercancel", onPointerUp);
+    vp.addEventListener("wheel", onWheel, { passive: false });
+
     return () => {
-      window.removeEventListener("pointermove", movePointer, true);
-      window.removeEventListener("pointerup", endPointer, true);
-      window.removeEventListener("pointercancel", endPointer, true);
-      viewport?.removeEventListener("wheel", handleWheel);
+      vp.removeEventListener("pointerdown", onPointerDown);
+      vp.removeEventListener("pointermove", onPointerMove);
+      vp.removeEventListener("pointerup", onPointerUp);
+      vp.removeEventListener("pointercancel", onPointerUp);
+      vp.removeEventListener("wheel", onWheel);
     };
   }, []);
 
@@ -1006,28 +1050,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     </div>
     <div className="flex min-h-[250px] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-0">
     <div ref={viewportRef}
-      className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-white touch-none select-none active:cursor-grabbing"
-      style={{ touchAction: "none" }}
+      className="relative min-h-0 flex-1 overflow-hidden bg-white select-none"
+      style={{ touchAction: "none", cursor: isDraggingRef.current ? "grabbing" : "grab" }}
       onClickCapture={(event) => {
         if (dragMovedRef.current) {
           event.preventDefault();
           event.stopPropagation();
           dragMovedRef.current = false;
-        }
-      }}
-      onPointerDown={(event) => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-        if (pointersRef.current.size === 0) dragMovedRef.current = false;
-        pointersRef.current.set(event.pointerId, point);
-        if (pointersRef.current.size === 2) {
-          dragMovedRef.current = false;
-          const [first, second] = [...pointersRef.current.values()];
-          const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
-          gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
-        } else {
-          gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
         }
       }}>
       <div ref={canvasRef} className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
