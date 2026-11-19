@@ -366,7 +366,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       pointersRef.current.set(event.pointerId, point);
       const gesture = gestureRef.current;
       if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && pointersRef.current.size === 1) {
-        if (Math.abs(point.x - gesture.x) > 4 || Math.abs(point.y - gesture.y) > 4) dragMovedRef.current = true;
+        if (Math.abs(point.x - gesture.x) > 8 || Math.abs(point.y - gesture.y) > 8) dragMovedRef.current = true;
         const nextPan = { x: gesture.panX + point.x - gesture.x, y: gesture.panY + point.y - gesture.y };
         panRef.current = nextPan;
         setPan(nextPan);
@@ -989,12 +989,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       pointersRef.current.set(event.pointerId, point);
       if (pointersRef.current.size === 2) {
         dragMovedRef.current = false;
-        for (const pointerId of pointersRef.current.keys()) event.currentTarget.setPointerCapture(pointerId);
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
         gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
       } else {
-        event.currentTarget.setPointerCapture(event.pointerId);
         gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
       }
     }}>
