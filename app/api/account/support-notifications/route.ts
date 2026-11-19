@@ -33,11 +33,13 @@ export async function GET() {
   const { data: challengeNotices } = await supabase.from("weekly_challenge_notifications")
     .select("id,title,message,href,week_key,version,user_read_at,created_at")
     .eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
-  const [{ data: preferences }, { data: todayCheckin }, { data: latestCheckin }] = await Promise.all([
+  const [{ data: preferences }, { data: recentCheckins }] = await Promise.all([
     supabase.from("user_preferences").select("dashboard_reminders").eq("user_id", user.id).maybeSingle(),
-    supabase.from("daily_habit_checkins").select("checkin_date").eq("user_id", user.id).eq("checkin_date", istToday()).maybeSingle(),
-    supabase.from("daily_habit_checkins").select("updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("daily_habit_checkins").select("checkin_date,habits,updated_at").eq("user_id", user.id).order("checkin_date", { ascending: false }).limit(60),
   ]);
+  const habitCheckins = (recentCheckins ?? []).filter((entry) => entry.habits && typeof entry.habits === "object" && Object.values(entry.habits as Record<string, unknown>).some((value) => typeof value === "boolean"));
+  const todayCheckin = habitCheckins.find((entry) => entry.checkin_date === istToday());
+  const latestCheckin = habitCheckins[0];
   const habitRemindersEnabled = preferences?.dashboard_reminders !== false;
   const supportedRole = ["school", "teacher", "student"].includes(user.role);
   if (todayCheckin) {

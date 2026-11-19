@@ -94,40 +94,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await getSessionUser();
-  if (!user) return NextResponse.json({ error: "Sign in to save your result. You can complete the free challenge first." }, { status: 401 });
-  if (!["student", "teacher", "school"].includes(user.role)) return NextResponse.json({ error: "This account cannot save a weekly challenge result." }, { status: 403 });
-
-  const window = sundayWindow();
-  if (!window.isOpen) return NextResponse.json({ error: "The Sunday Brain Challenge is available during its Sunday session (12 hours, India time)." }, { status: 409 });
-  const edition = await getEdition(window.weekKey);
-  let body: { answers?: Record<string, string>; language?: "en" | "hi" };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid answer data." }, { status: 400 }); }
-  const answers = body.answers;
-  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return NextResponse.json({ error: "Please answer all 20 questions." }, { status: 400 });
-  const ids = edition.questions.map((question) => question.id);
-  if (ids.length !== 20 || ids.some((id) => typeof answers[id] !== "string" || !edition.questions.find((q) => q.id === id)?.options.some((option) => option.id === answers[id]))) {
-    return NextResponse.json({ error: "Please answer all 20 questions before submitting." }, { status: 400 });
-  }
-
-  const score = ids.reduce((sum, id) => sum + (answers[id] === edition.answerKey[id] ? 1 : 0), 0);
-  const { data, error } = await supabase.from("weekly_challenge_results").insert({
-    user_id: user.id,
-    week_key: window.weekKey,
-    score,
-    total_questions: ids.length,
-    answers,
-    challenge_version: edition.version,
-    questions_snapshot: edition.questions,
-    answer_key_snapshot: edition.answerKey,
-  }).select("id,week_key,score,total_questions,completed_at,challenge_version").single();
-
-  if (error?.code === "23505") {
-    const { data: existing } = await supabase.from("weekly_challenge_results").select("id,week_key,score,total_questions,completed_at,challenge_version")
-      .eq("user_id", user.id).eq("week_key", window.weekKey).maybeSingle();
-    return NextResponse.json({ error: "You have already completed this Sunday challenge.", result: existing }, { status: 409 });
-  }
-  if (error || !data) return NextResponse.json({ error: "Could not save your challenge result. Please try again." }, { status: 503 });
-  const language = body.language === "hi" ? "hi" : "en";
-  return NextResponse.json({ result: data, review: buildReview(edition.questions, edition.answerKey, answers, language) });
+  void request;
+  return NextResponse.json({ error: "The Sunday quiz has been retired. Weekly Challenge is now a daily practice plan." }, { status: 410 });
 }

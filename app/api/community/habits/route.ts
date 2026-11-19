@@ -31,7 +31,8 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase.from("daily_habit_checkins").select("checkin_date,habits,updated_at")
     .eq("user_id", user.id).gte("checkin_date", range.start).lt("checkin_date", range.end).order("checkin_date", { ascending: true });
   if (error) return NextResponse.json({ error: "Could not load your habit history." }, { status: 503 });
-  return NextResponse.json({ ...range, track, enabled: true, habits: HABIT_IDS, entries: data ?? [] });
+  const entries = (data ?? []).filter((entry) => HABIT_IDS.some((id) => typeof entry.habits?.[id] === "boolean"));
+  return NextResponse.json({ ...range, track, enabled: true, habits: HABIT_IDS, entries });
 }
 
 export async function PUT(request: NextRequest) {
@@ -46,15 +47,17 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Please provide all 30 habit checkboxes." }, { status: 400 });
   }
   const table = supabase.from("daily_habit_checkins");
-  const { data: existing, error: readError } = await table.select("updated_at")
+  const { data: existing, error: readError } = await table.select("updated_at,habits")
     .eq("user_id", user.id).eq("checkin_date", today).maybeSingle();
   if (readError) return NextResponse.json({ error: "Could not check today's edit window." }, { status: 503 });
 
   const now = Date.now();
   const updatedAt = new Date(now).toISOString();
+  const oldHabits = existing?.habits && typeof existing.habits === "object" ? existing.habits as Record<string, unknown> : {};
+  const habits = { ...body.habits, ...(oldHabits.weekly_practice ? { weekly_practice: oldHabits.weekly_practice } : {}) };
   let saved;
   if (!existing) {
-    const result = await table.insert({ user_id: user.id, checkin_date: today, habits: body.habits, updated_at: updatedAt })
+    const result = await table.insert({ user_id: user.id, checkin_date: today, habits, updated_at: updatedAt })
       .select("checkin_date,habits,updated_at").single();
     if (result.error || !result.data) {
       if (result.error?.code === "23505") return NextResponse.json({ error: "A check-in was saved at the same time. Refresh to see when it can next be edited." }, { status: 409 });
@@ -69,7 +72,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "You can edit this check-in 12 hours after its last save.", editAvailableAt }, { status: 429 });
     }
     // The timestamp condition makes the 12-hour lock safe against simultaneous update requests.
-    const result = await table.update({ habits: body.habits, updated_at: updatedAt })
+    const result = await table.update({ habits, updated_at: updatedAt })
       .eq("user_id", user.id).eq("checkin_date", today).lte("updated_at", new Date(now - EDIT_LOCK_MS).toISOString())
       .select("checkin_date,habits,updated_at").maybeSingle();
     if (result.error) return NextResponse.json({ error: "Could not update today's check-in." }, { status: 503 });
