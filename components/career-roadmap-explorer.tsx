@@ -333,7 +333,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string } | null>(null);
+  const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string; selectedProgramId: string | null } | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [pdfError, setPdfError] = useState("");
@@ -527,6 +527,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   }
 
   const activePrograms = activeRoadmap ? getProgramChoices(activeRoadmap, isGraduate, junior).slice(0, 10) : [];
+  const programsForPdf = selectedProgram ? [selectedProgram] : activePrograms;
+  const hasCurrentPdf = Boolean(preparedPdf && preparedPdf.categoryId === activeRoadmap?.id && preparedPdf.selectedProgramId === (selectedProgram?.id || null));
   const practiceMode = Boolean(activeRoadmap?.id.startsWith("practice-"));
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
   const getPanRanges = (scale = zoom) => {
@@ -764,7 +766,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       y += 44;
       addParagraph(roadmapToGenerate.why, { size: 11, color: [51, 65, 85] });
       addHeading("Your roadmap at a glance", [8, 145, 178], 18);
-      addInfoCard(practiceMode ? "Included practice plan" : "Included pathways", practiceMode ? "One personalized mini-project and a four-week plan. These are study activities, not career predictions." : `${activePrograms.length} course and career routes for ${roadmapToGenerate.title}. Each route includes subjects, estimated duration, eligibility references, work steps and possible roles.`);
+      addInfoCard(practiceMode ? "Included practice plan" : selectedProgram ? "Selected course pathway" : "Included pathways", practiceMode ? "One personalized mini-project and a four-week plan. These are study activities, not career predictions." : selectedProgram ? `This guide focuses on ${selectedProgram.title} and includes its subjects, duration, eligibility checks, work overview, possible roles and official references.` : `${programsForPdf.length} course and career routes for ${roadmapToGenerate.title}. Each route includes subjects, estimated duration, eligibility references, work steps and possible roles.`);
       addInfoCard("How to use this guide", practiceMode ? "Try the activities alongside schoolwork, then keep the parts that help. This plan does not measure ability or promise a career outcome." : "Compare a few routes, check their subject and eligibility requirements, then verify current details with official institutions or authorities. This guide supports exploration; it does not guarantee admission or employment.", [124, 58, 237]);
       addInfoCard("A realistic study routine", isGraduate
         ? "Set aside about 60-90 focused minutes on five days each week for the selected course, skill practice or exam foundations, with one weekly review. Adjust the pace to your responsibilities and the current official syllabus."
@@ -780,7 +782,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         addBullets(roadmapToGenerate.skills);
         addHeading("Keep the activity useful", [217, 119, 6]);
         addBullets(roadmapToGenerate.checks);
-      } else activePrograms.forEach((program, index) => {
+      } else programsForPdf.forEach((program, index) => {
         currentRunningTitle = `Path ${index + 1}: ${program.title}`;
         // Let routes share a page when there is room. The previous version
         // forced a page break for every route, leaving sparse continuation pages.
@@ -853,10 +855,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       const schoolFilename = safeFilenamePart(institution?.name || user.schoolName?.trim() || "Brainorax");
       const studentFilename = safeFilenamePart(user.name);
       const categoryFilename = safeFilenamePart(roadmapToGenerate.title);
-      const filename = `${schoolFilename}_${studentFilename}_${categoryFilename}_Career_Roadmap.pdf`;
+      const selectedFilename = selectedProgram ? `_${safeFilenamePart(selectedProgram.title)}` : "";
+      const filename = `${schoolFilename}_${studentFilename}_${categoryFilename}${selectedFilename}_Career_Roadmap.pdf`;
       const blob = pdf.output("blob");
       if (blob.size < 100) throw new Error("The generated PDF is empty.");
-      setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id });
+      setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id, selectedProgramId: selectedProgram?.id || null });
       downloadRoadmapFile(blob, filename);
       try {
         if (!shouldPreserveSavedLink) await saveRoadmapPdf({ userId: user.id, assessmentId: assessment.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title });
@@ -898,7 +901,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
   const downloadPreparedRoadmapPdf = () => {
-    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id) return;
+    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id || preparedPdf.selectedProgramId !== (selectedProgram?.id || null)) return;
     downloadRoadmapFile(preparedPdf.blob, preparedPdf.filename);
   };
 
@@ -998,19 +1001,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         })}
       </div>
     </div>
-    {selectedProgram && activeRoadmap && !practiceMode && <section className="mt-4 rounded-3xl border border-indigo-200 bg-white p-5 shadow-sm sm:p-7" aria-live="polite">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">Course · field · work</p><h2 className="mt-1 text-xl font-black text-slate-900">{selectedProgram.title}</h2><p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">{selectedProgram.summary || `This route may lead toward ${selectedProgram.roles.slice(0, 2).join(" or ")}. Requirements and daily responsibilities depend on the exact qualification, employer and location.`}</p></div><button type="button" onClick={() => setSelectedProgram(null)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">Close details</button></div>
-      <p className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm leading-relaxed text-indigo-950">These are exploration links: one school subject alone does not guarantee entry. Courses can require a specific subject combination, marks, entrance selection and recognized qualifications; confirm the current official rules before choosing.</p>
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><h3 className="font-extrabold text-slate-900">Duration and entry checks</h3><p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedProgram.duration}</p><p className="mt-2 text-sm leading-relaxed text-slate-700">{entryGuidance(selectedProgram, junior, isGraduate)}</p></div>
-        <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4"><h3 className="font-extrabold text-slate-900">What the work can involve</h3><p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedProgram.work || `Possible roles include ${selectedProgram.roles.join(", ")}. Typical duties vary by employer and qualification; check current job descriptions for the actual daily work.`}</p></div>
-        <div className="rounded-2xl border border-slate-200 p-4"><h3 className="font-extrabold text-slate-900">Subjects and study areas</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{selectedProgram.study.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      </div>
-      {<div className="mt-4 rounded-2xl border border-slate-200 p-4"><h3 className="font-extrabold text-slate-900">Official eligibility references · reference date {sourceReferenceDate()}</h3><p className="mt-1 text-xs text-slate-600">Check the current programme prospectus and admission notice for exact eligibility; requirements may vary by institution and intake.</p><ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{getOfficialSources(activeRoadmap, selectedProgram).map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-indigo-700 underline">{source.label} ↗</a></li>)}</ul></div>}
-    </section>}
-    {activeRoadmap && <div className="border-t border-slate-200 bg-white p-4 sm:px-7"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="block text-xs">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : `PDF includes ${activePrograms.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && preparedPdf?.categoryId === activeRoadmap.id && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{preparedPdf?.categoryId === activeRoadmap.id && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
+    {activeRoadmap && <div className="shrink-0 border-t border-slate-200 bg-white p-3 sm:px-5 sm:py-2"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-slate-600"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="block text-xs">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : selectedProgram ? `PDF will include complete details for ${selectedProgram.title}.` : `PDF includes ${programsForPdf.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="mt-2 block font-semibold text-indigo-700" role="status">Preparing your guidebook…</span>}{!downloading && hasCurrentPdf && <span className="mt-2 block font-semibold text-emerald-700" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="mt-2 block font-semibold text-rose-700" role="alert">{pdfError}</span>}</div><div className="flex flex-wrap gap-2">{hasCurrentPdf && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
     </div>
-    {previewOpen && activeRoadmap && preparedPdf?.categoryId === activeRoadmap.id && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
+    {previewOpen && activeRoadmap && hasCurrentPdf && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{selectedProgram?.title || activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
   </section>;
 }
