@@ -410,9 +410,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     };
     const onTE = () => { panStartRef.current = null; pinchStartRef.current = null; unlock(); };
 
-    // ── WHEEL — zoom toward cursor ────────────────────────────────────
+    // ── WHEEL — zoom toward cursor (skip if over slider) ─────────────
     const onW = (e: WheelEvent) => {
       if (!e.cancelable) return;
+      // Don't zoom when user scrolls over the navigation sliders
+      if ((e.target as HTMLElement).tagName === "INPUT") return;
       e.preventDefault();
       const bd = vp.getBoundingClientRect();
       const px = e.clientX - bd.left, py = e.clientY - bd.top;
@@ -1001,13 +1003,16 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       className="relative min-h-0 flex-1 overflow-hidden bg-white select-none"
       style={{ touchAction: "none", cursor: "grab" }}
       onMouseDown={(e) => {
-        // React root-level handler — fires even when child button has pointer capture
+        // Skip if clicking a slider (range input) — slider handles its own drag
+        if ((e.target as HTMLElement).tagName === "INPUT") return;
         if (e.button !== 0) return;
         dragMovedRef.current = false;
         panStartRef.current = { x: e.clientX, y: e.clientY, px: panRef.current.x, py: panRef.current.y };
         pinchStartRef.current = null;
       }}
       onTouchStart={(e) => {
+        // Skip if touching a slider (range input)
+        if ((e.target as HTMLElement).tagName === "INPUT") return;
         if (e.touches.length === 1) {
           dragMovedRef.current = false;
           panStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, px: panRef.current.x, py: panRef.current.y };
@@ -1047,42 +1052,58 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         })}
       </div>
     </div>
-    {/* Vertical scroll slider — right side (up / down) */}
-    <div className="flex shrink-0 flex-col items-center justify-center border-l border-slate-100 bg-slate-50 px-1 py-3" style={{ width: 22 }}>
+    {/* Vertical scroll slider — right side (↑ up / ↓ down) */}
+    <div
+      className="flex shrink-0 flex-col items-center justify-center border-l border-slate-100 bg-slate-50 px-1 py-3"
+      style={{ width: 22 }}
+      onWheel={e => e.stopPropagation()}
+    >
+      <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none mb-1">▲</span>
       <input
         type="range"
         aria-label="Scroll up / down"
         min={0}
         max={Math.max(100, Math.round(layout.height * zoom))}
-        step={1}
+        step={Math.max(1, Math.round(layout.height * zoom / 100))}
         value={Math.round(Math.max(0, Math.min(layout.height * zoom, -pan.y)))}
         onChange={e => {
           const np = { x: panRef.current.x, y: -Number(e.target.value) };
           panRef.current = np; setPan(np);
         }}
         className="map-vslider"
-        style={{ writingMode: "vertical-lr", direction: "rtl", height: "100%", width: 10, cursor: "pointer", accentColor: "#6366f1", flexShrink: 0 }}
+        style={{
+          writingMode: "vertical-lr",
+          flex: 1,
+          width: 10,
+          cursor: "ns-resize",
+          accentColor: "#6366f1",
+        }}
       />
+      <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none mt-1">▼</span>
     </div>
     </div>{/* end flex row */}
-    {/* Horizontal scroll slider — bottom (left / right) */}
-    <div className="flex shrink-0 items-center gap-1.5 border-t border-slate-100 bg-slate-50 px-3 py-1.5" style={{ paddingRight: 30 }}>
-      <span className="shrink-0 text-[9px] font-bold text-slate-400 select-none">◀</span>
+    {/* Horizontal scroll slider — bottom (← left / right →) */}
+    <div
+      className="flex shrink-0 items-center gap-1.5 border-t border-slate-100 bg-slate-50 px-3 py-1.5"
+      style={{ paddingRight: 30 }}
+      onWheel={e => e.stopPropagation()}
+    >
+      <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none">◀</span>
       <input
         type="range"
         aria-label="Scroll left / right"
         min={0}
         max={Math.max(100, Math.round(layout.width * zoom))}
-        step={1}
+        step={Math.max(1, Math.round(layout.width * zoom / 100))}
         value={Math.round(Math.max(0, Math.min(layout.width * zoom, -pan.x)))}
         onChange={e => {
           const np = { x: -Number(e.target.value), y: panRef.current.y };
           panRef.current = np; setPan(np);
         }}
         className="w-full map-hslider"
-        style={{ cursor: "pointer", accentColor: "#6366f1" }}
+        style={{ cursor: "ew-resize", accentColor: "#6366f1" }}
       />
-      <span className="shrink-0 text-[9px] font-bold text-slate-400 select-none">▶</span>
+      <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none">▶</span>
     </div>
     {activeRoadmap && <div className="shrink-0 border-t border-slate-200 bg-white p-2 sm:px-5 sm:py-2"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1 text-xs text-slate-600 sm:text-sm"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="hidden text-xs sm:block">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : selectedProgram ? `PDF will include complete details for ${selectedProgram.title}.` : `PDF includes ${programsForPdf.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="block text-[10px] font-semibold text-indigo-700 sm:mt-2 sm:text-xs" role="status">Preparing your guidebook…</span>}{!downloading && hasCurrentPdf && <span className="hidden text-xs font-semibold text-emerald-700 sm:block" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="block text-[10px] font-semibold text-rose-700 sm:text-xs" role="alert">{pdfError}</span>}</div><div className="flex shrink-0 flex-wrap gap-1.5">{hasCurrentPdf && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5 sm:px-5 sm:py-3 sm:text-sm">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold text-indigo-700 hover:bg-indigo-50 sm:px-4 sm:py-3 sm:text-sm">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60 sm:px-5 sm:py-3 sm:text-sm">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
     </div>
