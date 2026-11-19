@@ -910,14 +910,20 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     </div>
     <div className="flex min-h-[250px] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-0">
     <div ref={viewportRef} className="relative min-h-0 flex-1 overflow-hidden bg-white touch-none select-none" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
-      if (pointersRef.current.size === 1) gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
+      if (pointersRef.current.size === 1) {
+        gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
+        // Capture the original hit element so drag events keep bubbling to
+        // this viewport even after the pointer leaves its visible bounds.
+        const captureTarget = event.target instanceof HTMLElement ? event.target : event.currentTarget;
+        captureTarget.setPointerCapture(event.pointerId);
+      }
       else if (pointersRef.current.size === 2) {
-        // Capture multi-touch pointers for pinch zoom. Single-pointer capture
-        // is deferred until an actual drag so clicks still reach node buttons.
+        // Keep both touch pointers on the viewport while the gesture becomes pinch.
         for (const pointerId of pointersRef.current.keys()) event.currentTarget.setPointerCapture(pointerId);
         const [first, second] = [...pointersRef.current.values()];
         const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
