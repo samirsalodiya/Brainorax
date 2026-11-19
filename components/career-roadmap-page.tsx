@@ -16,9 +16,9 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     return () => { active = false; };
   }, []);
 
-  return <AppShell name={user.name} role={user.role}>
-    <main className="mx-auto max-w-5xl px-3 py-5 sm:px-5 sm:py-8">
+  return <AppShell name={user.name} role={user.role} fullHeight>
+    <div className="h-full min-h-0 w-full">
       <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />
-    </main>
+    </div>
   </AppShell>;
 }

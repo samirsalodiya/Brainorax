@@ -16,11 +16,13 @@ export function AppShell({
   name,
   role,
   schoolMember,
+  fullHeight = false,
 }: {
   children: React.ReactNode;
   name?: string;
   role?: string;
   schoolMember?: boolean;
+  fullHeight?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -150,7 +152,7 @@ export function AppShell({
   }
 
   return (
-    <div className={`min-h-screen aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
+    <div className={`${fullHeight ? "h-[100dvh] min-h-0 overflow-hidden" : "min-h-screen"} aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
       {role === "student" ? (
         <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-indigo-100/70 md:bg-white/75 md:p-4 md:backdrop-blur-xl dark:md:border-slate-800 dark:md:bg-slate-950/75">
           <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
@@ -182,7 +184,7 @@ export function AppShell({
           </div>
         </aside>
       ) : null}
-      <div className="min-w-0 flex-1">
+      <div className={`min-w-0 flex-1 ${fullHeight ? "flex min-h-0 flex-col overflow-hidden" : ""}`}>
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -234,7 +236,7 @@ export function AppShell({
         </div>
       </nav> : null}
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
-      <main className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
+      <main className={fullHeight ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden" : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       {role === "student" && path === "/assessment" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       </div>
     </div>

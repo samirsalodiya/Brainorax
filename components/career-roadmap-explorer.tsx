@@ -892,21 +892,21 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   };
 
   const expandedSet = new Set(expandedIds);
-  return <section className="no-print space-y-4 text-slate-900">
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-        <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-1 text-2xl font-black">Explore your career branches</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Start with your top two study directions, then browse all four pathways, courses, eligibility references and possible roles.</p></div>
+  return <section className="no-print flex h-full min-h-0 flex-col gap-2 text-slate-900">
+    <div className="shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
+        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-700">Personal career mind map</p><h2 className="mt-0.5 text-lg font-black">Explore your career branches</h2><p className="mt-0.5 max-w-3xl text-xs leading-4 text-slate-600">Open a study direction to explore subjects, eligibility and career paths.</p></div>
         <div className="flex w-full shrink-0 items-center justify-between gap-1 self-start rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-sm sm:w-auto sm:self-center" aria-label="Mind map zoom controls">
-        <button type="button" onClick={() => zoomAt(zoom / 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom out">−</button>
+        <button type="button" onClick={() => zoomAt(zoom / 1.2)} className="h-8 w-9 rounded-lg text-lg font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom out">−</button>
         <span className="min-w-11 text-center text-xs font-bold text-slate-600" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => zoomAt(zoom * 1.2)} className="h-10 w-10 rounded-lg text-xl font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom in">+</button>
-        <button type="button" onClick={resetView} className="rounded-lg px-2 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Reset</button>
+        <button type="button" onClick={() => zoomAt(zoom * 1.2)} className="h-8 w-9 rounded-lg text-lg font-bold text-slate-800 hover:bg-indigo-50" aria-label="Zoom in">+</button>
+        <button type="button" onClick={resetView} className="rounded-lg px-2 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Reset</button>
       </div>
       </header>
-      <p className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs leading-5 text-slate-600 sm:px-7">Drag with a mouse or one finger to move · pinch to zoom on touchscreens · click or tap a node to expand. Use the controls above to adjust zoom.</p>
+      <p className="border-t border-slate-100 bg-slate-50 px-4 py-1.5 text-[10px] leading-4 text-slate-600">Drag to move · pinch or use zoom controls · click a node to expand.</p>
     </div>
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div ref={viewportRef} className="relative h-[72vh] min-h-[420px] max-h-[820px] overflow-hidden bg-white touch-none select-none" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onTouchStart={(event) => {
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div ref={viewportRef} className="relative min-h-0 flex-1 overflow-hidden bg-white touch-none select-none" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onTouchStart={(event) => {
       if (event.touches.length !== 1) { touchPanRef.current = null; return; }
       const bounds = event.currentTarget.getBoundingClientRect();
       const touch = event.touches[0];
