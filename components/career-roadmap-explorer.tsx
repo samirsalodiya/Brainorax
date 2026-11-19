@@ -358,11 +358,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const junior = assessment.track === "junior";
 
   useEffect(() => {
+    const viewport = viewportRef.current;
     const movePointer = (event: PointerEvent) => {
       if (!pointersRef.current.has(event.pointerId)) return;
       const viewport = viewportRef.current;
       if (!viewport) return;
-      if (event.cancelable) event.preventDefault();
       const bounds = viewport.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       pointersRef.current.set(event.pointerId, point);
@@ -413,6 +413,24 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         if (bounds) touchPanRef.current = { id: touch.identifier, x: touch.clientX - bounds.left, y: touch.clientY - bounds.top, panX: panRef.current.x, panY: panRef.current.y };
       } else touchPanRef.current = null;
     };
+    const handleWheel = (event: WheelEvent) => {
+      if (!viewport || !event.cancelable) return;
+      event.preventDefault();
+      const bounds = viewport.getBoundingClientRect();
+      const pointerX = event.clientX - bounds.left;
+      const pointerY = event.clientY - bounds.top;
+      const currentZoom = zoomRef.current;
+      const nextZoom = Math.max(.35, Math.min(2.2, currentZoom * (event.deltaY < 0 ? 1.1 : .9)));
+      const currentPan = panRef.current;
+      const nextPan = {
+        x: pointerX - ((pointerX - currentPan.x) / currentZoom) * nextZoom,
+        y: pointerY - ((pointerY - currentPan.y) / currentZoom) * nextZoom,
+      };
+      zoomRef.current = nextZoom;
+      panRef.current = nextPan;
+      setZoom(nextZoom);
+      setPan(nextPan);
+    };
     window.addEventListener("pointermove", movePointer, { capture: true, passive: false });
     window.addEventListener("pointerup", endPointer, true);
     window.addEventListener("pointercancel", endPointer, true);
@@ -421,6 +439,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     window.addEventListener("touchmove", moveTouch, { capture: true, passive: false });
     window.addEventListener("touchend", endTouch, true);
     window.addEventListener("touchcancel", endTouch, true);
+    viewport?.addEventListener("wheel", handleWheel, { passive: false });
     return () => {
       window.removeEventListener("pointermove", movePointer, true);
       window.removeEventListener("pointerup", endPointer, true);
@@ -430,6 +449,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       window.removeEventListener("touchmove", moveTouch, true);
       window.removeEventListener("touchend", endTouch, true);
       window.removeEventListener("touchcancel", endTouch, true);
+      viewport?.removeEventListener("wheel", handleWheel);
     };
   }, []);
 
@@ -989,7 +1009,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       <p className="hidden border-t border-slate-100 bg-slate-50 px-4 py-1.5 text-[10px] leading-4 text-slate-600 sm:block">Drag to move · pinch or use zoom controls · click a node to expand.</p>
     </div>
     <div className="flex min-h-[250px] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-0">
-    <div ref={viewportRef} className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-white touch-none select-none active:cursor-grabbing" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onWheel={(event) => { event.preventDefault(); const bounds = event.currentTarget.getBoundingClientRect(); zoomAt(zoom * (event.deltaY < 0 ? 1.1 : .9), event.clientX - bounds.left, event.clientY - bounds.top); }} onPointerDown={(event) => {
+    <div ref={viewportRef} className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-white touch-none select-none active:cursor-grabbing" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onPointerDown={(event) => {
       if (event.pointerType !== "touch") return;
       const bounds = event.currentTarget.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
