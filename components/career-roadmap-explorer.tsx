@@ -438,27 +438,38 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   }, []);
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || window.innerWidth > 640) return;
+    if (!viewport) return;
 
     const focusId = expandedIds.at(-1) || "root";
     const focused = layout.nodes.find(({ node }) => node.id === focusId);
     if (!focused) return;
 
-    const isExpanded = expandedIds.includes(focusId);
-    const focusX = isExpanded ? focused.x + NODE_WIDTH + COLUMN_GAP / 2 : focused.x + NODE_WIDTH / 2;
-    const focusY = focused.y + NODE_HEIGHT / 2;
-    const mobileZoom = mobileViewInitialized.current ? zoom : 0.72;
-    if (!mobileViewInitialized.current) {
+    const openedChildren = layout.edges
+      .filter(({ from }) => from.id === focusId)
+      .map(({ to }) => layout.nodes.find(({ node }) => node.id === to.id))
+      .filter((item): item is (typeof layout.nodes)[number] => Boolean(item));
+    const focusNodes = openedChildren.length ? openedChildren : [focused];
+    const focusX = focusNodes.reduce((sum, item) => sum + item.x + NODE_WIDTH / 2, 0) / focusNodes.length;
+    const minY = Math.min(...focusNodes.map((item) => item.y));
+    const maxY = Math.max(...focusNodes.map((item) => item.y + NODE_HEIGHT));
+    const focusY = (minY + maxY) / 2;
+    const isMobile = window.innerWidth <= 640;
+    const nextZoom = isMobile && !mobileViewInitialized.current ? 0.72 : zoom;
+    if (isMobile && !mobileViewInitialized.current) {
       mobileViewInitialized.current = true;
-      setZoom(mobileZoom);
+      setZoom(nextZoom);
     }
-    const maxPanX = Math.max(0, layout.width * mobileZoom - viewport.clientWidth);
-    const maxPanY = Math.max(0, layout.height * mobileZoom - viewport.clientHeight);
+    const marginX = Math.min(64, viewport.clientWidth * .12);
+    const marginY = Math.min(64, viewport.clientHeight * .12);
+    const minPanX = Math.min(0, viewport.clientWidth - layout.width * nextZoom) - marginX;
+    const maxPanX = Math.max(marginX, viewport.clientWidth - marginX);
+    const minPanY = Math.min(0, viewport.clientHeight - layout.height * nextZoom) - marginY;
+    const maxPanY = Math.max(marginY, viewport.clientHeight - marginY);
     setPan({
-      x: Math.max(-maxPanX, Math.min(0, viewport.clientWidth / 2 - focusX * mobileZoom)),
-      y: Math.max(-maxPanY, Math.min(0, viewport.clientHeight / 2 - focusY * mobileZoom)),
+      x: Math.max(minPanX, Math.min(maxPanX, viewport.clientWidth / 2 - focusX * nextZoom)),
+      y: Math.max(minPanY, Math.min(maxPanY, viewport.clientHeight / 2 - focusY * nextZoom)),
     });
-  }, [expandedIds, layout, viewportSize]);
+  }, [expandedIds, layout, viewportSize, zoom]);
   const activeRoadmap = selectedRoadmap;
   useEffect(() => {
     if (autoDownloadHandled.current || typeof window === "undefined") return;
