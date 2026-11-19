@@ -531,29 +531,17 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const hasCurrentPdf = Boolean(preparedPdf && preparedPdf.categoryId === activeRoadmap?.id && preparedPdf.selectedProgramId === (selectedProgram?.id || null));
   const practiceMode = Boolean(activeRoadmap?.id.startsWith("practice-"));
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
-  const getPanRanges = (scale = zoom) => {
-    // Let users bring the canvas origin back into view after following a deep
-    // branch, while keeping the far edge reachable without losing the map.
-    const marginX = Math.min(64, viewportSize.width * .12);
-    const marginY = Math.min(64, viewportSize.height * .12);
-    return {
-      minX: Math.min(0, viewportSize.width - layout.width * scale) - marginX,
-      maxX: Math.max(marginX, viewportSize.width - marginX),
-      minY: Math.min(0, viewportSize.height - layout.height * scale) - marginY,
-      maxY: Math.max(marginY, viewportSize.height - marginY),
-    };
-  };
-  const clampPan = (x: number, y: number, scale = zoom) => {
-    const ranges = getPanRanges(scale);
-    return { x: Math.max(ranges.minX, Math.min(ranges.maxX, x)), y: Math.max(ranges.minY, Math.min(ranges.maxY, y)) };
-  };
+  // Keep panning free in every direction. A map with deep branches can be
+  // larger than the viewport, so clamping to its current bounds makes some
+  // parts impossible to bring into view on mouse or touch.
+  const clampPan = (x: number, y: number) => ({ x, y });
   const zoomAt = (nextZoom: number, screenX?: number, screenY?: number) => {
     const viewport = viewportRef.current;
     const safeZoom = clampZoom(nextZoom);
     if (!viewport) { setZoom(safeZoom); return; }
     const x = screenX ?? viewport.clientWidth / 2;
     const y = screenY ?? viewport.clientHeight / 2;
-    setPan((current) => clampPan(x - ((x - current.x) / zoom) * safeZoom, y - ((y - current.y) / zoom) * safeZoom, safeZoom));
+    setPan((current) => clampPan(x - ((x - current.x) / zoom) * safeZoom, y - ((y - current.y) / zoom) * safeZoom));
     setZoom(safeZoom);
   };
   const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 0, y: 0 }); };
@@ -970,7 +958,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         const distance = Math.hypot(second.x - first.x, second.y - first.y);
         if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
         const nextZoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
-        setZoom(nextZoom); setPan(clampPan(centerX - gesture.worldX * nextZoom, centerY - gesture.worldY * nextZoom, nextZoom));
+        setZoom(nextZoom); setPan(clampPan(centerX - gesture.worldX * nextZoom, centerY - gesture.worldY * nextZoom));
       } else if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId) {
         if (Math.abs(event.clientX - bounds.left - gesture.x) > 6 || Math.abs(event.clientY - bounds.top - gesture.y) > 6) {
           dragMovedRef.current = true;
