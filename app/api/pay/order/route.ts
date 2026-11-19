@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
-import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, RETEST_PRICE, SCHOOL_RETEST_PRICE } from "@/lib/referral";
 import { supabase } from "@/lib/supabase";
 import Razorpay from "razorpay";
 
@@ -29,7 +29,9 @@ export async function POST(req: NextRequest) {
 
   const baseAmount =
     kind === "guide" ? getGuidePrice() :
-    kind === "combo" ? getComboPrice() : getAssessmentPrice();
+    kind === "combo" ? getComboPrice() :
+    kind === "retest" ? (user.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
+    getAssessmentPrice();
   if (baseAmount <= 0) {
     return NextResponse.json(
       { error: "The payment amount is not available. Please refresh and try again." },

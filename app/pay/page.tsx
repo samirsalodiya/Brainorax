@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import {
   ASSESSMENT_REGULAR_PRICE, COMBO_REGULAR_PRICE, GUIDE_REGULAR_PRICE,
-  getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
+  RETEST_PRICE, SCHOOL_RETEST_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
 } from "@/lib/referral";
 import type { Assessment, PaymentKind, Track, User } from "@/lib/types";
 import { trackMetaEvent } from "@/lib/meta-pixel";
@@ -62,11 +62,14 @@ function PayInner() {
   const basePrice =
     kind === "combo" ? getComboPrice() :
     kind === "guide" ? getGuidePrice() :
+    kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
     getAssessmentPrice();
   const price = appliedCoupon?.discountedPrice ?? basePrice;
   const regularPrice =
     kind === "combo" ? COMBO_REGULAR_PRICE :
-    kind === "guide" ? GUIDE_REGULAR_PRICE : ASSESSMENT_REGULAR_PRICE;
+    kind === "guide" ? GUIDE_REGULAR_PRICE :
+    kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
+    ASSESSMENT_REGULAR_PRICE;
   const savings = regularPrice - price;
   const discountPercent = appliedCoupon ? `${appliedCoupon.discountPercent}% COUPON` : savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
   const title =

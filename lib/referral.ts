@@ -58,6 +58,7 @@ export const REFERRAL_REWARD = 9;
 export const ASSESSMENT_PRICE = 99;
 export const ASSESSMENT_REGULAR_PRICE = 99;
 export const RETEST_PRICE = 99;
+export const SCHOOL_RETEST_PRICE = 149;
 export const COMBO_PRICE = 99;
 export const COMBO_REGULAR_PRICE = 299;
 

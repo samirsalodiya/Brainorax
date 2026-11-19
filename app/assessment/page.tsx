@@ -898,8 +898,9 @@ function AssessmentInner() {
     <AppShell name={user?.name} role={user?.role}>
       <RetestModal
         open={retestOpen}
+        schoolStudent={Boolean(user?.schoolId)}
         onView={() => router.push("/report")}
-        onRetest={() => router.push("/assessment?new=1")}
+        onRetest={() => router.push(user?.schoolId ? "/pay?kind=retest" : "/assessment?new=1")}
       />
 
       {/* --- 20-QUESTION MILESTONE POPUP (Q20, Q40, Q60, Q80) --- */}

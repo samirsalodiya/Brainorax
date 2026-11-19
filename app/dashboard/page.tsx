@@ -274,8 +274,9 @@ export default function DashboardPage() {
 
         <RetestModal
           open={retestOpen}
+          schoolStudent={Boolean(u.schoolId)}
           onView={() => router.push("/report")}
-          onRetest={() => router.push("/assessment?new=1")}
+          onRetest={() => router.push(u.schoolId ? "/pay?kind=retest" : "/assessment?new=1")}
         />
       </div>
     </AppShell>
