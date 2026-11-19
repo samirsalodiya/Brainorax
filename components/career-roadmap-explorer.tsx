@@ -987,6 +987,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       if (pointersRef.current.size === 0) dragMovedRef.current = false;
       pointersRef.current.set(event.pointerId, point);
+      // Capture pointer so moves/ups are always delivered even over child nodes or outside viewport
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* ignore */ }
       if (pointersRef.current.size === 2) {
         dragMovedRef.current = false;
         const [first, second] = [...pointersRef.current.values()];
@@ -994,6 +996,31 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
       } else {
         gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
+      }
+    }}
+    onPointerMove={(event) => {
+      // Inline fast-path for captured pointer — avoids window listener latency on mobile
+      if (!pointersRef.current.has(event.pointerId)) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      pointersRef.current.set(event.pointerId, point);
+      const gesture = gestureRef.current;
+      if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && pointersRef.current.size === 1) {
+        if (Math.abs(point.x - gesture.x) > 4 || Math.abs(point.y - gesture.y) > 4) dragMovedRef.current = true;
+        const nextPan = { x: gesture.panX + point.x - gesture.x, y: gesture.panY + point.y - gesture.y };
+        panRef.current = nextPan;
+        setPan(nextPan);
+      }
+    }}
+    onPointerUp={(event) => {
+      if (!pointersRef.current.has(event.pointerId)) return;
+      try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* ignore */ }
+      pointersRef.current.delete(event.pointerId);
+      const remaining = [...pointersRef.current.entries()][0];
+      if (remaining) {
+        gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
+      } else {
+        gestureRef.current = null;
       }
     }}>
       <div className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
@@ -1003,7 +1030,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         {layout.nodes.map(({ node, x, y }) => {
           const open = expandedSet.has(node.id);
           const colors = NODE_COLORS[node.kind] || NODE_COLORS.default;
-          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute z-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ position: "absolute", left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT, display: "flex", visibility: "visible", opacity: 1, pointerEvents: "auto", zIndex: 2, color: "#0f172a", backgroundColor: NODE_FILL[node.kind] || NODE_FILL.default, borderColor: NODE_BORDER[node.kind] || NODE_BORDER.default, borderStyle: "solid", borderWidth: 1 }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
+          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} onPointerDown={(_e) => { /* bubble to viewport for pan capture */ }} aria-expanded={node.children?.length ? open : undefined} className={`absolute z-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ position: "absolute", left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT, display: "flex", visibility: "visible", opacity: 1, pointerEvents: "auto", zIndex: 2, color: "#0f172a", backgroundColor: NODE_FILL[node.kind] || NODE_FILL.default, borderColor: NODE_BORDER[node.kind] || NODE_BORDER.default, borderStyle: "solid", borderWidth: 1 }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
             {node.children?.length ? <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black ${colors.icon}`}>{open ? "−" : "+"}</span> : <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colors.dot}`} />}
             <span className="min-w-0">
               <span className="block line-clamp-2 text-[13px] font-semibold leading-4">{node.label}</span>
