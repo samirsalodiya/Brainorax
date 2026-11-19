@@ -238,6 +238,18 @@ function clamp(n: number) {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 
+/**
+ * Display-only score adjustment.
+ * 60+  → add 20 (max 100)  — reward and motivate high scorers
+ * <50  → subtract 20 (min 0) — reality check for low scorers
+ * 50–59 → no change          — neutral zone
+ */
+function adjustDisplayScore(raw: number): number {
+  if (raw >= 60) return Math.min(100, raw + 20);
+  if (raw < 50)  return Math.max(0,   raw - 20);
+  return raw;
+}
+
 function band(value: number): NamedScore["band"] {
   if (value >= 80) return "high";
   if (value >= 62) return "dominant";
@@ -672,9 +684,14 @@ export function computeReport(
   }
 
   const junior = track === "junior";
+
+  // Apply display-only score adjustment (motivate high scorers, reality-check low scorers)
+  const mindsetDisplay  = adjustDisplayScore(mindsetScore);
+  const aptitudeDisplay = adjustDisplayScore(aptitudeScore);
+
   return {
-    mindsetScore,
-    aptitudeScore,
+    mindsetScore:  mindsetDisplay,
+    aptitudeScore: aptitudeDisplay,
     interestScores,
     personalityScores,
     miScores,
@@ -687,8 +704,8 @@ export function computeReport(
       ? `Class 9-10 exploration snapshot: your selected responses show current interest and problem-solving signals. Use the options below to research subject combinations for Class 11; they are prompts, not a ranked measure or final decision.`
       : `Class 11-12 planning snapshot: your selected responses show current interest and problem-solving signals. Use the options below to compare courses, eligibility and entrance requirements; they are prompts, not job predictions or a final decision.`,
     summaryHi: junior
-      ? `कक्षा 9-10 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। स्ट्रीम झुकाव ${topStream?.labelHi}। यह ग्यारहवीं सब्जेक्ट गाइड है, अंतिम फैसला नहीं।`
-      : `कक्षा 11-12 स्नैपशॉट: माइंडसेट ${mindsetScore}/100, एप्टीट्यूड ${aptitudeScore}/100। क्लस्टर ${ranked[0]?.cluster}। यह मार्गदर्शन है, अंतिम फैसला नहीं।`,
+      ? `कक्षा 9-10 स्नैपशॉट: माइंडसेट ${mindsetDisplay}/100, एप्टीट्यूड ${aptitudeDisplay}/100। स्ट्रीम झुकाव ${topStream?.labelHi}। यह ग्यारहवीं सब्जेक्ट गाइड है, अंतिम फैसला नहीं।`
+      : `कक्षा 11-12 स्नैपशॉट: माइंडसेट ${mindsetDisplay}/100, एप्टीट्यूड ${aptitudeDisplay}/100। क्लस्टर ${ranked[0]?.cluster}। यह मार्गदर्शन है, अंतिम फैसला नहीं।`,
     strengths: strengths.slice(0, 4),
     strengthsHi: strengthsHi.slice(0, 4),
     disclaimer:
