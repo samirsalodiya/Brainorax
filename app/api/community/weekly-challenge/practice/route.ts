@@ -19,7 +19,8 @@ function response(week: ReturnType<typeof currentPracticeWeek>, track: ReturnTyp
     }
   }
   const content = track ? practiceContent(track, week.topic, week.dayIndex) : null;
-  return { ...week, enabled: Boolean(track), content, entries: keyed };
+  const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+  return { ...week, today, enabled: Boolean(track), content, entries: keyed };
 }
 
 export async function GET() {
