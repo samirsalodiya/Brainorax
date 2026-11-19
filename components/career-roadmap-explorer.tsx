@@ -342,11 +342,13 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const autoDownloadHandled = useRef(false);
   const generateRoadmapPdfRef = useRef<(() => Promise<void>) | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureRef = useRef<{ kind: "pan"; pointerId: number; x: number; y: number; panX: number; panY: number } | { kind: "pinch"; distance: number; zoom: number; worldX: number; worldY: number; centerX: number; centerY: number } | null>(null);
   const dragMovedRef = useRef(false);
+  const isDraggingRef = useRef(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const panRef = useRef(pan);
   panRef.current = pan;
@@ -357,17 +359,31 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
 
   useEffect(() => {
     const viewport = viewportRef.current;
+
+    const setDragging = (on: boolean) => {
+      isDraggingRef.current = on;
+      // Disable pointer-events on canvas while dragging so nodes don't eat events
+      if (canvasRef.current) {
+        canvasRef.current.style.pointerEvents = on ? "none" : "";
+      }
+    };
+
     const movePointer = (event: PointerEvent) => {
       if (!pointersRef.current.has(event.pointerId)) return;
-      const viewport = viewportRef.current;
-      if (!viewport) return;
-      const bounds = viewport.getBoundingClientRect();
+      const vp = viewportRef.current;
+      if (!vp) return;
+      const bounds = vp.getBoundingClientRect();
       const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       pointersRef.current.set(event.pointerId, point);
       const gesture = gestureRef.current;
       if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && pointersRef.current.size === 1) {
-        if (Math.abs(point.x - gesture.x) > 8 || Math.abs(point.y - gesture.y) > 8) dragMovedRef.current = true;
-        const nextPan = { x: gesture.panX + point.x - gesture.x, y: gesture.panY + point.y - gesture.y };
+        const dx = point.x - gesture.x;
+        const dy = point.y - gesture.y;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          dragMovedRef.current = true;
+          setDragging(true);
+        }
+        const nextPan = { x: gesture.panX + dx, y: gesture.panY + dy };
         panRef.current = nextPan;
         setPan(nextPan);
       } else if (gesture?.kind === "pinch" && pointersRef.current.size >= 2) {
@@ -375,7 +391,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         const centerX = (first.x + second.x) / 2;
         const centerY = (first.y + second.y) / 2;
         const distance = Math.hypot(second.x - first.x, second.y - first.y);
-        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) dragMovedRef.current = true;
+        if (Math.abs(distance - gesture.distance) > 6 || Math.abs(centerX - gesture.centerX) > 6 || Math.abs(centerY - gesture.centerY) > 6) {
+          dragMovedRef.current = true;
+          setDragging(true);
+        }
         const nextZoom = Math.max(.35, Math.min(2.2, gesture.zoom * distance / Math.max(1, gesture.distance)));
         const nextPan = { x: centerX - gesture.worldX * nextZoom, y: centerY - gesture.worldY * nextZoom };
         zoomRef.current = nextZoom;
@@ -384,9 +403,11 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         setPan(nextPan);
       }
     };
+
     const endPointer = (event: PointerEvent) => {
       if (!pointersRef.current.has(event.pointerId)) return;
       pointersRef.current.delete(event.pointerId);
+      setDragging(false);
       const remaining = [...pointersRef.current.entries()][0];
       if (remaining) {
         gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
@@ -395,6 +416,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         if (event.type === "pointercancel") dragMovedRef.current = false;
       }
     };
+
     const handleWheel = (event: WheelEvent) => {
       if (!viewport || !event.cancelable) return;
       event.preventDefault();
@@ -413,7 +435,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       setZoom(nextZoom);
       setPan(nextPan);
     };
-    window.addEventListener("pointermove", movePointer, { capture: true, passive: false });
+
+    // Use window-level capture so pointer events reach us even when over child nodes
+    window.addEventListener("pointermove", movePointer, { capture: true, passive: true });
     window.addEventListener("pointerup", endPointer, true);
     window.addEventListener("pointercancel", endPointer, true);
     viewport?.addEventListener("wheel", handleWheel, { passive: false });
@@ -981,56 +1005,39 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       <p className="hidden border-t border-slate-100 bg-slate-50 px-4 py-1.5 text-[10px] leading-4 text-slate-600 sm:block">Drag to move · pinch or use zoom controls · click a node to expand.</p>
     </div>
     <div className="flex min-h-[250px] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-0">
-    <div ref={viewportRef} className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-white touch-none select-none active:cursor-grabbing" style={{ touchAction: "none" }} onClickCapture={(event) => { if (dragMovedRef.current) { event.preventDefault(); event.stopPropagation(); dragMovedRef.current = false; } }} onPointerDown={(event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      if (pointersRef.current.size === 0) dragMovedRef.current = false;
-      pointersRef.current.set(event.pointerId, point);
-      // Capture pointer so moves/ups are always delivered even over child nodes or outside viewport
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-      if (pointersRef.current.size === 2) {
-        dragMovedRef.current = false;
-        const [first, second] = [...pointersRef.current.values()];
-        const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
-        gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
-      } else {
-        gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
-      }
-    }}
-    onPointerMove={(event) => {
-      // Inline fast-path for captured pointer — avoids window listener latency on mobile
-      if (!pointersRef.current.has(event.pointerId)) return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      pointersRef.current.set(event.pointerId, point);
-      const gesture = gestureRef.current;
-      if (gesture?.kind === "pan" && gesture.pointerId === event.pointerId && pointersRef.current.size === 1) {
-        if (Math.abs(point.x - gesture.x) > 4 || Math.abs(point.y - gesture.y) > 4) dragMovedRef.current = true;
-        const nextPan = { x: gesture.panX + point.x - gesture.x, y: gesture.panY + point.y - gesture.y };
-        panRef.current = nextPan;
-        setPan(nextPan);
-      }
-    }}
-    onPointerUp={(event) => {
-      if (!pointersRef.current.has(event.pointerId)) return;
-      try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* ignore */ }
-      pointersRef.current.delete(event.pointerId);
-      const remaining = [...pointersRef.current.entries()][0];
-      if (remaining) {
-        gestureRef.current = { kind: "pan", pointerId: remaining[0], x: remaining[1].x, y: remaining[1].y, panX: panRef.current.x, panY: panRef.current.y };
-      } else {
-        gestureRef.current = null;
-      }
-    }}>
-      <div className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
+    <div ref={viewportRef}
+      className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-white touch-none select-none active:cursor-grabbing"
+      style={{ touchAction: "none" }}
+      onClickCapture={(event) => {
+        if (dragMovedRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          dragMovedRef.current = false;
+        }
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+        if (pointersRef.current.size === 0) dragMovedRef.current = false;
+        pointersRef.current.set(event.pointerId, point);
+        if (pointersRef.current.size === 2) {
+          dragMovedRef.current = false;
+          const [first, second] = [...pointersRef.current.values()];
+          const centerX = (first.x + second.x) / 2; const centerY = (first.y + second.y) / 2;
+          gestureRef.current = { kind: "pinch", distance: Math.hypot(second.x - first.x, second.y - first.y), zoom, worldX: (centerX - pan.x) / zoom, worldY: (centerY - pan.y) / zoom, centerX, centerY };
+        } else {
+          gestureRef.current = { kind: "pan", pointerId: event.pointerId, x: point.x, y: point.y, panX: pan.x, panY: pan.y };
+        }
+      }}>
+      <div ref={canvasRef} className="absolute left-0 top-0 origin-top-left will-change-transform" style={{ width: layout.width, height: layout.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height}>
           {layout.edges.map(({ from, to, color }) => { const sx = from.x + NODE_WIDTH; const sy = from.y + NODE_HEIGHT / 2; const ex = to.x; const ey = to.y + NODE_HEIGHT / 2; const curve = Math.max(48, (ex - sx) * .48); return <path key={`${from.id}->${to.id}`} d={`M ${sx} ${sy} C ${sx + curve} ${sy}, ${ex - curve} ${ey}, ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className="mindmap-branch" />; })}
         </svg>
         {layout.nodes.map(({ node, x, y }) => {
           const open = expandedSet.has(node.id);
           const colors = NODE_COLORS[node.kind] || NODE_COLORS.default;
-          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} onPointerDown={(_e) => { /* bubble to viewport for pan capture */ }} aria-expanded={node.children?.length ? open : undefined} className={`absolute z-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ position: "absolute", left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT, display: "flex", visibility: "visible", opacity: 1, pointerEvents: "auto", zIndex: 2, color: "#0f172a", backgroundColor: NODE_FILL[node.kind] || NODE_FILL.default, borderColor: NODE_BORDER[node.kind] || NODE_BORDER.default, borderStyle: "solid", borderWidth: 1 }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
+          return <button key={node.id} data-mindmap-node="true" type="button" onClick={() => toggleNode(node)} aria-expanded={node.children?.length ? open : undefined} className={`absolute z-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${colors.node}`} style={{ position: "absolute", left: x, top: y, width: NODE_WIDTH, minHeight: NODE_HEIGHT, display: "flex", visibility: "visible", opacity: 1, pointerEvents: "auto", zIndex: 2, color: "#0f172a", backgroundColor: NODE_FILL[node.kind] || NODE_FILL.default, borderColor: NODE_BORDER[node.kind] || NODE_BORDER.default, borderStyle: "solid", borderWidth: 1 }} title={node.children?.length ? `${open ? "Collapse" : "Expand"} ${node.label}` : node.label}>
             {node.children?.length ? <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black ${colors.icon}`}>{open ? "−" : "+"}</span> : <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colors.dot}`} />}
             <span className="min-w-0">
               <span className="block line-clamp-2 text-[13px] font-semibold leading-4">{node.label}</span>
