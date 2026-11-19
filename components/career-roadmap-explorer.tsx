@@ -346,6 +346,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const mobileViewInitialized = useRef(false);
   const dragMovedRef = useRef(false);
+  // panStartRef shares state between React JSX handlers (down) and native window handlers (move)
+  const panStartRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const pinchStartRef = useRef<{ d: number; z: number; wx: number; wy: number } | null>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const panRef = useRef(pan);
   panRef.current = pan;
@@ -354,6 +357,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   zoomRef.current = zoom;
   const junior = assessment.track === "junior";
 
+  // Wheel zoom on viewport + window move/end for pan — React handlers handle pointerdown/touchstart in JSX below
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
@@ -361,82 +365,52 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     const lock   = () => { if (canvasRef.current) canvasRef.current.style.pointerEvents = "none"; };
     const unlock = () => { if (canvasRef.current) canvasRef.current.style.pointerEvents = ""; };
 
-    // ── MOUSE (desktop) ──────────────────────────────────────────────
-    let mDown = false, mDrag = false;
-    let mSX = 0, mSY = 0, mSPX = 0, mSPY = 0;
-
-    const onMD = (e: MouseEvent) => {
-      if (e.button !== 0) return;
-      mDown = true; mDrag = false;
-      dragMovedRef.current = false;
-      mSX = e.clientX; mSY = e.clientY;
-      mSPX = panRef.current.x; mSPY = panRef.current.y;
-    };
+    // ── MOUSE MOVE / UP — on window so cursor can leave viewport ─────
     const onMM = (e: MouseEvent) => {
-      if (!mDown) return;
-      const dx = e.clientX - mSX, dy = e.clientY - mSY;
-      if (!mDrag && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
-        mDrag = true; dragMovedRef.current = true; lock();
+      const s = panStartRef.current;
+      if (!s) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!dragMovedRef.current && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+        dragMovedRef.current = true; lock();
       }
-      if (mDrag) {
-        const np = { x: mSPX + dx, y: mSPY + dy };
+      if (dragMovedRef.current) {
+        const np = { x: s.px + dx, y: s.py + dy };
         panRef.current = np; setPan(np);
       }
     };
-    const onMU = () => { mDown = false; mDrag = false; unlock(); };
+    const onMU = () => { panStartRef.current = null; unlock(); };
 
-    // ── TOUCH (mobile) ───────────────────────────────────────────────
-    let tDrag = false, tTwo = false;
-    let tSX = 0, tSY = 0, tSPX = 0, tSPY = 0;
-    let pD0 = 0, pZ0 = 0, pWX = 0, pWY = 0;
-
-    const onTS = (e: TouchEvent) => {
-      if (e.touches.length === 1) {
-        tTwo = false; tDrag = false;
-        dragMovedRef.current = false;
-        const t = e.touches[0];
-        tSX = t.clientX; tSY = t.clientY;
-        tSPX = panRef.current.x; tSPY = panRef.current.y;
-      } else if (e.touches.length === 2) {
-        tTwo = true; tDrag = true;
-        dragMovedRef.current = true; lock();
-        const a = e.touches[0], b = e.touches[1];
-        pD0 = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-        pZ0 = zoomRef.current;
-        const bd = vp.getBoundingClientRect();
-        const cx = (a.clientX + b.clientX) / 2 - bd.left;
-        const cy = (a.clientY + b.clientY) / 2 - bd.top;
-        pWX = (cx - panRef.current.x) / pZ0;
-        pWY = (cy - panRef.current.y) / pZ0;
-      }
-    };
+    // ── TOUCH MOVE / END — on window so finger can slide off viewport ─
     const onTM = (e: TouchEvent) => {
-      if (tTwo && e.touches.length >= 2) {
-        e.preventDefault();
+      const p = pinchStartRef.current;
+      if (p && e.touches.length >= 2) {
+        // 2-finger pinch zoom
         const a = e.touches[0], b = e.touches[1];
         const dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-        const nz = Math.max(0.35, Math.min(2.2, pZ0 * dist / Math.max(1, pD0)));
+        const nz = Math.max(0.35, Math.min(2.2, p.z * dist / Math.max(1, p.d)));
         const bd = vp.getBoundingClientRect();
         const cx = (a.clientX + b.clientX) / 2 - bd.left;
         const cy = (a.clientY + b.clientY) / 2 - bd.top;
-        const np = { x: cx - pWX * nz, y: cy - pWY * nz };
+        const np = { x: cx - p.wx * nz, y: cy - p.wy * nz };
         zoomRef.current = nz; panRef.current = np; setZoom(nz); setPan(np);
-      } else if (!tTwo && e.touches.length === 1) {
-        const t = e.touches[0];
-        const dx = t.clientX - tSX, dy = t.clientY - tSY;
-        if (!tDrag && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
-          tDrag = true; dragMovedRef.current = true; lock(); e.preventDefault();
-        }
-        if (tDrag) {
-          e.preventDefault();
-          const np = { x: tSPX + dx, y: tSPY + dy };
-          panRef.current = np; setPan(np);
-        }
+        dragMovedRef.current = true;
+        return;
+      }
+      const s = panStartRef.current;
+      if (!s || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!dragMovedRef.current && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+        dragMovedRef.current = true; lock();
+      }
+      if (dragMovedRef.current) {
+        const np = { x: s.px + dx, y: s.py + dy };
+        panRef.current = np; setPan(np);
       }
     };
-    const onTE = () => { tDrag = false; tTwo = false; unlock(); };
+    const onTE = () => { panStartRef.current = null; pinchStartRef.current = null; unlock(); };
 
-    // ── WHEEL (desktop zoom) ─────────────────────────────────────────
+    // ── WHEEL — zoom toward cursor ────────────────────────────────────
     const onW = (e: WheelEvent) => {
       if (!e.cancelable) return;
       e.preventDefault();
@@ -449,24 +423,18 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       zoomRef.current = nz; panRef.current = np; setZoom(nz); setPan(np);
     };
 
-    // mousedown on vp only; mousemove/up on WINDOW so drag continues outside viewport
-    vp.addEventListener("mousedown", onMD);
     window.addEventListener("mousemove", onMM);
     window.addEventListener("mouseup", onMU);
-    vp.addEventListener("touchstart", onTS, { passive: true });
-    vp.addEventListener("touchmove", onTM, { passive: false });
-    vp.addEventListener("touchend", onTE);
-    vp.addEventListener("touchcancel", onTE);
+    window.addEventListener("touchmove", onTM, { passive: true });
+    window.addEventListener("touchend", onTE);
+    window.addEventListener("touchcancel", onTE);
     vp.addEventListener("wheel", onW, { passive: false });
-
     return () => {
-      vp.removeEventListener("mousedown", onMD);
       window.removeEventListener("mousemove", onMM);
       window.removeEventListener("mouseup", onMU);
-      vp.removeEventListener("touchstart", onTS);
-      vp.removeEventListener("touchmove", onTM);
-      vp.removeEventListener("touchend", onTE);
-      vp.removeEventListener("touchcancel", onTE);
+      window.removeEventListener("touchmove", onTM);
+      window.removeEventListener("touchend", onTE);
+      window.removeEventListener("touchcancel", onTE);
       vp.removeEventListener("wheel", onW);
     };
   }, []);
@@ -1030,6 +998,29 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     <div ref={viewportRef}
       className="relative min-h-0 flex-1 overflow-hidden bg-white select-none"
       style={{ touchAction: "none", cursor: "grab" }}
+      onMouseDown={(e) => {
+        // React root-level handler — fires even when child button has pointer capture
+        if (e.button !== 0) return;
+        dragMovedRef.current = false;
+        panStartRef.current = { x: e.clientX, y: e.clientY, px: panRef.current.x, py: panRef.current.y };
+        pinchStartRef.current = null;
+      }}
+      onTouchStart={(e) => {
+        if (e.touches.length === 1) {
+          dragMovedRef.current = false;
+          panStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, px: panRef.current.x, py: panRef.current.y };
+          pinchStartRef.current = null;
+        } else if (e.touches.length === 2) {
+          panStartRef.current = null;
+          const a = e.touches[0], b = e.touches[1];
+          const d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+          const vp = viewportRef.current;
+          const bd = vp ? vp.getBoundingClientRect() : { left: 0, top: 0 };
+          const cx = (a.clientX + b.clientX) / 2 - bd.left;
+          const cy = (a.clientY + b.clientY) / 2 - bd.top;
+          pinchStartRef.current = { d, z: zoomRef.current, wx: (cx - panRef.current.x) / zoomRef.current, wy: (cy - panRef.current.y) / zoomRef.current };
+        }
+      }}
       onClickCapture={(event) => {
         if (dragMovedRef.current) {
           event.preventDefault();
