@@ -355,6 +355,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   zoomRef.current = zoom;
+  // Refs for slider containers — used for native wheel listeners
+  const vSliderRef = useRef<HTMLDivElement>(null);
+  const hSliderRef = useRef<HTMLDivElement>(null);
   const junior = assessment.track === "junior";
 
   // Wheel zoom on viewport + window move/end for pan — React handlers handle pointerdown/touchstart in JSX below
@@ -441,6 +444,39 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     };
   }, []);
 
+  // Native wheel listeners on sliders — pan the map, NEVER zoom
+  useEffect(() => {
+    const vs = vSliderRef.current;
+    const hs = hSliderRef.current;
+    if (!vs && !hs) return;
+
+    const onVWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation(); // block viewport zoom listener
+      const h = layoutRef.current.height * zoomRef.current;
+      const step = Math.max(20, Math.round(h / 20));
+      const newY = Math.max(-h, Math.min(0, panRef.current.y - (e.deltaY > 0 ? step : -step)));
+      const np = { x: panRef.current.x, y: newY };
+      panRef.current = np; setPan(np);
+    };
+    const onHWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const w = layoutRef.current.width * zoomRef.current;
+      const step = Math.max(20, Math.round(w / 20));
+      const newX = Math.max(-w, Math.min(0, panRef.current.x - (e.deltaY > 0 ? step : -step)));
+      const np = { x: newX, y: panRef.current.y };
+      panRef.current = np; setPan(np);
+    };
+
+    vs?.addEventListener("wheel", onVWheel, { passive: false });
+    hs?.addEventListener("wheel", onHWheel, { passive: false });
+    return () => {
+      vs?.removeEventListener("wheel", onVWheel);
+      hs?.removeEventListener("wheel", onHWheel);
+    };
+  }, []);
+
   const mindMap = useMemo(() => {
     const makeCategory = (roadmap: Roadmap, group: string): MindNode => {
       if (group === "skill") return {
@@ -516,6 +552,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     } satisfies MindNode;
   }, [isGraduate, junior, otherCategoryPaths, recommendedIds, report, roadmaps, skillPaths]);
   const layout = useMemo(() => layoutMindMap(mindMap, new Set(expandedIds)), [mindMap, expandedIds]);
+  // layoutRef keeps layout fresh inside wheel callbacks (avoids stale closure)
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
@@ -1054,9 +1093,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     </div>
     {/* Vertical scroll slider — right side (↑ up / ↓ down) */}
     <div
+      ref={vSliderRef}
       className="flex shrink-0 flex-col items-center justify-center border-l border-slate-100 bg-slate-50 px-1 py-3"
       style={{ width: 22 }}
-      onWheel={e => e.stopPropagation()}
     >
       <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none mb-1">▲</span>
       <input
@@ -1084,9 +1123,9 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     </div>{/* end flex row */}
     {/* Horizontal scroll slider — bottom (← left / right →) */}
     <div
+      ref={hSliderRef}
       className="flex shrink-0 items-center gap-1.5 border-t border-slate-100 bg-slate-50 px-3 py-1.5"
       style={{ paddingRight: 30 }}
-      onWheel={e => e.stopPropagation()}
     >
       <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none">◀</span>
       <input

@@ -351,8 +351,8 @@ export function habitTrackForProfile(classGrade: string, role: string): HabitTra
   if (role === "teacher" || role === "school") return "working_professional";
   if (role !== "student") return null;
   const value = classGrade.toLowerCase().replace(/[–—]/g, "-").trim();
-  if (/^(class\s*)?(9|10)$/.test(value)) return "class_9_10";
-  if (/^(class\s*)?(11|12)$/.test(value)) return "class_11_12";
+  if (/^(class\s*)?(9|10)(?:\s*-\s*10)?(?:\b.*)?$/.test(value)) return "class_9_10";
+  if (/^(class\s*)?(11|12)(?:\s*-\s*12)?(?:\b.*)?$/.test(value)) return "class_11_12";
   if (value === "after graduate" || value === "graduate") return "after_graduate";
   if (value.includes("job seeker")) return "job_seeker";
   if (value.includes("working professional")) return "working_professional";
