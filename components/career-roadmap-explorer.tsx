@@ -333,7 +333,8 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string; selectedProgramId: string | null } | null>(null);
+  const [pdfLanguage, setPdfLanguage] = useState<"en" | "hi" | "hinglish">("en");
+  const [preparedPdf, setPreparedPdf] = useState<{ blob: Blob; filename: string; categoryId: string; selectedProgramId: string | null; language: "en" | "hi" | "hinglish" } | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [pdfError, setPdfError] = useState("");
@@ -656,7 +657,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
 
   const activePrograms = activeRoadmap ? getProgramChoices(activeRoadmap, isGraduate, junior).slice(0, 10) : [];
   const programsForPdf = selectedProgram ? [selectedProgram] : activePrograms;
-  const hasCurrentPdf = Boolean(preparedPdf && preparedPdf.categoryId === activeRoadmap?.id && preparedPdf.selectedProgramId === (selectedProgram?.id || null));
+  const hasCurrentPdf = Boolean(preparedPdf && preparedPdf.categoryId === activeRoadmap?.id && preparedPdf.selectedProgramId === (selectedProgram?.id || null) && preparedPdf.language === pdfLanguage);
   const practiceMode = Boolean(activeRoadmap?.id.startsWith("practice-"));
   const clampZoom = (value: number) => Math.max(.35, Math.min(2.2, value));
   // Keep panning free in every direction. A map with deep branches can be
@@ -673,6 +674,105 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     setZoom(safeZoom);
   };
   const resetView = () => { setZoom(window.innerWidth <= 640 ? .72 : 1); setPan({ x: 0, y: 0 }); };
+  const generateTranslatedRoadmapPdf = async (roadmap: Roadmap, programs: ProgramChoice[], chosenProgram: ProgramChoice | null, language: "hi" | "hinglish") => {
+    const copy = [
+      "Career exploration guide", "Prepared for", "Study and career exploration", "Why explore this direction", "Study route", "Subjects to explore", "Learning focus", "Skills to build", "First practical activity", "What to verify before choosing", "Course and career pathways", "What the work can involve", "Eligibility and entry checks", "Approximate course / qualification duration", "Subjects and learning focus", "Adaptable study routine", "Steps toward work", "Possible first roles", "Career progression", "Official eligibility references", "These official pages help verify the route. Exact course eligibility is set by the current programme prospectus and admission notice; review the applicable intake before applying.", "Before applying: education fraud awareness", "Practical safety check", "Social-media ads and messages can imitate real institutions. Pause before sharing documents or paying. These are practical safeguards, not a guarantee that an offer is legitimate.", "Check the institution, course, campus and study mode through the applicable official regulator. A logo or accreditation badge in an advertisement is not proof.", "Confirm written offer conditions and receipt. Independently find official contact details and confirm the payment account before paying.", "Keep the advertisement URL, messages, offer letter and payment receipt. Never share an OTP, password, card PIN or banking login.", "If online payment fraud happens in India, report promptly at 1930 or cybercrime.gov.in. Elsewhere, use the relevant country’s official reporting service.", "Official India references. Recognition lists, rules and contact details can change; recheck them when applying.", "Official career information", "Eligibility links are official references. Requirements can change by course, institution and intake; confirm the current notice before applying.", "This guide supports exploration; it does not guarantee admission or employment.", "A flexible starting routine: 30–45 minutes on four or five days a week alongside schoolwork. Try one small activity, then review what was difficult.", "A flexible starting routine: 45–60 minutes on four or five days a week. Review progress weekly and adapt to your responsibilities and the current official syllabus.", "A flexible starting routine: 60–90 focused minutes on five days each week, with one weekly review. Adjust the pace to your responsibilities and the current official syllabus.", "One personalized mini-project and a four-week plan. These are study activities, not career predictions.", "Try the activities alongside your studies and keep the parts that help. This plan does not measure ability or promise a career outcome.", "Check the current entry route and prerequisites", "Study core topics", "Complete supervised practical work, projects or internships when required", "Build evidence for relevant roles", "Verify recognition, registration and current vacancies before applying", "Duration and eligibility depend on the exact programme, institution and entry route. Confirm current details with official sources.", "Pathway", "Study plan", "Page"
+    ];
+    const sourceStrings = [...copy, roadmap.title, roadmap.group, roadmap.why, ...roadmap.route, ...roadmap.subjects, roadmap.study, ...roadmap.skills, roadmap.project, ...roadmap.checks];
+    for (const program of programs) {
+      sourceStrings.push(program.title, program.duration, ...(program.study || []), ...(program.roles || []), ...(program.pathway || []), program.summary || "", program.work || "", entryGuidance(program, junior, isGraduate), studyRoutine(program, junior, isGraduate), progressionGuidance(program), ...(program.sources || []).map((source) => source.label));
+      if (!program.summary) sourceStrings.push(`${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
+      if (!program.pathway?.length) sourceStrings.push("Check the current entry route and prerequisites", `Study core topics: ${program.study.slice(0, 2).join(" and ")}`, "Complete supervised practical work, projects or internships when required", `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`, "Verify recognition, registration and current vacancies before applying");
+    }
+    const uniqueStrings = [...new Set(sourceStrings.filter((value) => value.trim()))];
+    const translatedStrings: string[] = [];
+    for (let start = 0; start < uniqueStrings.length; start += 18) {
+      const response = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: uniqueStrings.slice(start, start + 18), target: language }) });
+      if (!response.ok) throw new Error("Translation service could not prepare this language.");
+      const result = await response.json() as { translations?: string[]; translationFailed?: boolean };
+      if (!Array.isArray(result.translations) || result.translations.length !== uniqueStrings.slice(start, start + 18).length || result.translationFailed) throw new Error("Some roadmap text could not be translated. Please try again or choose another language.");
+      translatedStrings.push(...result.translations);
+    }
+    const translated = new Map(uniqueStrings.map((value, index) => [value, translatedStrings[index]]));
+    const t = (value: string) => translated.get(value) || value;
+    const { jsPDF } = await import("jspdf");
+    const { default: html2canvas } = await import("html2canvas-pro");
+    const schoolName = institution?.name || user.schoolName?.trim() || "Brainorax";
+    const className = user.classGrade || (isGraduate ? "After Graduate" : junior ? "Class 9-10" : "Class 11-12");
+    const localizedClassName = language === "hi" ? className.replace(/After Graduate/gi, "स्नातक के बाद").replace(/Class\s*9[-–]10/gi, "कक्षा 9–10").replace(/Class\s*11[-–]12/gi, "कक्षा 11–12") : language === "hinglish" ? className.replace(/After Graduate/gi, "Graduation ke baad").replace(/Class\s*9[-–]10/gi, "Class 9–10").replace(/Class\s*11[-–]12/gi, "Class 11–12") : className;
+    let logoData: string | null = null;
+    if (institution?.logoUrl) {
+      try {
+        const response = await fetch(institution.logoUrl, { mode: "cors", credentials: "omit" });
+        if (response.ok) { const logoBlob = await response.blob(); logoData = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Logo unavailable")); reader.readAsDataURL(logoBlob); }); }
+      } catch { /* Keep PDF generation available when a school logo is unreachable. */ }
+    }
+    const root = document.createElement("div");
+    root.setAttribute("aria-hidden", "true");
+    root.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#172033;padding:40px 48px;font-family:Arial,'Noto Sans Devanagari',sans-serif;font-size:16px;line-height:1.55;box-sizing:border-box;z-index:-1";
+    const add = <T extends HTMLElement = HTMLElement>(tag: string, text: string, parent: HTMLElement = root, css = "") => { const element = document.createElement(tag) as T; element.textContent = text; element.style.cssText = css; parent.appendChild(element); return element; };
+    const section = (title: string, parent = root) => { const card = document.createElement("section"); card.style.cssText = "margin:20px 0;padding:16px 18px;border:1px solid #dbe3f0;border-radius:14px;background:#f8fafc;break-inside:avoid"; add("h2", t(title), card, "font-size:20px;line-height:1.3;margin:0 0 10px;color:#3730a3"); parent.appendChild(card); return card; };
+    const paragraph = (parent: HTMLElement, text: string) => add("p", t(text), parent, "margin:7px 0;white-space:pre-wrap");
+    const bullets = (parent: HTMLElement, values: string[]) => { const list = document.createElement("ul"); list.style.cssText = "margin:6px 0;padding-left:24px"; for (const value of values) add("li", t(value), list, "margin:5px 0"); parent.appendChild(list); };
+    const heading = add("h1", t(roadmap.title), root, "font-size:30px;line-height:1.2;margin:24px 0 8px;color:#111827");
+    const cover = document.createElement("div"); cover.style.cssText = "display:flex;align-items:center;gap:16px;border-bottom:2px solid #e0e7ff;padding-bottom:14px";
+    if (logoData) { const img = document.createElement("img"); img.src = logoData; img.alt = ""; img.style.cssText = "width:76px;height:76px;object-fit:contain"; cover.appendChild(img); }
+    const identity = document.createElement("div"); add("div", schoolName, identity, "font-weight:800;font-size:20px;color:#1e293b"); add("div", user.name, identity, "font-weight:700;font-size:15px;color:#475569"); add("div", localizedClassName, identity, "font-size:13px;color:#64748b"); cover.appendChild(identity); root.insertBefore(cover, heading);
+    add("p", t(roadmap.group), root, "margin:4px 0;color:#0e7490;font-weight:700");
+    paragraph(section("Why explore this direction"), roadmap.why);
+    const overview = section("Study route"); bullets(overview, roadmap.route);
+    const subjectSection = section("Subjects to explore"); bullets(subjectSection, roadmap.subjects);
+    paragraph(section("Learning focus"), roadmap.study);
+    const skills = section("Skills to build"); bullets(skills, roadmap.skills);
+    paragraph(section("First practical activity"), roadmap.project);
+    const checks = section("What to verify before choosing"); bullets(checks, roadmap.checks);
+    for (let index = 0; index < programs.length; index++) {
+      const program = programs[index];
+      add("h1", `${t("Pathway")} ${index + 1}: ${t(program.title)}`, root, "font-size:24px;line-height:1.25;margin:30px 0 12px;padding-top:18px;border-top:3px solid #6366f1;color:#111827");
+      paragraph(section("Course and career pathways"), program.summary || `${program.title} focuses on ${program.study.slice(0, 2).join(" and ")}. It may lead toward ${program.roles.slice(0, 2).join(" or ")}; credentials and hiring criteria depend on the exact role and institution.`);
+      if (program.work) paragraph(section("What the work can involve"), program.work);
+      paragraph(section("Eligibility and entry checks"), entryGuidance(program, junior, isGraduate));
+      paragraph(section("Approximate course / qualification duration"), program.duration);
+      const courseSubjects = section("Subjects and learning focus"); bullets(courseSubjects, program.study);
+      paragraph(section("Adaptable study routine"), studyRoutine(program, junior, isGraduate));
+      const pathway = section("Steps toward work"); bullets(pathway, program.pathway || ["Check the current entry route and prerequisites", `Study core topics: ${program.study.slice(0, 2).join(" and ")}`, "Complete supervised practical work, projects or internships when required", `Build evidence for roles such as ${program.roles.slice(0, 2).join(" or ")}`, "Verify recognition, registration and current vacancies before applying"]);
+      const roles = section("Possible first roles"); bullets(roles, program.roles);
+      paragraph(section("Career progression"), progressionGuidance(program));
+      if (program.sources?.length) { const sources = section(`Official eligibility references · ${sourceReferenceDate()}`); paragraph(sources, "These official pages help verify the route. Exact course eligibility is set by the current programme prospectus and admission notice; review the applicable intake before applying."); for (const source of program.sources) { const link = add<HTMLAnchorElement>("a", t(source.label), sources, "display:block;margin:8px 0;color:#4338ca;text-decoration:underline"); link.href = source.url; link.target = "_blank"; link.rel = "noreferrer"; } }
+    }
+    paragraph(section("Before applying: education fraud awareness"), "Social-media ads and messages can imitate real institutions. Pause before sharing documents or paying. These are practical safeguards, not a guarantee that an offer is legitimate.");
+    for (const warning of ["Check the institution, course, campus and study mode through the applicable official regulator. A logo or accreditation badge in an advertisement is not proof.", "Confirm written offer conditions and receipt. Independently find official contact details and confirm the payment account before paying.", "Keep the advertisement URL, messages, offer letter and payment receipt. Never share an OTP, password, card PIN or banking login.", "If online payment fraud happens in India, report promptly at 1930 or cybercrime.gov.in. Elsewhere, use the relevant country’s official reporting service."]) paragraph(section("Practical safety check"), warning);
+    const footer = add("p", `${schoolName} · ${t("Career exploration guide")}`, root, "margin:28px 0 0;padding-top:12px;border-top:1px solid #cbd5e1;color:#64748b;font-size:12px");
+    void footer;
+    document.body.appendChild(root);
+    try {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const canvas = await html2canvas(root, { backgroundColor: "#ffffff", scale: 1.5, useCORS: true, logging: false });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const pageWidth = pdf.internal.pageSize.getWidth(); const pageHeight = pdf.internal.pageSize.getHeight();
+      const sliceHeight = Math.round(canvas.width * pageHeight / pageWidth);
+      const pageCount = Math.ceil(canvas.height / sliceHeight);
+      for (let page = 0; page < pageCount; page++) {
+        if (page > 0) pdf.addPage();
+        const slice = document.createElement("canvas"); slice.width = canvas.width; slice.height = Math.min(sliceHeight, canvas.height - page * sliceHeight);
+        const context = slice.getContext("2d"); if (!context) throw new Error("Could not render a PDF page.");
+        context.drawImage(canvas, 0, page * sliceHeight, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+        const imageHeight = slice.height * pageWidth / slice.width;
+        pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, pageWidth, imageHeight, undefined, "FAST");
+        pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(100, 116, 139); pdf.text(`${page + 1} / ${pageCount}`, pageWidth - 15, pageHeight - 7, { align: "right" });
+      }
+      pdf.setProperties({ title: "Career Roadmap", subject: "Study and career exploration", creator: "Brainorax" });
+      const safe = (value: string) => value.trim().replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "");
+      const suffix = language === "hi" ? "Hindi" : "Hinglish";
+      const filename = `${safe(schoolName)}_${safe(user.name)}_${safe(roadmap.title)}${chosenProgram ? `_${safe(chosenProgram.title)}` : ""}_${suffix}_Career_Roadmap.pdf`;
+      const blob = pdf.output("blob");
+      if (blob.size < 100) throw new Error("The generated PDF is empty.");
+      setPreparedPdf({ blob, filename, categoryId: roadmap.id, selectedProgramId: chosenProgram?.id || null, language });
+      downloadRoadmapFile(blob, filename);
+      try { await saveRoadmapPdf({ userId: user.id, assessmentId: assessment.id, categoryId: roadmap.id, categoryName: roadmap.title }); }
+      catch (storageError) { console.error("Roadmap PDF downloaded but account storage failed:", storageError); }
+    } finally { root.remove(); }
+  };
   const generateRoadmapPdf = async () => {
     if (!activeRoadmap) return;
     const roadmapToGenerate = activeRoadmap;
@@ -681,6 +781,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     setDownloading(true);
     setPdfError("");
     try {
+      if (pdfLanguage !== "en") {
+        await generateTranslatedRoadmapPdf(roadmapToGenerate, programsForPdf, selectedProgram, pdfLanguage);
+        return;
+      }
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageWidth = pdf.internal.pageSize.getWidth();
@@ -975,7 +1079,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       const filename = `${schoolFilename}_${studentFilename}_${categoryFilename}${selectedFilename}_Career_Roadmap.pdf`;
       const blob = pdf.output("blob");
       if (blob.size < 100) throw new Error("The generated PDF is empty.");
-      setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id, selectedProgramId: selectedProgram?.id || null });
+      setPreparedPdf({ blob, filename, categoryId: roadmapToGenerate.id, selectedProgramId: selectedProgram?.id || null, language: "en" });
       downloadRoadmapFile(blob, filename);
       try {
         if (!shouldPreserveSavedLink) await saveRoadmapPdf({ userId: user.id, assessmentId: assessment.id, categoryId: roadmapToGenerate.id, categoryName: roadmapToGenerate.title });
@@ -1017,7 +1121,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
   const downloadPreparedRoadmapPdf = () => {
-    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id || preparedPdf.selectedProgramId !== (selectedProgram?.id || null)) return;
+    if (!preparedPdf || preparedPdf.categoryId !== activeRoadmap?.id || preparedPdf.selectedProgramId !== (selectedProgram?.id || null) || preparedPdf.language !== pdfLanguage) return;
     downloadRoadmapFile(preparedPdf.blob, preparedPdf.filename);
   };
 
@@ -1144,7 +1248,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       />
       <span className="shrink-0 text-[8px] font-black text-indigo-400 select-none">▶</span>
     </div>
-    {activeRoadmap && <div className="shrink-0 border-t border-slate-200 bg-white p-2 sm:px-5 sm:py-2"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1 text-xs text-slate-600 sm:text-sm"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="hidden text-xs sm:block">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : selectedProgram ? `PDF will include complete details for ${selectedProgram.title}.` : `PDF includes ${programsForPdf.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="block text-[10px] font-semibold text-indigo-700 sm:mt-2 sm:text-xs" role="status">Preparing your guidebook…</span>}{!downloading && hasCurrentPdf && <span className="hidden text-xs font-semibold text-emerald-700 sm:block" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="block text-[10px] font-semibold text-rose-700 sm:text-xs" role="alert">{pdfError}</span>}</div><div className="flex shrink-0 flex-wrap gap-1.5">{hasCurrentPdf && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5 sm:px-5 sm:py-3 sm:text-sm">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold text-indigo-700 hover:bg-indigo-50 sm:px-4 sm:py-3 sm:text-sm">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60 sm:px-5 sm:py-3 sm:text-sm">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
+    {activeRoadmap && <div className="shrink-0 border-t border-slate-200 bg-white p-2 sm:px-5 sm:py-2"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1 text-xs text-slate-600 sm:text-sm"><b className="text-slate-900">Selected {practiceMode ? "practice plan" : "study field"}:</b> {activeRoadmap.title}<span className="hidden text-xs sm:block">{practiceMode ? "PDF includes your mini project, practice skills and four-week plan." : selectedProgram ? `PDF will include complete details for ${selectedProgram.title}.` : `PDF includes ${programsForPdf.length} paths with duration, study topics, qualification steps and possible roles.`}</span>{downloading && <span className="block text-[10px] font-semibold text-indigo-700 sm:mt-2 sm:text-xs" role="status">Preparing your guidebook…</span>}{!downloading && hasCurrentPdf && <span className="hidden text-xs font-semibold text-emerald-700 sm:block" role="status">Your guide book is ready and downloaded.</span>}{pdfError && <span className="block text-[10px] font-semibold text-rose-700 sm:text-xs" role="alert">{pdfError}</span>}</div><div className="flex shrink-0 flex-wrap items-center gap-1.5"><label className="sr-only" htmlFor="roadmap-pdf-language">PDF language</label><select id="roadmap-pdf-language" value={pdfLanguage} onChange={(event) => { setPdfLanguage(event.target.value as "en" | "hi" | "hinglish"); setPdfError(""); }} disabled={downloading} className="min-h-9 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-slate-800"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select>{hasCurrentPdf && !downloading ? <><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-0.5 sm:px-5 sm:py-3 sm:text-sm">Download PDF ↓</button><button type="button" onClick={() => setPreviewOpen(true)} className="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold text-indigo-700 hover:bg-indigo-50 sm:px-4 sm:py-3 sm:text-sm">Preview PDF</button></> : <button type="button" onClick={generateRoadmapPdf} disabled={downloading} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-indigo-200 disabled:cursor-wait disabled:opacity-60 sm:px-5 sm:py-3 sm:text-sm">{downloading ? "Preparing PDF…" : "Generate & Download PDF"}</button>}</div></div></div>}
     </div>
     {previewOpen && activeRoadmap && hasCurrentPdf && previewUrl && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[140] flex flex-col bg-slate-100" role="dialog" aria-modal="true" aria-label={`${activeRoadmap.title} PDF preview`}><header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-7"><button type="button" onClick={() => setPreviewOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"><span aria-hidden="true">←</span> Back</button><div className="min-w-0 text-center"><p className="truncate text-xs font-bold text-slate-500">{institution?.name || user.schoolName?.trim() || "Brainorax"} · {user.name}</p><h2 className="truncate text-sm font-black text-slate-900">{selectedProgram?.title || activeRoadmap.title} · Career Guide</h2></div><button type="button" onClick={downloadPreparedRoadmapPdf} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Download</button></header><iframe src={`${previewUrl}#toolbar=1&navpanes=0`} title={`${activeRoadmap.title} career roadmap PDF preview`} className="min-h-0 w-full flex-1 border-0 bg-slate-200" /></div>, document.body) : null}
     <style jsx global>{`@keyframes mindmap-branch-in { from { stroke-dasharray: 1 200; opacity: .2; } to { stroke-dasharray: 200 0; opacity: 1; } } .mindmap-branch { animation: mindmap-branch-in .35s ease-out both; }`}</style>
