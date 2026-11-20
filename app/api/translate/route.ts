@@ -8,8 +8,10 @@ const DEVANAGARI_CONSONANTS: Record<string, string> = {
   ट: "t", ठ: "th", ड: "d", ढ: "dh", ण: "n", त: "t", थ: "th", द: "d", ध: "dh", न: "n",
   प: "p", फ: "ph", ब: "b", भ: "bh", म: "m", य: "y", र: "r", ल: "l", व: "v", श: "sh", ष: "sh", स: "s", ह: "h",
 };
-const DEVANAGARI_VOWELS: Record<string, string> = { अ: "a", आ: "aa", इ: "i", ई: "ee", उ: "u", ऊ: "oo", ऋ: "ri", ए: "e", ऐ: "ai", ओ: "o", औ: "au" };
-const DEVANAGARI_MATRAS: Record<string, string> = { "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au" };
+const DEVANAGARI_VOWELS: Record<string, string> = { अ: "a", आ: "aa", इ: "i", ई: "i", उ: "u", ऊ: "u", ऋ: "ri", ए: "e", ऐ: "ai", ओ: "o", औ: "au" };
+const DEVANAGARI_MATRAS: Record<string, string> = { "ा": "aa", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au" };
+
+const PROTECTED_COURSE_TERMS = ["NEET-UG", "JEE Main", "UPSC", "IAS", "IPS", "MBBS", "AIBE", "LL.B.", "BBA", "MBA", "MCA", "MD", "MS", "CA", "CS", "UGC", "NMC", "NTA", "AICTE", "GSEB", "GUJCET"];
 
 function romanizeHindi(text: string): string {
   let result = "";
@@ -37,10 +39,12 @@ function romanizeHindi(text: string): string {
     } else if (character === "़" || character === "‍" || character === "‌") {
       continue;
     } else {
+      if (pendingConsonant && result.endsWith("a")) result = result.slice(0, -1);
       result += character;
       pendingConsonant = false;
     }
   }
+  if (pendingConsonant && result.endsWith("a")) result = result.slice(0, -1);
   return result;
 }
 
@@ -59,9 +63,15 @@ async function translateSingle(text: string, targetLang: string): Promise<string
   }
 
   try {
+    const savedTerms: string[] = [];
+    const termPattern = PROTECTED_COURSE_TERMS.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const protectedText = text.replace(new RegExp("(^|[^A-Za-z0-9])(" + termPattern + ")(?=$|[^A-Za-z0-9])", "gi"), (_match, prefix: string, term: string) => {
+      const index = savedTerms.push(term) - 1;
+      return prefix + "ZXQTERM" + index + "QXZ";
+    });
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
       targetLang
-    )}&dt=t&q=${encodeURIComponent(text)}`;
+    )}&dt=t&q=${encodeURIComponent(protectedText)}`;
 
     const res = await fetch(url, {
       headers: {
@@ -74,7 +84,8 @@ async function translateSingle(text: string, targetLang: string): Promise<string
     if (!res.ok) return text;
     const data = await res.json();
     if (Array.isArray(data) && Array.isArray(data[0])) {
-      const translated = data[0].map((item: any) => item[0]).join("");
+      let translated = (data[0] as unknown[]).map((item) => Array.isArray(item) && typeof item[0] === "string" ? item[0] : "").join("");
+      translated = translated.replace(/ZXQTERM(\d+)QXZ/gi, (_match, index: string) => savedTerms[Number(index)] || _match);
       if (translated) {
         cache.set(cacheKey, translated);
         return translated;
