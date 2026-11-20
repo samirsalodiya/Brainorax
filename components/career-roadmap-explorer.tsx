@@ -402,7 +402,14 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         panRef.current = np; setPan(np);
       }
     };
-    const onMU = () => { panStartRef.current = null; unlock(); };
+    const onMU = () => {
+      panStartRef.current = null;
+      unlock();
+      // A drag released outside the viewport produces no click event to clear
+      // this flag. Clear it after the browser's mouseup->click sequence so a
+      // later node/button click cannot be swallowed by stale drag state.
+      window.setTimeout(() => { dragMovedRef.current = false; }, 0);
+    };
 
     // ── TOUCH MOVE / END — on window so finger can slide off viewport ─
     const onTM = (e: TouchEvent) => {
@@ -432,7 +439,14 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         panRef.current = np; setPan(np);
       }
     };
-    const onTE = () => { panStartRef.current = null; pinchStartRef.current = null; unlock(); };
+    const onTE = () => {
+      panStartRef.current = null;
+      pinchStartRef.current = null;
+      unlock();
+      // Touch drags that end off-canvas may not dispatch a click to consume
+      // dragMovedRef; release it after the current tap/click dispatch settles.
+      window.setTimeout(() => { dragMovedRef.current = false; }, 0);
+    };
 
     // ── WHEEL — zoom toward cursor (skip if over slider) ─────────────
     const onW = (e: WheelEvent) => {
@@ -908,16 +922,19 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       className="relative min-h-0 flex-1 overflow-hidden bg-white select-none"
       style={{ touchAction: "none", cursor: "grab" }}
       onMouseDown={(e) => {
-        // Skip if clicking a slider (range input) — slider handles its own drag
-        if ((e.target as HTMLElement).tagName === "INPUT") return;
+        // A node press is an activation, not a canvas drag. Starting a pan on
+        // node buttons makes tiny mouse jitter cancel every click.
+        const target = e.target as HTMLElement;
+        if (target.tagName === "INPUT" || target.closest('[data-mindmap-node="true"]')) return;
         if (e.button !== 0) return;
         dragMovedRef.current = false;
         panStartRef.current = { x: e.clientX, y: e.clientY, px: panRef.current.x, py: panRef.current.y };
         pinchStartRef.current = null;
       }}
       onTouchStart={(e) => {
-        // Skip if touching a slider (range input)
-        if ((e.target as HTMLElement).tagName === "INPUT") return;
+        // Preserve taps on nodes; only a gesture on the canvas itself pans.
+        const target = e.target as HTMLElement;
+        if (target.tagName === "INPUT" || target.closest('[data-mindmap-node="true"]')) return;
         if (e.touches.length === 1) {
           dragMovedRef.current = false;
           panStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, px: panRef.current.x, py: panRef.current.y };
