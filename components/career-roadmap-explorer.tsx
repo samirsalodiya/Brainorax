@@ -589,6 +589,15 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
       ],
     } satisfies MindNode;
   }, [isGraduate, junior, otherCategoryPaths, recommendedIds, report, roadmaps, skillPaths]);
+  const mindMapIndex = useMemo(() => {
+    const index = new Map<string, { node: MindNode; parentId: string | null }>();
+    const visit = (node: MindNode, parentId: string | null) => {
+      index.set(node.id, { node, parentId });
+      node.children?.forEach((child) => visit(child, node.id));
+    };
+    visit(mindMap, null);
+    return index;
+  }, [mindMap]);
   const layout = useMemo(() => layoutMindMap(mindMap, new Set(expandedIds)), [mindMap, expandedIds]);
   // layoutRef keeps layout fresh inside wheel callbacks (avoids stale closure)
   const layoutRef = useRef(layout);
@@ -689,7 +698,25 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
 
   function toggleNode(node: MindNode) {
     if (downloading) return;
-    if (node.children?.length) setExpandedIds((current) => current.includes(node.id) ? current.filter((id) => id !== node.id) : [...current, node.id]);
+    if (node.children?.length) {
+      const collectBranchIds = (branch: MindNode, ids: Set<string>) => {
+        ids.add(branch.id);
+        branch.children?.forEach((child) => collectBranchIds(child, ids));
+      };
+      setExpandedIds((current) => {
+        const branchIds = new Set<string>();
+        collectBranchIds(node, branchIds);
+        if (current.includes(node.id)) return current.filter((id) => !branchIds.has(id));
+
+        // Keep the canvas responsive by expanding one sibling branch at a
+        // time. Closing the old branch also clears its nested expansions.
+        const parentId = mindMapIndex.get(node.id)?.parentId;
+        const siblings = parentId ? mindMapIndex.get(parentId)?.node.children || [] : [];
+        const siblingBranchIds = new Set<string>();
+        siblings.forEach((sibling) => collectBranchIds(sibling, siblingBranchIds));
+        return [...current.filter((id) => !siblingBranchIds.has(id)), node.id];
+      });
+    }
     if (node.roadmap) {
       setSelectedRoadmap(node.roadmap);
     } else if (node.kind === "group") {
@@ -1077,9 +1104,14 @@ const NODE_BORDER: Record<string, string> = { root: "#a5b4fc", group: "#7dd3fc",
 function layoutMindMap(root: MindNode, expanded: Set<string>) {
   const nodes: Array<{ node: MindNode; x: number; y: number }> = [];
   const edges: Array<{ from: { id: string; x: number; y: number }; to: { id: string; x: number; y: number }; color: string }> = [];
+  const heightById = new Map<string, number>();
   const subtreeHeight = (node: MindNode): number => {
+    const cached = heightById.get(node.id);
+    if (cached !== undefined) return cached;
     const children = expanded.has(node.id) ? node.children || [] : [];
-    return children.length ? children.reduce((sum, child) => sum + subtreeHeight(child), 0) + ROW_GAP * (children.length - 1) : NODE_HEIGHT;
+    const height = children.length ? children.reduce((sum, child) => sum + subtreeHeight(child), 0) + ROW_GAP * (children.length - 1) : NODE_HEIGHT;
+    heightById.set(node.id, height);
+    return height;
   };
   const place = (node: MindNode, depth: number, top: number, parent?: { id: string; x: number; y: number }) => {
     const height = subtreeHeight(node);
