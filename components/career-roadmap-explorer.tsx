@@ -378,6 +378,14 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   useEffect(() => { zoomRef.current = zoom; }, [zoom]);
+  // Panning can fire many pointer events per frame. Update only the canvas
+  // transform during the gesture so a large expanded map does not rerender
+  // every node (and starve the shared dashboard controls of input time).
+  const applyCanvasTransform = (nextPan = panRef.current, nextZoom = zoomRef.current) => {
+    if (canvasRef.current) {
+      canvasRef.current.style.transform = `translate3d(${nextPan.x}px, ${nextPan.y}px, 0) scale(${nextZoom})`;
+    }
+  };
   // Refs for slider containers — used for native wheel listeners
   const vSliderRef = useRef<HTMLDivElement>(null);
   const hSliderRef = useRef<HTMLDivElement>(null);
@@ -911,7 +919,7 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
           const cy = (a.y + b.y) / 2 - bounds.top;
           const nextPan = { x: cx - pinch.wx * nextZoom, y: cy - pinch.wy * nextZoom };
           zoomRef.current = nextZoom; panRef.current = nextPan;
-          setZoom(nextZoom); setPan(nextPan); dragMovedRef.current = true;
+          applyCanvasTransform(nextPan, nextZoom); dragMovedRef.current = true;
           return;
         }
         const start = panStartRef.current;
@@ -920,13 +928,18 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         if (!dragMovedRef.current && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) dragMovedRef.current = true;
         if (dragMovedRef.current) {
           const nextPan = { x: start.px + dx, y: start.py + dy };
-          panRef.current = nextPan; setPan(nextPan);
+          panRef.current = nextPan;
+          applyCanvasTransform(nextPan);
         }
       }}
       onPointerUp={(e) => {
         activePointersRef.current.delete(e.pointerId);
         const remaining = [...activePointersRef.current.entries()];
         pinchStartRef.current = null;
+        if (dragMovedRef.current) {
+          setPan(panRef.current);
+          setZoom(zoomRef.current);
+        }
         if (remaining.length) {
           const [pointerId, point] = remaining[0];
           panStartRef.current = { pointerId, x: point.x, y: point.y, px: panRef.current.x, py: panRef.current.y };
@@ -939,6 +952,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         activePointersRef.current.delete(e.pointerId);
         panStartRef.current = null;
         pinchStartRef.current = null;
+        if (dragMovedRef.current) {
+          setPan(panRef.current);
+          setZoom(zoomRef.current);
+        }
         window.setTimeout(() => { dragMovedRef.current = false; }, 0);
       }}
       onLostPointerCapture={(e) => {
@@ -946,6 +963,10 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
         activePointersRef.current.delete(e.pointerId);
         panStartRef.current = null;
         pinchStartRef.current = null;
+        if (dragMovedRef.current) {
+          setPan(panRef.current);
+          setZoom(zoomRef.current);
+        }
         window.setTimeout(() => { dragMovedRef.current = false; }, 0);
       }}
       onClickCapture={(event) => {
