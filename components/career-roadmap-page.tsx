@@ -82,15 +82,24 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
           className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
         /> : null}
       </> : assessment.track === "graduate" ? <>
-        <div className="grid shrink-0 grid-cols-2 gap-2 p-1 sm:grid-cols-4" aria-label="After Graduation career categories">
+        <section className="shrink-0 rounded-2xl border border-white/80 bg-white/90 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900/90 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-black text-slate-900 dark:text-white sm:text-base">Choose a career direction</h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{selectedGraduateRoadmap?.scope || "Explore a complete 15-pathway guide with a 12-month plan."}</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">8 categories</span>
+          </div>
+          <div className="flex snap-x gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4" aria-label="After Graduation career categories">
           {graduateCareerCategories.map(({ name, scope }) => <button
             key={name}
             type="button"
             aria-pressed={selectedGraduateCategory === name}
             onClick={() => setSelectedGraduateCategory(name)}
-            className={`min-h-16 rounded-2xl border p-3 text-left transition-colors sm:min-h-24 sm:p-4 ${selectedGraduateCategory === name ? "border-indigo-500 bg-indigo-600 text-white shadow-md" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
-          ><span className="block text-xs font-extrabold sm:text-sm">{name}</span><span className={`mt-2 hidden text-xs leading-relaxed sm:block ${selectedGraduateCategory === name ? "text-indigo-100" : "text-slate-500 dark:text-slate-400"}`}>{scope}</span></button>)}
-        </div>
+            className={`min-h-14 w-48 shrink-0 snap-start rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:min-h-24 sm:w-full sm:rounded-2xl sm:p-4 ${selectedGraduateCategory === name ? "border-indigo-500 bg-indigo-600 text-white shadow-md" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"}`}
+          ><span className="flex items-start justify-between gap-2 text-xs font-extrabold sm:text-sm"><span>{name}</span><span aria-hidden="true" className={`shrink-0 text-sm ${selectedGraduateCategory === name ? "text-white" : "text-indigo-500"}`}>→</span></span><span className={`mt-2 hidden text-xs leading-relaxed sm:block ${selectedGraduateCategory === name ? "text-indigo-100" : "text-slate-500 dark:text-slate-400"}`}>{scope}</span></button>)}
+          </div>
+        </section>
         {selectedGraduateRoadmap ? <iframe
           key={selectedGraduateRoadmap.name}
           title={`${selectedGraduateRoadmap.name} career guide`}
