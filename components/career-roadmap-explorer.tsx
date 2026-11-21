@@ -633,22 +633,26 @@ export function CareerRoadmapExplorer({ user, assessment, report, institution, i
   function toggleNode(node: MindNode) {
     if (downloading) return;
     if (node.children?.length) {
-      const collectBranchIds = (branch: MindNode, ids: Set<string>) => {
-        ids.add(branch.id);
-        branch.children?.forEach((child) => collectBranchIds(child, ids));
+      // Prune only nodes that are currently expanded. Walking every descendant
+      // of every sibling also walks large, collapsed course trees on each tap,
+      // which can block the shared dashboard while the guide is open.
+      const isWithinBranch = (candidateId: string, branchId: string) => {
+        let entry = mindMapIndex.get(candidateId);
+        while (entry) {
+          if (entry.node.id === branchId) return true;
+          entry = entry.parentId ? mindMapIndex.get(entry.parentId) : undefined;
+        }
+        return false;
       };
       setExpandedIds((current) => {
-        const branchIds = new Set<string>();
-        collectBranchIds(node, branchIds);
-        if (current.includes(node.id)) return current.filter((id) => !branchIds.has(id));
+        if (current.includes(node.id)) return current.filter((id) => !isWithinBranch(id, node.id));
 
         // Keep the canvas responsive by expanding one sibling branch at a
         // time. Closing the old branch also clears its nested expansions.
         const parentId = mindMapIndex.get(node.id)?.parentId;
         const siblings = parentId ? mindMapIndex.get(parentId)?.node.children || [] : [];
-        const siblingBranchIds = new Set<string>();
-        siblings.forEach((sibling) => collectBranchIds(sibling, siblingBranchIds));
-        return [...current.filter((id) => !siblingBranchIds.has(id)), node.id];
+        const siblingIds = siblings.map((sibling) => sibling.id);
+        return [...current.filter((id) => !siblingIds.some((siblingId) => isWithinBranch(id, siblingId))), node.id];
       });
     }
     if (node.roadmap) {
