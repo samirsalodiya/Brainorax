@@ -45,3 +45,6 @@ next-env.d.ts
 /data/db.json
 
 .vercel
+
+# Local alternate Next.js dev output
+.next-local-dev/

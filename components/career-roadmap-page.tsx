@@ -8,6 +8,7 @@ import type { Assessment, CareerReport, User } from "@/lib/types";
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
+  const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -17,8 +18,25 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   }, []);
 
   return <AppShell name={user.name} role={user.role} fullHeight>
-    <div className="h-full min-h-0 w-full">
-      <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />
+    <div className="flex h-full min-h-0 w-full flex-col gap-2">
+      {assessment.track === "junior" ? <>
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Class 9–10 study directions">
+          {["Science", "Commerce", "Arts", "Diploma"].map((direction) => <button
+            key={direction}
+            type="button"
+            aria-pressed={selectedJuniorDirection === direction}
+            onClick={() => setSelectedJuniorDirection(direction)}
+            className={`min-h-12 rounded-xl border px-4 py-3 text-sm font-extrabold transition-colors ${selectedJuniorDirection === direction ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
+          >{direction}</button>)}
+        </div>
+        {selectedJuniorDirection === "Science" ? <iframe
+          key="science-roadmap"
+          title="Science animated career roadmap"
+          src="/roadmaps/brainorax_science_animated_career_roadmap_2026.html"
+          loading="lazy"
+          className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+        /> : null}
+      </> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
 }
