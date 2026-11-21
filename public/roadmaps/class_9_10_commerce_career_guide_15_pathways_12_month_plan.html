@@ -185,6 +185,21 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
   body.printing-career .practice-plan .month-card li { line-height:1.4 !important; }
 }
 
+</style><style>
+/* Same month roadmap layout as the Class 11–12 guides */
+.month-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.month-card{border:1px solid #d7e0f1;border-radius:4px;padding:14px;background:#fff;break-inside:avoid;page-break-inside:avoid;box-shadow:0 3px 12px #1d3a690a}
+.month-top{padding:0;margin:0 0 10px;border:0}
+.month-top span{display:block;color:#315efb;font-size:14px;letter-spacing:1px;font-weight:900;margin:0 0 6px}
+.month-top b{display:block;font-size:16px;line-height:1.35;margin:0;color:#fff;background:linear-gradient(105deg,#25266f 0%,#315efb 58%,#13b8a6 100%);padding:10px 14px;border-radius:2px}
+.month-weeks{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.week-row{display:grid;grid-template-columns:94px minmax(0,1fr);gap:12px;align-items:start;padding:11px 8px;border-bottom:1px solid #e4eaf4}
+.week-row:last-child{border-bottom:0}
+.week-label{font-weight:900;color:#315efb;font-size:14px;white-space:nowrap}
+.week-detail{font-size:14px;line-height:1.5;color:#26354d}
+.month-output{font-size:13px;font-weight:750;color:#315efb;background:#f2f7ff;border-top:1px solid #dbe6fa;padding:10px 12px;margin-top:8px;border-radius:4px}
+@media(max-width:560px){.week-row{grid-template-columns:78px minmax(0,1fr);gap:8px}.week-label,.week-detail{font-size:13px}}
+@media print{.month-card{break-inside:avoid;page-break-inside:avoid}.week-row{break-inside:avoid}}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand"><div>Class 9–10 Commerce Career Guide<small>2026 · 15 COMMERCE & BUSINESS PATHWAYS</small></div></div><div class="actions"><select class="select" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select><button class="btn" id="preview">Preview guide</button></div></header>
 <section class="hero"><div class="eyebrow" id="eyebrow">CLASS 9–10 · COMMERCE PATHWAYS</div><h1 id="heroTitle">Your future is bigger than one career.</h1><p id="heroDesc">Explore 15 Commerce and business pathways—from Class 11–12 subject choices to degrees, professional qualifications, careers and further study. Compare routes before choosing.</p><div class="pills"><span class="pill">15 career pathways</span><span class="pill">Animated step-by-step guide</span><span class="pill">English · Hindi · Hinglish options</span><span class="pill">Education scam safety</span></div></section>
@@ -269,7 +284,7 @@ function renderPracticePlan(p){
   </div>
   <p class="routine-note">Suggested rhythm: practise for about 1 hour on 5–6 days each week. Keep one lighter day for revision, curiosity reading or rest. Schoolwork and wellbeing come first; no paid course or special equipment is required.</p>
 </div>
-   <div class="month-grid">${months.map(m=>`<article class="month-card"><div class="month-top"><span>MONTH ${m.month}</span><b>${escapeHtml(m.title)}</b></div><ul>${m.weeks.map(w=>`<li>${escapeHtml(w)}</li>`).join("")}</ul><div class="month-output">Monthly output: one page of notes, one small activity and one reflection.</div></article>`).join("")}</div>
+   <div class="month-grid">${months.map(m=>`<article class="month-card"><div class="month-top"><span>MONTH ${m.month}</span><b>${escapeHtml(m.title)}</b></div><div class="month-weeks">${m.weeks.map((w,i)=>`<div class="week-row"><span class="week-label">Week ${i+1}</span><div class="week-detail">${escapeHtml(w)}</div></div>`).join("")}</div><div class="month-output">Monthly output: one page of notes, one small activity and one reflection.</div></article>`).join("")}</div>
    <p class="practice-caution"><b>Student safety:</b> These are beginner learning activities, not professional training, medical/financial/legal advice or a promise of admission or employment. Use safe, age-appropriate activities and ask a teacher or parent before experiments, online accounts or visits.</p>
  </section>`;
 }
