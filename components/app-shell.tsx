@@ -17,12 +17,14 @@ export function AppShell({
   role,
   schoolMember,
   fullHeight = false,
+  guideNavigation,
 }: {
   children: React.ReactNode;
   name?: string;
   role?: string;
   schoolMember?: boolean;
   fullHeight?: boolean;
+  guideNavigation?: (variant: "sidebar" | "mobile") => React.ReactNode;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -160,22 +162,24 @@ export function AppShell({
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Your learning space and progress</p>
           </div>
           <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
-          <nav aria-label="Student dashboard" className="space-y-2">
+          <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
               const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
-                    ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200"
-                    : "border-slate-200/80 bg-white/65 text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"}`}
-                >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`} aria-hidden="true">{studentIcons[link.label] || "•"}</span>
-                  <span>{link.label}</span>
-                  {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
-                </Link>
+                <div key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
+                      ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200"
+                      : "border-slate-200/80 bg-white/65 text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"}`}
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`} aria-hidden="true">{studentIcons[link.label] || "•"}</span>
+                    <span>{link.label}</span>
+                    {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
+                  </Link>
+                  {link.href === "/guide" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
+                </div>
               );
             })}
           </nav>
@@ -223,6 +227,7 @@ export function AppShell({
           </div>
         </div>
       </nav>
+      {role === "student" && path === "/guide" && guideNavigation ? <nav aria-label="Career guide categories" className="border-b border-indigo-100 bg-white/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/80 md:hidden"><div className="flex gap-2 overflow-x-auto">{guideNavigation("mobile")}</div></nav> : null}
       {(role === "school" || role === "teacher") && path !== "/school/dashboard" ? <nav aria-label="Institution workspace navigation" className="no-print border-b border-indigo-100/70 bg-white/55 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/45 sm:px-4">
         <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto">
           {[
