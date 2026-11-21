@@ -16,6 +16,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
   const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(assessment.track === "junior" ? "Science" : null);
+  const [selectedSeniorDirection, setSelectedSeniorDirection] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -43,7 +44,15 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
           loading="lazy"
           className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
         /> : null}
-      </> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
+      </> : assessment.track === "senior" ? <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Class 11–12 study directions">
+        {["Science", "Commerce", "Arts", "Vocational & Professional"].map((direction) => <button
+          key={direction}
+          type="button"
+          aria-pressed={selectedSeniorDirection === direction}
+          onClick={() => setSelectedSeniorDirection(direction)}
+          className={`min-h-12 rounded-xl border px-4 py-3 text-sm font-extrabold transition-colors ${selectedSeniorDirection === direction ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
+        >{direction}</button>)}
+      </div> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
 }
