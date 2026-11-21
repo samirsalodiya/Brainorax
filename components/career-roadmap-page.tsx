@@ -12,11 +12,18 @@ const juniorRoadmaps: Record<string, { title: string; src: string }> = {
   Diploma: { title: "Diploma career guide", src: "/roadmaps/class_9_10_diploma_career_guide_15_pathways_12_month_plan.html" },
 };
 
+const seniorRoadmaps: Record<string, { title: string; src: string }> = {
+  Science: { title: "Class 11–12 Science career guide", src: "/roadmaps/class_11_12_science_career_guide_15_pathways_12_month_plan.html" },
+  Commerce: { title: "Class 11–12 Commerce career guide", src: "/roadmaps/class_11_12_commerce_career_guide_15_pathways_12_month_plan_same_style.html" },
+  Arts: { title: "Class 11–12 Arts and humanities career guide", src: "/roadmaps/class_11_12_arts_humanities_career_guide_15_pathways_12_month_plan_revised.html" },
+  "Vocational & Professional": { title: "Class 11–12 Vocational and Professional career guide", src: "/roadmaps/class_11_12_vocational_professional_career_guide_15_pathways_12_month_plan_same_style.html" },
+};
+
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
   const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(assessment.track === "junior" ? "Science" : null);
-  const [selectedSeniorDirection, setSelectedSeniorDirection] = useState<string | null>(null);
+  const [selectedSeniorDirection, setSelectedSeniorDirection] = useState<string | null>(assessment.track === "senior" ? "Science" : null);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -52,6 +59,13 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
           onClick={() => setSelectedSeniorDirection(direction)}
           className={`min-h-12 rounded-xl border px-4 py-3 text-sm font-extrabold transition-colors ${selectedSeniorDirection === direction ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
         >{direction}</button>)}
+        {selectedSeniorDirection ? <iframe
+          key={selectedSeniorDirection}
+          title={seniorRoadmaps[selectedSeniorDirection].title}
+          src={seniorRoadmaps[selectedSeniorDirection].src}
+          loading="lazy"
+          className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+        /> : null}
       </div> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
