@@ -8,7 +8,7 @@ import type { Assessment, CareerReport, User } from "@/lib/types";
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
-  const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(null);
+  const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(assessment.track === "junior" ? "Science" : null);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
