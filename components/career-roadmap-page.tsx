@@ -5,6 +5,13 @@ import { AppShell } from "@/components/app-shell";
 import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 import type { Assessment, CareerReport, User } from "@/lib/types";
 
+const juniorRoadmaps: Record<string, { title: string; src: string }> = {
+  Science: { title: "Science career guide", src: "/roadmaps/brainorax_science_animated_career_roadmap_2026.html" },
+  Commerce: { title: "Commerce career guide", src: "/roadmaps/class_9_10_commerce_career_guide_15_pathways_12_month_plan.html" },
+  Arts: { title: "Arts career guide", src: "/roadmaps/class_9_10_arts_career_guide_15_pathways_12_month_plan.html" },
+  Diploma: { title: "Diploma career guide", src: "/roadmaps/class_9_10_diploma_career_guide_15_pathways_12_month_plan.html" },
+};
+
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
@@ -29,10 +36,10 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
             className={`min-h-12 rounded-xl border px-4 py-3 text-sm font-extrabold transition-colors ${selectedJuniorDirection === direction ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
           >{direction}</button>)}
         </div>
-        {selectedJuniorDirection === "Science" ? <iframe
-          key="science-roadmap"
-          title="Science animated career roadmap"
-          src="/roadmaps/brainorax_science_animated_career_roadmap_2026.html"
+        {selectedJuniorDirection ? <iframe
+          key={selectedJuniorDirection}
+          title={juniorRoadmaps[selectedJuniorDirection].title}
+          src={juniorRoadmaps[selectedJuniorDirection].src}
           loading="lazy"
           className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
         /> : null}
