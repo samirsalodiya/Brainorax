@@ -20,14 +20,14 @@ const seniorRoadmaps: Record<string, { title: string; src: string }> = {
 };
 
 const graduateCareerCategories = [
-  { name: "Job & Corporate Careers", scope: "Private jobs, MNCs, management, HR, finance, operations" },
-  { name: "Government Jobs & Competitive Exams", scope: "UPSC, State PSC, SSC, Banking, Railways, Defence" },
-  { name: "IT, Technology & AI", scope: "Software, Data Science, AI/ML, Cybersecurity, Cloud" },
-  { name: "Business, Entrepreneurship & Freelancing", scope: "Startup, business, consulting, freelancing" },
-  { name: "Higher Education & Professional Qualifications", scope: "MBA, master's degrees, PhD, CA, CFA, professional certifications" },
-  { name: "Healthcare & Life Sciences", scope: "Healthcare careers, research, pharma, biotechnology" },
-  { name: "Creative, Media & Design", scope: "Design, animation, media, content, filmmaking" },
-  { name: "International Careers & Study Abroad", scope: "Overseas jobs, foreign education, global career pathways" },
+  { name: "Job & Corporate Careers", scope: "Private jobs, MNCs, management, HR, finance, operations", src: "/roadmaps/after_graduation_job_corporate_careers_15_pathways_12_month_plan_same_style.html" },
+  { name: "Government Jobs & Competitive Exams", scope: "UPSC, State PSC, SSC, Banking, Railways, Defence", src: "/roadmaps/after_graduation_government_jobs_competitive_exams_15_pathways_12_month_plan_same_style.html" },
+  { name: "IT, Technology & AI", scope: "Software, Data Science, AI/ML, Cybersecurity, Cloud", src: "/roadmaps/after_graduation_it_technology_ai_15_pathways_12_month_plan_same_style.html" },
+  { name: "Business, Entrepreneurship & Freelancing", scope: "Startup, business, consulting, freelancing", src: "/roadmaps/after_graduation_business_entrepreneurship_freelancing_15_pathways_12_month_plan_same_style.html" },
+  { name: "Higher Education & Professional Qualifications", scope: "MBA, master's degrees, PhD, CA, CFA, professional certifications", src: "/roadmaps/after_graduation_higher_education_professional_qualifications_15_pathways_12_month_plan_same_style.html" },
+  { name: "Healthcare & Life Sciences", scope: "Healthcare careers, research, pharma, biotechnology", src: "/roadmaps/after_graduation_healthcare_life_sciences_15_pathways_12_month_plan_same_style.html" },
+  { name: "Creative, Media & Design", scope: "Design, animation, media, content, filmmaking", src: "/roadmaps/after_graduation_creative_media_design_15_pathways_12_month_plan_same_style.html" },
+  { name: "International Careers & Study Abroad", scope: "Overseas jobs, foreign education, global career pathways", src: "/roadmaps/after_graduation_international_careers_study_abroad_15_pathways_12_month_plan_same_style.html" },
 ];
 
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
@@ -35,7 +35,8 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   const [institutionReady, setInstitutionReady] = useState(false);
   const [selectedJuniorDirection, setSelectedJuniorDirection] = useState<string | null>(assessment.track === "junior" ? "Science" : null);
   const [selectedSeniorDirection, setSelectedSeniorDirection] = useState<string | null>(assessment.track === "senior" ? "Science" : null);
-  const [selectedGraduateCategory, setSelectedGraduateCategory] = useState<string | null>(null);
+  const [selectedGraduateCategory, setSelectedGraduateCategory] = useState<string | null>(assessment.track === "graduate" ? graduateCareerCategories[0].name : null);
+  const selectedGraduateRoadmap = graduateCareerCategories.find(({ name }) => name === selectedGraduateCategory);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -80,15 +81,24 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
           loading="lazy"
           className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
         /> : null}
-      </> : assessment.track === "graduate" ? <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="After Graduation career categories">
-        {graduateCareerCategories.map(({ name, scope }) => <button
-          key={name}
-          type="button"
-          aria-pressed={selectedGraduateCategory === name}
-          onClick={() => setSelectedGraduateCategory(name)}
-          className={`min-h-28 rounded-2xl border p-4 text-left transition-colors ${selectedGraduateCategory === name ? "border-indigo-500 bg-indigo-600 text-white shadow-md" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
-        ><span className="block text-sm font-extrabold">{name}</span><span className={`mt-2 block text-xs leading-relaxed ${selectedGraduateCategory === name ? "text-indigo-100" : "text-slate-500 dark:text-slate-400"}`}>{scope}</span></button>)}
-      </div> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
+      </> : assessment.track === "graduate" ? <>
+        <div className="grid shrink-0 grid-cols-2 gap-2 p-1 sm:grid-cols-4" aria-label="After Graduation career categories">
+          {graduateCareerCategories.map(({ name, scope }) => <button
+            key={name}
+            type="button"
+            aria-pressed={selectedGraduateCategory === name}
+            onClick={() => setSelectedGraduateCategory(name)}
+            className={`min-h-16 rounded-2xl border p-3 text-left transition-colors sm:min-h-24 sm:p-4 ${selectedGraduateCategory === name ? "border-indigo-500 bg-indigo-600 text-white shadow-md" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"}`}
+          ><span className="block text-xs font-extrabold sm:text-sm">{name}</span><span className={`mt-2 hidden text-xs leading-relaxed sm:block ${selectedGraduateCategory === name ? "text-indigo-100" : "text-slate-500 dark:text-slate-400"}`}>{scope}</span></button>)}
+        </div>
+        {selectedGraduateRoadmap ? <iframe
+          key={selectedGraduateRoadmap.name}
+          title={`${selectedGraduateRoadmap.name} career guide`}
+          src={selectedGraduateRoadmap.src}
+          loading="lazy"
+          className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+        /> : null}
+      </> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
 }
