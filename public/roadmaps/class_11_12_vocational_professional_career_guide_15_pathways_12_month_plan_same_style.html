@@ -35,7 +35,7 @@ renderList();renderContent();
   function safeLogo(value){try{const url=new URL(String(value||''),location.href);return url.protocol==='https:'||url.origin===location.origin?url.href:'';}catch{return '';}}
   function applyIdentity(){
     if(!identity||!identity.showBranding)return;
-    const heading=document.querySelector('#content .career-title-band, #page-pathways .career-title-band, .career-title-band');
+    const heading=document.querySelector('.hero')||document.querySelector('#content .career-title-band, #page-pathways .career-title-band, .career-title-band');
     if(!heading)return;
     let header=document.getElementById('guide-identity-header');
     if(!header)header=document.querySelector('#content .student-sheet-head, .student-sheet-head');
@@ -63,5 +63,6 @@ renderList();renderContent();
     identity={showBranding:data.showBranding===true,schoolName:String(data.schoolName||'').slice(0,140),studentName:String(data.studentName||'').slice(0,140),classLabel:String(data.classLabel||'').slice(0,60),logoUrl:safeLogo(data.logoUrl)};
     applyIdentity();
   });
+  window.parent.postMessage({type:'brainorax:guide-ready'},location.origin);
   new MutationObserver(function(){applyIdentity();}).observe(document.body,{childList:true,subtree:true});
 })();</script></body></html>

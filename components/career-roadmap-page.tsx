@@ -33,7 +33,7 @@ const graduateCareerCategories = [
 type GuideCategory = { name: string; title?: string; src: string; scope?: string };
 
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
-  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; paidSubscription: boolean } | null>(null);
+  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; schoolStudent: boolean; showSchoolLogo: boolean } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
   const roadmapFrame = useRef<HTMLIFrameElement>(null);
   const guideCategories: GuideCategory[] = assessment.track === "junior"
@@ -46,25 +46,31 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
-      if (active) setInstitution(data?.institution ? { name: data.institution.name, logoUrl: data.institution.showSchoolLogo ? data.institution.logoUrl || null : null, paidSubscription: data.institution.paidSubscription === true } : null);
+      if (active) setInstitution(data?.institution ? { name: data.institution.name, logoUrl: data.institution.logoUrl || null, schoolStudent: data.institution.schoolStudent === true, showSchoolLogo: data.institution.showSchoolLogo === true } : null);
     }).catch(() => { if (active) setInstitution(null); }).finally(() => { if (active) setInstitutionReady(true); });
     return () => { active = false; };
   }, []);
 
-  const guideIdentity = user.role === "student" && user.schoolId && institution?.paidSubscription
+  const guideIdentity = user.role === "student" && user.schoolId && institution?.schoolStudent && institution.name.toLowerCase() !== "brainorax"
     ? {
       type: "brainorax:guide-identity",
       showBranding: true,
       schoolName: institution.name,
-      logoUrl: institution.logoUrl,
+      logoUrl: institution.showSchoolLogo ? institution.logoUrl : null,
       studentName: user.name,
       classLabel: assessment.track === "junior" ? "Class 9–10" : assessment.track === "senior" ? "Class 11–12" : "After Graduate",
     }
     : { type: "brainorax:guide-identity", showBranding: false };
 
   useEffect(() => {
-    roadmapFrame.current?.contentWindow?.postMessage(guideIdentity, window.location.origin);
-  }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, user.name, assessment.track]);
+    const sendIdentity = () => roadmapFrame.current?.contentWindow?.postMessage(guideIdentity, window.location.origin);
+    const handleGuideReady = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.source === roadmapFrame.current?.contentWindow && event.data?.type === "brainorax:guide-ready") sendIdentity();
+    };
+    window.addEventListener("message", handleGuideReady);
+    sendIdentity();
+    return () => window.removeEventListener("message", handleGuideReady);
+  }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, institution?.schoolStudent, institution?.showSchoolLogo, user.name, assessment.track]);
 
   const renderGuideNavigation = guideCategories.length ? (variant: "sidebar" | "mobile") => guideCategories.map(({ name, scope }) => <button
     key={name}
