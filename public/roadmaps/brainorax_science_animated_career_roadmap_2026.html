@@ -199,7 +199,7 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
   body.printing-career .practice-plan .month-card li { line-height:1.4 !important; }
 }
 
-</style><style>
+.pdf-download-bottom{position:fixed;inset:auto 0 0;z-index:1000;display:flex;justify-content:center;padding:10px 14px;background:rgba(243,246,251,.96);border-top:1px solid #d9e2ef;backdrop-filter:blur(12px)}.pdf-download-button{border:0;border-radius:12px;background:linear-gradient(110deg,#4f46e5,#7c3aed);color:#fff;padding:11px 20px;font-weight:850;box-shadow:0 8px 20px #4f46e533;cursor:pointer}.pdf-download-button:hover{filter:brightness(1.06)}body{padding-bottom:76px}@media(max-width:560px){.pdf-download-bottom{padding:8px 12px}.pdf-download-button{width:100%;max-width:560px}}@media print{body{padding-bottom:0!important}.pdf-download-bottom,.pdf-download-top{display:none!important}}</style><style>
 /* Same month roadmap layout as the Class 11–12 guides */
 .month-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .month-card{border:1px solid #d7e0f1;border-radius:4px;padding:14px;background:#fff;break-inside:avoid;page-break-inside:avoid;box-shadow:0 3px 12px #1d3a690a}
@@ -218,7 +218,7 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
 <body><div class="wrap">
 <header class="top">
  <div class="brand"><div>Class 9–10 Science Career Guide<small>2026 · 15 SCIENCE PATHWAYS</small></div></div>
- <div class="actions"><select class="select" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select><button class="btn" id="preview">Preview guide</button></div>
+ <div class="actions"><button type="button" class="btn pdf-download-button pdf-download-top no-print" onclick="window.print()">Download / Save PDF</button><select class="select" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select><button class="btn" id="preview">Preview guide</button></div>
 </header>
 <section class="hero"><div class="eyebrow" id="eyebrow">CLASS 9–10 · SCIENCE PATHWAYS</div><h1 id="heroTitle">Your future is bigger than one career.</h1><p id="heroDesc">Explore 15 Science pathways from school subjects to degrees, entrance routes, real work and further study. Compare before you choose—there is no single “best” career for everyone.</p><div class="pills"><span class="pill">15 Science career pathways</span><span class="pill">Animated step-by-step guide</span><span class="pill">English · Hindi · Hinglish options</span><span class="pill">Education scam safety</span></div></section>
 <nav class="nav no-print"><button class="active" data-page="pathways">15 Science Pathways</button><button data-page="fraud">Education Fraud Safety</button><button data-page="sources">Official Verification Links</button></nav>
@@ -378,4 +378,4 @@ if(d){d.innerHTML=currentLang==="hi"?"<strong>शिक्षा सुरक्
 };
 $("preview").onclick=()=>{switchPage("pathways");$("content").scrollIntoView({behavior:"smooth",block:"start"})};
 renderList();renderContent();replay();
-</script></body></html>
+</script><div class="pdf-download-bottom no-print"><button type="button" class="pdf-download-button" onclick="window.print()">Download / Save PDF</button></div></body></html>
