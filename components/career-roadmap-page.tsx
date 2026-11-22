@@ -80,7 +80,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     onClick={() => setSelectedCategory(name)}
     className={variant === "sidebar"
       ? `w-full rounded-lg px-2 py-2 text-left text-[11px] font-semibold leading-tight transition-colors ${activeCategory?.name === name ? "bg-indigo-100 text-indigo-800 dark:bg-cyan-950/60 dark:text-cyan-200" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`
-      : `shrink-0 rounded-full border px-3 py-2 text-xs font-bold transition-colors ${activeCategory?.name === name ? "border-indigo-500 bg-indigo-600 text-white" : "border-indigo-100 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
+      : `flex min-h-[48px] min-w-0 w-full items-center justify-center rounded-xl border px-2 py-2 text-center text-[11px] font-bold leading-tight whitespace-normal break-words transition-colors ${activeCategory?.name === name ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-indigo-100 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
     {name}
   </button>) : undefined;
 
