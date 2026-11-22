@@ -227,7 +227,6 @@ export function AppShell({
           </div>
         </div>
       </nav>
-      {role === "student" && path === "/guide" && guideNavigation ? <nav aria-label="Career guide categories" className="border-b border-indigo-100 bg-white/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/80 md:hidden"><div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-2">{guideNavigation("mobile")}</div></nav> : null}
       {(role === "school" || role === "teacher") && path !== "/school/dashboard" ? <nav aria-label="Institution workspace navigation" className="no-print border-b border-indigo-100/70 bg-white/55 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/45 sm:px-4">
         <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto">
           {[

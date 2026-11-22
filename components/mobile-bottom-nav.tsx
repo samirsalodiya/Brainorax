@@ -17,22 +17,46 @@ type MobileTab = {
   icon: (active: boolean) => ReactNode;
 };
 
+function guideCategoriesForClass(classGrade: string) {
+  const grade = classGrade.trim().toLowerCase();
+  if (grade.includes("graduate")) return [
+    "Job & Corporate Careers",
+    "Government Jobs & Competitive Exams",
+    "IT, Technology & AI",
+    "Business, Entrepreneurship & Freelancing",
+    "Higher Education & Professional Qualifications",
+    "Healthcare & Life Sciences",
+    "Creative, Media & Design",
+    "International Careers & Study Abroad",
+  ];
+  if (/class\s*11|class\s*12|11\s*[-–]\s*12/.test(grade)) return ["Science", "Commerce", "Arts", "Vocational & Professional"];
+  return ["Science", "Commerce", "Arts", "Diploma"];
+}
+
 export function MobileBottomNav() {
   const pathname = usePathname();
   const [accountRole, setAccountRole] = useState<string | null>(null);
+  const [accountClassGrade, setAccountClassGrade] = useState("");
   const [identityChecked, setIdentityChecked] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [guideCategoriesOpen, setGuideCategoriesOpen] = useState(false);
+  const [selectedGuideCategory, setSelectedGuideCategory] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    api<{ user: { role: string } | null }>("/api/me?view=identity")
-      .then(({ user }) => { if (active) setAccountRole(user?.role || null); })
-      .catch(() => { if (active) setAccountRole(null); })
+    api<{ user: { role: string; classGrade?: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => { if (active) { setAccountRole(user?.role || null); setAccountClassGrade(user?.classGrade || ""); } })
+      .catch(() => { if (active) { setAccountRole(null); setAccountClassGrade(""); } })
       .finally(() => { if (active) setIdentityChecked(true); });
     return () => { active = false; };
   }, [pathname]);
 
-  useEffect(() => { setMoreOpen(false); }, [pathname]);
+  useEffect(() => {
+    const shouldOpenGuideCategories = pathname === "/guide" && window.sessionStorage.getItem("brainorax-open-guide-categories") === "1";
+    if (shouldOpenGuideCategories) window.sessionStorage.removeItem("brainorax-open-guide-categories");
+    setMoreOpen(shouldOpenGuideCategories);
+    setGuideCategoriesOpen(shouldOpenGuideCategories);
+  }, [pathname]);
 
   // Don't show bottom dock in admin panel
   if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
@@ -194,6 +218,7 @@ export function MobileBottomNav() {
     { label: "My Report", href: "/report", icon: "▥" },
     { label: "Career Guide", href: "/guide", icon: "➜" },
   ];
+  const guideCategories = guideCategoriesForClass(accountClassGrade);
 
   const staffRole = accountRole === "school" || accountRole === "teacher";
   const staffArea = pathname?.startsWith("/school/") || pathname?.startsWith("/dashboard/habits") || pathname?.startsWith("/weekly-challenge");
@@ -207,14 +232,36 @@ export function MobileBottomNav() {
       className="mobile-bottom-dock fixed bottom-0 inset-x-0 z-[9999] md:hidden bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-indigo-950 shadow-[0_-8px_25px_rgba(0,0,0,0.12)] px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))]"
     >
       {accountRole === "student" && moreOpen ? (
-        <div id="mobile-more-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto grid max-w-md grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
-          {moreItems.map((item) => (
-            <Link key={item.label} href={item.href} onClick={() => setMoreOpen(false)} className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${pathname === item.href || pathname?.startsWith(`${item.href}/`) ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200" : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900"}`}>
+        <div id="mobile-more-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto grid max-h-[70dvh] max-w-md grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
+          {moreItems.map((item) => {
+            const itemActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+            const itemClass = `flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${itemActive ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200" : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900"}`;
+            if (item.label !== "Career Guide") return <Link key={item.label} href={item.href} onClick={() => setMoreOpen(false)} className={itemClass}>
               <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>
               <span>{item.label}</span>
               {item.detail ? <span className="ml-auto text-[9px] text-slate-500 dark:text-slate-400">{item.detail}</span> : null}
-            </Link>
-          ))}
+            </Link>;
+
+            return <div key={item.label} className="col-span-2">
+              {pathname === "/guide" ? <button type="button" aria-expanded={guideCategoriesOpen} aria-controls={guideCategoriesOpen ? "mobile-guide-categories" : undefined} onClick={() => setGuideCategoriesOpen((open) => !open)} className={`${itemClass} w-full`}>
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>
+                <span>{item.label}</span>
+                <span className="ml-auto text-sm" aria-hidden="true">{guideCategoriesOpen ? "−" : "+"}</span>
+              </button> : <Link href={item.href} onClick={() => { window.sessionStorage.setItem("brainorax-open-guide-categories", "1"); setMoreOpen(false); }} className={`${itemClass} w-full`}>
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>
+                <span>{item.label}</span>
+                <span className="ml-auto text-sm" aria-hidden="true">→</span>
+              </Link>}
+              {pathname === "/guide" && guideCategoriesOpen ? <div id="mobile-guide-categories" className="mt-2 grid grid-cols-2 gap-2" aria-label="Career guide categories">
+                {guideCategories.map((category) => <button key={category} type="button" aria-pressed={selectedGuideCategory === category || (!selectedGuideCategory && category === guideCategories[0])} onClick={() => {
+                  setSelectedGuideCategory(category);
+                  window.dispatchEvent(new CustomEvent("brainorax:select-guide-category", { detail: { name: category } }));
+                  setGuideCategoriesOpen(false);
+                  setMoreOpen(false);
+                }} className={`min-h-11 min-w-0 rounded-xl border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition ${selectedGuideCategory === category || (!selectedGuideCategory && category === guideCategories[0]) ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}>{category}</button>)}
+              </div> : null}
+            </div>;
+          })}
         </div>
       ) : null}
       <div className={`grid ${staffRole ? "grid-cols-3" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>

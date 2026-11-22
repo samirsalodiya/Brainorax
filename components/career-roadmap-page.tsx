@@ -72,6 +72,15 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     return () => window.removeEventListener("message", handleGuideReady);
   }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, institution?.schoolStudent, institution?.showSchoolLogo, user.name, assessment.track]);
 
+  useEffect(() => {
+    const handleMobileCategorySelection = (event: Event) => {
+      const categoryName = (event as CustomEvent<{ name?: unknown }>).detail?.name;
+      if (typeof categoryName === "string") setSelectedCategory(categoryName);
+    };
+    window.addEventListener("brainorax:select-guide-category", handleMobileCategorySelection);
+    return () => window.removeEventListener("brainorax:select-guide-category", handleMobileCategorySelection);
+  }, []);
+
   const renderGuideNavigation = guideCategories.length ? (variant: "sidebar" | "mobile") => guideCategories.map(({ name, scope }) => <button
     key={name}
     type="button"
