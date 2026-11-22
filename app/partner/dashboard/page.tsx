@@ -544,6 +544,14 @@ export default function PartnerDashboard() {
               </span>
             </button>
           ))}
+          <Link
+            id="partner-nav-weekly-challenge"
+            href="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all hover:bg-indigo-50 dark:hover:bg-slate-800/60"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-sm dark:bg-slate-800">✦</span>
+            <span><span className="block text-sm font-bold text-slate-800 dark:text-slate-200">Weekly Challenge</span><span className="block text-[11px] text-slate-400">LIFE365 · Partner edition</span></span>
+          </Link>
         </nav>
         <div className="p-4 border-t border-slate-100 dark:border-slate-800">
           <button id="partner-logout" onClick={logout} className="w-full px-3 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors">⎋ Logout</button>
@@ -570,6 +578,7 @@ export default function PartnerDashboard() {
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon} {t}</button>
           ))}
+          <Link href="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white">✦ Weekly Challenge</Link>
         </nav>
       </header>
 

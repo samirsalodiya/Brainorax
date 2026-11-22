@@ -13,6 +13,7 @@ type PracticeTrack = "class_9_10" | "class_11_12" | "after_graduate";
 type Data = { today: string; weekKey: string; weekEnd: string; dayIndex: number; topic: string; track: PracticeTrack | null; enabled: boolean; content: { trackLabel: string; topic: string; scenario: string; task: string; prompts: string[]; learning: string } | null; entries: Record<string, Entry>; user?: { name: string; role: string } | null };
 const life365CourseUrl = "/life365/Brainorax_January_16H_Unlock.html";
 const afterGraduateCourseUrl = "/life365/Brainorax_After_Graduation_January_Same_Design.html";
+const staffLife365CourseUrl = "/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html";
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const statusCopy: Record<PracticeStatus, string> = { done: "Yes, I tried it", partly: "I tried part of it", not_yet: "Not today" };
 const tracks: Array<{ id: PracticeTrack; label: string; description: string }> = [
@@ -32,8 +33,11 @@ export default function WeeklyChallengePage() {
   const [requestedTrack, setRequestedTrack] = useState<PracticeTrack | null>(null);
   const [courseFrameHeight, setCourseFrameHeight] = useState(0);
   const courseFrameHost = useRef<HTMLDivElement>(null);
-  const useLife365Course = data?.user?.role === "student" && (data.track === "class_9_10" || data.track === "class_11_12" || data.track === "after_graduate");
-  const activeCourseUrl = `${data?.track === "after_graduate" ? afterGraduateCourseUrl : life365CourseUrl}?track=${encodeURIComponent(data?.track || "class_9_10")}`;
+  const staffLife365Course = data?.user?.role === "school" || data?.user?.role === "teacher";
+  const useLife365Course = staffLife365Course || (data?.user?.role === "student" && (data.track === "class_9_10" || data.track === "class_11_12" || data.track === "after_graduate"));
+  const activeCourseUrl = staffLife365Course
+    ? staffLife365CourseUrl
+    : `${data?.track === "after_graduate" ? afterGraduateCourseUrl : life365CourseUrl}?track=${encodeURIComponent(data?.track || "class_9_10")}`;
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -99,7 +103,7 @@ export default function WeeklyChallengePage() {
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
       <div ref={courseFrameHost} className="min-h-0 w-full flex-1 overflow-hidden">
         <iframe
-          title={data.track === "after_graduate" ? "Brainorax LIFE365 · January after-graduation course" : "Brainorax LIFE365 · January personality development course"}
+          title={staffLife365Course ? "LIFE365 · School and partner professional development challenge" : data.track === "after_graduate" ? "Brainorax LIFE365 · January after-graduation course" : "Brainorax LIFE365 · January personality development course"}
           src={activeCourseUrl}
           className="block w-full min-h-0 border-0 bg-white"
           style={{ height: courseFrameHeight > 0 ? `${courseFrameHeight}px` : "calc(100dvh - 3.5rem)" }}
