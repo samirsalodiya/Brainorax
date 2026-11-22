@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brainorax LIFE365 — January Self Awareness</title>
 <style>
-#life365{--ink:#18264a;--muted:#647394;--line:#dce3ff;--purple:#4d28c5;--cyan:#e8fbff;font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif;color:var(--ink);max-width:1500px;margin:0 auto}
+#life365{--ink:#18264a;--muted:#647394;--line:#dce3ff;--purple:#4d28c5;--cyan:#e8fbff;font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif;color:var(--ink);max-width:1500px;min-height:100vh;margin:0 auto;padding:14px 18px;background:#f4f6ff}
 #life365 *{box-sizing:border-box}#life365 button,#life365 select,#life365 textarea{font:inherit}
 #life365 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;flex-wrap:wrap}
 #life365 .brand{font-weight:900;font-size:22px;color:#193c9b}#life365 .brand small{display:block;font-size:11px;color:#647394;letter-spacing:.08em}
@@ -16,6 +16,22 @@
 #life365 .weekbtn{font-weight:850}#life365 .weekbtn small{display:block;color:var(--muted);font-weight:500}
 #life365 .weekbtn.active,#life365 .daybtn.active{background:#eeeaff;border-color:#8067ed;color:#4525bd}
 #life365 .days{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 12px}
+#life365 .lang-control{display:flex;flex:0 0 auto;align-items:center;gap:6px;margin-left:2px;padding:3px 7px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:12px;font-weight:750;white-space:nowrap}
+#life365.theme-dark{--ink:#e7edff;--muted:#a6b4ce;--line:#34415a;--purple:#7758f4;--cyan:#143442;background:#0b1220;color:var(--ink)}
+#life365.theme-dark .lang-control,#life365.theme-dark .lang,#life365.theme-dark .weekbtn,#life365.theme-dark .daybtn,#life365.theme-dark .card{background:#111b2e;color:var(--ink);border-color:var(--line)}
+#life365.theme-dark .weekbtn.active,#life365.theme-dark .daybtn.active{background:#30265d;border-color:#8c75ff;color:#eeeaff}
+#life365.theme-dark .daybtn.done,#life365.theme-dark .story.good{background:#12342f;border-color:#286052}
+#life365.theme-dark .story{background:#2b1d2a;border-color:#61404d}
+#life365.theme-dark .story p,#life365.theme-dark .weekbtn small,#life365.theme-dark .daybtn small{color:#c0cbe0}
+#life365.theme-dark .result{background:#492933;color:#ffd5dc}
+#life365.theme-dark .good .result{background:#174439;color:#bbf7db}
+#life365.theme-dark .learn,#life365.theme-dark .goal,#life365.theme-dark .option,#life365.theme-dark .lock-panel{background:#18243a;border-color:#34415a;color:var(--ink)}
+#life365.theme-dark .taskbox{background:#102b39;border-color:#245067;color:#e0f7ff}
+#life365.theme-dark textarea{background:#0e1728;border-color:#394a67;color:var(--ink)}
+#life365.theme-dark .unlock-card{background:linear-gradient(110deg,#211a3e,#102938);border-color:#4c3f7b}
+#life365.theme-dark .unlock-card .timer,#life365.theme-dark .lock-panel .timer{color:#b8a9ff}
+#life365.theme-dark .progress{background:#27344c}
+#life365.theme-dark .btn.alt{background:#28234b;border-color:#4d477c;color:#e3ddff}
 #life365 .daybtn{min-width:57px;padding:8px 5px;font-weight:800}#life365 .daybtn small{display:block;font-size:10px;font-weight:500;color:var(--muted)}
 #life365 .daybtn.done{background:#effdf7;border-color:#9cdec8}
 #life365 .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:13px}
@@ -53,14 +69,13 @@
 #life365 .goal{padding:10px;border-radius:11px;background:#f5f6ff;margin:7px 0;font-size:13px}
 #life365 .foot{text-align:center;color:#7c88a4;font-size:11px;padding:15px}
 @media(max-width:900px){#life365 .grid{grid-template-columns:1fr}#life365 .weeks{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){#life365 .hero{padding:20px}#life365 .heroart{width:85px;height:85px}#life365 .stories{grid-template-columns:1fr}#life365 .weeks{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){#life365{padding:10px}#life365 .hero{padding:20px}#life365 .heroart{width:85px;height:85px}#life365 .stories{grid-template-columns:1fr}#life365 .weeks{grid-template-columns:repeat(2,1fr)}#life365 .lang-control{gap:4px;padding:3px 5px;font-size:11px}#life365 .lang{max-width:118px;padding:7px 8px}}
 @media print{#life365 .noprint{display:none!important}#life365 .grid{display:block}#life365 .card{box-shadow:none;break-inside:avoid}}
 </style></head><body>
 <div id="life365">
- <div class="top"><div class="brand">Brainorax <small>DISCOVER YOUR POTENTIAL · LIFE365</small></div><div><label id="langlabel" for="lang">Language</label> <select id="lang" class="lang"><option value="0">English (Default)</option><option value="1">हिंदी</option><option value="2">Hinglish</option></select></div></div>
  <section class="hero"><div><div class="kicker" id="eyebrow">CLASS 9–12 · STUDENT WEEKLY CHALLENGE · LIFE365</div><h1 id="mainTitle">January – Self Awareness</h1><p id="tagline">Know Yourself · Understand Yourself · Improve Yourself</p></div><img class="heroart" id="heroCharacter" alt="Brainorax story character"></section>
  <section class="card unlock-card" id="unlockStatus" aria-live="polite"></section>
- <div class="weeks noprint" id="weeks"></div><div class="days noprint" id="days"></div>
+ <div class="weeks noprint" id="weeks"></div><div class="days noprint" id="days"></div><label id="languageControl" class="lang-control noprint" for="lang">Language <select id="lang" class="lang"><option value="0">English (Default)</option><option value="1">हिंदी</option><option value="2">Hinglish</option></select></label>
  <div class="grid"><main id="main"></main><aside>
   <section class="card"><h3 id="progressTitle">Your January Progress</h3><div class="progress"><span id="bar"></span></div><div class="stat"><span id="completedLabel">Days completed</span><b id="count">0 / 30</b></div><div class="stat"><span id="weekLabel">Weeks completed</span><b id="weekCount">0 / 4</b></div></section>
   <section class="card"><h3 id="reportsTitle">Reports & Downloads</h3><p class="muted" id="reportsHint">Complete a week or the full month to enable reports.</p><div class="actions"><button class="btn alt" id="weeklyReport" disabled>Weekly Report PDF</button><button class="btn" id="monthlyReport" disabled>Monthly Report PDF</button></div></section>
@@ -79,6 +94,8 @@ const storeKey="brainorax_life365_january_v4";
 let state={done:{},completedAt:{},notes:{},answers:{}};try{state={...state,...JSON.parse(localStorage.getItem(storeKey)||"{}")};state.completedAt=state.completedAt||{}}catch(e){}
 let lang=0,selected=1;
 const $=id=>document.getElementById(id);
+function syncTheme(){let dark=false;try{dark=window.parent.document.documentElement.classList.contains("dark")||window.parent.document.documentElement.dataset.theme==="dark"}catch{}document.getElementById("life365").classList.toggle("theme-dark",dark);document.body.classList.toggle("theme-dark",dark)}
+syncTheme();try{new MutationObserver(syncTheme).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]})}catch{}
 const text=(arr)=>arr[lang]??arr[0];
 const UNLOCK_DELAY=16*60*60*1000;
 function weekOf(d){return d<=28?Math.ceil(d/7):4}
@@ -91,10 +108,10 @@ function nextPendingDay(){for(let d=1;d<=30;d++)if(!state.done[d])return d;retur
 function lockCopy(){return lang===0?{title:"Your next day is getting ready",wait:"Time remaining until the next day opens",need:"Complete the previous day's task first.",ready:"Your next challenge is now unlocked.",done:"January challenge completed."}:lang===1?{title:"आपका अगला दिन तैयार हो रहा है",wait:"अगला दिन खुलने में बाकी समय",need:"पहले पिछले दिन का कार्य पूरा करें।",ready:"आपकी अगली चुनौती अब खुल गई है।",done:"जनवरी की चुनौती पूरी हो गई।"}:{title:"Aapka next day ready ho raha hai",wait:"Next day open hone mein baaki time",need:"Pehle previous day ka task complete karein.",ready:"Aapka next challenge ab unlock ho gaya hai.",done:"January challenge complete ho gaya."}}
 function save(){localStorage.setItem(storeKey,JSON.stringify(state));window.dispatchEvent(new CustomEvent("brainorax:life365-update",{detail:{day:selected,week:weekOf(selected),state}}));renderProgress();renderUnlockStatus()}
 function updateLanguage(){const u=ui[lang];$("eyebrow").textContent=u.eyebrow;$("tagline").textContent=u.tagline;$("progressTitle").textContent=u.progress;$("completedLabel").textContent=u.completed;$("weekLabel").textContent=u.weeks;$("reportsTitle").textContent=u.reports;$("reportsHint").textContent=u.hint;$("weeklyReport").textContent=u.weekly;$("monthlyReport").textContent=u.monthly;$("outcomesTitle").textContent=u.outcomes;$("goal1").textContent=u.out1;$("goal2").textContent=u.out2;$("goal3").textContent=u.out3;$("goal4").textContent=u.out4;renderNav();renderMain();renderProgress();renderUnlockStatus()}
-function renderNav(){let w=weekOf(selected),titles=[...WEEKS.map(x=>text(x.title)),lang===0?"Monthly Reflection":lang===1?"मासिक चिंतन":"Monthly Reflection",lang===0?"Final Assessment":lang===1?"अंतिम आकलन":"Final Assessment"];
+function renderNav(){let w=weekOf(selected),titles=[...WEEKS.map(x=>text(x.title)),lang===0?"Monthly Reflection":lang===1?"मासिक चिंतन":"Monthly Reflection",lang===0?"Final Assessment":lang===1?"अंतिम आकलन":"Final Assessment"],languageControl=$("languageControl");languageControl.remove();
 $("weeks").innerHTML=WEEKS.map((x,i)=>{let d=i*7+1;return `<button class="weekbtn ${w===i+1?'active':''}" data-w="${i+1}" ${isDayUnlocked(d)?'':'disabled'}>${ui[lang].week} ${i+1}<small>${text(x.title)} · ${i*7+1}–${i*7+7}</small></button>`}).join("")+`<button class="weekbtn ${selected===29?'active':''}" data-d="29" ${isDayUnlocked(29)?'':'disabled'}>Day 29<small>${titles[4]}</small></button><button class="weekbtn ${selected===30?'active':''}" data-d="30" ${isDayUnlocked(30)?'':'disabled'}>Day 30<small>${titles[5]}</small></button>`;
 $("weeks").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>go((+b.dataset.w-1)*7+1));$("weeks").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go(+b.dataset.d));
-$("days").innerHTML=Array.from({length:30},(_,i)=>{let d=i+1,locked=!isDayUnlocked(d);return `<button class="daybtn ${d===selected?'active':''} ${state.done[d]?'done':''}" data-day="${d}" ${locked?'disabled':''}>${ui[lang].day} ${d}<small>${state.done[d]?'✓':locked?'🔒':''}</small></button>`}).join("");
+$("days").innerHTML=Array.from({length:30},(_,i)=>{let d=i+1,locked=!isDayUnlocked(d);return `<button class="daybtn ${d===selected?'active':''} ${state.done[d]?'done':''}" data-day="${d}" ${locked?'disabled':''}>${ui[lang].day} ${d}<small>${state.done[d]?'✓':locked?'🔒':''}</small></button>`}).join("");$("days").querySelector('[data-day="1"]').after(languageControl);
 $("days").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>go(+b.dataset.day))}
 function go(d){d=Math.max(1,Math.min(30,d));if(!isDayUnlocked(d)){selected=d;renderNav();renderMain();renderUnlockStatus();return}selected=d;renderNav();renderMain();renderUnlockStatus()}
 function renderUnlockStatus(){const u=lockCopy(),next=nextPendingDay(),allDone=Array.from({length:30},(_,i)=>state.done[i+1]).every(Boolean);if(allDone){$("unlockStatus").innerHTML=`<div><b>${u.done}</b><div class="small">Brainorax LIFE365 · January</div></div><div class="timer">✓</div>`;return}
