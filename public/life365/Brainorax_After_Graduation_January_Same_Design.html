@@ -6,6 +6,7 @@
 #life365 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;flex-wrap:wrap}
 #life365 .brand{font-weight:900;font-size:22px;color:#193c9b}#life365 .brand small{display:block;font-size:11px;color:#647394;letter-spacing:.08em}
 #life365 .lang{border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:white;color:var(--ink)}
+#life365 .lang-control{display:flex;flex:0 0 auto;align-items:center;gap:6px;margin-left:2px;padding:3px 7px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:12px;font-weight:750;white-space:nowrap}
 #life365 .hero{border-radius:22px;padding:25px 30px;color:white;background:linear-gradient(110deg,#4121b8,#7b20dd 55%,#07879e);display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden}
 #life365 .hero h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:5px 0}#life365 .hero p{margin:0;color:#f1eaff}
 #life365 .heroart{display:none}
@@ -58,16 +59,13 @@
 <div id="life365">
   <div class="top">
     <div class="brand">Brainorax <small>DISCOVER YOUR POTENTIAL · LIFE365</small></div>
-    <div><label id="langlabel" for="lang">Language</label>
-      <select id="lang" class="lang"><option value="0">English (Default)</option><option value="1">हिंदी</option><option value="2">Hinglish</option></select>
-    </div>
   </div>
   <section class="hero"><div><div class="kicker" id="eyebrow">AFTER GRADUATION · GRADUATE EDITION · LIFE365</div>
     <h1 id="mainTitle">January – Career Clarity & Growth</h1>
     <p id="tagline">Understand Yourself · Build Skills · Take Meaningful Action</p>
   </div></section>
   <section class="card unlock-card" id="unlockStatus" aria-live="polite"></section>
-  <div class="weeks noprint" id="weeks"></div><div class="days noprint" id="days"></div>
+  <div class="weeks noprint" id="weeks"></div><div class="days noprint" id="days"></div><label id="languageControl" class="lang-control noprint" for="lang">Language <select id="lang" class="lang" aria-label="Choose course language"><option value="0">English (Default)</option><option value="1">हिंदी</option><option value="2">Hinglish</option></select></label>
   <div class="grid"><main id="main"></main><aside>
     <section class="card"><h3 id="progressTitle">Your January Progress</h3><div class="progress"><span id="bar"></span></div>
       <div class="stat"><span id="completedLabel">Days completed</span><b id="count">0 / 30</b></div>
@@ -121,7 +119,7 @@ else if(ms===0){el.innerHTML=`<div><b>${t.ready}</b><div class="small">${t.lockH
 else{el.innerHTML=`<div><b>${t.wait}</b><div class="small">Day ${d} · ${t.lockHint}</div></div><div class="timer">${fmt(ms)}</div>`}}
 function renderNav(){let t=u(),w=weekOf(selected);$("weeks").innerHTML=WEEKS.map((x,i)=>`<button class="weekbtn ${w===i+1?'active':''}" data-w="${i+1}" ${unlocked(i*7+1)?'':'disabled'}>${t.week} ${i+1}<small>${txt(x.title)} · Day ${i*7+1}–${i*7+7}</small></button>`).join("")+`<button class="weekbtn ${selected===29?'active':''}" data-day="29" ${unlocked(29)?'':'disabled'}>Day 29<small>${lang===1?"मासिक समीक्षा":"Monthly Reflection"}</small></button><button class="weekbtn ${selected===30?'active':''}" data-day="30" ${unlocked(30)?'':'disabled'}>Day 30<small>${lang===1?"अंतिम आकलन":"Final Assessment"}</small></button>`;
 $("weeks").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>go((+b.dataset.w-1)*7+1));$("weeks").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>go(+b.dataset.day));
-$("days").innerHTML=Array.from({length:30},(_,i)=>{let d=i+1;return `<button class="daybtn ${selected===d?'active':''} ${state.done[d]?'done':''}" data-day="${d}" ${unlocked(d)?'':'disabled'}>${t.day} ${d}<small>${state.done[d]?'✓':unlocked(d)?'Open':'🔒'}</small></button>`}).join("");
+$("days").innerHTML=Array.from({length:30},(_,i)=>{let d=i+1;return `<button class="daybtn ${selected===d?'active':''} ${state.done[d]?'done':''}" data-day="${d}" ${unlocked(d)?'':'disabled'}>${t.day} ${d}<small>${state.done[d]?'✓':unlocked(d)?'Open':'🔒'}</small></button>`}).join("");let languageControl=$("languageControl");languageControl.remove();$("days").querySelector('[data-day="1"]').after(languageControl);
 $("days").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>go(+b.dataset.day))}
 function renderMain(){let t=u();if(!unlocked(selected)){let d=nextPending();$("main").innerHTML=`<section class="card lock-panel"><div class="lock-icon">🔒</div><h2>${t.locked}</h2><p class="muted">${t.need}</p><div class="timer">${fmt(remaining(d))}</div><b>${t.wait}</b><p class="muted">${t.lockHint}</p></section>`;return}
 let d=DAYS[selected-1],w=weekOf(selected),wk=WEEKS[w-1],special=selected===29||selected===30;
