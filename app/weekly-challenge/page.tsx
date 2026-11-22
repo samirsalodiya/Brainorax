@@ -33,7 +33,7 @@ export default function WeeklyChallengePage() {
   const [courseFrameHeight, setCourseFrameHeight] = useState(0);
   const courseFrameHost = useRef<HTMLDivElement>(null);
   const useLife365Course = data?.user?.role === "student" && (data.track === "class_9_10" || data.track === "class_11_12" || data.track === "after_graduate");
-  const activeCourseUrl = data?.track === "after_graduate" ? afterGraduateCourseUrl : life365CourseUrl;
+  const activeCourseUrl = `${data?.track === "after_graduate" ? afterGraduateCourseUrl : life365CourseUrl}?track=${encodeURIComponent(data?.track || "class_9_10")}`;
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
