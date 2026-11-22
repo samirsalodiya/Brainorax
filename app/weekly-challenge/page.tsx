@@ -12,6 +12,7 @@ type Entry = { status: PracticeStatus; reflection: string; updatedAt: string };
 type PracticeTrack = "class_9_10" | "class_11_12" | "after_graduate";
 type Data = { today: string; weekKey: string; weekEnd: string; dayIndex: number; topic: string; track: PracticeTrack | null; enabled: boolean; content: { trackLabel: string; topic: string; scenario: string; task: string; prompts: string[]; learning: string } | null; entries: Record<string, Entry>; user?: { name: string; role: string } | null };
 const life365CourseUrl = "/life365/Brainorax_January_16H_Unlock.html";
+const afterGraduateCourseUrl = "/life365/Brainorax_After_Graduation_January_Same_Design.html";
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const statusCopy: Record<PracticeStatus, string> = { done: "Yes, I tried it", partly: "I tried part of it", not_yet: "Not today" };
 const tracks: Array<{ id: PracticeTrack; label: string; description: string }> = [
@@ -31,7 +32,8 @@ export default function WeeklyChallengePage() {
   const [requestedTrack, setRequestedTrack] = useState<PracticeTrack | null>(null);
   const [courseFrameHeight, setCourseFrameHeight] = useState(0);
   const courseFrameHost = useRef<HTMLDivElement>(null);
-  const useLife365Course = data?.user?.role === "student" && (data.track === "class_9_10" || data.track === "class_11_12");
+  const useLife365Course = data?.user?.role === "student" && (data.track === "class_9_10" || data.track === "class_11_12" || data.track === "after_graduate");
+  const activeCourseUrl = data?.track === "after_graduate" ? afterGraduateCourseUrl : life365CourseUrl;
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -97,8 +99,8 @@ export default function WeeklyChallengePage() {
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
       <div ref={courseFrameHost} className="min-h-0 w-full flex-1 overflow-hidden">
         <iframe
-          title="Brainorax LIFE365 · January personality development course"
-          src={life365CourseUrl}
+          title={data.track === "after_graduate" ? "Brainorax LIFE365 · January after-graduation course" : "Brainorax LIFE365 · January personality development course"}
+          src={activeCourseUrl}
           className="block w-full min-h-0 border-0 bg-white"
           style={{ height: courseFrameHeight > 0 ? `${courseFrameHeight}px` : "calc(100dvh - 3.5rem)" }}
         />
