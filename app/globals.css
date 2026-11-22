@@ -55,6 +55,21 @@ body {
   position: relative;
 }
 
+/* The standalone career guide documents need a definite iframe viewport.
+   A flex-only iframe falls back to the browser's 150px intrinsic height on
+   some mobile browsers, leaving the rest of the guide area blank. */
+.career-roadmap-frame {
+  display: block;
+  flex: 0 0 auto;
+  height: calc(100dvh - 3.5rem);
+}
+
+@media (max-width: 767px) {
+  .career-roadmap-frame {
+    height: calc(100dvh - 7.5rem);
+  }
+}
+
 main, header, footer {
   width: 100%;
   max-width: 100vw;

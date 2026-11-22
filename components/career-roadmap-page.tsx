@@ -126,7 +126,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
         title={activeCategory.title || `${activeCategory.name} career guide`}
         src={activeCategory.src}
         onLoad={(event) => handleRoadmapLoad(event.currentTarget)}
-        className="block h-[calc(100dvh-7.5rem)] min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 md:h-full"
+        className="career-roadmap-frame block min-h-0 w-full rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
       /> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
