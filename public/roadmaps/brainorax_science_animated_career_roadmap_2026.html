@@ -199,7 +199,7 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
   body.printing-career .practice-plan .month-card li { line-height:1.4 !important; }
 }
 
-.pdf-download-bottom{position:fixed;inset:auto 0 0;z-index:1000;display:flex;justify-content:center;padding:10px 14px;background:rgba(243,246,251,.96);border-top:1px solid #d9e2ef;backdrop-filter:blur(12px)}.pdf-download-button{border:0;border-radius:12px;background:linear-gradient(110deg,#4f46e5,#7c3aed);color:#fff;padding:11px 20px;font-weight:850;box-shadow:0 8px 20px #4f46e533;cursor:pointer}.pdf-download-button:hover{filter:brightness(1.06)}body{padding-bottom:76px}@media(max-width:560px){.pdf-download-bottom{padding:8px 12px}.pdf-download-button{width:100%;max-width:560px}}@media print{body{padding-bottom:0!important}.pdf-download-bottom,.pdf-download-top{display:none!important}}</style><style>
+.pdf-download-bottom{position:fixed;inset:auto 0 0;z-index:1000;display:flex;justify-content:center;padding:10px 14px;background:rgba(243,246,251,.96);border-top:1px solid #d9e2ef;backdrop-filter:blur(12px)}.pdf-download-button{border:0;border-radius:12px;background:linear-gradient(110deg,#4f46e5,#7c3aed);color:#fff;padding:11px 20px;font-weight:850;box-shadow:0 8px 20px #4f46e533;cursor:pointer}.pdf-download-button:hover{filter:brightness(1.06)}body{padding-bottom:76px}@media(max-width:560px){.pdf-download-bottom{padding:8px 12px}.pdf-download-button{width:100%;max-width:560px}}@media print{body{padding-bottom:0!important}.pdf-download-bottom,.pdf-download-top{display:none!important}}.guide-identity-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:0 0 14px;padding:12px 16px;border:1px solid #d8e1f0;border-radius:12px;background:linear-gradient(110deg,#263f82,#172852);color:#fff;break-inside:avoid;page-break-inside:avoid}.guide-identity-school,.guide-identity-student{display:flex;align-items:center;gap:10px;min-width:0}.guide-identity-student{justify-content:flex-end;text-align:right}.guide-identity-logo{width:42px;height:42px;flex:none;object-fit:contain;border-radius:7px}.guide-identity-name{font-size:15px;font-weight:850;line-height:1.25;text-transform:uppercase;overflow-wrap:anywhere}.guide-identity-student .guide-identity-name{font-size:17px}.guide-identity-class{margin-top:4px;font-size:12px;font-weight:700;color:#e4ecff;text-transform:uppercase}@media(max-width:620px){.guide-identity-header{grid-template-columns:1fr;gap:9px;padding:10px 12px}.guide-identity-student{justify-content:flex-start;text-align:left}.guide-identity-name,.guide-identity-student .guide-identity-name{font-size:14px}}@media print{.guide-identity-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><style>
 /* Same month roadmap layout as the Class 11–12 guides */
 .month-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .month-card{border:1px solid #d7e0f1;border-radius:4px;padding:14px;background:#fff;break-inside:avoid;page-break-inside:avoid;box-shadow:0 3px 12px #1d3a690a}
@@ -214,7 +214,7 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
 .month-output{font-size:13px;font-weight:750;color:#315efb;background:#f2f7ff;border-top:1px solid #dbe6fa;padding:10px 12px;margin-top:8px;border-radius:4px}
 @media(max-width:560px){.week-row{grid-template-columns:78px minmax(0,1fr);gap:8px}.week-label,.week-detail{font-size:13px}}
 @media print{.month-card{break-inside:avoid;page-break-inside:avoid}.week-row{break-inside:avoid}}
-</style></head>
+.guide-identity-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:0 0 14px;padding:12px 16px;border:1px solid #d8e1f0;border-radius:12px;background:linear-gradient(110deg,#263f82,#172852);color:#fff;break-inside:avoid;page-break-inside:avoid}.guide-identity-school,.guide-identity-student{display:flex;align-items:center;gap:10px;min-width:0}.guide-identity-student{justify-content:flex-end;text-align:right}.guide-identity-logo{width:42px;height:42px;flex:none;object-fit:contain;border-radius:7px}.guide-identity-name{font-size:15px;font-weight:850;line-height:1.25;text-transform:uppercase;overflow-wrap:anywhere}.guide-identity-student .guide-identity-name{font-size:17px}.guide-identity-class{margin-top:4px;font-size:12px;font-weight:700;color:#e4ecff;text-transform:uppercase}@media(max-width:620px){.guide-identity-header{grid-template-columns:1fr;gap:9px;padding:10px 12px}.guide-identity-student{justify-content:flex-start;text-align:left}.guide-identity-name,.guide-identity-student .guide-identity-name{font-size:14px}}@media print{.guide-identity-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head>
 <body><div class="wrap">
 <header class="top">
  <div class="brand"><div>Class 9–10 Science Career Guide<small>2026 · 15 SCIENCE PATHWAYS</small></div></div>
@@ -378,4 +378,38 @@ if(d){d.innerHTML=currentLang==="hi"?"<strong>शिक्षा सुरक्
 };
 $("preview").onclick=()=>{switchPage("pathways");$("content").scrollIntoView({behavior:"smooth",block:"start"})};
 renderList();renderContent();replay();
-</script><div class="pdf-download-bottom no-print"><button type="button" class="pdf-download-button" onclick="window.print()">Download / Save PDF</button></div></body></html>
+</script><div class="pdf-download-bottom no-print"><button type="button" class="pdf-download-button" onclick="window.print()">Download / Save PDF</button></div><script>(function(){
+  let identity=null;
+  function safeLogo(value){try{const url=new URL(String(value||''),location.href);return url.protocol==='https:'||url.origin===location.origin?url.href:'';}catch{return '';}}
+  function applyIdentity(){
+    if(!identity||!identity.showBranding)return;
+    const heading=document.querySelector('#content .career-title-band, #page-pathways .career-title-band, .career-title-band');
+    if(!heading)return;
+    let header=document.getElementById('guide-identity-header');
+    if(!header)header=document.querySelector('#content .student-sheet-head, .student-sheet-head');
+    if(!header)header=document.createElement('section');
+    header.id='guide-identity-header';header.className='guide-identity-header';
+    if(header.dataset.identityBuilt!=='true'){
+      header.replaceChildren();
+      const school=document.createElement('div');school.className='guide-identity-school';
+      const logoUrl=safeLogo(identity.logoUrl);
+      if(logoUrl){const logo=document.createElement('img');logo.className='guide-identity-logo';logo.alt='';logo.src=logoUrl;logo.onerror=function(){this.remove();};school.appendChild(logo);}
+      const schoolName=document.createElement('div');schoolName.className='guide-identity-name';schoolName.textContent=identity.schoolName||'SCHOOL';school.appendChild(schoolName);
+      const student=document.createElement('div');student.className='guide-identity-student';
+      const studentDetails=document.createElement('div');
+      const studentName=document.createElement('div');studentName.className='guide-identity-name';studentName.textContent=identity.studentName||'STUDENT';
+      const className=document.createElement('div');className.className='guide-identity-class';className.textContent=identity.classLabel||'';
+      studentDetails.append(studentName,className);student.appendChild(studentDetails);
+      header.append(school,student);header.dataset.identityBuilt='true';
+    }
+    if(heading.parentNode&&heading.previousElementSibling!==header)heading.parentNode.insertBefore(header,heading);
+  }
+  window.addEventListener('message',function(event){
+    if(event.source!==window.parent||event.origin!==location.origin)return;
+    const data=event.data;
+    if(!data||data.type!=='brainorax:guide-identity')return;
+    identity={showBranding:data.showBranding===true,schoolName:String(data.schoolName||'').slice(0,140),studentName:String(data.studentName||'').slice(0,140),classLabel:String(data.classLabel||'').slice(0,60),logoUrl:safeLogo(data.logoUrl)};
+    applyIdentity();
+  });
+  new MutationObserver(function(){applyIdentity();}).observe(document.body,{childList:true,subtree:true});
+})();</script></body></html>

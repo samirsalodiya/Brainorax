@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 import type { Assessment, CareerReport, User } from "@/lib/types";
@@ -33,8 +33,9 @@ const graduateCareerCategories = [
 type GuideCategory = { name: string; title?: string; src: string; scope?: string };
 
 export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
-  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null } | null>(null);
+  const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; paidSubscription: boolean } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
+  const roadmapFrame = useRef<HTMLIFrameElement>(null);
   const guideCategories: GuideCategory[] = assessment.track === "junior"
     ? Object.entries(juniorRoadmaps).map(([name, roadmap]) => ({ name, ...roadmap }))
     : assessment.track === "senior"
@@ -45,10 +46,25 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
-      if (active) setInstitution(data?.institution ? { name: data.institution.name, logoUrl: data.institution.logoUrl || null } : null);
+      if (active) setInstitution(data?.institution ? { name: data.institution.name, logoUrl: data.institution.showSchoolLogo ? data.institution.logoUrl || null : null, paidSubscription: data.institution.paidSubscription === true } : null);
     }).catch(() => { if (active) setInstitution(null); }).finally(() => { if (active) setInstitutionReady(true); });
     return () => { active = false; };
   }, []);
+
+  const guideIdentity = user.role === "student" && user.schoolId && institution?.paidSubscription
+    ? {
+      type: "brainorax:guide-identity",
+      showBranding: true,
+      schoolName: institution.name,
+      logoUrl: institution.logoUrl,
+      studentName: user.name,
+      classLabel: assessment.track === "junior" ? "Class 9–10" : assessment.track === "senior" ? "Class 11–12" : "After Graduate",
+    }
+    : { type: "brainorax:guide-identity", showBranding: false };
+
+  useEffect(() => {
+    roadmapFrame.current?.contentWindow?.postMessage(guideIdentity, window.location.origin);
+  }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, user.name, assessment.track]);
 
   const renderGuideNavigation = guideCategories.length ? (variant: "sidebar" | "mobile") => guideCategories.map(({ name, scope }) => <button
     key={name}
@@ -65,9 +81,11 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   return <AppShell name={user.name} role={user.role} fullHeight guideNavigation={renderGuideNavigation}>
     <div className="flex h-full min-h-0 w-full flex-col">
       {activeCategory ? <iframe
+        ref={roadmapFrame}
         key={activeCategory.name}
         title={activeCategory.title || `${activeCategory.name} career guide`}
         src={activeCategory.src}
+        onLoad={(event) => event.currentTarget.contentWindow?.postMessage(guideIdentity, window.location.origin)}
         loading="lazy"
         className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
       /> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}

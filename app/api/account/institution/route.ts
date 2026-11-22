@@ -22,6 +22,7 @@ export async function GET() {
   const freeMode = Boolean(planEnded && graceEnd !== null && graceEnd <= Date.now());
   const paidAccess = data.status === "active" && !data.demo_only && ["paid", "complimentary"].includes(data.payment_status)
     && (!data.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
+  const paidSubscription = paidAccess && data.payment_status === "paid";
   // Institution logo is optional and is shown only for active paid plans.
   const { data: branding } = paidAccess
     ? await supabase.from("schools").select("logo_url").eq("id", user.schoolId).maybeSingle()
@@ -40,6 +41,7 @@ export async function GET() {
     slug: data.tenant_slug || null,
     customDomain,
     showSchoolLogo: paidAccess && Boolean(branding?.logo_url),
+    paidSubscription,
     demoOnly: Boolean(data.demo_only), demoActive, planEnded, freeMode, partnerManaged,
     subscriptionEndsAt: data.subscription_ends_at || null, phone: data.phone || null, email: data.email || null,
   } });
