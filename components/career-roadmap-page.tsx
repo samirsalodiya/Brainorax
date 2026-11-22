@@ -62,6 +62,31 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     }
     : { type: "brainorax:guide-identity", showBranding: false };
 
+  const handleRoadmapLoad = (frame: HTMLIFrameElement) => {
+    frame.contentWindow?.postMessage(guideIdentity, window.location.origin);
+
+    // Roadmaps are standalone HTML documents. Keep their content scrollable
+    // inside the mobile viewport and avoid a second fixed download bar above
+    // the app's persistent mobile navigation.
+    try {
+      const document = frame.contentDocument;
+      if (!document || document.getElementById("brainorax-mobile-roadmap-layout")) return;
+      const style = document.createElement("style");
+      style.id = "brainorax-mobile-roadmap-layout";
+      style.textContent = `
+        @media (max-width: 767px) {
+          html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+          .pdf-download-bottom { display: none !important; }
+          body { padding-bottom: 16px !important; }
+        }
+      `;
+      document.head.appendChild(style);
+    } catch {
+      // A cross-origin roadmap can still render normally; only same-origin
+      // documents receive the mobile layout adjustments above.
+    }
+  };
+
   useEffect(() => {
     const sendIdentity = () => roadmapFrame.current?.contentWindow?.postMessage(guideIdentity, window.location.origin);
     const handleGuideReady = (event: MessageEvent) => {
@@ -94,15 +119,15 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   </button>) : undefined;
 
   return <AppShell name={user.name} role={user.role} fullHeight guideNavigation={renderGuideNavigation}>
-    <div className="flex h-full min-h-0 w-full flex-col">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       {activeCategory ? <iframe
         ref={roadmapFrame}
         key={activeCategory.name}
         title={activeCategory.title || `${activeCategory.name} career guide`}
         src={activeCategory.src}
-        onLoad={(event) => event.currentTarget.contentWindow?.postMessage(guideIdentity, window.location.origin)}
-        loading="lazy"
-        className="min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+        onLoad={(event) => handleRoadmapLoad(event.currentTarget)}
+        className="block h-full min-h-0 w-full flex-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+        style={{ height: "100%" }}
       /> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
     </div>
   </AppShell>;
