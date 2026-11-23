@@ -71,11 +71,42 @@
     }).sort((a, b) => b.total - a.total || b.value - a.value || a.label.localeCompare(b.label));
     const careers = (report.topCareers || []).slice(0, 3);
     const strengths = hindi ? report.strengthsHi || report.strengths || [] : report.strengths || [];
-    const roadmap = hindi ? report.roadmapHi || report.roadmap || [] : report.roadmap || [];
     const mindset = score(report.mindsetScore);
     const aptitude = score(report.aptitudeScore);
     const summary = hindi ? report.summaryHi || report.summary : report.summary;
     const lowerInterests = [...interests].sort((a, b) => Number(a[1]) - Number(b[1])).slice(0, 3);
+    const dailyTools = language === "hing" ? {
+      title: "Daily support: Career Guide aur LIFE365",
+      description: "Guidebook options explore karne mein help karta hai; LIFE365 roz ki chhoti practice se useful skills build karne mein.",
+      guideTitle: "Career Guidebook",
+      guideText: "Jab guidebook account mein available ho, ek pathway ko step by step dekhein.",
+      guideDetail: "Subjects, eligibility aur study route samjhein. School ya counsellor se verify karne ke liye ek question note karein. Guide options explore karne mein help karta hai, future decide nahi karta.",
+      challengeTitle: "LIFE365 Personality Development",
+      challengeText: "Daily challenge ka ek chhota task karein aur us par reflect karein.",
+      challengeDetail: "Self-awareness, communication, thoughtful decisions aur teamwork ko everyday situations mein practise karein. Apni pace par karein—yeh reflection hai, marks ka test nahi.",
+      routine: "Roz ka simple idea: Guidebook se ek useful detail explore karein, aaj ka LIFE365 task karein, aur ek baat note karein jo aapne seekhi ya poochni hai."
+    } : hindi ? {
+      title: "रोज़ की मदद: Career Guide और LIFE365",
+      description: "Guidebook विकल्पों को समझने में मदद करती है; LIFE365 रोज़ के छोटे अभ्यास से उपयोगी skills बनाने में।",
+      guideTitle: "Career Guidebook",
+      guideText: "जब guidebook आपके account में उपलब्ध हो, एक pathway को धीरे-धीरे समझें।",
+      guideDetail: "Subjects, eligibility और पढ़ाई के रास्ते देखें। School या counsellor से जाँचने के लिए एक सवाल लिखें। Guide विकल्प खोजने में मदद करती है, भविष्य तय नहीं करती।",
+      challengeTitle: "LIFE365 Personality Development",
+      challengeText: "Daily challenge का एक छोटा task करें और उस पर विचार करें।",
+      challengeDetail: "Self-awareness, communication, सोच-समझकर निर्णय और teamwork को रोज़मर्रा की स्थितियों में अभ्यास करें। अपनी गति से करें—यह reflection है, अंकों की परीक्षा नहीं।",
+      routine: "रोज़ का सरल तरीका: Guidebook से एक उपयोगी बात समझें, आज का LIFE365 task करें, और सीखी या पूछनी वाली एक बात लिखें।"
+    } : {
+      title: "Daily Support: Career Guide & LIFE365",
+      description: "The Guidebook helps you explore options; LIFE365 adds a small daily practice to build useful skills.",
+      guideTitle: "Career Guidebook",
+      guideText: "When the Guidebook is available in your account, explore one pathway at a time.",
+      guideDetail: "Review subjects, eligibility and study routes. Note one question to verify with your school or counsellor. The Guidebook helps you explore options; it does not decide your future.",
+      challengeTitle: "LIFE365 Personality Development",
+      challengeText: "Try one small task from the daily challenge and reflect on it.",
+      challengeDetail: "Practise self-awareness, communication, thoughtful choices and teamwork in everyday situations. Go at your own pace; this is reflection, not a test or a marks score.",
+      routine: "A simple daily idea: explore one useful Guidebook detail, try today’s LIFE365 task, then note one thing you learned or want to ask."
+    };
+    const dailyToolCard = (title, text, detail) => "<article class=\"chartcard\"><h3>" + escapeHtml(title) + "</h3><p>" + escapeHtml(text) + "</p><p>" + escapeHtml(detail) + "</p></article>";
     const maxRawStream = Math.max(0, ...rawStreams.map((item) => item.value));
     const minRawStream = rawStreams.length ? Math.min(...rawStreams.map((item) => item.value)) : 0;
     const rawStreamSpread = maxRawStream - minRawStream;
@@ -101,8 +132,7 @@
       section(hindi ? "आपकी ताकत के संकेत" : "Strengths to Build On", hindi ? "ये आपके उत्तरों से निकले संभावित themes हैं—इन्हें वास्तविक गतिविधियों से परखें।" : "Potential themes from your responses; explore them through real activities.", strengths.length ? `<ul class="chartcard" style="padding-left:34px;list-style:disc">${strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p class="chartcard">${hindi ? "ताकत के संकेत उपलब्ध नहीं हैं।" : "No strength indicators are available."}</p>`),
       section(hindi ? "अगली खोज के अवसर" : "Areas to Explore Next", hindi ? "कम score कमजोरी नहीं है। इन विषयों को अभ्यास और feedback से जाँचें।" : "A lower indicator is not a weakness. Use practice and feedback to explore these topics.", boostedBars(lowerInterests)),
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),
-      section(hindi ? "आपकी आगे की योजना" : "Your Next-Step Roadmap", hindi ? "आपकी report से जुड़े अगले कदम; अपनी समय-सारणी के अनुसार बदलें।" : "Next steps connected to your report; adapt them to your schedule.", roadmap.length ? `<ol class="steps">${roadmap.map((item, index) => `<li class="step"><b>${index < 3 ? ["30 DAYS", "90 DAYS", "180 DAYS"][index] : "NEXT STEP"}</b><p>${escapeHtml(item)}</p></li>`).join("")}</ol>` : `<div class="grid"><article class="chartcard"><b>30 DAYS</b><p>${hindi ? "दो रुचि क्षेत्रों पर छोटे प्रयोग करें।" : "Try small activities in two interest areas."}</p></article><article class="chartcard"><b>90 DAYS</b><p>${hindi ? "एक project पूरा कर feedback लें।" : "Complete a project and ask for feedback."}</p></article><article class="chartcard"><b>180 DAYS</b><p>${hindi ? "विषय विकल्प और eligibility जाँचें।" : "Check subject options and eligibility."}</p></article><article class="chartcard"><b>365 DAYS</b><p>${hindi ? "अपने अनुभव देखकर अगला लक्ष्य तय करें।" : "Review your experience and set a next goal."}</p></article></div>`),
-      section(hindi ? "परिवार और शिक्षक के लिए" : "For Parents & Teachers", hindi ? "बिना दबाव के चर्चा करें और छात्र को विकल्प खोजने दें।" : "Discuss without pressure and help the learner explore options.", `<div class="grid"><article class="chartcard"><h3>${hindi ? "परिवार" : "Family"}</h3><p>${hindi ? "पूछें कि किस गतिविधि में रुचि आई और क्यों। तुलना से बचें।" : "Ask which activities felt engaging and why. Avoid comparisons."}</p></article><article class="chartcard"><h3>${hindi ? "शिक्षक" : "Teachers"}</h3><p>${hindi ? "वास्तविक काम पर feedback दें और विषयों की पात्रता जाँचने में मदद करें।" : "Give feedback on real work and help verify subject eligibility."}</p></article></div>`),
+      section(dailyTools.title, dailyTools.description, "<div class=\"grid\">" + dailyToolCard(dailyTools.guideTitle, dailyTools.guideText, dailyTools.guideDetail) + dailyToolCard(dailyTools.challengeTitle, dailyTools.challengeText, dailyTools.challengeDetail) + "</div><p class=\"callout\">" + escapeHtml(dailyTools.routine) + "</p>"),
     ];
     document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
     const standardValue = user.classGrade || (assessment.track === "junior" ? "9–10" : "11–12");
