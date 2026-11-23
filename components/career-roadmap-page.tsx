@@ -51,11 +51,14 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     return () => { active = false; };
   }, []);
 
-  const guideIdentity = user.role === "student" && user.schoolId && institution?.schoolStudent && institution.name.toLowerCase() !== "brainorax"
+  const linkedSchoolName = institution?.name && institution.name.toLowerCase() !== "brainorax"
+    ? institution.name.trim()
+    : user.schoolName?.trim();
+  const guideIdentity = user.role === "student" && user.schoolId && institution?.schoolStudent
     ? {
       type: "brainorax:guide-identity",
       showBranding: true,
-      schoolName: institution.name,
+      schoolName: linkedSchoolName || "SCHOOL",
       logoUrl: institution.showSchoolLogo ? institution.logoUrl : null,
       studentName: user.name,
       classLabel: assessment.track === "junior" ? "Class 9–10" : assessment.track === "senior" ? "Class 11–12" : "After Graduate",
@@ -81,6 +84,45 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
         }
       `;
       document.head.appendChild(style);
+
+      // Several legacy 9–12 roadmaps hide the entire document in print mode
+      // until a `printing-career` class is set. Their top/bottom PDF buttons
+      // called window.print() directly, which produced blank PDFs. Route all
+      // roadmap PDF buttons through the document's print-aware helpers.
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!target || typeof (target as Element).closest !== "function") return;
+        const button = (target as Element).closest(".pdf-download-button");
+        if (!button) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const roadmapWindow = frame.contentWindow as (Window & {
+          downloadCurrentCareer?: () => void;
+          downloadCareer?: () => void;
+          downloadFraudGuide?: () => void;
+        }) | null;
+        if (!roadmapWindow) return;
+
+        const printAfterAssetsLoad = async () => {
+          try { await document.fonts?.ready; } catch { /* Keep PDF available if a font fails. */ }
+          const images = Array.from(document.images).filter((image) => !image.complete);
+          if (images.length) await Promise.race([
+            Promise.all(images.map((image) => new Promise<void>((resolve) => {
+              image.addEventListener("load", () => resolve(), { once: true });
+              image.addEventListener("error", () => resolve(), { once: true });
+            }))),
+            new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
+          ]);
+
+          const activePage = document.querySelector<HTMLElement>(".guide-page.active")?.id;
+          if (activePage === "page-fraud" && roadmapWindow.downloadFraudGuide) roadmapWindow.downloadFraudGuide();
+          else if (roadmapWindow.downloadCurrentCareer) roadmapWindow.downloadCurrentCareer();
+          else if (roadmapWindow.downloadCareer) roadmapWindow.downloadCareer();
+          else roadmapWindow.print();
+        };
+        void printAfterAssetsLoad();
+      }, true);
     } catch {
       // A cross-origin roadmap can still render normally; only same-origin
       // documents receive the mobile layout adjustments above.
@@ -95,7 +137,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     window.addEventListener("message", handleGuideReady);
     sendIdentity();
     return () => window.removeEventListener("message", handleGuideReady);
-  }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, institution?.schoolStudent, institution?.showSchoolLogo, user.name, assessment.track]);
+  }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, institution?.schoolStudent, institution?.showSchoolLogo, user.name, user.schoolName, assessment.track]);
 
   useEffect(() => {
     const handleMobileCategorySelection = (event: Event) => {
