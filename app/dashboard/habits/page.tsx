@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
-import { HABIT_IDS, HABIT_TRACKS } from "@/lib/habit-tracker";
+import { HABIT_IDS, HABIT_TRACKS, habitTrackForProfile } from "@/lib/habit-tracker";
 import type { HabitId, HabitTrack } from "@/lib/habit-tracker";
 import type { User } from "@/lib/types";
 import { jsPDF } from "jspdf";
@@ -39,6 +39,8 @@ export default function HabitTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const useClass9To12Tracker = viewer?.role === "student"
+    && ["class_9_10", "class_11_12"].includes(habitTrackForProfile(viewer.classGrade, viewer.role) || "");
 
   useEffect(() => {
     let active = true;
@@ -54,6 +56,10 @@ export default function HabitTrackerPage() {
       .finally(() => { if (active) setIdentityReady(true); });
     return () => { active = false; };
   }, [habitPath, router]);
+
+  useEffect(() => {
+    if (identityReady && useClass9To12Tracker) window.location.replace("/habit-tracker-class-9-12.html");
+  }, [identityReady, useClass9To12Tracker]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -73,7 +79,9 @@ export default function HabitTrackerPage() {
     } finally { setLoading(false); }
   }, [habitPath, month, router]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (identityReady && viewer && !useClass9To12Tracker) void load();
+  }, [identityReady, load, useClass9To12Tracker, viewer]);
   useEffect(() => {
     setClockNow(Date.now());
     const timer = window.setInterval(() => setClockNow(Date.now()), 30_000);
@@ -234,7 +242,7 @@ export default function HabitTrackerPage() {
   const lockMinutes = Math.ceil((lockRemainingMs % 3_600_000) / 60_000);
   const visibleCheckedCount = Object.values(editing ? todayValues : savedTodayValues ?? emptyHabits()).filter(Boolean).length;
 
-  if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
+  if (!identityReady || useClass9To12Tracker) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
 
   return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-8">
