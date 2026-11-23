@@ -28,6 +28,7 @@ export default function HabitTrackerPage() {
   const { mode: dashboardTheme } = useTheme();
   const habitPath = pathname.startsWith("/school/") ? "/school/habits" : "/dashboard/habits";
   const trackerFrameRef = useRef<HTMLIFrameElement>(null);
+  const [trackerFrameHeight, setTrackerFrameHeight] = useState(900);
   const [viewer, setViewer] = useState<User | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   const [month, setMonth] = useState(currentMonth());
@@ -73,6 +74,15 @@ export default function HabitTrackerPage() {
     );
   }, [dashboardTheme]);
   useEffect(() => { syncEmbeddedTrackerTheme(); }, [syncEmbeddedTrackerTheme, embeddedTrackerPath]);
+  useEffect(() => {
+    const handleTrackerMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== trackerFrameRef.current?.contentWindow || event.data?.type !== "brainorax-habit-height") return;
+      const nextHeight = Number(event.data.height);
+      if (Number.isFinite(nextHeight)) setTrackerFrameHeight(Math.max(600, Math.min(40_000, Math.ceil(nextHeight))));
+    };
+    window.addEventListener("message", handleTrackerMessage);
+    return () => window.removeEventListener("message", handleTrackerMessage);
+  }, [embeddedTrackerPath]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -258,13 +268,14 @@ export default function HabitTrackerPage() {
   if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
 
   if (embeddedTrackerPath) return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
-    <main className="mx-auto w-full min-w-0 px-2 py-3 sm:px-4 sm:py-5">
+    <main className="w-full min-w-0 overflow-hidden">
       <iframe
         ref={trackerFrameRef}
         title={viewerHabitTrack === "after_graduate" ? "After Graduation Habit Tracker" : "Class 9–12 Habit Tracker"}
         src={embeddedTrackerPath}
         onLoad={syncEmbeddedTrackerTheme}
-        className="block h-[calc(100dvh-8rem)] min-h-[620px] w-full rounded-2xl border-0 bg-white shadow-sm dark:bg-slate-950"
+        style={{ height: `${trackerFrameHeight}px` }}
+        className="block w-full border-0 bg-transparent"
       />
     </main>
   </AppShell>;
