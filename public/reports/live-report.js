@@ -7,6 +7,7 @@
   let livePayload = null;
 
   if (embedded && wrap) {
+    document.body.classList.add("student-report");
     wrap.style.display = "none";
     const loading = document.createElement("main");
     loading.id = "live-report-loading";
@@ -72,10 +73,10 @@
     document.querySelector(".hero p").textContent = hindi ? "यह रिपोर्ट आपके उत्तरों से जुड़े सीखने, रुचि और अगले कदमों के संकेत दिखाती है। यह आपको किसी एक लेबल में सीमित नहीं करती।" : "This report uses your completed assessment response profile to explore learning, interests and practical next steps. It does not define you.";
     const schoolPill = user.schoolName ? `<span class="pill">${hindi ? "विद्यालय:" : "School:"} ${escapeHtml(user.schoolName)}</span>` : "";
     document.querySelector(".pills").innerHTML = `<span class="pill">${escapeHtml(user.classGrade || (assessment.track === "junior" ? "Class 9–10" : "Class 11–12"))}</span><span class="pill">${hindi ? "विद्यार्थी:" : "Student:"} ${escapeHtml(user.name)}</span>${schoolPill}<span class="pill">${hindi ? "पूरा किया:" : "Completed:"} ${escapeHtml(date)}</span><span class="pill">${score(answerCount)} / ${score(responseTotal)} ${hindi ? "उत्तर" : "responses"}</span>`;
-    document.querySelector(".notice").innerHTML = `<b>${hindi ? "महत्वपूर्ण:" : "IMPORTANT:"}</b> ${hindi ? "ये संकेत आपके उत्तरों से बने exploratory indicators हैं, validated psychological test, diagnosis, admission या career success prediction नहीं। Scores पर अकेले महत्वपूर्ण फैसला न लें।" : "Indicators are derived from your selected answers using Brainorax’s exploratory scoring model. They are not a validated psychological test, diagnosis, admission measure or career-success prediction. Do not make major decisions from scores alone."}`;
+    document.querySelector(".notice").innerHTML = `<b>${hindi ? "महत्वपूर्ण:" : "IMPORTANT:"}</b> ${hindi ? "ये संकेत आपके उत्तरों से बने exploratory indicators हैं, validated psychological test, diagnosis, admission या career success prediction नहीं। Scores पर अकेले महत्वपूर्ण फैसला न लें।" : "Indicators are derived from your selected answers using an exploratory scoring model. They are not a validated psychological test, diagnosis, admission measure or career-success prediction. Do not make major decisions from scores alone."}`;
     document.querySelector(".kpis").innerHTML = `<div class="kpi"><small>${hindi ? "पूरा किए उत्तर" : "Responses answered"}</small><b>${score(answerCount)} / ${score(responseTotal)}</b><small>${hindi ? "आपके assessment से" : "From your assessment"}</small></div><div class="kpi"><small>${hindi ? "रुचि के क्षेत्र" : "Interest areas"}</small><b>${interests.length}</b><small>${hindi ? "उत्तर संकेत" : "Response indicators"}</small></div><div class="kpi"><small>${hindi ? "अगले कदम" : "Next steps"}</small><b>${roadmap.length || 4}</b><small>${hindi ? "लचीली योजना" : "Flexible plan"}</small></div><div class="kpi"><small>${hindi ? "प्रोफ़ाइल स्थिति" : "Profile status"}</small><b>${hindi ? "खोजपरक" : "Exploratory"}</b><small>${hindi ? "कोई fixed label नहीं" : "Not a fixed label"}</small></div>`;
     reportNode.innerHTML = areas.join("");
-    document.querySelector("footer").innerHTML = `<b>BRAINORAX</b> • ${hindi ? "खोज का साथी, कोई स्थायी लेबल नहीं।" : "A discovery companion, not a label."}<br>${escapeHtml(hindi ? report.disclaimerHi || report.disclaimer : report.disclaimer || "Exploratory educational guidance only.")}`;
+    document.querySelector("footer").innerHTML = `${hindi ? "खोज का साथी, कोई स्थायी लेबल नहीं।" : "A discovery companion, not a label."}<br>${escapeHtml(hindi ? report.disclaimerHi || report.disclaimer : report.disclaimer || "Exploratory educational guidance only.")}`;
     document.querySelectorAll(".reveal").forEach((element) => element.classList.add("on"));
     document.getElementById("live-report-loading")?.remove();
     wrap.style.display = "block";
