@@ -365,6 +365,11 @@ function GraduateReportView({
 
 function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessment: Assessment; lang: string }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
+    return () => { document.title = previousTitle; };
+  }, [user.name]);
   const sendReportData = useCallback(() => {
     const payload = {
       type: "brainorax-premium-report-data",

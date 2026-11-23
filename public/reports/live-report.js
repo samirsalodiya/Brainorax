@@ -60,6 +60,13 @@
       section(hindi ? "परिवार और शिक्षक के लिए" : "For Parents & Teachers", hindi ? "बिना दबाव के चर्चा करें और छात्र को विकल्प खोजने दें।" : "Discuss without pressure and help the learner explore options.", `<div class="grid"><article class="chartcard"><h3>${hindi ? "परिवार" : "Family"}</h3><p>${hindi ? "पूछें कि किस गतिविधि में रुचि आई और क्यों। तुलना से बचें।" : "Ask which activities felt engaging and why. Avoid comparisons."}</p></article><article class="chartcard"><h3>${hindi ? "शिक्षक" : "Teachers"}</h3><p>${hindi ? "वास्तविक काम पर feedback दें और विषयों की पात्रता जाँचने में मदद करें।" : "Give feedback on real work and help verify subject eligibility."}</p></article></div>`),
     ];
     document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
+    const standardValue = user.classGrade || (assessment.track === "junior" ? "9–10" : "11–12");
+    const standard = /^class\s/i.test(standardValue) ? standardValue : `Class ${standardValue}`;
+    const identityHeader = document.getElementById("identity-header");
+    if (identityHeader) {
+      identityHeader.innerHTML = `<div><span class="identity-label">SCHOOL</span><div class="identity-school">${escapeHtml(user.schoolName || "School details unavailable")}</div></div><div class="identity-student"><span class="identity-label">STUDENT NAME</span>${escapeHtml(user.name)}<span class="identity-standard">${escapeHtml(standard)}</span></div>`;
+      identityHeader.style.display = "flex";
+    }
     document.querySelector(".hero h1").textContent = hindi ? "आपकी क्षमता और रुचियों की खोज" : language === "hing" ? "Aapki strengths aur interests ki discovery" : "Your Human Potential Report";
     document.querySelector(".eyebrow").textContent = hindi ? "ASSESSMENT उत्तरों पर आधारित रिपोर्ट" : language === "hing" ? "ASSESSMENT ANSWERS SE PERSONALIZED REPORT" : "ASSESSMENT-BASED EXPLORATORY REPORT";
     document.querySelector(".hero p").textContent = hindi ? "यह रिपोर्ट आपके उत्तरों से जुड़े सीखने, रुचि और अगले कदमों के संकेत दिखाती है। यह आपको किसी एक लेबल में सीमित नहीं करती।" : "This report uses your completed assessment response profile to explore learning, interests and practical next steps. It does not define you.";
