@@ -417,7 +417,8 @@ renderList();renderContent();replay();
     if(!header)header=document.querySelector('#content .student-sheet-head, .student-sheet-head');
     if(!header)header=document.createElement('section');
     header.id='guide-identity-header';header.className='guide-identity-header';
-    if(header.dataset.identityBuilt!=='true'){
+    const identityKey=JSON.stringify(identity);
+    if(header.dataset.identityKey!==identityKey){
       header.replaceChildren();
       const school=document.createElement('div');school.className='guide-identity-school';
       const logoUrl=safeLogo(identity.logoUrl);
@@ -428,7 +429,7 @@ renderList();renderContent();replay();
       const studentName=document.createElement('div');studentName.className='guide-identity-name';studentName.textContent=identity.studentName||'STUDENT';
       const className=document.createElement('div');className.className='guide-identity-class';className.textContent=identity.classLabel||'';
       studentDetails.append(studentName,className);student.appendChild(studentDetails);
-      header.append(school,student);header.dataset.identityBuilt='true';
+      header.append(school,student);header.dataset.identityKey=identityKey;
     }
     if(heading.parentNode&&heading.previousElementSibling!==header)heading.parentNode.insertBefore(header,heading);
   }

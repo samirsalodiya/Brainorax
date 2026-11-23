@@ -54,12 +54,12 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   const linkedSchoolName = institution?.name && institution.name.toLowerCase() !== "brainorax"
     ? institution.name.trim()
     : user.schoolName?.trim();
-  const guideIdentity = user.role === "student" && user.schoolId && institution?.schoolStudent
+  const guideIdentity = user.role === "student" && Boolean(user.schoolId || user.schoolName?.trim())
     ? {
       type: "brainorax:guide-identity",
       showBranding: true,
-      schoolName: linkedSchoolName || "SCHOOL",
-      logoUrl: institution.showSchoolLogo ? institution.logoUrl : null,
+      schoolName: linkedSchoolName || user.schoolName?.trim() || "SCHOOL",
+      logoUrl: institution?.showSchoolLogo ? institution.logoUrl : null,
       studentName: user.name,
       classLabel: assessment.track === "junior" ? "Class 9–10" : assessment.track === "senior" ? "Class 11–12" : "After Graduate",
     }
@@ -84,6 +84,22 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
         }
       `;
       document.head.appendChild(style);
+
+      // Chrome adds the page URL/date in the print margins when there is room.
+      // Zero page margins suppress that browser-generated footer; the guide
+      // panel receives its own padding so the actual content keeps clear edges.
+      const printStyle = document.createElement("style");
+      printStyle.id = "brainorax-clean-guide-print-margins";
+      printStyle.textContent = `
+        @media print {
+          @page { margin: 0; }
+          html, body { margin: 0 !important; }
+          body.printing-career > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+          body.printing-career #page-pathways { position: static !important; inset: auto !important; width: 100% !important; padding: 10mm !important; }
+          body.printing-fraud > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
+        }
+      `;
+      document.head.appendChild(printStyle);
 
       // Several legacy 9–12 roadmaps hide the entire document in print mode
       // until a `printing-career` class is set. Their top/bottom PDF buttons
