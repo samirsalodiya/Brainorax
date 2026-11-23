@@ -51,6 +51,9 @@ export default function HabitTrackerPage() {
         ? "/habit-tracker-class-9-12.html?embedded=1"
         : null
     : null;
+  const leadershipTrackerPath = viewer && (viewer.role === "school" || viewer.role === "teacher")
+    ? `/school-partner-principal-habit-tracker.html?account=${encodeURIComponent(viewer.id)}`
+    : null;
 
   useEffect(() => {
     let active = true;
@@ -103,8 +106,8 @@ export default function HabitTrackerPage() {
   }, [habitPath, month, router]);
 
   useEffect(() => {
-    if (identityReady && viewer && !embeddedTrackerPath) void load();
-  }, [embeddedTrackerPath, identityReady, load, viewer]);
+    if (identityReady && viewer && !embeddedTrackerPath && !leadershipTrackerPath) void load();
+  }, [embeddedTrackerPath, identityReady, leadershipTrackerPath, load, viewer]);
   useEffect(() => {
     setClockNow(Date.now());
     const timer = window.setInterval(() => setClockNow(Date.now()), 30_000);
@@ -267,15 +270,15 @@ export default function HabitTrackerPage() {
 
   if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
 
-  if (embeddedTrackerPath) return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
+  if (embeddedTrackerPath || leadershipTrackerPath) return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="w-full min-w-0 overflow-hidden">
       <iframe
         ref={trackerFrameRef}
-        title={viewerHabitTrack === "after_graduate" ? "After Graduation Habit Tracker" : "Class 9–12 Habit Tracker"}
-        src={embeddedTrackerPath}
+        title={leadershipTrackerPath ? "School leadership Habit Tracker" : viewerHabitTrack === "after_graduate" ? "After Graduation Habit Tracker" : "Class 9–12 Habit Tracker"}
+        src={leadershipTrackerPath || embeddedTrackerPath || undefined}
         onLoad={syncEmbeddedTrackerTheme}
-        style={{ height: `${trackerFrameHeight}px` }}
-        className="block w-full border-0 bg-transparent"
+        style={leadershipTrackerPath ? { height: "calc(100dvh - 5.25rem)" } : { height: `${trackerFrameHeight}px` }}
+        className="block min-h-[600px] w-full border-0 bg-transparent"
       />
     </main>
   </AppShell>;
