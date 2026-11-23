@@ -42,8 +42,18 @@
       label: hindi ? item.labelHi || item.label : item.label,
       value: score(item.value),
     }));
-    // Sort streams by raw value only — no boost applied
-    const sortedStreams = [...rawStreams].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+    // Apply rank bonuses: 1st=+30, 2nd=+15, 3rd=+5, 4th=+0
+    const rankBonuses = [30, 15, 5, 0];
+    const rankedValues = [...rawStreams].map((item) => item.value).sort((a, b) => b - a);
+    const boostedStreams = rawStreams.map((item) => {
+      const rank = rankedValues.indexOf(item.value);
+      const tiedCount = rankedValues.filter((v) => v === item.value).length;
+      const tiedBonuses = rankBonuses.slice(rank, rank + tiedCount);
+      const bonus = tiedBonuses.length
+        ? Math.round(tiedBonuses.reduce((s, v) => s + v, 0) / tiedBonuses.length)
+        : rankBonuses[Math.min(rank, rankBonuses.length - 1)];
+      return { ...item, bonus, total: item.value + bonus };
+    }).sort((a, b) => b.total - a.total || b.value - a.value || a.label.localeCompare(b.label));
     const careers = (report.topCareers || []).slice(0, 3);
     const strengths = hindi ? report.strengthsHi || report.strengths || [] : report.strengths || [];
     const roadmap = hindi ? report.roadmapHi || report.roadmap || [] : report.roadmap || [];
@@ -55,10 +65,10 @@
     const minRawStream = rawStreams.length ? Math.min(...rawStreams.map((item) => item.value)) : 0;
     const rawStreamSpread = maxRawStream - minRawStream;
     const topStream = rawStreams.find((item) => item.value === maxRawStream);
-    const streamBars = sortedStreams.length
-      ? `<div class="grid">${sortedStreams.map((item, index) => {
-        const barPercent = item.value;
-        return `<article class="chartcard"><div class="bar"><div class="barline"><span>${index + 1}. ${escapeHtml(item.label)}</span><b>${item.value}/100</b></div><div class="track"><div class="fill" style="--v:${barPercent}%;--a:${pal[index % 8]};--b:${pal[(index + 1) % 8]}"></div></div></div></article>`;
+    const streamBars = boostedStreams.length
+      ? `<div class="grid">${boostedStreams.map((item, index) => {
+        const barPercent = Math.round((item.total / 130) * 100);
+        return `<article class="chartcard"><div class="bar"><div class="barline"><span>${index + 1}. ${escapeHtml(item.label)}</span><b>${item.total}</b></div><div class="track"><div class="fill" style="--v:${barPercent}%;--a:${pal[index % 8]};--b:${pal[(index + 1) % 8]}"></div></div></div></article>`;
       }).join("")}</div>`
       : `<p class="chartcard">No response indicators are available for this section.</p>`;
     const streamBoostNote = hindi

@@ -35,11 +35,15 @@ function scoreLabel(score: NamedScore) {
   return normalized.label;
 }
 
-function ScoreBar({ score }: { score: NamedScore }) {
+const RANK_BONUSES = [30, 15, 5, 0];
+
+function ScoreBar({ score, bonus }: { score: NamedScore; bonus: number }) {
   const value = Math.max(0, Math.min(100, score.value));
+  const total = value + bonus;
+  const fillPct = Math.round((total / 130) * 100);
   return <div className="rounded-xl border border-slate-200 bg-white p-3">
-    <div className="mb-2 flex items-center justify-between gap-2 text-sm"><span className="font-bold">{scoreLabel(score)}</span><span className="font-black tabular-nums text-indigo-700">{value}/100</span></div>
-    <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500" style={{ width: `${value}%` }} /></div>
+    <div className="mb-2 flex items-center justify-between gap-2 text-sm"><span className="font-bold">{scoreLabel(score)}</span><span className="font-black tabular-nums text-indigo-700">{total}</span></div>
+    <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500" style={{ width: `${fillPct}%` }} /></div>
   </div>;
 }
 
@@ -79,7 +83,7 @@ export function SchoolReportView({ user, assessment, report, lang, pdfLoading, g
         <section className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-5"><p className="text-xs font-black uppercase tracking-wide text-cyan-800">{label("Strengths to build on", "Aage badhane layak strong signals")}</p><h3 className="mt-1 text-lg font-black">{label("Your strongest study response signals", "Aapke strongest study response signals")}</h3><div className="mt-3 flex flex-wrap gap-2">{strongestSignals.map((score) => <span key={score.key} className="rounded-full border border-cyan-100 bg-white px-3 py-2 text-sm font-extrabold text-cyan-900">{scoreLabel(score)} · {score.value}/100</span>)}</div><p className="mt-3 text-sm leading-relaxed text-slate-700">{label("Use these signals as practical strengths to try out—for example, make something creative and reflect on what you learned. They describe selected answers; they are not marks, fixed ability, or a limit on what you can learn.", "In signals ko practical activities mein try karein—jaise kuch creative banayein aur phir sochein ki kya seekha. Yeh selected answers ka pattern hain; marks, fixed ability ya aap kya seekh sakte hain uski limit nahi.")}</p></section>
         <section className="rounded-2xl border border-indigo-100 bg-white p-5"><h3 className="text-lg font-black">{label("Two study directions to explore first", "Pehle explore karne ke liye do study directions")}</h3><p className="mb-3 mt-1 text-sm text-slate-600">{streamLead !== null && streamLead <= 10
           ? label(`Your leading scores are close (a ${streamLead}-point gap), so this assessment does not identify one definite stream winner. Compare these two options first; both remain open.`, `Aapke top scores kareeb hain (${streamLead} point ka gap), isliye assessment ek pakka stream winner nahi batata. Pehle in dono options ko compare karein; dono open hain.`)
-          : label("These are the two highest stream-interest signals in your selected responses. Use them as a starting point for comparison, not as a final decision.", "Yeh aapke selected answers ke do highest stream-interest signals hain. Inhe comparison ki shuruaat samjhein, final faisla nahi.")}</p><div className="grid gap-3 sm:grid-cols-2">{firstTwoStreams.map((score) => <ScoreBar key={score.key} score={score} />)}</div>{otherStreams.length ? <div className="mt-4 border-t border-slate-100 pt-3"><p className="text-xs font-bold text-slate-600">{label("Other options remain open", "Baaki options bhi open hain")}</p><div className="mt-2 flex flex-wrap gap-2">{otherStreams.map((score) => <span key={score.key} className="rounded-full bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">{scoreLabel(score)} · {score.value}/100</span>)}</div></div> : null}</section>
+          : label("These are the two highest stream-interest signals in your selected responses. Use them as a starting point for comparison, not as a final decision.", "Yeh aapke selected answers ke do highest stream-interest signals hain. Inhe comparison ki shuruaat samjhein, final faisla nahi.")}</p><div className="grid gap-3 sm:grid-cols-2">{firstTwoStreams.map((score, i) => <ScoreBar key={score.key} score={score} bonus={RANK_BONUSES[i] ?? 0} />)}</div>{otherStreams.length ? <div className="mt-4 border-t border-slate-100 pt-3"><p className="text-xs font-bold text-slate-600">{label("Other options remain open", "Baaki options bhi open hain")}</p><div className="mt-2 flex flex-wrap gap-2">{otherStreams.map((score, i) => { const total = Math.max(0, Math.min(100, score.value)) + (RANK_BONUSES[i + 2] ?? 0); return <span key={score.key} className="rounded-full bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">{scoreLabel(score)} · {total}</span>; })}</div></div> : null}</section>
         <p className="text-right text-xs font-semibold text-slate-500">1 / 3</p>
       </section>
 
