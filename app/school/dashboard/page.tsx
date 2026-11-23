@@ -46,6 +46,11 @@ export default function SchoolDash() {
   const [activeSection, setActiveSection] = useState("overview");
 
   useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    if (["members", "results", "school-settings"].includes(requestedSection || "")) setActiveSection(requestedSection || "overview");
+  }, []);
+
+  useEffect(() => {
     const updateNow = () => setNowMs(Date.now());
     updateNow();
     const timer = window.setInterval(updateNow, 60_000);
