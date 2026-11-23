@@ -18,7 +18,22 @@ export async function GET() {
   const data = await withDb((db) => {
     const schoolId = user.schoolId || db.schools[0]?.id;
     const school = db.schools.find((s) => s.id === schoolId);
-    const students = db.schoolStudents.filter((s) => s.schoolId === schoolId);
+    const completedByUser = new Map<string, (typeof db.assessments)[number]>();
+    for (const assessment of db.assessments
+      .filter((item) => item.status === "completed")
+      .sort((a, b) => Date.parse(b.completedAt || b.createdAt) - Date.parse(a.completedAt || a.createdAt))) {
+      if (!completedByUser.has(assessment.userId)) completedByUser.set(assessment.userId, assessment);
+    }
+    const students = db.schoolStudents.filter((s) => s.schoolId === schoolId).map((student) => {
+      const assessment = student.userId ? completedByUser.get(student.userId) : undefined;
+      const report = assessment?.report;
+      return assessment ? {
+        ...student,
+        topCareer: report?.topCareers?.[0]?.title || "Assessment completed",
+        mindsetScore: report?.mindsetScore ?? student.mindsetScore,
+        aptitudeScore: report?.aptitudeScore ?? student.aptitudeScore,
+      } : student;
+    });
     const byClass: Record<string, number> = {};
     const clusters: Record<string, number> = {};
     for (const s of students) {
