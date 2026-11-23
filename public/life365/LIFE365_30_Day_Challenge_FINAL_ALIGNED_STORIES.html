@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LIFE365 — Monthly Challenge</title>
 <style>
-#life365{--ink:#18264a;--muted:#647394;--line:#dce3ff;--purple:#4d28c5;--cyan:#e8fbff;font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif;color:var(--ink);max-width:1500px;margin:0 auto}
+#life365{--ink:#18264a;--muted:#647394;--line:#dce3ff;--purple:#4d28c5;--cyan:#e8fbff;font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif;color:var(--ink);max-width:1500px;margin:0 auto}#dateRange{display:none!important}
 #life365 *{box-sizing:border-box}#life365 button,#life365 select,#life365 textarea{font:inherit}
 #life365 .top{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 4px;flex-wrap:wrap}
 #life365 .languagebox{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:7px 10px;background:#fff;color:var(--ink)}
@@ -47,7 +47,7 @@
 @media(max-width:900px){#life365 .grid{grid-template-columns:1fr}}
 @media(max-width:600px){#life365 .story-head{align-items:flex-start}#life365 .hero{padding:20px}#life365 .stories{grid-template-columns:1fr}#life365 .weeks{grid-template-columns:repeat(2,1fr)}#life365 .languagebox{width:100%;justify-content:space-between}}
 @media print{#life365 .noprint{display:none!important}#life365 .grid{display:block}#life365 .card{box-shadow:none;break-inside:avoid}}
-#life365 .story p{line-height:1.7;font-size:14px}#life365 .story{padding:15px}#life365 .learn{line-height:1.75}</style></head><body>
+#life365 .story p{line-height:1.7;font-size:14px}#life365 .story{padding:15px}#life365 .learn{line-height:1.75}</style><style>#dateRange{display:none!important}</style></head><body>
 <div id="life365">
  <div class="top noprint"><div class="languagebox"><label id="langlabel" for="lang">Language</label><select id="lang" class="lang"><option value="0">English (Default)</option><option value="1">हिंदी</option><option value="2">Hinglish</option></select></div></div>
  <section class="hero"><div><div class="kicker" id="eyebrow">LIFE365 · MONTHLY DEVELOPMENT CHALLENGE</div><h1 id="mainTitle">Your 30-Day Growth Challenge</h1><p id="tagline">One month · Small daily actions · Meaningful progress</p><p id="dateRange" style="font-size:12px;margin-top:9px;color:#f1eaff"></p></div></section>
@@ -106,7 +106,7 @@ function renderDays(){
 
 function renderMain(){
  let r=rec(),item=lang===1?DAY_TEXT_HI[selectedDay-1]:lang===2?DAY_TEXT_HINGLISH[selectedDay-1]:DAYS[selectedDay-1],story=lang===1?{title:STORY_TEXT_HI[selectedDay-1][0],a:STORY_TEXT_HI[selectedDay-1][1],b:STORY_TEXT_HI[selectedDay-1][2],ra:STORY_TEXT_HI[selectedDay-1][3],rb:STORY_TEXT_HI[selectedDay-1][4],learn:STORY_TEXT_HI[selectedDay-1][5],question:STORY_TEXT_HI[selectedDay-1][6],choices:STORY_TEXT_HI[selectedDay-1][7].split("|")}:lang===2?{title:STORY_TEXT_HINGLISH[selectedDay-1][0],a:STORY_TEXT_HINGLISH[selectedDay-1][1],b:STORY_TEXT_HINGLISH[selectedDay-1][2],ra:STORY_TEXT_HINGLISH[selectedDay-1][3],rb:STORY_TEXT_HINGLISH[selectedDay-1][4],learn:STORY_TEXT_HINGLISH[selectedDay-1][5],question:STORY_TEXT_HINGLISH[selectedDay-1][6],choices:STORY_TEXT_HINGLISH[selectedDay-1][7].split("|")}:STORIES[selectedDay-1],week=weekOf(selectedDay),d=dayDate(selectedDay),dateLabel=d.toLocaleDateString(lang===1?"hi-IN":lang===2?"en-IN":"en-US",{day:"numeric",month:"short",year:"numeric"});
- $("main").innerHTML=`<section class="card"><span class="chip">${t().week} ${week+1} · ${t().day} ${selectedDay} / 30 · ${dateLabel}</span><h2>${(lang===1?WEEK_NAMES_HI:lang===2?WEEK_NAMES_HINGLISH:WEEK_NAMES_EN)[week]}</h2><p class="muted">${t().scope}</p></section>
+ $("main").innerHTML=`<section class="card"><span class="chip">${t().week} ${week+1} · ${t().day} ${selectedDay} / 30</span><h2>${(lang===1?WEEK_NAMES_HI:lang===2?WEEK_NAMES_HINGLISH:WEEK_NAMES_EN)[week]}</h2><p class="muted">${t().scope}</p></section>
  <section class="card"><div class="story-head"><h3>${t().story}</h3><span class="story-day">${t().day} ${selectedDay} · ${story.title}</span></div>
  <div class="stories"><article class="story"><b>${t().a}</b><p>${story.a}</p><div class="result">${t().ra}: ${story.ra}</div></article><article class="story good"><b>${t().b}</b><p>${story.b}</p><div class="result">${t().rb}: ${story.rb}</div></article></div>
  <div class="learn"><b>${t().learn}</b><br>${story.learn}</div></section>
