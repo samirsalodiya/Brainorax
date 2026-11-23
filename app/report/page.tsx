@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
@@ -363,6 +363,35 @@ function GraduateReportView({
   );
 }
 
+function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessment: Assessment; lang: string }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const sendReportData = useCallback(() => {
+    const payload = {
+      type: "brainorax-premium-report-data",
+      payload: {
+        user: { name: user.name, classGrade: user.classGrade, role: user.role },
+        assessment: {
+          track: assessment.track,
+          completedAt: assessment.completedAt || assessment.createdAt,
+          questionIds: assessment.questionIds,
+          answeredCount: assessment.questionIds.filter((questionId) => Boolean(assessment.answers[questionId])).length,
+          report: assessment.report,
+        },
+        language: lang,
+      },
+    };
+    frameRef.current?.contentWindow?.postMessage(payload, window.location.origin);
+  }, [user.name, user.classGrade, user.role, assessment, lang]);
+
+  useEffect(() => { sendReportData(); }, [sendReportData]);
+
+  return <AppShell name={user.name} role={user.role}>
+    <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
+      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={sendReportData} className="block h-[calc(100dvh-5rem)] min-h-[760px] w-full border-0 bg-[#f3f5fb]" />
+    </div>
+  </AppShell>;
+}
+
 function ReportInner() {
   const router = useRouter();
   const { lang } = useLanguage();
@@ -558,6 +587,10 @@ function ReportInner() {
 
   if (assessment.track === "parents" && assessment.report.parentsProfile) {
     return <ParentsReportView user={user} assessment={assessment} profile={assessment.report.parentsProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
+  }
+
+  if (user.role === "student" && (assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
+    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} />;
   }
 
   if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
