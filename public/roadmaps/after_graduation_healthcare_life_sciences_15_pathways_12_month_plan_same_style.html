@@ -38,7 +38,7 @@ document.getElementById('search').addEventListener('input',renderRoutes);renderR
   function safeLogo(value){try{const url=new URL(String(value||''),location.href);return url.protocol==='https:'||url.origin===location.origin?url.href:'';}catch{return '';}}
   function applyIdentity(){
     if(!identity||!identity.showBranding)return;
-    const heading=document.querySelector('.hero')||document.querySelector('#content .career-title-band, #page-pathways .career-title-band, .career-title-band');
+    const heading=document.querySelector('#content .career-title-band, #page-pathways .career-title-band, .career-title-band')||document.querySelector('.hero');
     if(!heading)return;
     let header=document.getElementById('guide-identity-header');
     if(!header)header=document.querySelector('#content .student-sheet-head, .student-sheet-head');

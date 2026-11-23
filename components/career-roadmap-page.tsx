@@ -115,6 +115,12 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
             new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
           ]);
 
+          // Re-send the current learner identity immediately before printing.
+          // Each standalone roadmap applies this message inside its selected
+          // pathway panel, which is the part retained by its print stylesheet.
+          roadmapWindow.postMessage(guideIdentity, window.location.origin);
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 80));
+
           const activePage = document.querySelector<HTMLElement>(".guide-page.active")?.id;
           if (activePage === "page-fraud" && roadmapWindow.downloadFraudGuide) roadmapWindow.downloadFraudGuide();
           else if (roadmapWindow.downloadCurrentCareer) roadmapWindow.downloadCurrentCareer();
