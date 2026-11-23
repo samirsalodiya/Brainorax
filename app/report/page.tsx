@@ -369,7 +369,7 @@ function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessmen
     const payload = {
       type: "brainorax-premium-report-data",
       payload: {
-        user: { name: user.name, classGrade: user.classGrade, role: user.role },
+        user: { name: user.name, classGrade: user.classGrade, schoolName: user.schoolName, role: user.role },
         assessment: {
           track: assessment.track,
           completedAt: assessment.completedAt || assessment.createdAt,
