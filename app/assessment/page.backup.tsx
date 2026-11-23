@@ -167,6 +167,7 @@ function AssessmentInner() {
         open={retestOpen}
         onView={() => router.push("/report")}
         onRetest={() => router.push("/assessment?new=1")}
+        onBack={() => router.push("/dashboard")}
       />
 
       {/* Pay to Unlock Modal starting at Question 11 */}

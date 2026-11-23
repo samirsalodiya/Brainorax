@@ -5,11 +5,13 @@ export function RetestModal({
   schoolStudent = false,
   onView,
   onRetest,
+  onBack,
 }: {
   open: boolean;
   schoolStudent?: boolean;
   onView: () => void;
   onRetest: () => void;
+  onBack: () => void;
 }) {
   if (!open) return null;
   return (
@@ -31,6 +33,12 @@ export function RetestModal({
             className="rounded-full border border-violet-200 bg-white py-3 font-bold text-violet-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
           >
             {schoolStudent ? "Wapas test ke liye pay kijiye · ₹149" : "Wapas test ke liye pay kijiye · Rs 39"}
+          </button>
+          <button
+            onClick={onBack}
+            className="rounded-full border border-slate-200 bg-slate-50 py-3 font-bold text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+          >
+            ← Dashboard par wapas jaayein
           </button>
         </div>
       </div>

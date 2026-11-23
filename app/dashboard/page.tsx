@@ -279,6 +279,7 @@ export default function DashboardPage() {
           schoolStudent={Boolean(u.schoolId)}
           onView={() => router.push("/report")}
           onRetest={() => router.push(u.schoolId ? "/pay?kind=retest" : "/assessment?new=1")}
+          onBack={() => router.push("/dashboard")}
         />
       </div>
     </AppShell>

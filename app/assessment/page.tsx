@@ -901,6 +901,7 @@ function AssessmentInner() {
         schoolStudent={Boolean(user?.schoolId)}
         onView={() => router.push("/report")}
         onRetest={() => router.push(user?.schoolId ? "/pay?kind=retest" : "/assessment?new=1")}
+        onBack={() => router.push("/dashboard")}
       />
 
       {/* --- 20-QUESTION MILESTONE POPUP (Q20, Q40, Q60, Q80) --- */}
