@@ -20,6 +20,25 @@ export async function GET() {
   const error = membersError || rosterError;
   if (error) return NextResponse.json({ error: "Could not load institution members." }, { status: 503 });
   const reports = new Map((roster || []).filter((row) => row.user_id).map((row) => [row.user_id, row]));
+  const studentIds = (members || []).filter((member) => member.role === "student").map((member) => member.id);
+  const completedByStudent = new Map<string, { top_career: string | null; completed_at: string | null }>();
+  if (studentIds.length) {
+    const { data: completedAssessments, error: assessmentsError } = await supabase.from("assessments")
+      .select("user_id,report,completed_at,created_at")
+      .in("user_id", studentIds)
+      .eq("status", "completed")
+      .order("created_at", { ascending: false });
+    if (assessmentsError) return NextResponse.json({ error: "Could not load institution assessment progress." }, { status: 503 });
+    for (const assessment of completedAssessments || []) {
+      if (completedByStudent.has(assessment.user_id)) continue;
+      const report = assessment.report && typeof assessment.report === "object" ? assessment.report as { topCareers?: Array<{ title?: string }> } : null;
+      const savedRoster = reports.get(assessment.user_id);
+      completedByStudent.set(assessment.user_id, {
+        top_career: report?.topCareers?.find((career) => typeof career.title === "string")?.title || savedRoster?.top_career || null,
+        completed_at: assessment.completed_at || assessment.created_at || null,
+      });
+    }
+  }
   return NextResponse.json({ members: (members || []).map((member) => ({
     id: member.id,
     name: member.name,
@@ -27,7 +46,7 @@ export async function GET() {
     category: member.class_grade,
     role: member.role,
     createdAt: member.created_at,
-    assessment: reports.has(member.id) ? reports.get(member.id) : null,
+    assessment: completedByStudent.get(member.id) || (reports.has(member.id) ? reports.get(member.id) : null),
   })) });
 }
 

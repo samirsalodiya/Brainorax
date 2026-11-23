@@ -12,7 +12,7 @@ import { SchoolCustomDomain } from "@/components/school-custom-domain";
 import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
-type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null } | null };
+type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null; completed_at?: string | null } | null };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
@@ -49,6 +49,26 @@ export default function SchoolDash() {
     const requestedSection = new URLSearchParams(window.location.search).get("section");
     if (["members", "results", "school-settings"].includes(requestedSection || "")) setActiveSection(requestedSection || "overview");
   }, []);
+
+  useEffect(() => {
+    if (!user || (user.role !== "school" && user.role !== "teacher")) return;
+    let active = true;
+    const refreshMembers = () => {
+      void api<{ members: Member[] }>("/api/school/members")
+        .then((result) => { if (active) setMembers(result.members); })
+        .catch(() => undefined);
+    };
+    const onVisibility = () => { if (document.visibilityState === "visible") refreshMembers(); };
+    const timer = window.setInterval(refreshMembers, 60_000);
+    window.addEventListener("focus", refreshMembers);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshMembers);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [user]);
 
   useEffect(() => {
     const updateNow = () => setNowMs(Date.now());
@@ -192,7 +212,7 @@ export default function SchoolDash() {
       return <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"><div className="mb-2 flex items-center justify-between gap-2"><p className="truncate font-semibold text-indigo-700 dark:text-cyan-300">{stats.school?.name || "School workspace"}</p><p className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">Created by {invite.createdByName || "school staff"}</p></div><div className="flex justify-between gap-2 text-slate-800 dark:text-slate-200"><strong className="capitalize">{invite.role} · {invite.default_category}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>{invite.inviteUrl ? <div className="mt-2 flex items-center gap-2"><input readOnly aria-label={`${stats.school?.name || "School"} ${invite.role} invitation link`} value={invite.inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-2 text-indigo-700 dark:bg-slate-900 dark:text-cyan-300" /><button type="button" disabled={inactive} onClick={() => void copyInviteLink(invite)} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{inactive ? "Used / expired" : copiedInviteId === invite.id ? "Copied" : "Copy link"}</button></div> : <p className="mt-1 text-slate-600 dark:text-slate-400">This older link was created before secure link recovery. Create a new invitation to get a copyable link here.</p>}<div className="mt-2 flex items-center justify-between gap-2"><p className="text-[10px] text-slate-600 dark:text-slate-400">Expires {new Date(invite.expires_at).toLocaleDateString()}{invite.revoked_at ? " · revoked" : ""}</p>{isPrincipal && !invite.revoked_at && invite.used_count < invite.max_uses && new Date(invite.expires_at).getTime() > nowMs ? <button type="button" disabled={revokingInviteId === invite.id} onClick={() => void revokeInvite(invite)} className="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300">{revokingInviteId === invite.id ? "Revoking…" : "Revoke unused link"}</button> : null}</div></article>;
     })}</div>
   </form>;
-  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Institution accounts</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Student accounts appear here after creation; teachers can log in to this workspace.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div><div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}</p></div><div className="text-right text-xs text-slate-800 dark:text-slate-200"><p>{member.role === "student" ? member.assessment?.top_career || "Assessment not completed" : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div></section>;
+  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Institution accounts</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Student accounts appear here after creation; teachers can log in to this workspace.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div><div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}</p></div><div className="text-right text-xs text-slate-800 dark:text-slate-200"><p>{member.role === "student" ? member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div></section>;
 
   return <AppShell name={user.name} role={user.role}>
     <div className="space-y-5 text-slate-900 dark:text-slate-100">
