@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { useTheme } from "@/components/theme";
 import { api } from "@/lib/auth-client";
 import { HABIT_IDS, HABIT_TRACKS, habitTrackForProfile } from "@/lib/habit-tracker";
 import type { HabitId, HabitTrack } from "@/lib/habit-tracker";
@@ -24,7 +25,9 @@ function previousMonth(month: string, delta: number) {
 export default function HabitTrackerPage() {
   const router = useRouter();
   const pathname = usePathname();
+  const { mode: dashboardTheme } = useTheme();
   const habitPath = pathname.startsWith("/school/") ? "/school/habits" : "/dashboard/habits";
+  const trackerFrameRef = useRef<HTMLIFrameElement>(null);
   const [viewer, setViewer] = useState<User | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   const [month, setMonth] = useState(currentMonth());
@@ -39,8 +42,14 @@ export default function HabitTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const useClass9To12Tracker = viewer?.role === "student"
-    && ["class_9_10", "class_11_12"].includes(habitTrackForProfile(viewer.classGrade, viewer.role) || "");
+  const viewerHabitTrack = viewer ? habitTrackForProfile(viewer.classGrade, viewer.role) : null;
+  const embeddedTrackerPath = viewer?.role === "student"
+    ? viewerHabitTrack === "after_graduate"
+      ? "/habit-tracker-after-graduation.html?embedded=1"
+      : viewerHabitTrack === "class_9_10" || viewerHabitTrack === "class_11_12"
+        ? "/habit-tracker-class-9-12.html?embedded=1"
+        : null
+    : null;
 
   useEffect(() => {
     let active = true;
@@ -57,9 +66,13 @@ export default function HabitTrackerPage() {
     return () => { active = false; };
   }, [habitPath, router]);
 
-  useEffect(() => {
-    if (identityReady && useClass9To12Tracker) window.location.replace("/habit-tracker-class-9-12.html");
-  }, [identityReady, useClass9To12Tracker]);
+  const syncEmbeddedTrackerTheme = useCallback(() => {
+    trackerFrameRef.current?.contentWindow?.postMessage(
+      { type: "brainorax-habit-theme", mode: dashboardTheme },
+      window.location.origin,
+    );
+  }, [dashboardTheme]);
+  useEffect(() => { syncEmbeddedTrackerTheme(); }, [syncEmbeddedTrackerTheme, embeddedTrackerPath]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -80,8 +93,8 @@ export default function HabitTrackerPage() {
   }, [habitPath, month, router]);
 
   useEffect(() => {
-    if (identityReady && viewer && !useClass9To12Tracker) void load();
-  }, [identityReady, load, useClass9To12Tracker, viewer]);
+    if (identityReady && viewer && !embeddedTrackerPath) void load();
+  }, [embeddedTrackerPath, identityReady, load, viewer]);
   useEffect(() => {
     setClockNow(Date.now());
     const timer = window.setInterval(() => setClockNow(Date.now()), 30_000);
@@ -242,7 +255,19 @@ export default function HabitTrackerPage() {
   const lockMinutes = Math.ceil((lockRemainingMs % 3_600_000) / 60_000);
   const visibleCheckedCount = Object.values(editing ? todayValues : savedTodayValues ?? emptyHabits()).filter(Boolean).length;
 
-  if (!identityReady || useClass9To12Tracker) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
+  if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
+
+  if (embeddedTrackerPath) return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
+    <main className="mx-auto w-full min-w-0 px-2 py-3 sm:px-4 sm:py-5">
+      <iframe
+        ref={trackerFrameRef}
+        title={viewerHabitTrack === "after_graduate" ? "After Graduation Habit Tracker" : "Class 9–12 Habit Tracker"}
+        src={embeddedTrackerPath}
+        onLoad={syncEmbeddedTrackerTheme}
+        className="block h-[calc(100dvh-8rem)] min-h-[620px] w-full rounded-2xl border-0 bg-white shadow-sm dark:bg-slate-950"
+      />
+    </main>
+  </AppShell>;
 
   return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-8">
