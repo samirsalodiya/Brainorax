@@ -242,7 +242,15 @@ footer{font-size:9px;color:var(--muted);margin:16px 2px;display:flex;justify-con
   body.printing-career .guide-identity-header { break-inside: avoid !important; page-break-inside: avoid !important; }
 }
 </style>
-</head>
+<style id="brainorax-guide-no-browser-print-footer">
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0 !important; }
+  body.printing-career > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
+  body.printing-career #page-pathways { position: static !important; inset: auto !important; width: 100% !important; }
+  body.printing-fraud > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
+}
+</style></head>
 <body><div class="wrap">
 <header class="top">
  <div class="brand"><div>Class 9–10 Science Career Guide<small>2026 · 15 SCIENCE PATHWAYS</small></div></div>
@@ -432,6 +440,7 @@ renderList();renderContent();replay();
       header.append(school,student);header.dataset.identityKey=identityKey;
     }
     if(heading.parentNode&&heading.previousElementSibling!==header)heading.parentNode.insertBefore(header,heading);
+    window.parent.postMessage({type:'brainorax:guide-identity-applied',identityKey},location.origin);
   }
   window.addEventListener('message',function(event){
     if(event.source!==window.parent||event.origin!==location.origin)return;

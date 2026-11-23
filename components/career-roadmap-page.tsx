@@ -73,33 +73,37 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     // the app's persistent mobile navigation.
     try {
       const document = frame.contentDocument;
-      if (!document || document.getElementById("brainorax-mobile-roadmap-layout")) return;
-      const style = document.createElement("style");
-      style.id = "brainorax-mobile-roadmap-layout";
-      style.textContent = `
-        @media (max-width: 767px) {
-          html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
-          .pdf-download-bottom { display: none !important; }
-          body { padding-bottom: 16px !important; }
-        }
-      `;
-      document.head.appendChild(style);
+      if (!document) return;
+      if (!document.getElementById("brainorax-mobile-roadmap-layout")) {
+        const style = document.createElement("style");
+        style.id = "brainorax-mobile-roadmap-layout";
+        style.textContent = `
+          @media (max-width: 767px) {
+            html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+            .pdf-download-bottom { display: none !important; }
+            body { padding-bottom: 16px !important; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
 
       // Chrome adds the page URL/date in the print margins when there is room.
       // Zero page margins suppress that browser-generated footer; the guide
       // panel receives its own padding so the actual content keeps clear edges.
-      const printStyle = document.createElement("style");
-      printStyle.id = "brainorax-clean-guide-print-margins";
-      printStyle.textContent = `
-        @media print {
-          @page { margin: 0; }
-          html, body { margin: 0 !important; }
-          body.printing-career > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
-          body.printing-career #page-pathways { position: static !important; inset: auto !important; width: 100% !important; padding: 10mm !important; }
-          body.printing-fraud > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
-        }
-      `;
-      document.head.appendChild(printStyle);
+      if (!document.getElementById("brainorax-clean-guide-print-margins")) {
+        const printStyle = document.createElement("style");
+        printStyle.id = "brainorax-clean-guide-print-margins";
+        printStyle.textContent = `
+          @media print {
+            @page { size: A4 portrait; margin: 0; }
+            html, body { margin: 0 !important; }
+            body.printing-career > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
+            body.printing-career #page-pathways { position: static !important; inset: auto !important; width: 100% !important; }
+            body.printing-fraud > .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 10mm !important; }
+          }
+        `;
+        document.head.appendChild(printStyle);
+      }
 
       // Several legacy 9–12 roadmaps hide the entire document in print mode
       // until a `printing-career` class is set. Their top/bottom PDF buttons
@@ -153,12 +157,22 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
 
   useEffect(() => {
     const sendIdentity = () => roadmapFrame.current?.contentWindow?.postMessage(guideIdentity, window.location.origin);
+    let retryCount = 0;
+    const retryTimer = window.setInterval(() => {
+      if (retryCount >= 8) {
+        window.clearInterval(retryTimer);
+        return;
+      }
+      retryCount += 1;
+      sendIdentity();
+    }, 350);
     const handleGuideReady = (event: MessageEvent) => {
       if (event.origin === window.location.origin && event.source === roadmapFrame.current?.contentWindow && event.data?.type === "brainorax:guide-ready") sendIdentity();
+      if (event.origin === window.location.origin && event.source === roadmapFrame.current?.contentWindow && event.data?.type === "brainorax:guide-identity-applied") window.clearInterval(retryTimer);
     };
     window.addEventListener("message", handleGuideReady);
     sendIdentity();
-    return () => window.removeEventListener("message", handleGuideReady);
+    return () => { window.clearInterval(retryTimer); window.removeEventListener("message", handleGuideReady); };
   }, [activeCategory?.src, guideIdentity.showBranding, institutionReady, institution?.name, institution?.logoUrl, institution?.schoolStudent, institution?.showSchoolLogo, user.name, user.schoolName, assessment.track]);
 
   useEffect(() => {
