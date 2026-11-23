@@ -52,13 +52,14 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
 }
 
 // ── Tab nav ──────────────────────────────────────────────────────────────────
-const TABS = ["Overview", "Schools", "Buy Plan", "Settings"] as const;
+const TABS = ["Overview", "Schools", "Buy Plan", "Settings", "Weekly Challenge"] as const;
 type Tab = typeof TABS[number];
 const TAB_META: Record<Tab, { icon: string; desc: string }> = {
   Overview: { icon: "▦", desc: "Workspace summary" },
   Schools: { icon: "🏫", desc: "Create & manage schools" },
   "Buy Plan": { icon: "◈", desc: "Seats & capacity" },
   Settings: { icon: "⚙", desc: "Branding & gateway" },
+  "Weekly Challenge": { icon: "✦", desc: "LIFE365 daily practice" },
 };
 
 // ── Partner 2FA Card ──────────────────────────────────────────────────────────
@@ -544,14 +545,6 @@ export default function PartnerDashboard() {
               </span>
             </button>
           ))}
-          <Link
-            id="partner-nav-weekly-challenge"
-            href="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all hover:bg-indigo-50 dark:hover:bg-slate-800/60"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-sm dark:bg-slate-800">✦</span>
-            <span><span className="block text-sm font-bold text-slate-800 dark:text-slate-200">Weekly Challenge</span><span className="block text-[11px] text-slate-400">LIFE365 · Partner edition</span></span>
-          </Link>
         </nav>
         <div className="p-4 border-t border-slate-100 dark:border-slate-800">
           <button id="partner-logout" onClick={logout} className="w-full px-3 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors">⎋ Logout</button>
@@ -578,7 +571,6 @@ export default function PartnerDashboard() {
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon} {t}</button>
           ))}
-          <Link href="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white">✦ Weekly Challenge</Link>
         </nav>
       </header>
 
@@ -959,6 +951,15 @@ export default function PartnerDashboard() {
               )}
             </div>
           </div>
+        )}
+        {tab === "Weekly Challenge" && (
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-6">
+              <div><h1 className="text-lg font-black text-slate-900 dark:text-white">LIFE365 · Weekly Challenge</h1><p className="text-xs text-slate-500 dark:text-slate-400">Your partner workspace navigation stays available while you practice.</p></div>
+              <button type="button" onClick={() => setTab("Overview")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:text-slate-200">Back to Overview</button>
+            </div>
+            <iframe title="LIFE365 partner professional development challenge" src="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html" className="block h-[calc(100dvh-13rem)] min-h-[32rem] w-full border-0 bg-white" />
+          </section>
         )}
       </main>
       </div>

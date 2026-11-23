@@ -123,6 +123,12 @@ export function AppShell({
 
   const institutionHabitHref = institutionBrand?.slug ? "/school/habits" : "/dashboard/habits";
   const institutionChallengeHref = institutionBrand?.slug ? "/school/weekly-challenge" : "/weekly-challenge";
+  const institutionWorkspacePage = (role === "school" || role === "teacher") && (path === "/school/habits" || path === "/school/weekly-challenge");
+  const institutionWorkspaceLinks = [
+    { href: "/school/dashboard", label: "School Dashboard", icon: "▦", detail: "Workspace overview" },
+    { href: "/school/habits", label: "Habit Tracker", icon: "✓", detail: "Personal daily check-in" },
+    { href: "/school/weekly-challenge", label: "Weekly Challenge", icon: "✦", detail: "LIFE365 daily practice" },
+  ];
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
@@ -154,7 +160,7 @@ export function AppShell({
   }
 
   return (
-    <div className={`${fullHeight ? role === "student" ? "h-[calc(100dvh-4rem)] min-h-0 overflow-hidden md:h-[100dvh]" : "h-[100dvh] min-h-0 overflow-hidden" : "min-h-screen"} aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" ? "md:flex" : ""}`}>
+    <div className={`${fullHeight ? role === "student" ? "h-[calc(100dvh-4rem)] min-h-0 overflow-hidden md:h-[100dvh]" : "h-[100dvh] min-h-0 overflow-hidden" : "min-h-screen"} aptora-grid ${institutionBrand?.demoOnly ? "trial-full-access" : ""} ${role === "student" || institutionWorkspacePage ? "md:flex" : ""}`}>
       {role === "student" ? (
         <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-indigo-100/70 md:bg-white/75 md:p-4 md:backdrop-blur-xl dark:md:border-slate-800 dark:md:bg-slate-950/75">
           <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
@@ -188,6 +194,24 @@ export function AppShell({
           </div>
         </aside>
       ) : null}
+      {institutionWorkspacePage ? <aside className="hidden w-64 shrink-0 flex-col border-r border-indigo-100/70 bg-white/75 p-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/75 md:flex">
+        <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+          <p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">School Workspace</p>
+          <p className="mt-1 truncate text-xs leading-5 text-slate-500 dark:text-slate-400">{institutionBrand?.name || "Learning space and progress"}</p>
+        </div>
+        <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Workspace menu</p>
+        <nav aria-label="School dashboard" className="space-y-2">
+          {institutionWorkspaceLinks.map((link) => {
+            const active = path === link.href;
+            return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-2xl border p-3 transition-all ${active ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200" : "border-slate-200/80 bg-white/65 text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"}`}>
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`} aria-hidden="true">{link.icon}</span>
+              <span><span className="block text-sm font-bold">{link.label}</span><span className="block text-[11px] text-slate-500 dark:text-slate-400">{link.detail}</span></span>
+              {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
+            </Link>;
+          })}
+        </nav>
+        <div className="mt-auto rounded-2xl border border-indigo-100 bg-white/60 p-3 text-[11px] leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">Keep learning, one step at a time.</div>
+      </aside> : null}
       <div className={`min-w-0 flex-1 ${fullHeight ? "flex min-h-0 flex-col overflow-hidden" : ""}`}>
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
@@ -228,9 +252,15 @@ export function AppShell({
         </div>
       </nav>
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
-      <main className={fullHeight ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden" : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
+      <main className={fullHeight ? `flex min-h-0 w-full flex-1 flex-col overflow-hidden ${institutionWorkspacePage ? "pb-14 md:pb-0" : ""}` : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" || institutionWorkspacePage ? "flex-1" : ""} ${institutionWorkspacePage ? "pb-20" : ""}`}>{children}</main>
       {role === "student" && path === "/assessment" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       </div>
+      {institutionWorkspacePage ? <nav aria-label="School dashboard shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-indigo-100 bg-white/95 px-3 py-2 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 md:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">{institutionWorkspaceLinks.map((link) => {
+          const active = path === link.href;
+          return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`flex min-h-12 flex-col items-center justify-center rounded-xl px-1 text-center ${active ? "bg-indigo-50 text-indigo-700 dark:bg-cyan-950/50 dark:text-cyan-300" : "text-slate-600 dark:text-slate-300"}`}><span className="text-base font-black" aria-hidden="true">{link.icon}</span><span className="text-[10px] font-bold leading-tight">{link.label}</span></Link>;
+        })}</div>
+      </nav> : null}
     </div>
   );
 }
