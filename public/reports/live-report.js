@@ -38,7 +38,21 @@
     ]);
     const mi = (report.miScores || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
     const learning = (report.learningStyle || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
-    const streams = (report.streamScores || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
+    const rawStreams = (report.streamScores || []).map((item) => ({
+      label: hindi ? item.labelHi || item.label : item.label,
+      value: score(item.value),
+    }));
+    const rankBonuses = [30, 20, 10, 0];
+    const rankedValues = [...rawStreams].map((item) => item.value).sort((a, b) => b - a);
+    const boostedStreams = rawStreams.map((item) => {
+      const start = rankedValues.indexOf(item.value);
+      const tiedCount = rankedValues.filter((value) => value === item.value).length;
+      const tiedBonuses = rankBonuses.slice(start, start + tiedCount);
+      const bonus = tiedBonuses.length
+        ? Math.round(tiedBonuses.reduce((sum, value) => sum + value, 0) / tiedBonuses.length)
+        : rankBonuses[Math.min(start, rankBonuses.length - 1)];
+      return { ...item, bonus, total: item.value + bonus };
+    }).sort((a, b) => b.total - a.total || b.value - a.value || a.label.localeCompare(b.label));
     const careers = (report.topCareers || []).slice(0, 3);
     const strengths = hindi ? report.strengthsHi || report.strengths || [] : report.strengths || [];
     const roadmap = hindi ? report.roadmapHi || report.roadmap || [] : report.roadmap || [];
@@ -46,14 +60,31 @@
     const aptitude = score(report.aptitudeScore);
     const summary = hindi ? report.summaryHi || report.summary : report.summary;
     const lowerInterests = [...interests].sort((a, b) => Number(a[1]) - Number(b[1])).slice(0, 3);
-    const topStream = [...streams].sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+    const maxRawStream = Math.max(0, ...rawStreams.map((item) => item.value));
+    const minRawStream = rawStreams.length ? Math.min(...rawStreams.map((item) => item.value)) : 0;
+    const rawStreamSpread = maxRawStream - minRawStream;
+    const topStream = rawStreams.find((item) => item.value === maxRawStream);
+    const streamBars = boostedStreams.length
+      ? `<div class="grid">${boostedStreams.map((item, index) => {
+        const barPercent = Math.round((item.total / 130) * 100);
+        const rawLabel = hindi ? "उत्तर संकेत" : language === "hing" ? "Raw response" : "Raw response";
+        const pointsLabel = hindi ? "खोज अंक" : language === "hing" ? "exploration points" : "exploration points";
+        const boostLabel = hindi ? "प्रोत्साहन अंक" : language === "hing" ? "boost" : "boost";
+        return `<article class="chartcard"><div class="bar"><div class="barline"><span>${index + 1}. ${escapeHtml(item.label)}</span><b>${item.total} ${pointsLabel}</b></div><div class="barline" style="font-size:10px;color:#68748b"><span>${rawLabel}: ${item.value}/100</span><span>+${item.bonus} ${boostLabel}</span></div><div class="track"><div class="fill" style="--v:${barPercent}%;--a:${pal[index % 8]};--b:${pal[(index + 1) % 8]}"></div></div></div></article>`;
+      }).join("")}</div>`
+      : `<p class="chartcard">No response indicators are available for this section.</p>`;
+    const streamBoostNote = hindi
+      ? `नियम: सबसे ऊँचे मूल संकेत पर +30, दूसरे पर +20, तीसरे पर +10 और चौथे पर +0 प्रोत्साहन अंक। बराबर मूल संकेत होने पर अंक साझा किए जाते हैं। कुल = मूल उत्तर संकेत + प्रोत्साहन अंक (अधिकतम 130 खोज अंक)। मूल संकेतों में अंतर केवल ${rawStreamSpread} अंक है, इसलिए कोई स्पष्ट विजेता या अंतिम सलाह नहीं है। ये परीक्षा के अंक नहीं हैं।`
+      : language === "hing"
+        ? `Rule: highest raw signal ko +30, second ko +20, third ko +10, fourth ko +0 boost points. Equal raw scores points share karte hain. Total = raw response signal + boost (maximum 130 exploration points). Original signals mein sirf ${rawStreamSpread} points ka difference hai, isliye clear winner ya final recommendation nahi hai. Yeh exam marks nahi hain.`
+        : `Rule: +30 for the highest raw signal, +20 for second, +10 for third, and +0 for fourth. Tied raw scores share the points. Total = raw response signal + boost (maximum 130 exploration points). The original signals are only ${rawStreamSpread} points apart, so there is no clear winner or final recommendation. These are not exam marks.`;
     const areas = [
       section(hindi ? "आपकी खोज का सार" : "Your Discovery Snapshot", hindi ? "आपके पूरे किए गए assessment के उत्तरों से बने exploratory संकेत।" : "Exploratory indicators derived from your completed assessment responses.", `<div class="grid"><div class="chartcard"><h3>${hindi ? "उत्तर पूरे" : "Responses completed"}</h3><p style="font-size:25px;font-weight:900">${score(answerCount)} / ${score(responseTotal)}</p></div><div class="chartcard"><h3>${hindi ? "Mindset संकेत" : "Mindset indicator"}</h3>${gauge(mindset, pal[0])}</div><div class="chartcard"><h3>${hindi ? "Aptitude संकेत" : "Aptitude indicator"}</h3>${gauge(aptitude, pal[1])}</div><div class="chartcard"><h3>${hindi ? "अभी की दिशा" : "Current direction"}</h3><p>${escapeHtml(summary || (hindi ? "आपके उत्तरों का सार उपलब्ध है।" : "Your answer-based summary is available."))}</p></div></div>`),
       section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", bars(mi)),
       section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", bars(learning)),
       section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", bars(interests)),
       section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career, index) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
-      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", `${bars(streams)}<div class="callout">${hindi ? "सर्वाधिक उत्तर संकेत:" : "Highest current response indicator:"} <b>${escapeHtml(topStream?.[0] || "—")}</b>. ${hindi ? "यह अंतिम चुनाव नहीं है।" : "This is not a final choice."}</div>`),
+      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", `${streamBars}<div class="callout"><b>${hindi ? "अंक कैसे बने:" : language === "hing" ? "Points kaise bane:" : "How these points work:"}</b> ${streamBoostNote}<br><br>${hindi ? "सर्वाधिक मूल उत्तर संकेत:" : language === "hing" ? "Highest raw response signal:" : "Highest original response signal:"} <b>${escapeHtml(topStream?.label || "—")}</b> (${topStream?.value ?? 0}/100). ${hindi ? "सभी विकल्पों को खोजें; स्कूल और counsellor से subject availability और eligibility जाँचें।" : language === "hing" ? "Sabhi options explore karein; school aur counsellor se subjects aur eligibility confirm karein." : "Explore every option; confirm subject availability and eligibility with your school or counsellor."}</div>`),
       section(hindi ? "आपकी ताकत के संकेत" : "Strengths to Build On", hindi ? "ये आपके उत्तरों से निकले संभावित themes हैं—इन्हें वास्तविक गतिविधियों से परखें।" : "Potential themes from your responses; explore them through real activities.", strengths.length ? `<ul class="chartcard" style="padding-left:34px;list-style:disc">${strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p class="chartcard">${hindi ? "ताकत के संकेत उपलब्ध नहीं हैं।" : "No strength indicators are available."}</p>`),
       section(hindi ? "अगली खोज के अवसर" : "Areas to Explore Next", hindi ? "कम score कमजोरी नहीं है। इन विषयों को अभ्यास और feedback से जाँचें।" : "A lower indicator is not a weakness. Use practice and feedback to explore these topics.", bars(lowerInterests)),
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),
