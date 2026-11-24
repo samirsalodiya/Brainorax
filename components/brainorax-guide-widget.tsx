@@ -21,14 +21,14 @@ const categories = [
 const topics = {
   en: [
     "Test questions",
-    "₹99 offer",
+    "₹99 assessment",
     "Guidebook",
     "Signup & payment",
     "Choose category",
   ],
   hinglish: [
     "Test questions",
-    "₹99 offer",
+    "Assessment ₹99",
     "Guidebook",
     "Signup & payment",
     "Category chunein",
@@ -39,18 +39,13 @@ function answerFor(text: string, language: Language) {
   const value = text.toLowerCase();
   if (/guide|book|pdf|गाइड/.test(value)) {
     return language === "en"
-      ? "The category guidebook includes practical worksheets, reflection prompts and follow-up steps related to your assessment themes. It is guidance material, not a promise of a specific career outcome."
-      : "Category guidebook mein practical worksheets, reflection prompts aur follow-up steps milte hain jo aapke assessment themes se related hote hain. Yeh guidance hai, kisi career result ka promise nahi. ";
+      ? "The optional Career Guidebook costs ₹59 and includes practical worksheets, reflection prompts and follow-up steps related to your assessment themes. It is guidance material, not a promise of a specific career outcome."
+      : "Optional Career Guidebook ₹59 ka hai. Isme practical worksheets, reflection prompts aur follow-up steps milte hain jo aapke assessment themes se related hote hain. Yeh guidance hai, kisi career result ka promise nahi. ";
   }
   if (/offer|price|₹|99|299|payment|pay|कीमत|पैसे/.test(value)) {
-    const launchOfferActive = Date.now() < new Date("2026-11-21T00:00:00+05:30").getTime();
     return language === "en"
-      ? launchOfferActive
-        ? "The one-time festival offer is ₹99 for the full category assessment and guidebook together through 20 November 2026. After that, the listed bundle price is ₹299. There is no recurring subscription."
-        : "The current one-time bundle price is ₹299 for the full category assessment and guidebook. There is no recurring subscription."
-      : launchOfferActive
-        ? "20 November 2026 tak one-time festival offer ₹99 hai: full category assessment aur guidebook saath mein. Uske baad listed bundle price ₹299 hai. Koi recurring subscription nahi hai."
-        : "Full category assessment aur guidebook ka current one-time bundle price ₹299 hai. Koi recurring subscription nahi hai.";
+      ? "For direct students, the full assessment and personalized result cost ₹99. The optional Career Guidebook is ₹59; choosing both totals ₹158. Razorpay charges once per selected purchase, with no recurring subscription. School account pricing remains separate."
+      : "Direct students ke liye full assessment aur personalized result ₹99 ke hain. Optional Career Guidebook ₹59 ka hai; dono lene par total ₹158 hota hai. Razorpay par selected purchase ka ek baar payment hota hai, recurring subscription nahi. School account pricing alag hai.";
   }
   if (/signup|sign up|register|account|पंजी|रजिस्टर/.test(value)) {
     return language === "en"
@@ -120,8 +115,8 @@ export function BrainoraxGuideWidget() {
   }
 
   const signupHref = selectedCategory
-    ? `/signup?class=${encodeURIComponent(selectedCategory)}&next=${encodeURIComponent("/pay?kind=combo")}`
-    : "/signup?next=%2Fpay%3Fkind%3Dcombo";
+    ? `/signup?class=${encodeURIComponent(selectedCategory)}&next=${encodeURIComponent("/pay?kind=assessment")}`
+    : "/signup?next=%2Fpay%3Fkind%3Dassessment";
 
   return (
     <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-[60] md:bottom-6 md:right-6">
@@ -169,7 +164,7 @@ export function BrainoraxGuideWidget() {
                 <Link href={signupHref} className="mt-2 inline-flex w-full justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-3 py-2 text-[10px] font-extrabold text-white shadow-md">
                   {language === "en" ? "Continue · ₹99" : "Aage badhein · ₹99"}
                 </Link>
-                <p className="mt-1 text-center text-[9px] text-slate-500">{language === "en" ? "One-time payment during the offer period." : "Offer ke dauran ek baar ka payment."}</p>
+                <p className="mt-1 text-center text-[9px] text-slate-500">{language === "en" ? "One-time assessment + result checkout. Guidebook is optional." : "Assessment + result ka ek baar payment. Guidebook optional hai."}</p>
               </div>
             ) : null}
           </div>

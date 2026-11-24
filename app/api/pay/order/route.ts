@@ -26,10 +26,13 @@ export async function POST(req: NextRequest) {
   if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
   }
+  if (user.schoolId && kind === "assessment") {
+    return NextResponse.json({ error: "School accounts should use the existing school assessment checkout." }, { status: 400 });
+  }
 
   const baseAmount =
-    kind === "guide" ? getGuidePrice() :
-    kind === "combo" ? getComboPrice() :
+    kind === "guide" ? getGuidePrice(Boolean(user.schoolId)) :
+    kind === "combo" ? getComboPrice(Boolean(user.schoolId)) :
     kind === "retest" ? (user.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
     getAssessmentPrice();
   if (baseAmount <= 0) {

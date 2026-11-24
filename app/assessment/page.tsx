@@ -10,7 +10,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import {
   SECTION_META,
@@ -294,8 +294,9 @@ function AssessmentInner() {
   const trackLabel = assessment?.track === "parents" ? "PARENTS FAMILY GUIDANCE" : assessment?.track === "graduate" ? "AFTER GRADUATE CAREER LAB" : assessment?.track === "jobseeker" ? "JOB SEEKER CAREER DISCOVERY" : assessment?.track === "workingprofessional" ? "WORKING PROFESSIONALS CAREER DISCOVERY" : assessment?.track === "businessowner" ? "BUSINESS OWNERS REFLECTION" : assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
 
   const launchOfferActive = isLaunchOfferActive();
-  const guidePrice = getGuidePrice();
-  const comboPrice = getComboPrice();
+  const guidePrice = getGuidePrice(Boolean(user?.schoolId));
+  const schoolAccount = Boolean(user?.schoolId);
+  const assessmentPrice = schoolAccount ? getComboPrice(true) : getAssessmentPrice();
   const isTrialFinished = idx >= 10 && !assessment?.paymentId;
   const isAssessmentLocked = idx >= 10 && !assessment?.paymentId;
   const milestoneData = assessment?.track === "parents" && milestone !== null
@@ -562,7 +563,7 @@ function AssessmentInner() {
       const order = await api<{
         orderId: string; amount: number; currency: string;
         keyId: string; userName: string; userPhone: string;
-      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: "combo" }) });
+      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: schoolAccount ? "combo" : "assessment" }) });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rzp = new (window as any).Razorpay({
@@ -571,7 +572,7 @@ function AssessmentInner() {
         currency: order.currency,
         order_id: order.orderId,
         name: "Brainorax",
-        description: "Full Assessment + Career Guidebook",
+        description: schoolAccount ? "Full Assessment + Career Guidebook" : "Full Assessment + Result",
         image: "https://www.brainorax.com/icon-192.png",
         prefill: { name: order.userName },
         theme: { color: "#4f46e5" },
@@ -588,7 +589,7 @@ function AssessmentInner() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                kind: "combo",
+                kind: schoolAccount ? "combo" : "assessment",
                 upiId: `${user?.phone}@upi`,
               }),
             });
@@ -600,7 +601,7 @@ function AssessmentInner() {
             } else {
               // Fallback: mark paymentId locally
               setAssessment((prev) =>
-                prev ? { ...prev, paymentId: "paid", guideUnlocked: true } : prev
+                prev ? { ...prev, paymentId: "paid", guideUnlocked: schoolAccount } : prev
               );
             }
             setPayModalOpen(false);
@@ -1135,23 +1136,22 @@ function AssessmentInner() {
                     🔥 BEST VALUE
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase">
-                    TEST + GUIDE
+                    {schoolAccount ? "TEST + GUIDE" : "TEST + RESULT"}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
-                    <h3 className="text-base sm:text-xl font-black font-heading text-white">{assessment?.track === "graduate" ? "After Graduate Assessment + Career Guide" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Career Guide" : assessment?.track === "workingprofessional" ? "Working Professionals Assessment + Career Guide" : "Full Assessment + Career Guide Book"}</h3>
-                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">Full category assessment + guidebook · one-time price</p>
+                    <h3 className="text-base sm:text-xl font-black font-heading text-white">{schoolAccount ? "Full Assessment + Career Guidebook" : assessment?.track === "graduate" ? "After Graduate Assessment + Result" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Result" : assessment?.track === "workingprofessional" ? "Working Professionals Assessment + Result" : "Full Assessment + Result"}</h3>
+                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">{schoolAccount ? "Full category assessment and guidebook · one-time price" : "Full category assessment and personalized result · one-time price"}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-2xl sm:text-3xl font-black text-white">₹{comboPrice}</span>
-                    {launchOfferActive && <span className="ml-2 text-sm font-bold text-slate-300 line-through">₹299</span>}
+                    <span className="text-2xl sm:text-3xl font-black text-white">₹{assessmentPrice}</span>
                   </div>
                 </div>
                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {questions.length} Questions + {assessment?.track === "graduate" ? "Career Reflection Report" : "Stream/Career Report"}</li>
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {assessment?.track === "graduate" ? "Role exploration, practical skill plan, and work-evidence guidance" : "Career Guide Book PDF with study-pathway guidance"}</li>
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {assessment?.track === "graduate" ? "Resume, interview, and 30/60/90-day planning resources" : "Entrance exam and subject-choice guidance"}</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Personalized answer-based result report</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {schoolAccount ? "Career Guidebook included" : `Career Guidebook is optional · ₹${guidePrice}`}</li>
                 </ul>
                 <button
                   onClick={handlePayUnlock}
@@ -1160,7 +1160,7 @@ function AssessmentInner() {
                 >
                   {payLoading ? (
                     <><span className="animate-spin inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full" /> Opening Razorpay...</>
-                  ) : `💳 Pay ₹${comboPrice} via UPI / Card / NetBanking →`}
+                  ) : `💳 Pay ₹${assessmentPrice} via UPI / Card / NetBanking →`}
                 </button>
               </div>
 
@@ -1216,9 +1216,9 @@ function AssessmentInner() {
         <section className="mx-auto max-w-3xl rounded-3xl border border-amber-300/70 bg-white/90 p-6 text-center shadow-xl dark:border-amber-700/50 dark:bg-slate-900/90 sm:p-9">
           <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">10 free questions saved</p>
           <h1 className="mt-2 font-heading text-2xl font-black text-slate-950 dark:text-white">Your assessment is paused at Question 11</h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Your first 10 answers are saved. Continue with the full category assessment and guidebook bundle whenever you’re ready. You can return here later and pick up from this checkpoint.</p>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{schoolAccount ? `Your first 10 answers are saved. Continue with the full category assessment and guidebook bundle for ₹${assessmentPrice}. You can return here later and pick up from this checkpoint.` : `Your first 10 answers are saved. Continue with the full category assessment and result for ₹${assessmentPrice}. The Career Guidebook is optional and can be purchased separately for ₹${guidePrice}. You can return here later and pick up from this checkpoint.`}</p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <button type="button" onClick={() => { setPaywallDismissed(false); setPayModalOpen(true); }} className="btn-primary px-6 py-3 text-sm font-extrabold">Unlock and continue · ₹{comboPrice} →</button>
+            <button type="button" onClick={() => { setPaywallDismissed(false); setPayModalOpen(true); }} className="btn-primary px-6 py-3 text-sm font-extrabold">Continue assessment · ₹{assessmentPrice} →</button>
             <button type="button" onClick={() => { setIdx(9); setPaywallDismissed(false); setPayModalOpen(false); }} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Review Question 10</button>
           </div>
         </section>

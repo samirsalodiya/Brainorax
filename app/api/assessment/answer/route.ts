@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/session";
 import { withDb, iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
-import { generateReferralCode, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
+import { generateReferralCode, getAssessmentPrice, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
 import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { supabase } from "@/lib/supabase";
 import type { Assessment, CareerReport } from "@/lib/types";
@@ -151,7 +151,9 @@ export async function POST(req: NextRequest) {
         unusedPay.assessmentId = a.id;
         if (unusedPay.kind === "combo") a.guideUnlocked = true;
       } else {
-        return { error: `Pay ₹${getComboPrice()} for the assessment + guidebook bundle to unlock questions 11-${a.questionIds.length} & report`, needPay: true, status: 402 };
+        const amount = user.schoolId ? getComboPrice(true) : getAssessmentPrice();
+        const offer = user.schoolId ? "assessment + guidebook bundle" : "full assessment and result";
+        return { error: `Pay ₹${amount} for the ${offer} to unlock questions 11-${a.questionIds.length}`, needPay: true, status: 402 };
       }
     }
 

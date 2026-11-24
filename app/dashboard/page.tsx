@@ -36,10 +36,10 @@ type Me = {
 export default function DashboardPage() {
   const router = useRouter();
   const { t } = useLanguage();
-  const guidePrice = getGuidePrice();
   const launchOfferActive = isLaunchOfferActive();
   const [me, setMe] = useState<Me | null>(null);
   const [retestOpen, setRetestOpen] = useState(false);
+  const guidePrice = getGuidePrice(Boolean(me?.user?.schoolId));
 
   useEffect(() => {
     api<Me>("/api/me").then((d) => {

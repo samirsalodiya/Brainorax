@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const code = String(body.code || "").trim().toUpperCase();
   const kind = String(body.kind || "combo");
   if (!code) return NextResponse.json({ error: "Enter a coupon code." }, { status: 400 });
-  const currentPrice = kind === "guide" ? getGuidePrice() : kind === "combo" ? getComboPrice() : getAssessmentPrice();
+  const currentPrice = kind === "guide" ? getGuidePrice(Boolean(user.schoolId)) : kind === "combo" ? getComboPrice(Boolean(user.schoolId)) : getAssessmentPrice();
   const coupon = await withDb((db) => db.freeCodes.find((item) => item.code === code));
   if (!coupon || coupon.codeType !== "discount") return NextResponse.json({ error: "Coupon not found." }, { status: 404 });
   if (coupon.isActive === false) return NextResponse.json({ error: "This coupon is inactive." }, { status: 400 });

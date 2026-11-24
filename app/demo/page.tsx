@@ -5,11 +5,11 @@ import { OfferReviews } from "@/components/offer-reviews";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { DemoWalkthroughVideo } from "@/components/demo-walkthrough-video";
-import { COMBO_REGULAR_PRICE, getComboPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
 
 export const metadata: Metadata = {
   title: "Test Demo · Try 10 Questions | Brainorax",
-  description: "Explore how Brainorax works, try a 10-question preview, and see the full assessment and career guidebook bundle.",
+  description: "Explore how Brainorax works, try a 10-question preview, and learn about assessment and guidebook pricing.",
 };
 export const dynamic = "force-dynamic";
 
@@ -19,14 +19,14 @@ const loginForBundle = "/login?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1";
 const included = [
   { icon: "🧭", title: "Full category assessment", detail: "A structured set of questions for the category you select, covering interests, preferences and ways of approaching decisions." },
   { icon: "📊", title: "Your result report", detail: "Review your responses and explore suggested directions and practical next steps in your account." },
-  { icon: "📘", title: "Category career guidebook", detail: "A downloadable guide with worksheets and follow-up steps matched to your selected category. Included in this offer." },
-  { icon: "🔐", title: "One-time checkout", detail: "Pay once for the bundle. No recurring plan or extra Brainorax charge is added at checkout." },
+  { icon: "📘", title: "Optional category career guidebook", detail: "A downloadable guide with worksheets and follow-up steps matched to your selected category. ₹59 separately, or included when you choose both products for ₹158." },
+  { icon: "🔐", title: "One-time checkout", detail: "Pay once for your selected product. Assessment + result is ₹99; the optional guidebook is ₹59. No recurring plan is added." },
 ];
 
 const steps = [
   ["01", "Try the Test Demo", "Answer 10 general questions here first. Demo answers are not scored or saved to your account."],
   ["02", "Create your account", "Enter your name, category, WhatsApp number and a 4-digit PIN for future sign-in."],
-  ["03", "Pay securely", "Razorpay checkout opens for the one-time assessment + guidebook bundle. The full test starts after payment is verified."],
+  ["03", "Pay securely", "Razorpay checkout opens for your chosen purchase. Assessment + result is ₹99; the optional guidebook is ₹59."],
   ["04", "Complete your assessment", "Continue with the assessment for your chosen category, then review your result and access the guidebook."],
 ] as const;
 
@@ -39,21 +39,22 @@ const benefits = [
 
 const faqs = [
   { q: "What is the Test Demo?", a: "It is a 10-question preview with general questions in English or Hinglish. It shows the question-and-answer experience; demo answers are not scored, saved to your account or included in a report." },
-  { q: "Is the full category assessment free?", a: "The full category assessment is part of the paid bundle. During the festival offer, the one-time bundle is ₹99 and includes the full assessment and category career guidebook. After 20 November 2026, the bundle price is ₹299." },
-  { q: "What do I receive in the ₹99 festival bundle?", a: "You receive access to the full assessment for your selected category, your result report, and the category career guidebook. The guidebook is included in the bundle at no additional charge." },
-  { q: "When does the festival offer end?", a: "The ₹99 bundle offer is valid through 20 November 2026. From 21 November 2026, the bundle is ₹299. The price shown at checkout is the price for your order." },
+  { q: "What does the full assessment cost?", a: "For direct students, the full category assessment and personalized result cost ₹99. School account pricing is separate." },
+  { q: "How much is the Career Guidebook?", a: "The Career Guidebook is optional and costs ₹59. You can also choose the assessment and guidebook together for ₹158 total." },
+  { q: "Are these recurring prices?", a: "No. Each selected product is a one-time Razorpay payment. School account pricing is separate." },
   { q: "Which categories can use Brainorax?", a: "Brainorax currently has experiences for Class 9–10, Class 11–12, graduates, job seekers, working professionals, business owners and parents." },
   { q: "How do I start the full assessment?", a: "Create an account, choose your category and complete the one-time Razorpay checkout. Once payment is verified, you can continue with the full assessment." },
   { q: "Can I choose English or Hinglish?", a: "Yes. The Test Demo provides English and Hinglish choices. Select the language that feels comfortable before answering." },
   { q: "How long does the assessment take?", a: "It depends on your pace and category. You can take time to read each question and answer thoughtfully; there is no need to rush." },
   { q: "What happens to my Demo answers?", a: "Demo answers are temporary and are not carried into the paid assessment or your report. Your full assessment starts separately after checkout." },
   { q: "Does the assessment guarantee a career, job or admission?", a: "No. Brainorax is an exploratory reflection and planning tool. Its report and guidebook offer prompts and next steps, not a diagnosis or a guarantee of a specific outcome." },
-  { q: "Can I download the career guidebook?", a: "Yes. The category guidebook is included in the bundle and can be accessed from your account after the required assessment and payment steps are complete." },
+  { q: "Can I download the career guidebook?", a: "Yes. Buy the optional ₹59 guidebook separately or choose the ₹158 assessment-and-guidebook combo. Access is available after the required assessment and payment steps are complete." },
   { q: "What payment methods are available?", a: "The checkout is handled by Razorpay and shows the currently available methods for your device and account, such as UPI, cards or net banking." },
 ];
 
 export default function DemoPage() {
-  const offerActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
+  const guidePrice = getGuidePrice();
   const bundlePrice = getComboPrice();
 
   return (
@@ -74,13 +75,13 @@ export default function DemoPage() {
         <section className="relative overflow-hidden border-b border-indigo-100 bg-[radial-gradient(ellipse_at_10%_0%,rgba(99,102,241,.18),transparent_45%),radial-gradient(ellipse_at_90%_5%,rgba(34,211,238,.18),transparent_42%),linear-gradient(180deg,#f8faff,#f2efff)] px-4 pb-12 pt-9 dark:border-slate-800 dark:bg-[radial-gradient(ellipse_at_10%_0%,rgba(99,102,241,.18),transparent_45%),radial-gradient(ellipse_at_90%_5%,rgba(34,211,238,.12),transparent_42%),linear-gradient(180deg,#0a1120,#100c20)] sm:pb-16 sm:pt-14">
           <div className="mx-auto max-w-5xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/60 bg-white/80 px-4 py-1.5 text-[11px] font-black uppercase tracking-[.14em] text-indigo-700 shadow-sm dark:border-cyan-400/30 dark:bg-slate-900/70 dark:text-cyan-300">
-              {offerActive ? `🎉 Festival bundle · ₹${bundlePrice} until 20 November 2026 · ₹${COMBO_REGULAR_PRICE} after` : `Assessment + guidebook bundle · ₹${bundlePrice}`}
+              Direct student pricing · Assessment + result ₹{assessmentPrice} · Optional guidebook ₹{guidePrice}
             </p>
             <h1 className="mx-auto mt-4 max-w-4xl font-heading text-3xl font-black leading-tight tracking-tight text-slate-950 dark:text-white sm:text-5xl md:text-6xl">
               Test Demo: take a thoughtful next step
             </h1>
             <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
-              Get a feel for the experience with a 10-question preview. When you are ready, choose your category and continue with the full assessment and career guidebook bundle.
+              Get a feel for the experience with a 10-question preview. When you are ready, choose your category and continue with the full assessment and result for ₹99; the ₹59 career guidebook is optional.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="#test-demo" className="inline-flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-7 text-sm font-black text-white shadow-lg shadow-indigo-600/20">Try the 10-question Test Demo ↓</Link>
@@ -180,13 +181,12 @@ export default function DemoPage() {
 
         <section id="offer" className="px-4 pb-14 sm:pb-20">
           <div className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-indigo-300/50 bg-[radial-gradient(ellipse_at_15%_10%,rgba(99,102,241,.22),transparent_45%),linear-gradient(135deg,#10172b,#17102e)] p-6 text-center text-white shadow-2xl shadow-indigo-950/20 sm:p-10">
-            <p className="inline-flex rounded-full bg-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-950">{offerActive ? "Festival bundle · ends 20 November 2026" : "Complete assessment bundle"}</p>
+            <p className="inline-flex rounded-full bg-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-950">Optional combo · assessment + guidebook</p>
             <h2 className="mt-4 font-heading text-2xl font-black sm:text-4xl">Full assessment + category guidebook</h2>
             <div className="mt-4 flex items-center justify-center gap-3">
-              {offerActive ? <span className="text-lg font-bold text-slate-400 line-through">₹{COMBO_REGULAR_PRICE}</span> : null}
               <span className="text-5xl font-black tracking-tight">₹{bundlePrice}</span>
             </div>
-            <p className="mt-2 text-sm text-slate-300">{offerActive ? "One-time payment. The category guidebook is included in the bundle at no extra charge." : "One-time payment for the full assessment and category guidebook."}</p>
+            <p className="mt-2 text-sm text-slate-300">One-time payment for both products: ₹{assessmentPrice} assessment + result and ₹{guidePrice} Career Guidebook.</p>
             <p className="mt-1 text-xs text-slate-400">One-time payment · no subscription · the full assessment starts after successful payment verification.</p>
             <Link href={signupForBundle} className="mt-6 inline-flex min-h-12 w-full max-w-sm items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-7 text-sm font-black text-white shadow-xl shadow-indigo-950/30 transition hover:brightness-110">Register · Pay ₹{bundlePrice} · Start assessment →</Link>
             <p className="mt-4 text-[11px] leading-5 text-slate-400">Secure checkout via Razorpay. Assessment guidance is exploratory and does not guarantee a career, admission or employment outcome.</p>

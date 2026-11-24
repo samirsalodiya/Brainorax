@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import {
-  ASSESSMENT_REGULAR_PRICE, COMBO_REGULAR_PRICE, GUIDE_REGULAR_PRICE,
+  ASSESSMENT_REGULAR_PRICE, SCHOOL_COMBO_REGULAR_PRICE,
   RETEST_PRICE, SCHOOL_RETEST_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
 } from "@/lib/referral";
 import type { Assessment, PaymentKind, Track, User } from "@/lib/types";
@@ -46,9 +46,6 @@ function PayInner() {
   const router = useRouter();
   const params = useSearchParams();
   const requestedKind = (params.get("kind") as PaymentKind) || "assessment";
-  // The current paid full-test offer is the assessment + guidebook bundle.
-  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
-
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -58,16 +55,18 @@ function PayInner() {
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
+  // Keep direct purchases separate while preserving the school combo checkout.
+  const kind: PaymentKind = me?.user?.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
 
   const basePrice =
-    kind === "combo" ? getComboPrice() :
-    kind === "guide" ? getGuidePrice() :
+    kind === "combo" ? getComboPrice(Boolean(me?.user?.schoolId)) :
+    kind === "guide" ? getGuidePrice(Boolean(me?.user?.schoolId)) :
     kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
     getAssessmentPrice();
   const price = appliedCoupon?.discountedPrice ?? basePrice;
   const regularPrice =
-    kind === "combo" ? COMBO_REGULAR_PRICE :
-    kind === "guide" ? GUIDE_REGULAR_PRICE :
+    kind === "combo" ? (me?.user?.schoolId ? SCHOOL_COMBO_REGULAR_PRICE : getComboPrice()) :
+    kind === "guide" ? getGuidePrice(Boolean(me?.user?.schoolId)) :
     kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
     ASSESSMENT_REGULAR_PRICE;
   const savings = regularPrice - price;
@@ -78,17 +77,17 @@ function PayInner() {
     kind === "retest" ? "Retest Unlock" : "Full Assessment & Stream Report";
 
   useEffect(() => {
-    if (kind === "retest" && getAssessmentPrice() === 0) {
+    if (requestedKind === "retest" && getAssessmentPrice() === 0) {
       router.push("/assessment?new=1");
       return;
     }
     api<Me>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
-      if (kind !== "guide" && kind !== "retest" && d.unusedCredit)
+      if (requestedKind !== "guide" && requestedKind !== "retest" && d.unusedCredit)
         return router.push("/assessment");
       setMe(d);
     });
-  }, [router, kind]);
+  }, [router, requestedKind]);
 
   const handlePay = useCallback(async () => {
     if (!me?.user) return;

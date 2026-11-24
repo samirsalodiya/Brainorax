@@ -53,33 +53,31 @@ export const WITHDRAW_MIN_REFERRALS = 10;
 export const WITHDRAW_MIN_WALLET = 1;
 export const REFERRAL_REWARD = 9;
 
-/* Legacy standalone assessment price retained for compatibility. The full
- * assessment gate is paid; the launch bundle includes the guidebook. */
+/* Direct-to-consumer pricing. School accounts keep their separate bundle. */
 export const ASSESSMENT_PRICE = 99;
 export const ASSESSMENT_REGULAR_PRICE = 99;
 export const RETEST_PRICE = 99;
 export const SCHOOL_RETEST_PRICE = 149;
-export const COMBO_PRICE = 99;
-export const COMBO_REGULAR_PRICE = 299;
+export const COMBO_PRICE = 158;
+export const DIRECT_COMBO_PRICE = COMBO_PRICE;
+export const COMBO_REGULAR_PRICE = DIRECT_COMBO_PRICE;
+export const SCHOOL_COMBO_REGULAR_PRICE = 299;
 
 export function getAssessmentPrice(_now = new Date()): number {
   return ASSESSMENT_REGULAR_PRICE;
 }
 
-export function getComboPrice(now = new Date()): number {
-  return isLaunchOfferActive(now) ? COMBO_PRICE : COMBO_REGULAR_PRICE;
+export function getComboPrice(schoolAccount = false): number {
+  if (schoolAccount) return SCHOOL_COMBO_REGULAR_PRICE;
+  return DIRECT_COMBO_PRICE;
 }
 
-/*
- * Career Guidebook pricing:
- * ₹99 until 20 November 2026.
- * ₹149 from 21 November 2026.
- */
-export const GUIDE_OFFER_PRICE = 99;
+/* Direct student price is ₹59; school account price remains ₹149. */
+export const GUIDE_OFFER_PRICE = 59;
 export const GUIDE_REGULAR_PRICE = 149;
 
-export function getGuidePrice(now = new Date()): number {
-  return isLaunchOfferActive(now) ? GUIDE_OFFER_PRICE : GUIDE_REGULAR_PRICE;
+export function getGuidePrice(schoolAccount = false): number {
+  return schoolAccount ? GUIDE_REGULAR_PRICE : GUIDE_OFFER_PRICE;
 }
 
 /*

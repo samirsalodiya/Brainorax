@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
 
 export default function TermsPage() {
   const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
-  const offerActive = isLaunchOfferActive();
+  const assessmentPrice = getAssessmentPrice();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -69,20 +69,20 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Assessment and result:</strong> The full category assessment and report are part of the paid assessment + guidebook bundle. {offerActive ? `The bundle is ₹${comboPrice} through 20 November 2026.` : `The bundle is ₹${comboPrice}.`} Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions.
+                <strong>Assessment and result:</strong> For direct students, the full category assessment and personalized report cost ₹{assessmentPrice}. Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions. School account pricing is separate.
               </li>
               <li>
                 <strong>Result interpretation:</strong> Job Seeker results reflect selected responses. They are not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction.
               </li>
               <li>
-                <strong>Career Guidebook:</strong> Included in the assessment + guidebook bundle. It may also be available separately for <strong>₹{guidePrice}</strong> where offered.
+                <strong>Career Guidebook:</strong> The optional guidebook costs <strong>₹{guidePrice}</strong> for direct students and is provided after the required assessment and payment steps.
               </li>
               <li>
-                <strong>Assessment + Guidebook:</strong> Together available for <strong>₹{comboPrice}</strong>.
+                <strong>Assessment + Guidebook:</strong> The assessment and guidebook together total <strong>₹{comboPrice}</strong> for direct students. School account pricing is separate.
               </li>
             </ul>
             <p className="text-xs text-slate-500">
-              {offerActive ? "The ₹99 festival bundle price is valid through 20 November 2026; the bundle is ₹299 from 21 November 2026." : "The ₹299 regular bundle price applies from 21 November 2026."} Payments are processed via Razorpay.
+              Payments are processed through Razorpay. The website shows the applicable price before checkout.
             </p>
           </section>
 
