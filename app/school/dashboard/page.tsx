@@ -14,6 +14,7 @@ import type { SchoolStudent, User } from "@/lib/types";
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null; completed_at?: string | null } | null };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
+type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
 type Stats = {
@@ -34,6 +35,7 @@ export default function SchoolDash() {
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
   const [maxUses, setMaxUses] = useState("10");
   const [invites, setInvites] = useState<Invite[]>([]);
+  const [inviteDomainStatus, setInviteDomainStatus] = useState<InviteDomainStatus | null>(null);
   const [trialResults, setTrialResults] = useState<TrialResult[]>([]);
   const [trialResultError, setTrialResultError] = useState("");
   const [memberLoading, setMemberLoading] = useState(false);
@@ -108,8 +110,8 @@ export default function SchoolDash() {
       if (s.school?.demoOnly) setMaxUses("1");
       const m = await api<{ members: Member[] }>("/api/school/members");
       if (alive) setMembers(m.members);
-      const i = await api<{ invites: Invite[] }>("/api/school/invites");
-      if (alive) setInvites(i.invites);
+      const i = await api<{ invites: Invite[]; domainStatus?: InviteDomainStatus }>("/api/school/invites");
+      if (alive) { setInvites(i.invites); setInviteDomainStatus(i.domainStatus || null); }
       if (s.school?.demoOnly) {
         try {
           const results = await api<{ reports: TrialResult[] }>("/api/school/student-reports");
@@ -129,12 +131,15 @@ export default function SchoolDash() {
     setMemberLoading(true);
     setMemberMessage("");
     try {
-      const result = await api<{ invite: Invite; inviteUrl: string }>("/api/school/invites", {
+      const result = await api<{ invite: Invite; inviteUrl: string; domainStatus?: InviteDomainStatus }>("/api/school/invites", {
         method: "POST", body: JSON.stringify({ category, role: inviteRole, maxUses: inviteRole === "teacher" ? 1 : Number(maxUses) }),
       });
+      if (result.domainStatus) setInviteDomainStatus(result.domainStatus);
       const invite = { ...result.invite, inviteUrl: result.inviteUrl };
       setInvites((current) => [invite, ...current]);
-      setMemberMessage("Invitation link created. Share it with the teacher or student; they set their own password during registration.");
+      setMemberMessage(result.domainStatus?.domain && result.domainStatus.dnsVerified && !result.domainStatus.httpsReady
+        ? `Invitation created with the secure Brainorax link. ${result.domainStatus.domain} has DNS verified, but its HTTPS certificate is not ready yet.`
+        : "Invitation link created. Share it with the teacher or student; they set their own password during registration.");
     } catch (err) {
       setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
     } finally { setMemberLoading(false); }
@@ -200,6 +205,13 @@ export default function SchoolDash() {
 
   const inviteForm = <form onSubmit={createInvite} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
     <div><h2 className="font-extrabold text-slate-900 dark:text-white">Invite teachers and students</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Create an official school link. Each person enters their own details and sets a private password.</p></div>
+    {inviteDomainStatus?.domain ? <p role="status" className={`mt-3 rounded-xl border p-3 text-xs leading-5 ${inviteDomainStatus.usingCustomDomain ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100" : "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"}`}>
+      {inviteDomainStatus.usingCustomDomain
+        ? `Student and teacher invitation links use your secure school domain: ${inviteDomainStatus.domain}.`
+        : inviteDomainStatus.dnsVerified
+          ? `DNS for ${inviteDomainStatus.domain} is verified, but HTTPS is not ready (the browser may show an SSL error). New invitations will use the secure Brainorax link until your domain provider provisions a certificate and routes this hostname to the proxy.`
+          : `Your custom domain ${inviteDomainStatus.domain} is not DNS-verified yet. Invitation links will use the secure Brainorax link until domain setup is complete.`}
+    </p> : null}
     <p className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs leading-5 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100">{isPrincipal ? "Principal access: invite teachers and students, review the full school roster, and revoke unused links. Teachers can create student links and see registered students." : "Teacher access: create student links and view the school roster. Only the principal can invite teachers, manage billing, or revoke unused links."}</p>
     <label className="mt-4 block text-xs font-bold text-slate-800 dark:text-slate-200">Invite as<select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "student" | "teacher")} className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">{isPrincipal ? <option value="teacher">Teacher</option> : null}<option value="student">Student</option></select></label>
     <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>

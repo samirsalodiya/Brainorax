@@ -8,11 +8,51 @@ import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 
+type InviteDomainStatus = {
+  domain: string | null;
+  dnsVerified: boolean;
+  httpsReady: boolean;
+  usingCustomDomain: boolean;
+};
+
 async function inviteOrigin(request: NextRequest, schoolId: string) {
   const inheritance = await getPartnerSchoolInheritance(schoolId);
-  return inheritance?.domainVerified && inheritance.customDomain
-    ? `https://${inheritance.customDomain}`
-    : request.nextUrl.origin;
+  let domain = inheritance?.customDomain || null;
+  let dnsVerified = Boolean(inheritance?.domainVerified && domain);
+
+  if (!inheritance) {
+    const { data: school } = await supabase
+      .from("schools")
+      .select("custom_domain,domain_verified")
+      .eq("id", schoolId)
+      .maybeSingle();
+    domain = school?.custom_domain || null;
+    dnsVerified = Boolean(school?.domain_verified && domain);
+  }
+
+  let httpsReady = false;
+  if (dnsVerified && domain) {
+    try {
+      // DNS verification alone does not guarantee that a certificate has been
+      // provisioned for this host. Only issue a custom-host invite after TLS works.
+      await fetch(`https://${domain}/`, {
+        method: "HEAD",
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      httpsReady = true;
+    } catch {
+      httpsReady = false;
+    }
+  }
+
+  const usingCustomDomain = Boolean(domain && dnsVerified && httpsReady);
+  const status: InviteDomainStatus = { domain, dnsVerified, httpsReady, usingCustomDomain };
+  return {
+    origin: usingCustomDomain ? `https://${domain}` : request.nextUrl.origin,
+    status,
+  };
 }
 
 function migrationError(error: { code?: string; message?: string } | null, demoOnly = false) {
@@ -45,13 +85,13 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("users").select("id,name").in("id", creatorIds)
     : { data: [] };
   const creatorNames = new Map((creators || []).map((creator) => [creator.id, creator.name]));
-  const [origin, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
+  const [{ origin, status: domainStatus }, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
   const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
   const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
     return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${origin}${joinPath}?token=${encodeURIComponent(token)}` : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
-  return NextResponse.json({ invites });
+  return NextResponse.json({ invites, domainStatus });
 }
 
 export async function POST(request: NextRequest) {
@@ -123,14 +163,14 @@ export async function POST(request: NextRequest) {
     console.error("School invite creation failed:", { code: error?.code, message: error?.message });
     return NextResponse.json(migrationError(error, Boolean(school.demo_only)), { status: String(error?.message || "").toLowerCase().includes("seats_full") ? 409 : 503 });
   }
-  const origin = await inviteOrigin(request, user.schoolId);
+  const { origin, status: domainStatus } = await inviteOrigin(request, user.schoolId);
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
   const safeInvite = { ...created };
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name }, { status: 201 });
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {

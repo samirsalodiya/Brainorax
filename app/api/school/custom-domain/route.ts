@@ -7,6 +7,20 @@ const PROXY_WORKER_HOST =
   process.env.PARTNER_PROXY_WORKER_HOST ||
   "brainorax-proxy.samirsalodiya.workers.dev";
 
+async function checkHttps(domain: string): Promise<boolean> {
+  try {
+    await fetch(`https://${domain}/`, {
+      method: "HEAD",
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Query two public DNS-over-HTTPS resolvers so a stale or lagging resolver
 // does not incorrectly keep a correctly configured custom hostname pending.
 async function checkCname(domain: string): Promise<string | null> {
@@ -70,6 +84,7 @@ export async function GET() {
     domain: data?.custom_domain ?? null,
     verified: data?.domain_verified ?? false,
     verifiedAt: data?.domain_verified_at ?? null,
+    httpsReady: data?.custom_domain && data?.domain_verified ? await checkHttps(data.custom_domain) : false,
   });
 }
 
@@ -156,7 +171,14 @@ export async function POST(request: NextRequest) {
       domain_verified: true,
       domain_verified_at: new Date().toISOString(),
     }).eq("id", user.schoolId);
-    return NextResponse.json({ verified: true, message: `✅ Domain ${domainToCheck} is verified and active!` });
+    const httpsReady = await checkHttps(domainToCheck);
+    return NextResponse.json({
+      verified: true,
+      httpsReady,
+      message: httpsReady
+        ? `✅ DNS and HTTPS are ready for ${domainToCheck}. New invitation links can use this domain.`
+        : `✅ DNS is verified for ${domainToCheck}, but HTTPS is not ready yet. DNS verification does not provision a browser certificate. Configure this hostname as a Cloudflare for SaaS custom hostname (or provision TLS and route it to the proxy), then verify again. Invitation links will keep using the secure Brainorax address until HTTPS works.`,
+    });
   }
 
   // ── REMOVE ────────────────────────────────────────────────────────

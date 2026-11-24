@@ -9,6 +9,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
   const [domainInput, setDomainInput] = useState("");
   const [domainSaved, setDomainSaved] = useState<string | null>(null);
   const [domainVerified, setDomainVerified] = useState(false);
+  const [httpsReady, setHttpsReady] = useState(false);
   const [domainVerifiedAt, setDomainVerifiedAt] = useState<string | null>(null);
   const [managedByPartner, setManagedByPartner] = useState(false);
   const [partnerBrandName, setPartnerBrandName] = useState<string | null>(null);
@@ -24,6 +25,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       setDomainSaved(d.domain || null);
       setDomainInput(d.domain || "");
       setDomainVerified(d.verified || false);
+      setHttpsReady(d.httpsReady || false);
       setDomainVerifiedAt(d.verifiedAt || null);
       setManagedByPartner(Boolean(d.managedByPartner));
       setPartnerBrandName(d.partnerBrandName || null);
@@ -42,6 +44,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       const d = await r.json();
       if (!r.ok) { setMsg(d.error || "Could not save."); return; }
       setDomainInput(d.domain || value); setDomainSaved(d.domain || value); setDomainVerified(false);
+      setHttpsReady(false);
       setMsg(`Domain saved! Add a CNAME for ${d.domain || value} pointing to the target below, then verify DNS.`);
     } catch { setMsg("Network error."); }
     finally { setLoading(false); }
@@ -56,6 +59,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       });
       const d = await r.json();
       setDomainVerified(d.verified || false);
+      setHttpsReady(d.httpsReady || false);
       if (d.verified) setDomainVerifiedAt(new Date().toISOString());
       setMsg(d.message || "");
     } catch { setMsg("Network error."); }
@@ -71,6 +75,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
         body: JSON.stringify({ action: "remove" }),
       });
       setDomainSaved(null); setDomainInput(""); setDomainVerified(false);
+      setHttpsReady(false);
       setDomainVerifiedAt(null); setMsg("");
     } finally { setLoading(false); }
   }
@@ -99,9 +104,13 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700">
                 Paid plan required
               </span>
-            ) : domainVerified ? (
+            ) : domainVerified && httpsReady ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700">
-                🟢 Active
+                🟢 HTTPS Active
+              </span>
+            ) : domainVerified ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700">
+                🟡 HTTPS Setup Needed
               </span>
             ) : domainSaved ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700">
@@ -175,6 +184,9 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
               <p className="text-xs text-indigo-700 dark:text-indigo-300">
                 Go to GoDaddy, Namecheap, Cloudflare, or your domain registrar and add:
               </p>
+              <p className="text-xs leading-5 text-indigo-800 dark:text-indigo-200">
+                DNS verification confirms the CNAME only. Your DNS/hosting provider must also attach this hostname to the proxy and provision its HTTPS certificate before browsers can open student links securely.
+              </p>
               <div className="rounded-lg border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
@@ -217,7 +229,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
               {/* Verify */}
               <div className="pt-2 border-t border-indigo-200 dark:border-indigo-700">
                 <p className="text-xs font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wide mb-2">
-                  Step 2 — Verify DNS
+                  Step 2 — Check DNS and HTTPS
                 </p>
                 <div className="flex items-center gap-3 flex-wrap">
                   <button
@@ -230,7 +242,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                   </button>
                   {domainVerified && domainVerifiedAt && (
                     <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                      ✅ Verified on {new Date(domainVerifiedAt).toLocaleDateString("en-IN")}
+                      ✅ DNS verified on {new Date(domainVerifiedAt).toLocaleDateString("en-IN")}{httpsReady ? " · HTTPS ready" : " · HTTPS certificate/host setup pending"}
                     </span>
                   )}
                 </div>
@@ -241,7 +253,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
           {/* Message */}
           {msg && (
             <div className={`rounded-xl px-4 py-3 text-sm border ${
-              msg.includes("✅") || msg.includes("saved")
+              msg.includes("DNS and HTTPS are ready") || msg.includes("saved")
                 ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400"
                 : "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300"
             }`}>
