@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 
 const plans = [
-  { seats: "100 students", price: "School ₹3,999 · College/University ₹9,999", detail: "One-year access for up to 100 learners" },
-  { seats: "300 students", price: "School ₹9,999 · College/University ₹29,999", detail: "One-year access for up to 300 learners", featured: true },
-  { seats: "500 students", price: "School ₹19,999 · College/University ₹49,999", detail: "One-year access for up to 500 learners" },
-  { seats: "1,000+ students", price: "Custom", detail: "Contact Brainorax for annual capacity and campus pricing" },
+  ...SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => {
+    const base = getInstitutionPlanBaseAmount(plan.code, "school") || 0;
+    return { seats: `${plan.seats} students`, base, gst: getInstitutionPlanTaxAmount(base), total: getInstitutionPlanAmount(plan.code, "school") || 0, detail: "Annual access · Same price for schools, colleges, and universities", featured: plan.seats === 300 };
+  }),
+  { seats: "1,000+ students", base: null, gst: null, total: null, detail: "Contact Brainorax for a capacity and campus quote", featured: false },
 ];
 
 const benefits = [
@@ -14,7 +16,7 @@ const benefits = [
   { icon: "▤", title: "A dedicated institution workspace", body: "Keep your institution’s roster, enabled tracks, and assessment progress together in its own dashboard." },
   { icon: "↗", title: "Simple learner onboarding", body: "Share institution-issued teacher and student access links. Each person sets their own password when joining." },
   { icon: "◷", title: "Useful progress visibility", body: "Review roster and assessment progress to support follow-up conversations with learners." },
-  { icon: "◈", title: "Capacity plans that scale", body: "Start with a 100, 300, or 500 learner six-month plan, or request a custom quote for 1,000+ learners." },
+  { icon: "◈", title: "Capacity plans that scale", body: "Start with a 100, 300, or 500 learner annual plan, or request a custom quote for 1,000+ learners." },
   { icon: "☼", title: "Positive, practical guidance", body: "Give learners structured reflection and next-step guidance without presenting results as a fixed prediction of their future." },
 ];
 
@@ -63,9 +65,9 @@ export default function SchoolPlansLandingPage() {
       </section>
 
       <section id="plans" className="border-y border-slate-200/70 bg-white/65 py-14 dark:border-slate-800 dark:bg-slate-950/40 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Six-month institution plans</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">Choose the learner capacity you need</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Plan prices cover six months of access to the institution workspace.</p></div>
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan) => <article key={plan.seats} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${plan.featured ? "border-indigo-500 ring-2 ring-indigo-200 dark:border-cyan-400 dark:ring-cyan-900" : "border-slate-200 dark:border-slate-800"}`}><h3 className="font-black text-slate-900 dark:text-white">{plan.seats}</h3><p className="mt-4 text-3xl font-black text-indigo-700 dark:text-cyan-300">{plan.price}</p><p className="mt-1 text-xs font-bold text-slate-500">{plan.price === "Custom" ? "Custom six-month quote" : "for 6 months"}</p><p className="mt-4 min-h-10 text-sm leading-5 text-slate-600 dark:text-slate-400">{plan.detail}</p><Link href="/school/register/apply" className="mt-5 inline-flex justify-center rounded-xl border border-indigo-200 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-200 dark:hover:bg-slate-800">Start 48-hour free trial</Link></article>)}</div>
-          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">Plan renewals are due every six months. 1,000+ capacity is arranged by custom quote.</p>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Annual institution plans</p><h2 className="mt-3 font-heading text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">Choose the learner capacity you need</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">The same ₹158 per-learner base rate applies to schools, colleges, and universities. 18% GST is shown separately.</p></div>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{plans.map((plan) => <article key={plan.seats} className={`flex min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm dark:bg-[#0d1322] ${plan.featured ? "border-indigo-500 ring-2 ring-indigo-200 dark:border-cyan-400 dark:ring-cyan-900" : "border-slate-200 dark:border-slate-800"}`}><h3 className="text-base font-black text-slate-900 dark:text-white">{plan.seats}</h3>{plan.total === null ? <><p className="mt-4 text-xl font-black text-indigo-700 dark:text-cyan-300">Custom quote</p><p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">For larger campuses and 1,000+ learners</p></> : <div className="mt-4 rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900"><div className="flex items-baseline justify-between gap-2"><span className="text-xs text-slate-500 dark:text-slate-400">Plan fee</span><span className="text-lg font-extrabold text-indigo-700 dark:text-cyan-300">₹{plan.base?.toLocaleString("en-IN")}</span></div><div className="mt-1 flex items-baseline justify-between gap-2"><span className="text-xs text-slate-500 dark:text-slate-400">GST · 18%</span><span className="text-sm font-bold text-slate-700 dark:text-slate-200">+ ₹{plan.gst?.toLocaleString("en-IN")}</span></div><div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700"><span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total payable · annual</span><span className="mt-0.5 block text-2xl font-black leading-tight text-slate-950 dark:text-white">₹{plan.total.toLocaleString("en-IN")}</span></div></div>}<p className="mt-3 min-h-10 text-xs leading-5 text-slate-600 dark:text-slate-400">{plan.detail}</p><Link href="/school/register/apply" className="mt-auto inline-flex justify-center rounded-xl border border-indigo-200 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-200 dark:hover:bg-slate-800">Start 48-hour free trial</Link></article>)}</div>
+          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">GST is calculated on the plan fee and added to the displayed total. 1,000+ capacity is arranged by custom quote.</p>
         </div>
       </section>
 

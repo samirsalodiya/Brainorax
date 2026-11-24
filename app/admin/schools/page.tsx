@@ -77,9 +77,9 @@ const tracks = [
 ];
 
 const plans = [
-  { name: "100 students", seats: "Up to 100 seats", price: "School ₹3,999 · College/University ₹9,999", note: "One-year institution access" },
-  { name: "300 students", seats: "Up to 300 seats", price: "School ₹9,999 · College/University ₹29,999", note: "One-year institution access" },
-  { name: "500 students", seats: "Up to 500 seats", price: "School ₹19,999 · College/University ₹49,999", note: "One-year institution access" },
+  { name: "100 students", seats: "Up to 100 seats", price: "₹15,800 + ₹2,844 GST = ₹18,644", note: "Annual access · same rate for every institution type" },
+  { name: "300 students", seats: "Up to 300 seats", price: "₹47,400 + ₹8,532 GST = ₹55,932", note: "Annual access · same rate for every institution type" },
+  { name: "500 students", seats: "Up to 500 seats", price: "₹79,000 + ₹14,220 GST = ₹93,220", note: "Annual access · same rate for every institution type" },
   { name: "1,000+ · Custom", seats: "Custom capacity", price: "Request a quote", note: "Pricing confirmed by Brainorax" },
 ];
 
@@ -369,7 +369,7 @@ export default function SchoolWorkspacePage() {
                   <div className="mt-4 space-y-3">{tracks.map((track) => <article key={track.name} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><h3 className="text-sm font-extrabold">{track.name}</h3><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{track.note}</p></article>)}</div>
                 </div>
               </section>
-              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-5 dark:border-indigo-500/25 dark:bg-indigo-500/10 sm:p-6"><h2 className="text-sm font-black">Institution self-service checkout</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Fixed six-month plans are registered from the website, paid through Razorpay, and activated after the server confirms the captured payment. Custom 1,000+ seat requests and older manually created pending workspaces remain in the admin review and payment tools below.</p></div>
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-5 dark:border-indigo-500/25 dark:bg-indigo-500/10 sm:p-6"><h2 className="text-sm font-black">Institution self-service checkout</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Fixed annual plans are registered from the website, paid through Razorpay with 18% GST included in the total, and activated after the server confirms the captured payment. Custom 1,000+ seat requests and older manually created pending workspaces remain in the admin review and payment tools below.</p></div>
             </> : null}
 
             {credentials ? <div role="status" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"><p className="font-black">Institution activated · copy initial credentials now</p><p className="mt-2">Login: <Link className="underline" href={credentials.loginUrl}>{credentials.loginUrl}</Link> · Email: <strong>{credentials.email}</strong> · Temporary password: <strong className="select-all">{credentials.initialPassword}</strong></p><p className="mt-1">Tenant slug: {credentials.tenantSlug}</p><p className="mt-2 text-xs">{notice}</p></div> : null}
