@@ -7,18 +7,31 @@ const PROXY_WORKER_HOST =
   process.env.PARTNER_PROXY_WORKER_HOST ||
   "brainorax-proxy.samirsalodiya.workers.dev";
 
-// Lightweight CNAME check via Cloudflare DoH (free, no API key)
+// Query two public DNS-over-HTTPS resolvers so a stale or lagging resolver
+// does not incorrectly keep a correctly configured custom hostname pending.
 async function checkCname(domain: string): Promise<string | null> {
-  try {
-    const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=CNAME`;
-    const res = await fetch(url, { headers: { Accept: "application/dns-json" } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const answer = data?.Answer?.find((a: { type: number }) => a.type === 5);
-    return answer?.data?.replace(/\.$/, "") ?? null;
-  } catch {
-    return null;
-  }
+  const resolvers = [
+    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=CNAME`,
+    `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=CNAME`,
+  ];
+  const results = await Promise.allSettled(resolvers.map(async (url) => {
+    const response = await fetch(url, {
+      headers: { Accept: "application/dns-json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const answer = data?.Answer?.find((record: { type: number }) => record.type === 5);
+    return typeof answer?.data === "string" ? answer.data.replace(/\.$/, "").toLowerCase() : null;
+  }));
+  return results.map((result) => result.status === "fulfilled" ? result.value : null).find(Boolean) || null;
+}
+
+function isApexDomain(domain: string) {
+  const labels = domain.split(".");
+  const commonMultiPartSuffixes = new Set(["co.in", "com.in", "org.in", "net.in", "co.uk", "org.uk", "com.au", "net.au", "co.nz", "com.sg"]);
+  return labels.length === 2 || (labels.length === 3 && commonMultiPartSuffixes.has(labels.slice(-2).join(".")));
 }
 
 // GET /api/school/custom-domain — return current domain + status
@@ -88,24 +101,25 @@ export async function POST(request: NextRequest) {
 
   // ── SAVE ──────────────────────────────────────────────────────────
   if (action === "save") {
-    if (!domain || !/^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)+$/.test(domain)) {
+    const normalizedDomain = (domain || "").trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/?#]/)[0].replace(/\.$/, "");
+    if (!normalizedDomain || !/^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)+$/.test(normalizedDomain)) {
       return NextResponse.json({ error: "Enter a valid domain like students.yourschool.com" }, { status: 400 });
     }
-    if (domain.includes("brainorax") || domain.includes("workers.dev")) {
+    if (normalizedDomain.includes("brainorax") || normalizedDomain.includes("workers.dev")) {
       return NextResponse.json({ error: "Cannot use Brainorax or Workers domains." }, { status: 400 });
     }
     // Check uniqueness across both schools and partners
-    const { data: existing } = await supabase.from("schools").select("id").eq("custom_domain", domain).maybeSingle();
+    const { data: existing } = await supabase.from("schools").select("id").eq("custom_domain", normalizedDomain).maybeSingle();
     if (existing && existing.id !== user.schoolId) {
       return NextResponse.json({ error: "This domain is already in use by another school." }, { status: 409 });
     }
     const { error } = await supabase.from("schools").update({
-      custom_domain: domain,
+      custom_domain: normalizedDomain,
       domain_verified: false,
       domain_verified_at: null,
     }).eq("id", user.schoolId);
     if (error) return NextResponse.json({ error: "Could not save domain." }, { status: 503 });
-    return NextResponse.json({ ok: true, domain });
+    return NextResponse.json({ ok: true, domain: normalizedDomain });
   }
 
   // ── VERIFY ────────────────────────────────────────────────────────
@@ -115,15 +129,20 @@ export async function POST(request: NextRequest) {
 
     const actualCname = await checkCname(domainToCheck);
     if (!actualCname) {
+      const apex = isApexDomain(domainToCheck);
       return NextResponse.json({
         verified: false,
-        message: `❌ CNAME record not found yet for ${domainToCheck}. Add the CNAME record and try again after 15–60 minutes.`,
+        message: apex
+          ? `❌ No CNAME is visible for ${domainToCheck}. This is the root/apex domain; many registrars do not support a standard CNAME at @ (especially when A/AAAA records exist). Use www.${domainToCheck} and set the CNAME host/name to www, or use your DNS provider’s ALIAS/ANAME/flattening feature.`
+          : `❌ No CNAME is visible yet for ${domainToCheck}. Set the DNS record host/name to the subdomain shown above, point it to ${PROXY_WORKER_HOST}, then try verification again after DNS updates propagate.`,
       });
     }
-    if (!actualCname.includes(PROXY_WORKER_HOST.replace("https://", "").split("/")[0])) {
+    const expectedTarget = PROXY_WORKER_HOST.replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, "").toLowerCase();
+    if (actualCname !== expectedTarget) {
       return NextResponse.json({
         verified: false,
-        message: `❌ CNAME points to "${actualCname}" but should point to "${PROXY_WORKER_HOST}". Update your DNS record.`,
+        actualCname,
+        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. Update the CNAME at your registrar to the target shown above, then verify again after the DNS change propagates.`,
       });
     }
     await supabase.from("schools").update({
