@@ -19,6 +19,18 @@ import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfil
 import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 import { SchoolReportView } from "@/components/school-report-view";
 
+function TrialDemoNotice({ active, lang }: { active: boolean; lang: string }) {
+  if (!active) return null;
+  const hindi = lang === "hindi";
+  const hinglish = lang === "hinglish";
+  const message = hindi
+    ? "यह परिणाम आपके संस्थान के 48-hour free trial के दौरान बनाया गया है। यह आपके चुने गए उत्तरों पर आधारित demo preview है—paid report या अंतिम निर्णय नहीं।"
+    : hinglish
+      ? "Yeh result aapke institution ke 48-hour free trial mein bana hai. Yeh aapke selected answers ka demo preview hai—paid report ya final decision nahi."
+      : "This result was created during your institution’s 48-hour free trial. It is a demo preview based on your selected answers—not a paid report or a final decision.";
+  return <aside className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 print:border-slate-400 print:bg-white print:text-black"><p className="text-xs font-black uppercase tracking-wider">BRAINORAX · FREE 48-HOUR SCHOOL TRIAL · TEST DEMO</p><p className="mt-1 text-sm leading-relaxed">{message}</p></aside>;
+}
+
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
   const [translations, setTranslations] = useState<string[]>([]);
@@ -181,6 +193,7 @@ function GraduateReportView({
   guidePrice,
   launchOfferActive,
   onDownload,
+  trialDemo,
 }: {
   user: User;
   assessment: Assessment;
@@ -190,6 +203,7 @@ function GraduateReportView({
   guidePrice: number;
   launchOfferActive: boolean;
   onDownload: () => void;
+  trialDemo: boolean;
 }) {
   const [translations, setTranslations] = useState<string[]>([]);
   const [translationReady, setTranslationReady] = useState(lang === "en");
@@ -312,6 +326,7 @@ function GraduateReportView({
       </div>
 
       <article data-report-pdf className="space-y-7 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
+        <TrialDemoNotice active={trialDemo} lang={lang} />
         <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white">
           <p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p>
           <h2 className="mt-2 text-2xl font-black">{t(0)}</h2>
@@ -363,7 +378,7 @@ function GraduateReportView({
   );
 }
 
-function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessment: Assessment; lang: string }) {
+function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const previousTitle = document.title;
@@ -374,6 +389,7 @@ function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessmen
     const payload = {
       type: "brainorax-premium-report-data",
       payload: {
+        trialDemo,
         user: { name: user.name, classGrade: user.classGrade, schoolName: user.schoolName, role: user.role },
         assessment: {
           track: assessment.track,
@@ -386,7 +402,7 @@ function PremiumSchoolReport({ user, assessment, lang }: { user: User; assessmen
       },
     };
     frameRef.current?.contentWindow?.postMessage(payload, window.location.origin);
-  }, [user.name, user.classGrade, user.role, assessment, lang]);
+  }, [user.name, user.classGrade, user.role, assessment, lang, trialDemo]);
 
   useEffect(() => { sendReportData(); }, [sendReportData]);
 
@@ -402,6 +418,7 @@ function ReportInner() {
   const { lang } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
+  const [trialDemo, setTrialDemo] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [noReport, setNoReport] = useState(false);
   const guidePrice = getGuidePrice(Boolean(user?.schoolId));
@@ -418,6 +435,13 @@ function ReportInner() {
       setAssessment(d.assessment);
     });
   }, [router]);
+
+  useEffect(() => {
+    fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
+      const institution = data?.institution;
+      setTrialDemo(Boolean(institution?.demoOnly));
+    }).catch(() => setTrialDemo(false));
+  }, []);
 
   const handlePdfDownload = useCallback(async () => {
     if (!user) return;
@@ -574,6 +598,7 @@ function ReportInner() {
         guidePrice={guidePrice}
         launchOfferActive={launchOfferActive}
         onDownload={handlePdfDownload}
+        trialDemo={trialDemo}
       />
     );
   }
@@ -595,7 +620,7 @@ function ReportInner() {
   }
 
   if (user.role === "student" && (assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
-    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} />;
+    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} />;
   }
 
   if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
