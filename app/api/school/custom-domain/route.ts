@@ -28,10 +28,15 @@ async function checkCname(domain: string): Promise<string | null> {
   return results.map((result) => result.status === "fulfilled" ? result.value : null).find(Boolean) || null;
 }
 
-function isApexDomain(domain: string) {
+function getRegisteredBaseDomain(domain: string) {
   const labels = domain.split(".");
   const commonMultiPartSuffixes = new Set(["co.in", "com.in", "org.in", "net.in", "co.uk", "org.uk", "com.au", "net.au", "co.nz", "com.sg"]);
-  return labels.length === 2 || (labels.length === 3 && commonMultiPartSuffixes.has(labels.slice(-2).join(".")));
+  const suffixLength = labels.length >= 3 && commonMultiPartSuffixes.has(labels.slice(-2).join(".")) ? 2 : 1;
+  return labels.slice(-(suffixLength + 1)).join(".");
+}
+
+function isApexDomain(domain: string) {
+  return domain === getRegisteredBaseDomain(domain);
 }
 
 // GET /api/school/custom-domain — return current domain + status
@@ -130,19 +135,21 @@ export async function POST(request: NextRequest) {
     const actualCname = await checkCname(domainToCheck);
     if (!actualCname) {
       const apex = isApexDomain(domainToCheck);
+      const recommendedHost = `students.${getRegisteredBaseDomain(domainToCheck)}`;
       return NextResponse.json({
         verified: false,
         message: apex
-          ? `❌ No CNAME is visible for ${domainToCheck}. This is the root/apex domain; many registrars do not support a standard CNAME at @ (especially when A/AAAA records exist). Use www.${domainToCheck} and set the CNAME host/name to www, or use your DNS provider’s ALIAS/ANAME/flattening feature.`
+          ? `❌ No CNAME is visible for ${domainToCheck}. A standard CNAME at @ can conflict with root A/AAAA records. Use the unused subdomain ${recommendedHost} and set the CNAME host/name to students; this keeps existing www records unchanged.`
           : `❌ No CNAME is visible yet for ${domainToCheck}. Set the DNS record host/name to the subdomain shown above, point it to ${PROXY_WORKER_HOST}, then try verification again after DNS updates propagate.`,
       });
     }
     const expectedTarget = PROXY_WORKER_HOST.replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, "").toLowerCase();
     if (actualCname !== expectedTarget) {
+      const recommendedHost = `students.${getRegisteredBaseDomain(domainToCheck)}`;
       return NextResponse.json({
         verified: false,
         actualCname,
-        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. Update the CNAME at your registrar to the target shown above, then verify again after the DNS change propagates.`,
+        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. If this host is already used by your website, keep it unchanged and use the free subdomain ${recommendedHost} with CNAME name students instead.`,
       });
     }
     await supabase.from("schools").update({

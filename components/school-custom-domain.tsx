@@ -82,6 +82,11 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
     ? domainParts.slice(0, -suffixLength).join(".")
     : domainSaved ? "@" : "";
   const isApexDomain = Boolean(domainSaved && subdomain === "@");
+  const recommendationBase = domainSaved && isApexDomain
+    ? domainSaved
+    : domainSaved?.startsWith("www.") ? domainSaved.slice(4) : domainSaved;
+  const suggestedDomain = recommendationBase ? `students.${recommendationBase}` : null;
+  const showDedicatedHostTip = Boolean(domainSaved && !domainVerified && (isApexDomain || subdomain === "www"));
 
   return (
     <section className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900/50 dark:bg-slate-950 space-y-4">
@@ -112,7 +117,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
             Connect your school&apos;s own domain — students see your school URL, not brainorax.com.
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            For the simplest DNS setup, enter a subdomain such as <strong>www.yourschool.com</strong>. Root domains need ALIAS/ANAME or CNAME flattening support.
+            Use a dedicated subdomain such as <strong>students.yourschool.com</strong>; this leaves any existing <strong>www</strong> CNAME untouched.
           </p>
         </div>
       </div>
@@ -139,7 +144,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                 className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-400 dark:focus:border-cyan-500"
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value.toLowerCase().trim())}
-                placeholder="www.yourschool.com"
+                placeholder="students.yourschool.com"
                 disabled={loading}
               />
               <button
@@ -153,11 +158,11 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
             </div>
           </div>
 
-          {domainSaved && isApexDomain && !domainVerified && (
+          {showDedicatedHostTip && suggestedDomain && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
-              <p className="font-black">Root domain detected: {domainSaved}</p>
-              <p className="mt-1">A standard CNAME at <code>@</code> often conflicts with existing A/AAAA records. The reliable setup is a <code>www</code> subdomain: use <strong>www.{domainSaved}</strong> and create CNAME host/name <strong>www</strong> pointing to the target below. To keep the root domain, your DNS provider must support ALIAS/ANAME or CNAME flattening.</p>
-              <button type="button" onClick={() => void saveDomain(`www.${domainSaved}`)} disabled={loading} className="mt-2 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-black text-amber-900 disabled:opacity-50 dark:border-amber-600 dark:bg-slate-900 dark:text-amber-100">Use www.{domainSaved}</button>
+              <p className="font-black">Keep existing DNS records intact</p>
+              <p className="mt-1">{isApexDomain ? <>A standard CNAME at <code>@</code> can conflict with existing A/AAAA records.</> : <>The <code>www</code> host may already be used by your website.</>} Add a separate, unused host instead: <strong>{suggestedDomain}</strong>, with CNAME name <strong>students</strong>. This will not replace the existing <code>www</code> record.</p>
+              <button type="button" onClick={() => void saveDomain(suggestedDomain)} disabled={loading} className="mt-2 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-black text-amber-900 disabled:opacity-50 dark:border-amber-600 dark:bg-slate-900 dark:text-amber-100">Use {suggestedDomain}</button>
             </div>
           )}
 
