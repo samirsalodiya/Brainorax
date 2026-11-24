@@ -77,9 +77,9 @@ const tracks = [
 ];
 
 const plans = [
-  { name: "100 students", seats: "Up to 100 seats", price: "School: ₹3,999 + ₹720 GST = ₹4,719", note: "Annual access · college/university rates remain separate" },
-  { name: "300 students", seats: "Up to 300 seats", price: "School: ₹10,999 + ₹1,980 GST = ₹12,979", note: "Annual access · college/university rates remain separate" },
-  { name: "500 students", seats: "Up to 500 seats", price: "School: ₹19,999 + ₹3,600 GST = ₹23,599", note: "Annual access · college/university rates remain separate" },
+  { name: "100 students", seats: "Up to 100 seats", price: "₹3,389 + ₹610 GST = ₹3,999 total", note: "Annual school access · GST included in total" },
+  { name: "300 students", seats: "Up to 300 seats", price: "₹9,321 + ₹1,678 GST = ₹10,999 total", note: "Annual school access · GST included in total" },
+  { name: "500 students", seats: "Up to 500 seats", price: "₹16,948 + ₹3,051 GST = ₹19,999 total", note: "Annual school access · GST included in total" },
   { name: "1,000+ · Custom", seats: "Custom capacity", price: "Request a quote", note: "Pricing confirmed by Brainorax" },
 ];
 

@@ -108,7 +108,7 @@ export default function InstitutionRegistrationPage() {
         <label className="text-xs font-bold sm:col-span-2">Rollout notes (optional)<textarea name="message" maxLength={1000} rows={2} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm dark:border-slate-700" placeholder="Pilot batch, expected start date…" /></label>
         <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60 sm:col-span-2">{loading ? "Submitting…" : complimentaryCode.trim() ? "Create workspace · Activate complimentary plan" : planCode === "custom" ? "Submit custom quote request" : "Create workspace · Start 48-hour free trial"}</button>
       </form>
-      <p className="mt-4 text-[11px] leading-5 text-slate-500">Standard registration opens a 48-hour demo immediately. Paid plans can be selected from the institution dashboard after sign-in; Razorpay charges the selected plan plus 18% GST. Teachers and students join through institution-issued links and set their own passwords.</p>
+      <p className="mt-4 text-[11px] leading-5 text-slate-500">Standard registration opens a 48-hour demo immediately. The school plan totals shown on the pricing page already include GST; college and university checkout adds GST to their separate plan fee. Teachers and students join through institution-issued links and set their own passwords.</p>
     </section>
   </main><SiteFooter />
   </>;
