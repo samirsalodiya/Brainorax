@@ -68,7 +68,7 @@ export default function DemoPage() {
             <div className="demo-video-frame relative mx-auto mt-5 aspect-video max-w-4xl overflow-hidden rounded-3xl border border-indigo-200 bg-slate-950 shadow-xl shadow-indigo-950/15 dark:border-slate-700">
               <DemoWalkthroughVideo />
             </div>
-            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The walkthrough starts muted after 2 seconds. Turn on sound in the player if you prefer.</p>
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Click the thumbnail to play the walkthrough with sound.</p>
           </div>
         </section>
 
