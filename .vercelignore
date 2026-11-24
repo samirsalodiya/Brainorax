@@ -1,0 +1,4 @@
+.next-local-dev/
+.next-production-check/
+.codex-worktrees/
+tmp/
