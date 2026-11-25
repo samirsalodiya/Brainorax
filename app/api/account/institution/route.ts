@@ -4,6 +4,21 @@ import { supabase } from "@/lib/supabase";
 import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 
+async function isHttpsReady(domain: string | null | undefined): Promise<boolean> {
+  if (!domain) return false;
+  try {
+    await fetch(`https://${domain}/`, {
+      method: "HEAD",
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET() {
   const user = await getSessionUser();
   if (!user?.schoolId || !["school", "teacher", "student"].includes(user.role)) {
@@ -31,9 +46,12 @@ export async function GET() {
   // partnerManaged = school is under a partner → hide Brainorax footer & branding on school-facing pages
   const partnerManaged = Boolean(data.partner_id);
   const inherited = data.partner_id ? await getPartnerSchoolInheritance(user.schoolId) : null;
-  const customDomain = data.domain_verified && data.custom_domain
+  const verifiedDomain = data.domain_verified && data.custom_domain
     ? data.custom_domain
     : inherited?.domainVerified ? inherited.customDomain : null;
+  // Do not advertise a custom URL until its certificate is ready. DNS verification
+  // alone is not enough for student browsers or invite links to use it safely.
+  const customDomain = await isHttpsReady(verifiedDomain) ? verifiedDomain : null;
   return NextResponse.json({ institution: {
     name: paidAccess ? data.name : "Brainorax",
     logoUrl: paidAccess ? branding?.logo_url || null : "/brainorax-network-icon.webp",

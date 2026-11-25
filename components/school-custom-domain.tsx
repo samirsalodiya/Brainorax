@@ -45,6 +45,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       if (!r.ok) { setMsg(d.error || "Could not save."); return; }
       setDomainInput(d.domain || value); setDomainSaved(d.domain || value); setDomainVerified(false);
       setHttpsReady(false);
+      window.dispatchEvent(new Event("institution-branding-updated"));
       setMsg(`Domain saved! Add a CNAME for ${d.domain || value} pointing to the target below, then verify DNS.`);
     } catch { setMsg("Network error."); }
     finally { setLoading(false); }
@@ -61,6 +62,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       setDomainVerified(d.verified || false);
       setHttpsReady(d.httpsReady || false);
       if (d.verified) setDomainVerifiedAt(new Date().toISOString());
+      window.dispatchEvent(new Event("institution-branding-updated"));
       setMsg(d.message || "");
     } catch { setMsg("Network error."); }
     finally { setLoading(false); }
@@ -77,6 +79,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       setDomainSaved(null); setDomainInput(""); setDomainVerified(false);
       setHttpsReady(false);
       setDomainVerifiedAt(null); setMsg("");
+      window.dispatchEvent(new Event("institution-branding-updated"));
     } finally { setLoading(false); }
   }
 

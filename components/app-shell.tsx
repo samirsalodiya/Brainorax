@@ -93,18 +93,33 @@ export function AppShell({
     };
   }, [notificationsOpen]);
 
-  useEffect(() => {
+  const refreshInstitutionBrand = useCallback(async () => {
     if (!name || !["school", "teacher", "student"].includes(role || "")) {
       setInstitutionBrandLoaded(true);
       return;
     }
-    let active = true;
     setInstitutionBrandLoaded(false);
-    api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution")
-      .then((result) => { if (active) { setInstitutionBrand(result.institution); setInstitutionBrandLoaded(true); document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly)); } })
-      .catch(() => { if (active) { setInstitutionBrand(null); setInstitutionBrandLoaded(true); document.body.classList.remove("trial-full-access"); } });
-    return () => { active = false; document.body.classList.remove("trial-full-access"); };
+    try {
+      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
+      setInstitutionBrand(result.institution);
+      document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly));
+    } catch {
+      setInstitutionBrand(null);
+      document.body.classList.remove("trial-full-access");
+    } finally {
+      setInstitutionBrandLoaded(true);
+    }
   }, [name, role]);
+
+  useEffect(() => {
+    void refreshInstitutionBrand();
+    const handleInstitutionBrandUpdate = () => { void refreshInstitutionBrand(); };
+    window.addEventListener("institution-branding-updated", handleInstitutionBrandUpdate);
+    return () => {
+      window.removeEventListener("institution-branding-updated", handleInstitutionBrandUpdate);
+      document.body.classList.remove("trial-full-access");
+    };
+  }, [refreshInstitutionBrand]);
 
   async function toggleNotifications() {
     const opening = !notificationsOpen;
