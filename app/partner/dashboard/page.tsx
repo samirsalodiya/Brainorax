@@ -865,7 +865,7 @@ export default function PartnerDashboard() {
                 <>
                   {/* Domain input */}
                   <div className="space-y-2">
-                    <label className={lbl}>Your custom domain</label>
+                    <label className={lbl}>Your app subdomain</label>
                     <div className="flex gap-2">
                       <input
                         className={`${inp} flex-1`}
@@ -883,6 +883,7 @@ export default function PartnerDashboard() {
                         {domainLoading ? "Saving…" : "Save"}
                       </button>
                     </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Use a dedicated hostname such as app.yourcompany.com so your existing website domain stays unchanged.</p>
                   </div>
 
                   {/* DNS Instructions */}

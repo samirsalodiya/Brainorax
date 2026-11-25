@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
   if (action === "save") {
     const normalizedDomain = (domain || "").trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/?#]/)[0].replace(/\.$/, "");
     if (!normalizedDomain || !/^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)+$/.test(normalizedDomain)) {
-      return NextResponse.json({ error: "Enter a valid domain like students.yourschool.com" }, { status: 400 });
+      return NextResponse.json({ error: "Enter a valid app subdomain like app.yourschool.com" }, { status: 400 });
     }
     if (normalizedDomain.includes("brainorax") || normalizedDomain.includes("workers.dev")) {
       return NextResponse.json({ error: "Cannot use Brainorax or Workers domains." }, { status: 400 });
@@ -150,21 +150,21 @@ export async function POST(request: NextRequest) {
     const actualCname = await checkCname(domainToCheck);
     if (!actualCname) {
       const apex = isApexDomain(domainToCheck);
-      const recommendedHost = `students.${getRegisteredBaseDomain(domainToCheck)}`;
+      const recommendedHost = `app.${getRegisteredBaseDomain(domainToCheck)}`;
       return NextResponse.json({
         verified: false,
         message: apex
-          ? `❌ No CNAME is visible for ${domainToCheck}. A standard CNAME at @ can conflict with root A/AAAA records. Use the unused subdomain ${recommendedHost} and set the CNAME host/name to students; this keeps existing www records unchanged.`
+          ? `❌ No CNAME is visible for ${domainToCheck}. A standard CNAME at @ can conflict with root A/AAAA records. Use the unused subdomain ${recommendedHost} and set the CNAME host/name to app; this keeps existing www records unchanged.`
           : `❌ No CNAME is visible yet for ${domainToCheck}. Set the DNS record host/name to the subdomain shown above, point it to ${PROXY_WORKER_HOST}, then try verification again after DNS updates propagate.`,
       });
     }
     const expectedTarget = PROXY_WORKER_HOST.replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, "").toLowerCase();
     if (actualCname !== expectedTarget) {
-      const recommendedHost = `students.${getRegisteredBaseDomain(domainToCheck)}`;
+      const recommendedHost = `app.${getRegisteredBaseDomain(domainToCheck)}`;
       return NextResponse.json({
         verified: false,
         actualCname,
-        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. If this host is already used by your website, keep it unchanged and use the free subdomain ${recommendedHost} with CNAME name students instead.`,
+        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. If this host is already used by your website, keep it unchanged and use the free subdomain ${recommendedHost} with CNAME name app instead.`,
       });
     }
     await supabase.from("schools").update({

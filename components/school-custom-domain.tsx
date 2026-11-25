@@ -90,7 +90,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
   const recommendationBase = domainSaved && isApexDomain
     ? domainSaved
     : domainSaved?.startsWith("www.") ? domainSaved.slice(4) : domainSaved;
-  const suggestedDomain = recommendationBase ? `students.${recommendationBase}` : null;
+  const suggestedDomain = recommendationBase ? `app.${recommendationBase}` : null;
   const showDedicatedHostTip = Boolean(domainSaved && !domainVerified && (isApexDomain || subdomain === "www"));
 
   return (
@@ -99,7 +99,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-extrabold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-            🌐 Custom Student Domain
+            🌐 Custom App Domain
             {!isPaid ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700">
                 Paid plan required
@@ -126,7 +126,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
             Connect your school&apos;s own domain — students see your school URL, not brainorax.com.
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Use a dedicated subdomain such as <strong>students.yourschool.com</strong>; this leaves any existing <strong>www</strong> CNAME untouched.
+            Use a dedicated subdomain such as <strong>app.yourschool.com</strong>; this leaves any existing <strong>www</strong> CNAME untouched.
           </p>
         </div>
       </div>
@@ -146,14 +146,14 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
           {/* Domain Input */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-              Your school domain
+              Your app subdomain
             </label>
             <div className="flex gap-2">
               <input
                 className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-400 dark:focus:border-cyan-500"
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value.toLowerCase().trim())}
-                placeholder="students.yourschool.com"
+                placeholder="app.yourschool.com"
                 disabled={loading}
               />
               <button
@@ -170,7 +170,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
           {showDedicatedHostTip && suggestedDomain && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
               <p className="font-black">Keep existing DNS records intact</p>
-              <p className="mt-1">{isApexDomain ? <>A standard CNAME at <code>@</code> can conflict with existing A/AAAA records.</> : <>The <code>www</code> host may already be used by your website.</>} Add a separate, unused host instead: <strong>{suggestedDomain}</strong>, with CNAME name <strong>students</strong>. This will not replace the existing <code>www</code> record.</p>
+              <p className="mt-1">{isApexDomain ? <>A standard CNAME at <code>@</code> can conflict with existing A/AAAA records.</> : <>The <code>www</code> host may already be used by your website.</>} Add a separate, unused host instead: <strong>{suggestedDomain}</strong>, with CNAME name <strong>app</strong>. This will not replace the existing <code>www</code> record.</p>
               <button type="button" onClick={() => void saveDomain(suggestedDomain)} disabled={loading} className="mt-2 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-black text-amber-900 disabled:opacity-50 dark:border-amber-600 dark:bg-slate-900 dark:text-amber-100">Use {suggestedDomain}</button>
             </div>
           )}
