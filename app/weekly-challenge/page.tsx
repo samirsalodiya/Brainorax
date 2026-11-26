@@ -6,6 +6,9 @@ import { AppShell } from "@/components/app-shell";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { api } from "@/lib/auth-client";
+import { habitTrackForProfile } from "@/lib/habit-tracker";
+import { practiceTrackFor } from "@/lib/weekly-practice";
+import type { User } from "@/lib/types";
 import type { PracticeStatus } from "@/lib/weekly-practice";
 
 type Entry = { status: PracticeStatus; reflection: string; updatedAt: string };
@@ -22,7 +25,7 @@ const tracks: Array<{ id: PracticeTrack; label: string; description: string }> =
   { id: "after_graduate", label: "After Graduate", description: "Further study, job search, and early work" },
 ];
 
-export default function WeeklyChallengePage() {
+export default function WeeklyChallengePage({ initialUser }: { initialUser?: User | null } = {}) {
   const [data, setData] = useState<Data | null>(null);
   const [status, setStatus] = useState<PracticeStatus>("done");
   const [reflection, setReflection] = useState("");
@@ -45,7 +48,10 @@ export default function WeeklyChallengePage() {
       try {
         const fromUrl = new URLSearchParams(window.location.search).get("track");
         const fromStorage = window.localStorage.getItem("brainorax_weekly_practice_track");
-        const candidate = fromUrl ?? fromStorage;
+        const profileTrack = initialUser?.role === "student"
+          ? practiceTrackFor(habitTrackForProfile(initialUser.classGrade, initialUser.role))
+          : null;
+        const candidate = profileTrack ?? fromUrl ?? fromStorage;
         if (tracks.some((item) => item.id === candidate)) initialTrack = candidate as PracticeTrack;
       } catch {}
       setRequestedTrack(initialTrack);
@@ -56,7 +62,7 @@ export default function WeeklyChallengePage() {
       if (saved) { setStatus(saved.status); setReflection(saved.reflection); }
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load this week's practice."); }
     finally { setLoading(false); }
-  }, []);
+  }, [initialUser]);
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
