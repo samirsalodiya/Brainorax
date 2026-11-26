@@ -9,7 +9,9 @@
  * For speed / free tier: we pass the host and let Next.js middleware resolve it.
  */
 
-const BRAINORAX_ORIGIN = "https://brainorax.com";
+// Vercel canonicalizes the apex host to www. Start from the canonical origin
+// directly so POST/PUT requests are not redirected back to the school domain.
+const BRAINORAX_ORIGIN = "https://www.brainorax.com";
 const BRAINORAX_HOSTS = new Set(["brainorax.com", "www.brainorax.com"]);
 const MAX_CANONICAL_REDIRECTS = 4;
 
