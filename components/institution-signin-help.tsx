@@ -45,7 +45,9 @@ export function InstitutionSignInHelp({ principal = false }: Props) {
     }
   }
 
-  const displayUrl = signInUrl ? new URL(signInUrl).host + new URL(signInUrl).pathname + new URL(signInUrl).search : "Loading sign-in link…";
+  // Keep the student-facing text concise, while the anchor and Copy button
+  // retain the full school-specific URL including its ?school=... binding.
+  const displayUrl = signInUrl ? `${new URL(signInUrl).host}${new URL(signInUrl).pathname}` : "Loading sign-in link…";
 
   return <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
     <span className="font-bold text-slate-700 dark:text-slate-300">{label}:</span>
