@@ -21,6 +21,7 @@ const studentPages = new Set([
 
 const studentApis = new Set([
   "/api/school/join",
+  "/api/school/domain-register",
   "/api/school/member-login",
   "/api/auth/logout",
   "/api/auth/verify",
@@ -68,6 +69,12 @@ function portalLoginUrl(request: NextRequest, tenantSlug: string | null) {
   const loginUrl = new URL("/school/member-login", request.url);
   if (tenantSlug) loginUrl.searchParams.set("school", tenantSlug);
   return loginUrl;
+}
+
+function portalRegisterUrl(request: NextRequest, tenantSlug: string | null) {
+  const registerUrl = new URL("/school/member-register", request.url);
+  if (tenantSlug) registerUrl.searchParams.set("school", tenantSlug);
+  return registerUrl;
 }
 
 function schoolJoinPath(pathname: string, tenantSlug: string | null) {
@@ -133,9 +140,9 @@ export async function proxy(request: NextRequest) {
 
     const tenantSlug = school.tenant_slug ? String(school.tenant_slug).toLowerCase() : null;
 
-    // The domain root opens the student sign-in. Enrollment remains invite-only.
+    // The school domain root opens student self-registration.
     if (pathname === "/") {
-      return NextResponse.redirect(portalLoginUrl(request, tenantSlug));
+      return NextResponse.redirect(portalRegisterUrl(request, tenantSlug));
     }
 
     if (pathname.startsWith("/api/")) {
@@ -162,8 +169,7 @@ export async function proxy(request: NextRequest) {
       if (pathname === "/school/member-register") {
         const requestedSlug = request.nextUrl.searchParams.get("school")?.trim().toLowerCase() || "";
         if (requestedSlug !== (tenantSlug || "")) {
-          const loginUrl = portalLoginUrl(request, tenantSlug);
-          return NextResponse.redirect(loginUrl);
+          return NextResponse.redirect(portalRegisterUrl(request, tenantSlug));
         }
       }
     }
@@ -175,6 +181,7 @@ export async function proxy(request: NextRequest) {
       "/school/member-register",
       "/school/join",
       "/api/school/join",
+      "/api/school/domain-register",
       "/api/school/member-login",
       "/api/me",
       "/api/auth/logout",
