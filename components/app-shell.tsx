@@ -37,7 +37,7 @@ export function AppShell({
   const [notificationPosition, setNotificationPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
   const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; paidSubscription?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export function AppShell({
     }
     setInstitutionBrandLoaded(false);
     try {
-      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; paidSubscription?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
+      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
       setInstitutionBrand(result.institution);
       document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly));
     } catch {
@@ -161,7 +161,7 @@ export function AppShell({
     return (new URLSearchParams(query || "").get("section") || "overview") === schoolDashboardSection;
   };
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
-  const paidInstitutionBrand = Boolean(institutionBrand?.paidSubscription && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || ""));
+  const whiteLabeledInstitution = Boolean(institutionBrand?.whiteLabelEnabled && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || ""));
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: institutionHabitHref, label: "Habit Tracker" },
@@ -248,7 +248,7 @@ export function AppShell({
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {paidInstitutionBrand ? <span title={institutionBrand?.name || undefined} className="max-w-[48vw] truncate text-sm font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-base">{institutionBrand?.name}</span> : <>
+            {whiteLabeledInstitution ? <span title={institutionBrand?.name || undefined} className="max-w-[48vw] truncate text-sm font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-base">{institutionBrand?.name}</span> : <>
               {institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
                 <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
                   <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
