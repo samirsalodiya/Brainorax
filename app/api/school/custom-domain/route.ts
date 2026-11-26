@@ -8,12 +8,17 @@ import {
   ensureCloudflareCustomHostname,
   findCloudflareCustomHostname,
   getCloudflareCustomHostname,
+  getCloudflareSaasConfigIssue,
   getCloudflareSaasConfig,
   type CloudflareCustomHostname,
 } from "@/lib/cloudflare-saas";
 
 const DOMAIN_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const CLOUDFLARE_CONFIG_ERROR = "Automatic domain setup is not configured yet. Contact Brainorax support to finish Cloudflare setup.";
+
+function cloudflareConfigurationMessage() {
+  return getCloudflareSaasConfigIssue() || CLOUDFLARE_CONFIG_ERROR;
+}
 
 async function checkCname(domain: string): Promise<string | null> {
   const resolvers = [
@@ -89,7 +94,7 @@ async function syncSchoolDomain(schoolId: string, domain: string, previousVerifi
 }
 
 function readinessMessage(domain: string, status: Awaited<ReturnType<typeof syncSchoolDomain>>) {
-  if (!status.configured) return CLOUDFLARE_CONFIG_ERROR;
+  if (!status.configured) return cloudflareConfigurationMessage();
   if (!status.dnsVerified) {
     return status.actualCname
       ? `CNAME currently points to ${status.actualCname}. Update it to ${status.cnameTarget}, then status will refresh automatically.`
@@ -199,7 +204,7 @@ export async function POST(request: NextRequest) {
     const labels = normalizedDomain.split(".");
     if (labels.length < 3) return NextResponse.json({ error: "Use a dedicated subdomain such as app.yourschool.com; root domains are not supported." }, { status: 400 });
     const config = getCloudflareSaasConfig();
-    if (!config) return NextResponse.json({ error: CLOUDFLARE_CONFIG_ERROR }, { status: 503 });
+    if (!config) return NextResponse.json({ error: cloudflareConfigurationMessage() }, { status: 503 });
 
     const [{ data: existingSchool }, { data: existingPartner }] = await Promise.all([
       supabase.from("schools").select("id").eq("custom_domain", normalizedDomain).maybeSingle(),
@@ -248,7 +253,7 @@ export async function POST(request: NextRequest) {
   if (action === "verify") {
     const domainToCheck = school.custom_domain;
     if (!domainToCheck) return NextResponse.json({ error: "No domain saved yet." }, { status: 400 });
-    if (!getCloudflareSaasConfig()) return NextResponse.json({ error: CLOUDFLARE_CONFIG_ERROR }, { status: 503 });
+    if (!getCloudflareSaasConfig()) return NextResponse.json({ error: cloudflareConfigurationMessage() }, { status: 503 });
     try {
       const status = await syncSchoolDomain(user.schoolId, domainToCheck, Boolean(school.domain_verified), school.domain_verified_at || null);
       return NextResponse.json({

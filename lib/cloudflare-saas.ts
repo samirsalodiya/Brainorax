@@ -19,30 +19,44 @@ export class CloudflareSaasError extends Error {
   }
 }
 
+export function getCloudflareSaasConfigIssue() {
+  const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (token && (/\s/.test(token) || /^(?:curl|bearer|authorization:)/i.test(token))) {
+    return "CLOUDFLARE_API_TOKEN must contain only the raw Cloudflare API token — no curl command, Bearer prefix, quotes, or line breaks. Update the Vercel Production variable and redeploy.";
+  }
+  return null;
+}
+
 export function getCloudflareSaasConfig() {
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (!token || getCloudflareSaasConfigIssue()) return null;
   const zoneId = process.env.CLOUDFLARE_SAAS_ZONE_ID?.trim();
   const cnameTarget = process.env.CLOUDFLARE_SAAS_CNAME_TARGET?.trim()
     .replace(/^https?:\/\//i, "")
     .split("/")[0]
     .replace(/\.$/, "")
     .toLowerCase();
-  return token && zoneId && cnameTarget ? { token, zoneId, cnameTarget } : null;
+  return zoneId && cnameTarget ? { token, zoneId, cnameTarget } : null;
 }
 
 async function cloudflareRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const config = getCloudflareSaasConfig();
   if (!config) throw new Error("Cloudflare custom-domain automation is not configured.");
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    cache: "no-store",
-    signal: init?.signal || AbortSignal.timeout(12000),
-    headers: {
-      Authorization: `Bearer ${config.token}`,
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      cache: "no-store",
+      signal: init?.signal || AbortSignal.timeout(12000),
+      headers: {
+        Authorization: `Bearer ${config.token}`,
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
+    });
+  } catch {
+    throw new CloudflareSaasError("Could not reach Cloudflare API. Check the Vercel Cloudflare token configuration and try again.", 0);
+  }
   const responseText = await response.text();
   let payload: CloudflareEnvelope<T> | null = null;
   try {
@@ -52,11 +66,13 @@ async function cloudflareRequest<T>(path: string, init?: RequestInit): Promise<T
     // an upstream gateway responds with HTML or plain text instead.
   }
   if (!response.ok || !payload?.success || payload.result === undefined) {
-    const message = payload?.errors?.map((error) => error.message).filter(Boolean).join("; ");
+    const rawMessage = payload?.errors?.map((error) => error.message).filter(Boolean).join("; ");
     const codes = payload?.errors?.map((error) => Number((error as { code?: number }).code)).filter(Number.isFinite) || [];
     const upstreamMessage = responseText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
+    const message = (rawMessage || upstreamMessage || `Cloudflare API request failed (${response.status}).`)
+      .split(config.token).join("[redacted]");
     throw new CloudflareSaasError(
-      message || upstreamMessage || `Cloudflare API request failed (${response.status}).`,
+      message,
       response.status,
       codes,
     );
