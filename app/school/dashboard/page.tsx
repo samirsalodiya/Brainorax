@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -42,10 +41,6 @@ export default function SchoolDash() {
   const [memberLoading, setMemberLoading] = useState(false);
   const [memberMessage, setMemberMessage] = useState("");
   const [copiedInviteId, setCopiedInviteId] = useState("");
-  const [brandingFile, setBrandingFile] = useState<File | null>(null);
-  const [savedLogoUrl, setSavedLogoUrl] = useState<string | null>(null);
-  const [brandingBusy, setBrandingBusy] = useState(false);
-  const [brandingMessage, setBrandingMessage] = useState("");
   const [revokingInviteId, setRevokingInviteId] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
 
@@ -82,9 +77,6 @@ export default function SchoolDash() {
   }, []);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("branding") === "upload-failed") {
-      setBrandingMessage("Your workspace is active, but the logo upload did not finish. Choose the WebP logo below and retry.");
-    }
     let alive = true;
     (async () => {
       const me = await api<{ user: User | null }>("/api/me");
@@ -128,15 +120,6 @@ export default function SchoolDash() {
     };
   }, [router]);
 
-  useEffect(() => {
-    if (user?.role !== "school" || !user.schoolId) return;
-    let active = true;
-    api<{ logoUrl: string | null }>("/api/school/branding", { cache: "no-store" })
-      .then((result) => { if (active) setSavedLogoUrl(result.logoUrl); })
-      .catch(() => { if (active) setSavedLogoUrl(null); });
-    return () => { active = false; };
-  }, [user?.role, user?.schoolId]);
-
   async function createInvite(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMemberLoading(true);
@@ -177,24 +160,6 @@ export default function SchoolDash() {
     } catch (cause) {
       setMemberMessage(cause instanceof Error ? cause.message : "Could not revoke this invitation.");
     } finally { setRevokingInviteId(""); }
-  }
-
-  async function saveBranding(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!brandingFile) { setBrandingMessage("Choose a WebP logo first."); return; }
-    setBrandingBusy(true);
-    setBrandingMessage("");
-    const form = new FormData();
-    form.set("logo", brandingFile);
-    try {
-      const result = await api<{ logoUrl: string }>("/api/school/branding", { method: "POST", body: form });
-      setSavedLogoUrl(result.logoUrl);
-      window.dispatchEvent(new Event("institution-branding-updated"));
-      setBrandingMessage("School logo saved. It is now visible in eligible school and student workspaces.");
-      setBrandingFile(null);
-    } catch (cause) {
-      setBrandingMessage(cause instanceof Error ? cause.message : "Could not update the school logo.");
-    } finally { setBrandingBusy(false); }
   }
 
   if (!user || !stats) return <div className="p-10 text-center text-slate-700 dark:text-slate-200">Loading school…</div>;
@@ -291,7 +256,7 @@ export default function SchoolDash() {
 
           {activeSection === "results" ? isTrial ? <section className="print:hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Student results & career guidebooks</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Trial reports include the Brainorax watermark; downloads and printing are disabled.</p></div>{trialResultError ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">{trialResultError}</p> : trialResults.length ? <div className="mt-4 space-y-3">{trialResults.map((result) => <details key={result.id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><summary className="cursor-pointer font-bold text-slate-900 dark:text-slate-100">{result.studentName} · {result.category} · {new Date(result.completedAt).toLocaleString()}</summary><div className="relative mt-3 overflow-hidden rounded-xl border border-indigo-100 p-4 dark:border-slate-700"><span aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -rotate-12 text-3xl font-black text-indigo-600/10">Brainorax Trial</span><h3 className="font-bold text-slate-900 dark:text-white">Result</h3><p className="mt-2 text-sm text-slate-800 dark:text-slate-200">{result.report?.summary || "Result summary is being prepared."}</p><h4 className="mt-4 text-xs font-black uppercase text-slate-700 dark:text-slate-300">Career paths to explore</h4><ul className="mt-2 list-disc pl-5 text-sm text-slate-800 dark:text-slate-200">{(result.report?.topCareers || []).slice(0,3).map((career,index)=><li key={index}>{career.title}{career.cluster ? ` · ${career.cluster}` : ""}</li>)}</ul><h4 className="mt-4 text-xs font-black uppercase text-slate-700 dark:text-slate-300">Career guidebook steps</h4><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-800 dark:text-slate-200">{(result.report?.roadmap || []).slice(0,5).map((step,index)=><li key={index}>{step}</li>)}</ol><a href={`/school/student-guidebook?studentId=${encodeURIComponent(result.studentId)}`} className="btn-primary mt-4 inline-flex px-4 py-2 text-xs font-bold">Open full career guidebook →</a></div></details>)}</div> : <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">Completed assessment results will appear here.</p>}</section> : <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="border-b border-slate-200 p-5 dark:border-slate-800"><h2 className="font-extrabold text-slate-900 dark:text-white">Student assessment progress</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Results and progress for students in this institution.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-300"><tr><th className="p-3">Name</th><th className="p-3">Class</th><th className="p-3">Top career</th><th className="p-3">Mindset</th><th className="p-3">Aptitude</th></tr></thead><tbody>{stats.students.map((student)=><tr key={student.id} className="border-t border-slate-200 text-slate-800 dark:border-slate-800 dark:text-slate-200"><td className="p-3 font-semibold">{student.name}</td><td className="p-3">{student.classGrade}</td><td className="p-3">{student.topCareer || "Pending"}</td><td className="p-3">{student.mindsetScore ?? "—"}</td><td className="p-3">{student.aptitudeScore ?? "—"}</td></tr>)}</tbody></table>{!stats.students.length ? <p className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">No student assessment records yet.</p> : null}</div></section> : null}
 
-          {activeSection === "school-settings" && isPrincipal ? <div className="space-y-5">{hasActivePlan ? <><form onSubmit={saveBranding} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><h2 className="font-extrabold text-slate-900 dark:text-white">School identity & logo</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Your institution logo appears on eligible teacher and student workspaces.</p>{savedLogoUrl ? <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900"><Image src={savedLogoUrl} alt={`${stats.school?.name || "School"} saved logo`} width={56} height={56} unoptimized className="h-14 w-14 rounded-lg bg-white object-contain p-1" /><span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Saved school logo</span></div> : null}<div className="mt-4 flex flex-wrap items-end gap-3"><label className="min-w-56 flex-1 text-xs font-bold text-slate-800 dark:text-slate-200">School logo · WebP, max 2 MB<input type="file" accept="image/webp,.webp" onChange={(event) => setBrandingFile(event.target.files?.[0] || null)} className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-900" /></label><button disabled={brandingBusy || !brandingFile} className="btn-primary px-4 py-2.5 text-xs font-bold disabled:opacity-50">{brandingBusy ? "Saving logo…" : savedLogoUrl ? "Replace school logo" : "Save school logo"}</button></div>{brandingMessage ? <p role="status" className="mt-3 text-xs text-slate-700 dark:text-slate-300">{brandingMessage}</p> : null}</form><SchoolBillingPanel /><SchoolCustomDomain isPaid={true} />{["paid", "complimentary"].includes(stats.school?.paymentStatus || "") ? <SchoolOfflinePayments students={members} /> : null}</> : <><section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/30"><h2 className="font-extrabold text-amber-950 dark:text-amber-100">Branding and student payments are locked</h2><p className="mt-2 text-sm leading-6 text-amber-950/80 dark:text-amber-100/80">Activate a paid plan or complimentary school pass to upload a school logo and manage student payment options. The 48-hour trial does not collect student fees.</p>{isTrial ? <Link href="/school/upgrade" className="btn-primary mt-4 inline-flex px-4 py-2 text-xs font-bold">View school plans →</Link> : null}</section><SchoolCustomDomain isPaid={false} /></>}</div> : null}
+          {activeSection === "school-settings" && isPrincipal ? <div className="space-y-5">{hasActivePlan ? <><SchoolBillingPanel /><SchoolCustomDomain isPaid={true} />{["paid", "complimentary"].includes(stats.school?.paymentStatus || "") ? <SchoolOfflinePayments students={members} /> : null}</> : <><section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/30"><h2 className="font-extrabold text-amber-950 dark:text-amber-100">Student payment settings are locked</h2><p className="mt-2 text-sm leading-6 text-amber-950/80 dark:text-amber-100/80">Activate a paid plan or complimentary school pass to manage student payment options. The 48-hour trial does not collect student fees.</p>{isTrial ? <Link href="/school/upgrade" className="btn-primary mt-4 inline-flex px-4 py-2 text-xs font-bold">View school plans →</Link> : null}</section><SchoolCustomDomain isPaid={false} /></>}</div> : null}
         </div>
       </div>
     </div>
