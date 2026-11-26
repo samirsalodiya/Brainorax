@@ -6,6 +6,7 @@ const supabaseKey = process.env.SUPABASE_SERVICE_KEY!;
 
 const studentPages = new Set([
   "/school/member-login",
+  "/school/member-register",
   "/school/join",
   "/dashboard",
   "/dashboard/habits",
@@ -158,12 +159,20 @@ export async function proxy(request: NextRequest) {
           return NextResponse.redirect(loginUrl);
         }
       }
+      if (pathname === "/school/member-register") {
+        const requestedSlug = request.nextUrl.searchParams.get("school")?.trim().toLowerCase() || "";
+        if (requestedSlug !== (tenantSlug || "")) {
+          const loginUrl = portalLoginUrl(request, tenantSlug);
+          return NextResponse.redirect(loginUrl);
+        }
+      }
     }
 
     // All non-public student pages and APIs require a student session for this
     // exact school. Invite registration and student login are intentionally open.
     const openPortalRoutes = new Set([
       "/school/member-login",
+      "/school/member-register",
       "/school/join",
       "/api/school/join",
       "/api/school/member-login",

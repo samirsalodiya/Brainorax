@@ -13,6 +13,7 @@ type InviteDomainStatus = {
   dnsVerified: boolean;
   httpsReady: boolean;
   usingCustomDomain: boolean;
+  studentOnlyDomain: boolean;
 };
 
 async function inviteOrigin(request: NextRequest, schoolId: string) {
@@ -48,11 +49,12 @@ async function inviteOrigin(request: NextRequest, schoolId: string) {
   }
 
   const usingCustomDomain = Boolean(domain && dnsVerified && httpsReady);
-  const status: InviteDomainStatus = { domain, dnsVerified, httpsReady, usingCustomDomain };
+  const studentOnlyDomain = Boolean(usingCustomDomain && !inheritance);
+  const status: InviteDomainStatus = { domain, dnsVerified, httpsReady, usingCustomDomain, studentOnlyDomain };
   return {
     origin: usingCustomDomain ? `https://${domain}` : request.nextUrl.origin,
     status,
-    studentOnlyDomain: Boolean(usingCustomDomain && !inheritance),
+    studentOnlyDomain,
   };
 }
 
