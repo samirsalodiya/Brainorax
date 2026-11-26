@@ -5,6 +5,16 @@ import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user || user.role !== "school" || !user.schoolId) {
+    return NextResponse.json({ error: "Only the institution principal can view its saved logo." }, { status: 403 });
+  }
+  const { data: school, error } = await supabase.from("schools").select("logo_url").eq("id", user.schoolId).maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not load the saved school logo." }, { status: 503 });
+  return NextResponse.json({ logoUrl: school?.logo_url || null });
+}
+
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || user.role !== "school" || !user.schoolId) {
