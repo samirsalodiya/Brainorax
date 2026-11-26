@@ -73,6 +73,17 @@ function migrationError(error: { code?: string; message?: string } | null, demoO
   return { error: "Could not create the invitation link. Ask the administrator to apply the latest school invitation migration.", code };
 }
 
+function inviteUrl(origin: string, joinPath: string, token: string, role: string, studentOnlyDomain: boolean, schoolSlug: string | null | undefined) {
+  const encodedToken = encodeURIComponent(token);
+  if (studentOnlyDomain && role === "student") {
+    const registrationUrl = new URL("/school/member-register", origin);
+    if (schoolSlug) registrationUrl.searchParams.set("school", schoolSlug);
+    registrationUrl.searchParams.set("token", token);
+    return registrationUrl.toString();
+  }
+  return `${origin}${joinPath}?token=${encodedToken}`;
+}
+
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
@@ -93,7 +104,7 @@ export async function GET(request: NextRequest) {
   const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
     const targetOrigin = studentOnlyDomain && invite.role !== "student" ? request.nextUrl.origin : origin;
-    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${targetOrigin}${joinPath}?token=${encodeURIComponent(token)}` : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
+    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? inviteUrl(targetOrigin, joinPath, token, invite.role, studentOnlyDomain, school?.tenant_slug) : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
   return NextResponse.json({ invites, domainStatus });
 }
@@ -175,7 +186,7 @@ export async function POST(request: NextRequest) {
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
   const targetOrigin = studentOnlyDomain && role !== "student" ? request.nextUrl.origin : origin;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${targetOrigin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name, domainStatus }, { status: 201 });
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
