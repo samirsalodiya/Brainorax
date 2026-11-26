@@ -28,9 +28,18 @@ async function readApiResponse(response: Response): Promise<{ data: DomainApiRes
   try {
     return { data: JSON.parse(body) as DomainApiResponse, error: null };
   } catch {
+    const diagnostic = body
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 220);
     return {
       data: {},
-      error: `Server returned HTTP ${response.status} with an unreadable response. Check Vercel Runtime Logs.`,
+      error: `Server returned HTTP ${response.status}.${diagnostic ? ` ${diagnostic}` : " The response was not valid JSON."}`,
     };
   }
 }

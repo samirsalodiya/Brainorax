@@ -12,6 +12,13 @@ export type CloudflareCustomHostname = {
 
 type CloudflareEnvelope<T> = { success?: boolean; errors?: { message?: string }[]; result?: T };
 
+export class CloudflareSaasError extends Error {
+  constructor(message: string, readonly status: number, readonly codes: number[] = []) {
+    super(message);
+    this.name = "CloudflareSaasError";
+  }
+}
+
 export function getCloudflareSaasConfig() {
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
   const zoneId = process.env.CLOUDFLARE_SAAS_ZONE_ID?.trim();
@@ -36,10 +43,23 @@ async function cloudflareRequest<T>(path: string, init?: RequestInit): Promise<T
       ...init?.headers,
     },
   });
-  const payload = await response.json().catch(() => null) as CloudflareEnvelope<T> | null;
+  const responseText = await response.text();
+  let payload: CloudflareEnvelope<T> | null = null;
+  try {
+    payload = JSON.parse(responseText) as CloudflareEnvelope<T>;
+  } catch {
+    // Cloudflare normally returns JSON. Preserve a short, sanitized diagnostic if
+    // an upstream gateway responds with HTML or plain text instead.
+  }
   if (!response.ok || !payload?.success || payload.result === undefined) {
     const message = payload?.errors?.map((error) => error.message).filter(Boolean).join("; ");
-    throw new Error(message || `Cloudflare API request failed (${response.status}).`);
+    const codes = payload?.errors?.map((error) => Number((error as { code?: number }).code)).filter(Number.isFinite) || [];
+    const upstreamMessage = responseText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
+    throw new CloudflareSaasError(
+      message || upstreamMessage || `Cloudflare API request failed (${response.status}).`,
+      response.status,
+      codes,
+    );
   }
   return payload.result;
 }

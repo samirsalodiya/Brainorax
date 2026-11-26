@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 import {
+  CloudflareSaasError,
   deleteCloudflareCustomHostname,
   ensureCloudflareCustomHostname,
   findCloudflareCustomHostname,
@@ -212,7 +213,14 @@ export async function POST(request: NextRequest) {
     try {
       hostname = await ensureCloudflareCustomHostname(normalizedDomain);
     } catch (error) {
-      return NextResponse.json({ error: error instanceof Error ? error.message : "Cloudflare could not create this hostname." }, { status: 502 });
+      const message = error instanceof Error ? error.message : "Cloudflare could not create this hostname.";
+      console.error("[school-custom-domain] Cloudflare hostname provisioning failed", {
+        hostname: normalizedDomain,
+        status: error instanceof CloudflareSaasError ? error.status : null,
+        codes: error instanceof CloudflareSaasError ? error.codes : [],
+        message,
+      });
+      return NextResponse.json({ error: message }, { status: 502 });
     }
     const { error } = await supabase.from("schools").update({
       custom_domain: normalizedDomain,
