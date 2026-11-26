@@ -1,6 +1,40 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
+type DomainApiResponse = {
+  error?: string;
+  domain?: string | null;
+  verified?: boolean;
+  httpsReady?: boolean;
+  dnsVerified?: boolean;
+  cnameTarget?: string | null;
+  hostnameStatus?: string | null;
+  sslStatus?: string | null;
+  configured?: boolean;
+  verifiedAt?: string | null;
+  managedByPartner?: boolean;
+  partnerBrandName?: string | null;
+  message?: string;
+};
+
+async function readApiResponse(response: Response): Promise<{ data: DomainApiResponse; error: string | null }> {
+  const body = await response.text();
+  if (!body) {
+    return {
+      data: {},
+      error: response.ok ? null : `Server returned HTTP ${response.status} with an empty response.`,
+    };
+  }
+  try {
+    return { data: JSON.parse(body) as DomainApiResponse, error: null };
+  } catch {
+    return {
+      data: {},
+      error: `Server returned HTTP ${response.status} with an unreadable response. Check Vercel Runtime Logs.`,
+    };
+  }
+}
+
 export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
   const [domainInput, setDomainInput] = useState("");
   const [domainSaved, setDomainSaved] = useState<string | null>(null);
@@ -59,7 +93,8 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save", domain: value }),
       });
-      const d = await r.json();
+      const { data: d, error: responseError } = await readApiResponse(r);
+      if (responseError) { setMsg(responseError); return; }
       if (!r.ok) { setMsg(d.error || "Could not save."); return; }
       setDomainInput(d.domain || value); setDomainSaved(d.domain || value); setDomainVerified(false);
       setHttpsReady(false);
@@ -81,7 +116,8 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "verify" }),
       });
-      const d = await r.json();
+      const { data: d, error: responseError } = await readApiResponse(r);
+      if (responseError) { setMsg(responseError); return; }
       setDomainVerified(d.verified || false);
       setHttpsReady(d.httpsReady || false);
       setDnsVerified(Boolean(d.dnsVerified));

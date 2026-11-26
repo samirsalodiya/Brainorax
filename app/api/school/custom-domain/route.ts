@@ -160,6 +160,7 @@ export async function GET() {
 
 // POST /api/school/custom-domain — save, provision, refresh, or remove a hostname.
 export async function POST(request: NextRequest) {
+  try {
   const user = await getSessionUser();
   if (!user || !user.schoolId || user.role !== "school") {
     return NextResponse.json({ error: "School admin login required" }, { status: 401 });
@@ -268,4 +269,12 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown server error.";
+    console.error("[school-custom-domain] Unhandled POST failure:", message);
+    return NextResponse.json(
+      { error: `Custom domain setup failed: ${message}` },
+      { status: 500 },
+    );
+  }
 }
