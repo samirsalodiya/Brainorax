@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-const PROXY_WORKER_HOST =
-  process.env.NEXT_PUBLIC_PROXY_WORKER_HOST ||
-  "brainorax-proxy.samirsalodiya.workers.dev";
-
 export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
   const [domainInput, setDomainInput] = useState("");
   const [domainSaved, setDomainSaved] = useState<string | null>(null);
   const [domainVerified, setDomainVerified] = useState(false);
   const [httpsReady, setHttpsReady] = useState(false);
+  const [dnsVerified, setDnsVerified] = useState(false);
+  const [cnameTarget, setCnameTarget] = useState<string | null>(null);
+  const [hostnameStatus, setHostnameStatus] = useState<string | null>(null);
+  const [sslStatus, setSslStatus] = useState<string | null>(null);
+  const [automationConfigured, setAutomationConfigured] = useState(false);
   const [domainVerifiedAt, setDomainVerifiedAt] = useState<string | null>(null);
   const [managedByPartner, setManagedByPartner] = useState(false);
   const [partnerBrandName, setPartnerBrandName] = useState<string | null>(null);
@@ -26,13 +27,30 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       setDomainInput(d.domain || "");
       setDomainVerified(d.verified || false);
       setHttpsReady(d.httpsReady || false);
+      setDnsVerified(d.dnsVerified || false);
+      setCnameTarget(d.cnameTarget || null);
+      setHostnameStatus(d.hostnameStatus || null);
+      setSslStatus(d.sslStatus || null);
+      setAutomationConfigured(Boolean(d.configured));
       setDomainVerifiedAt(d.verifiedAt || null);
       setManagedByPartner(Boolean(d.managedByPartner));
       setPartnerBrandName(d.partnerBrandName || null);
+      if (d.message) setMsg(d.message);
     } catch {}
   }, []);
 
   useEffect(() => { fetchDomain(); }, [fetchDomain]);
+
+  useEffect(() => {
+    if (!domainSaved || httpsReady || !automationConfigured) return;
+    const timer = window.setInterval(() => { void fetchDomain(); }, 30_000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void fetchDomain(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [domainSaved, httpsReady, automationConfigured, fetchDomain]);
 
   async function saveDomain(value = domainInput) {
     setMsg(""); setLoading(true);
@@ -45,8 +63,13 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       if (!r.ok) { setMsg(d.error || "Could not save."); return; }
       setDomainInput(d.domain || value); setDomainSaved(d.domain || value); setDomainVerified(false);
       setHttpsReady(false);
+      setDnsVerified(Boolean(d.dnsVerified));
+      setCnameTarget(d.cnameTarget || null);
+      setHostnameStatus(d.hostnameStatus || "pending");
+      setSslStatus(d.sslStatus || "initializing");
+      setAutomationConfigured(Boolean(d.configured));
       window.dispatchEvent(new Event("institution-branding-updated"));
-      setMsg(`Domain saved! Add a CNAME for ${d.domain || value} pointing to the target below, then verify DNS.`);
+      setMsg(d.message || `Domain saved. Add the CNAME target shown below; DNS and HTTPS will refresh automatically.`);
     } catch { setMsg("Network error."); }
     finally { setLoading(false); }
   }
@@ -61,9 +84,13 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
       const d = await r.json();
       setDomainVerified(d.verified || false);
       setHttpsReady(d.httpsReady || false);
-      if (d.verified) setDomainVerifiedAt(new Date().toISOString());
+      setDnsVerified(Boolean(d.dnsVerified));
+      setCnameTarget(d.cnameTarget || null);
+      setHostnameStatus(d.hostnameStatus || null);
+      setSslStatus(d.sslStatus || null);
+      if (d.verified) setDomainVerifiedAt(d.verifiedAt || new Date().toISOString());
       window.dispatchEvent(new Event("institution-branding-updated"));
-      setMsg(d.message || "");
+      setMsg(d.message || d.error || "");
     } catch { setMsg("Network error."); }
     finally { setLoading(false); }
   }
@@ -77,6 +104,8 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
         body: JSON.stringify({ action: "remove" }),
       });
       setDomainSaved(null); setDomainInput(""); setDomainVerified(false);
+      setDnsVerified(false); setCnameTarget(null); setHostnameStatus(null); setSslStatus(null);
+      setAutomationConfigured(false);
       setHttpsReady(false);
       setDomainVerifiedAt(null); setMsg("");
       window.dispatchEvent(new Event("institution-branding-updated"));
@@ -188,7 +217,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                 Go to GoDaddy, Namecheap, Cloudflare, or your domain registrar and add:
               </p>
               <p className="text-xs leading-5 text-indigo-800 dark:text-indigo-200">
-                DNS verification confirms the CNAME only. Your DNS/hosting provider must also attach this hostname to the proxy and provision its HTTPS certificate before browsers can open student links securely.
+                Submitting this domain automatically creates its Cloudflare hostname. Add the CNAME below once; DNS and HTTPS status refresh automatically while Cloudflare provisions the certificate.
               </p>
               <div className="rounded-lg border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 overflow-x-auto">
                 <table className="w-full text-xs">
@@ -206,16 +235,18 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <code className="font-mono text-indigo-700 dark:text-indigo-300 text-[11px] break-all">
-                            {PROXY_WORKER_HOST}
+                            {cnameTarget || (automationConfigured ? "Loading Cloudflare target…" : "Cloudflare automation setup pending")}
                           </code>
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard.writeText(PROXY_WORKER_HOST);
+                              if (!cnameTarget) return;
+                              navigator.clipboard.writeText(cnameTarget);
                               setCopied(true);
                               setTimeout(() => setCopied(false), 1500);
                             }}
-                            className="shrink-0 px-2 py-1 rounded-md bg-indigo-100 dark:bg-indigo-800 text-indigo-700 dark:text-indigo-300 font-bold text-[10px] hover:bg-indigo-200"
+                            disabled={!cnameTarget}
+                            className="shrink-0 px-2 py-1 rounded-md bg-indigo-100 dark:bg-indigo-800 text-indigo-700 dark:text-indigo-300 font-bold text-[10px] hover:bg-indigo-200 disabled:opacity-50"
                           >
                             {copied ? "Copied ✓" : "Copy"}
                           </button>
@@ -226,7 +257,7 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                 </table>
               </div>
               <p className="text-[11px] text-indigo-600 dark:text-indigo-400">
-                ⏱ DNS changes can take 15 minutes to 24 hours to propagate globally.
+                {automationConfigured ? `Cloudflare: hostname ${hostnameStatus || "checking"} · certificate ${sslStatus || "checking"}.` : "Automatic Cloudflare setup is not configured yet. Contact Brainorax support before changing DNS."}
               </p>
 
               {/* Verify */}
@@ -241,11 +272,15 @@ export function SchoolCustomDomain({ isPaid }: { isPaid: boolean }) {
                     disabled={loading}
                     className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 disabled:opacity-50"
                   >
-                    {loading ? "Checking…" : "Verify DNS →"}
+                    {loading ? "Checking…" : "Refresh status →"}
                   </button>
-                  {domainVerified && domainVerifiedAt && (
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                      ✅ DNS verified on {new Date(domainVerifiedAt).toLocaleDateString("en-IN")}{httpsReady ? " · HTTPS ready" : " · HTTPS certificate/host setup pending"}
+                  {domainSaved && (
+                    <span className={`text-xs font-medium ${httpsReady ? "text-emerald-600 dark:text-emerald-400" : "text-amber-700 dark:text-amber-300"}`}>
+                      {httpsReady && domainVerifiedAt
+                        ? `✅ DNS and HTTPS ready on ${new Date(domainVerifiedAt).toLocaleDateString("en-IN")}`
+                        : automationConfigured
+                          ? `${dnsVerified ? "✅ CNAME connected" : "⏳ Waiting for CNAME"} · Cloudflare host ${hostnameStatus || "checking"} · SSL ${sslStatus || "checking"}`
+                          : "Cloudflare automation setup pending"}
                     </span>
                   )}
                 </div>

@@ -2,27 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
+import {
+  deleteCloudflareCustomHostname,
+  ensureCloudflareCustomHostname,
+  findCloudflareCustomHostname,
+  getCloudflareCustomHostname,
+  getCloudflareSaasConfig,
+  type CloudflareCustomHostname,
+} from "@/lib/cloudflare-saas";
 
-const PROXY_WORKER_HOST =
-  process.env.PARTNER_PROXY_WORKER_HOST ||
-  "brainorax-proxy.samirsalodiya.workers.dev";
+const DOMAIN_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const CLOUDFLARE_CONFIG_ERROR = "Automatic domain setup is not configured yet. Contact Brainorax support to finish Cloudflare setup.";
 
-async function checkHttps(domain: string): Promise<boolean> {
-  try {
-    await fetch(`https://${domain}/`, {
-      method: "HEAD",
-      redirect: "manual",
-      cache: "no-store",
-      signal: AbortSignal.timeout(4000),
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Query two public DNS-over-HTTPS resolvers so a stale or lagging resolver
-// does not incorrectly keep a correctly configured custom hostname pending.
 async function checkCname(domain: string): Promise<string | null> {
   const resolvers = [
     `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=CNAME`,
@@ -42,18 +33,74 @@ async function checkCname(domain: string): Promise<string | null> {
   return results.map((result) => result.status === "fulfilled" ? result.value : null).find(Boolean) || null;
 }
 
-function getRegisteredBaseDomain(domain: string) {
-  const labels = domain.split(".");
-  const commonMultiPartSuffixes = new Set(["co.in", "com.in", "org.in", "net.in", "co.uk", "org.uk", "com.au", "net.au", "co.nz", "com.sg"]);
-  const suffixLength = labels.length >= 3 && commonMultiPartSuffixes.has(labels.slice(-2).join(".")) ? 2 : 1;
-  return labels.slice(-(suffixLength + 1)).join(".");
+async function checkHttps(domain: string): Promise<boolean> {
+  try {
+    await fetch(`https://${domain}/`, {
+      method: "HEAD",
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-function isApexDomain(domain: string) {
-  return domain === getRegisteredBaseDomain(domain);
+async function readHostname(domain: string): Promise<CloudflareCustomHostname> {
+  const hostname = await ensureCloudflareCustomHostname(domain);
+  return hostname.id ? getCloudflareCustomHostname(hostname.id) : hostname;
 }
 
-// GET /api/school/custom-domain — return current domain + status
+async function syncSchoolDomain(schoolId: string, domain: string, previousVerified = false, previousVerifiedAt: string | null = null) {
+  const config = getCloudflareSaasConfig();
+  if (!config) {
+    return { configured: false as const, cnameTarget: null, dnsVerified: false, httpsReady: false, hostnameStatus: null, sslStatus: null, verifiedAt: null };
+  }
+
+  const hostname = await readHostname(domain);
+  const actualCname = await checkCname(domain);
+  const dnsVerified = actualCname === config.cnameTarget;
+  const hostnameStatus = hostname.status || "pending";
+  const sslStatus = hostname.ssl?.status || "initializing";
+  const httpsReady = dnsVerified && hostnameStatus === "active" && sslStatus === "active" && await checkHttps(domain);
+  const wasReady = httpsReady;
+  const checkedAt = new Date().toISOString();
+  const verifiedAt = wasReady ? (previousVerified && previousVerifiedAt ? previousVerifiedAt : checkedAt) : null;
+
+  await supabase.from("schools").update({
+    domain_verified: wasReady,
+    domain_verified_at: verifiedAt,
+  }).eq("id", schoolId);
+
+  return {
+    configured: true as const,
+    cnameTarget: config.cnameTarget,
+    dnsVerified,
+    actualCname,
+    httpsReady,
+    verifiedAt,
+    hostnameStatus,
+    sslStatus,
+    verificationErrors: hostname.verification_errors || [],
+    certificateErrors: hostname.ssl?.validation_errors?.map((error) => error.message).filter(Boolean) || [],
+  };
+}
+
+function readinessMessage(domain: string, status: Awaited<ReturnType<typeof syncSchoolDomain>>) {
+  if (!status.configured) return CLOUDFLARE_CONFIG_ERROR;
+  if (!status.dnsVerified) {
+    return status.actualCname
+      ? `CNAME currently points to ${status.actualCname}. Update it to ${status.cnameTarget}, then status will refresh automatically.`
+      : `Add the CNAME record for ${domain} pointing to ${status.cnameTarget}. DNS and certificate status will refresh automatically.`;
+  }
+  if (!status.httpsReady) {
+    return `CNAME is connected. Cloudflare hostname: ${status.hostnameStatus}; certificate: ${status.sslStatus}. Setup will refresh automatically while Cloudflare provisions HTTPS.`;
+  }
+  return `DNS and HTTPS are active for ${domain}. New invitation links can use this domain.`;
+}
+
+// GET /api/school/custom-domain — provision missing hostnames and refresh DNS/TLS status.
 export async function GET() {
   const user = await getSessionUser();
   if (!user || !user.schoolId || (user.role !== "school" && user.role !== "teacher")) {
@@ -74,21 +121,44 @@ export async function GET() {
     });
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("schools")
     .select("custom_domain,domain_verified,domain_verified_at")
     .eq("id", user.schoolId)
     .maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not load custom-domain status. Apply the school domain migration and try again." }, { status: 503 });
 
-  return NextResponse.json({
-    domain: data?.custom_domain ?? null,
-    verified: data?.domain_verified ?? false,
-    verifiedAt: data?.domain_verified_at ?? null,
-    httpsReady: data?.custom_domain && data?.domain_verified ? await checkHttps(data.custom_domain) : false,
-  });
+  const domain = data?.custom_domain || null;
+  if (!domain) return NextResponse.json({ domain: null, verified: false, httpsReady: false, configured: Boolean(getCloudflareSaasConfig()) });
+  try {
+    const status = await syncSchoolDomain(user.schoolId, domain, Boolean(data?.domain_verified), data?.domain_verified_at || null);
+    return NextResponse.json({
+      domain,
+      verified: status.httpsReady,
+      verifiedAt: status.verifiedAt,
+      httpsReady: status.httpsReady,
+      configured: status.configured,
+      cnameTarget: status.cnameTarget,
+      dnsVerified: status.dnsVerified,
+      hostnameStatus: status.hostnameStatus,
+      sslStatus: status.sslStatus,
+      message: readinessMessage(domain, status),
+    });
+  } catch (error) {
+    return NextResponse.json({
+      domain,
+      verified: false,
+      httpsReady: false,
+      configured: true,
+      cnameTarget: getCloudflareSaasConfig()?.cnameTarget || null,
+      hostnameStatus: null,
+      sslStatus: null,
+      message: error instanceof Error ? error.message : "Could not refresh Cloudflare hostname status.",
+    });
+  }
 }
 
-// POST /api/school/custom-domain — save / verify / remove
+// POST /api/school/custom-domain — save, provision, refresh, or remove a hostname.
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || !user.schoolId || user.role !== "school") {
@@ -102,92 +172,98 @@ export async function POST(request: NextRequest) {
     }, { status: 403 });
   }
 
-  // Check school has paid plan (not demo)
-  const { data: school } = await supabase
+  const { data: school, error: schoolError } = await supabase
     .from("schools")
-    .select("demo_only,payment_status,plan_code,custom_domain")
+    .select("demo_only,payment_status,plan_code,custom_domain,domain_verified,domain_verified_at")
     .eq("id", user.schoolId)
     .maybeSingle();
-
+  if (schoolError) return NextResponse.json({ error: "Apply the school custom-domain migration before continuing." }, { status: 503 });
   if (!school) return NextResponse.json({ error: "School not found." }, { status: 404 });
 
   const isDemo = school.demo_only || !["paid", "complimentary"].includes(school.payment_status || "");
-  if (isDemo) {
-    return NextResponse.json({ error: "Custom domain is available only for paid school plans." }, { status: 403 });
-  }
+  if (isDemo) return NextResponse.json({ error: "Custom domain is available only for paid school plans." }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const { action, domain } = body as { action: "save" | "verify" | "remove"; domain?: string };
 
-  // ── SAVE ──────────────────────────────────────────────────────────
   if (action === "save") {
     const normalizedDomain = (domain || "").trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/?#]/)[0].replace(/\.$/, "");
-    if (!normalizedDomain || !/^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)+$/.test(normalizedDomain)) {
+    if (!normalizedDomain || !DOMAIN_PATTERN.test(normalizedDomain)) {
       return NextResponse.json({ error: "Enter a valid app subdomain like app.yourschool.com" }, { status: 400 });
     }
     if (normalizedDomain.includes("brainorax") || normalizedDomain.includes("workers.dev")) {
       return NextResponse.json({ error: "Cannot use Brainorax or Workers domains." }, { status: 400 });
     }
-    // Check uniqueness across both schools and partners
-    const { data: existing } = await supabase.from("schools").select("id").eq("custom_domain", normalizedDomain).maybeSingle();
-    if (existing && existing.id !== user.schoolId) {
-      return NextResponse.json({ error: "This domain is already in use by another school." }, { status: 409 });
+    const labels = normalizedDomain.split(".");
+    if (labels.length < 3) return NextResponse.json({ error: "Use a dedicated subdomain such as app.yourschool.com; root domains are not supported." }, { status: 400 });
+    const config = getCloudflareSaasConfig();
+    if (!config) return NextResponse.json({ error: CLOUDFLARE_CONFIG_ERROR }, { status: 503 });
+
+    const [{ data: existingSchool }, { data: existingPartner }] = await Promise.all([
+      supabase.from("schools").select("id").eq("custom_domain", normalizedDomain).maybeSingle(),
+      supabase.from("partners").select("id").eq("custom_domain", normalizedDomain).maybeSingle(),
+    ]);
+    if ((existingSchool && existingSchool.id !== user.schoolId) || existingPartner) {
+      return NextResponse.json({ error: "This domain is already in use by another workspace." }, { status: 409 });
+    }
+
+    let hostname: CloudflareCustomHostname;
+    try {
+      hostname = await ensureCloudflareCustomHostname(normalizedDomain);
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Cloudflare could not create this hostname." }, { status: 502 });
     }
     const { error } = await supabase.from("schools").update({
       custom_domain: normalizedDomain,
       domain_verified: false,
       domain_verified_at: null,
     }).eq("id", user.schoolId);
-    if (error) return NextResponse.json({ error: "Could not save domain." }, { status: 503 });
-    return NextResponse.json({ ok: true, domain: normalizedDomain });
-  }
+    if (error) return NextResponse.json({ error: "Cloudflare created the hostname, but the school record could not be updated. Contact support." }, { status: 503 });
 
-  // ── VERIFY ────────────────────────────────────────────────────────
-  if (action === "verify") {
-    const domainToCheck = school.custom_domain;
-    if (!domainToCheck) return NextResponse.json({ error: "No domain saved yet." }, { status: 400 });
-
-    const actualCname = await checkCname(domainToCheck);
-    if (!actualCname) {
-      const apex = isApexDomain(domainToCheck);
-      const recommendedHost = `app.${getRegisteredBaseDomain(domainToCheck)}`;
-      return NextResponse.json({
-        verified: false,
-        message: apex
-          ? `❌ No CNAME is visible for ${domainToCheck}. A standard CNAME at @ can conflict with root A/AAAA records. Use the unused subdomain ${recommendedHost} and set the CNAME host/name to app; this keeps existing www records unchanged.`
-          : `❌ No CNAME is visible yet for ${domainToCheck}. Set the DNS record host/name to the subdomain shown above, point it to ${PROXY_WORKER_HOST}, then try verification again after DNS updates propagate.`,
-      });
-    }
-    const expectedTarget = PROXY_WORKER_HOST.replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, "").toLowerCase();
-    if (actualCname !== expectedTarget) {
-      const recommendedHost = `app.${getRegisteredBaseDomain(domainToCheck)}`;
-      return NextResponse.json({
-        verified: false,
-        actualCname,
-        message: `❌ ${domainToCheck} currently points to ${actualCname}, not ${expectedTarget}. If this host is already used by your website, keep it unchanged and use the free subdomain ${recommendedHost} with CNAME name app instead.`,
-      });
-    }
-    await supabase.from("schools").update({
-      domain_verified: true,
-      domain_verified_at: new Date().toISOString(),
-    }).eq("id", user.schoolId);
-    const httpsReady = await checkHttps(domainToCheck);
     return NextResponse.json({
-      verified: true,
-      httpsReady,
-      message: httpsReady
-        ? `✅ DNS and HTTPS are ready for ${domainToCheck}. New invitation links can use this domain.`
-        : `✅ DNS is verified for ${domainToCheck}, but HTTPS is not ready yet. DNS verification does not provision a browser certificate. Configure this hostname as a Cloudflare for SaaS custom hostname (or provision TLS and route it to the proxy), then verify again. Invitation links will keep using the secure Brainorax address until HTTPS works.`,
+      ok: true,
+      domain: normalizedDomain,
+      configured: true,
+      hostnameStatus: hostname.status || "pending",
+      sslStatus: hostname.ssl?.status || "initializing",
+      cnameTarget: config.cnameTarget,
+      dnsVerified: false,
+      httpsReady: false,
+      message: `Cloudflare setup started for ${normalizedDomain}. Add the CNAME to ${config.cnameTarget}; DNS and HTTPS status will refresh automatically.`,
     });
   }
 
-  // ── REMOVE ────────────────────────────────────────────────────────
+  if (action === "verify") {
+    const domainToCheck = school.custom_domain;
+    if (!domainToCheck) return NextResponse.json({ error: "No domain saved yet." }, { status: 400 });
+    if (!getCloudflareSaasConfig()) return NextResponse.json({ error: CLOUDFLARE_CONFIG_ERROR }, { status: 503 });
+    try {
+      const status = await syncSchoolDomain(user.schoolId, domainToCheck, Boolean(school.domain_verified), school.domain_verified_at || null);
+      return NextResponse.json({
+        verified: status.httpsReady,
+        ...status,
+        message: readinessMessage(domainToCheck, status),
+      });
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Could not refresh Cloudflare status." }, { status: 502 });
+    }
+  }
+
   if (action === "remove") {
-    await supabase.from("schools").update({
+    const existingHostname = school.custom_domain ? await findCloudflareCustomHostname(school.custom_domain).catch(() => null) : null;
+    if (existingHostname?.id) {
+      try {
+        await deleteCloudflareCustomHostname(existingHostname.id);
+      } catch (error) {
+        return NextResponse.json({ error: error instanceof Error ? error.message : "Could not remove the Cloudflare hostname." }, { status: 502 });
+      }
+    }
+    const { error } = await supabase.from("schools").update({
       custom_domain: null,
       domain_verified: false,
       domain_verified_at: null,
     }).eq("id", user.schoolId);
+    if (error) return NextResponse.json({ error: "Could not remove the custom domain." }, { status: 503 });
     return NextResponse.json({ ok: true });
   }
 
