@@ -6,9 +6,15 @@ import { recordReferralReward } from "@/lib/referral-rewards";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
 import { validateTotpCode, matchBackupCode } from "@/lib/totp";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function POST(req: NextRequest) {
   try {
+    const domainContext = await getSchoolCustomDomainContext(req);
+    if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+    if (domainContext.school && !domainContext.school.domain_verified) {
+      return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+    }
     const body = await req.json();
     const phone = String(body.phone || "").replace(/\D/g, "");
     const whatsapp = String(body.whatsapp || body.phone || "").replace(/\D/g, "");
@@ -23,6 +29,9 @@ export async function POST(req: NextRequest) {
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
     const deviceId = String(body.deviceId || "");
     const isSignup = Boolean(body.isSignup);
+    if (domainContext.school && isSignup) {
+      return NextResponse.json({ error: "Registration is invitation-only on this school portal. Open the invitation sent by your school." }, { status: 403 });
+    }
     const pinInput = String(body.pin || "");
     const pin = isSignup ? pinInput.trim() : pinInput;
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
@@ -195,6 +204,10 @@ export async function POST(req: NextRequest) {
 
     if (!("user" in result) || !result.user) {
       return NextResponse.json({ error: "Auth failed" }, { status: 400 });
+    }
+
+    if (domainContext.school && (result.user.role !== "student" || result.user.schoolId !== domainContext.school.id)) {
+      return NextResponse.json({ error: "This portal is only for student accounts invited by this school." }, { status: 403 });
     }
 
     // ── 2FA check (fault-tolerant — safe if columns not migrated yet) ────────

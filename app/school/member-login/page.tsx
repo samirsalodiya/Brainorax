@@ -17,6 +17,7 @@ function SchoolMemberLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const schoolSlug = searchParams.get("school") || "";
+  const isStudentPortal = Boolean(schoolSlug);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -43,12 +44,12 @@ function SchoolMemberLoginForm() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white">
-      <SiteNav />
+      {!isStudentPortal ? <SiteNav /> : null}
       <main className="flex flex-1 items-center justify-center px-4 py-8">
         <form onSubmit={submit} className="w-full max-w-md rounded-[32px] border border-violet-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-          <Link href="/school" className="mb-5 inline-flex rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">← Principal sign in</Link>
+          {!isStudentPortal ? <Link href="/school" className="mb-5 inline-flex rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">← Principal sign in</Link> : null}
           <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Institution workspace</p>
-          <h1 className="mt-2 text-2xl font-extrabold">Teacher and student sign in</h1>
+          <h1 className="mt-2 text-2xl font-extrabold">{isStudentPortal ? "Student sign in" : "Teacher and student sign in"}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Use the mobile number and password you set when joining through your school invitation.</p>
           {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
           <label className="mt-6 block text-xs font-bold text-slate-700 dark:text-slate-200">WhatsApp / mobile number
@@ -71,7 +72,7 @@ function SchoolMemberLoginForm() {
           <p className="mt-3 text-center text-xs text-slate-500">Need access? Ask your principal to create a new invitation if you have not joined yet.</p>
         </form>
       </main>
-      <SiteFooter />
+      {!isStudentPortal ? <SiteFooter /> : null}
     </div>
   );
 }

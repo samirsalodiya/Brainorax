@@ -4,11 +4,18 @@ import { hashSecret } from "@/lib/secret-hash";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { schoolPlanGraceEndsAt } from "@/lib/school-access";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 const tokenHash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 
 export async function GET(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+  if (domainContext.school && !domainContext.school.domain_verified) {
+    return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+  }
+
   const token = String(request.nextUrl.searchParams.get("token") || "").trim();
   const requestedSlug = String(request.nextUrl.searchParams.get("school") || "").trim().toLowerCase();
   if (!token || token.length > 100) return NextResponse.json({ error: "Invitation link is invalid." }, { status: 400 });
@@ -16,9 +23,12 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools")
-    .select("name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
+    .select("id,name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
     .eq("id", invite.school_id).maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify this institution workspace. Please retry shortly." }, { status: 503 });
+  if (domainContext.school && (school?.id !== domainContext.school.id || invite.role !== "student")) {
+    return NextResponse.json({ error: "This invitation is not for a student at this school portal." }, { status: 404 });
+  }
   if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   // Branding is optional and may not exist on older school schemas. Keep it
@@ -39,6 +49,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+  if (domainContext.school && !domainContext.school.domain_verified) {
+    return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const token = String(body.token || "").trim();
   const requestedSlug = String(body.schoolSlug || "").trim().toLowerCase();
@@ -49,8 +65,11 @@ export async function POST(request: NextRequest) {
   const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (inviteError || !invite) return NextResponse.json({ error: "This invitation link is invalid." }, { status: 404 });
   if (invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or is full." }, { status: 410 });
-  const { data: school, error: schoolError } = await supabase.from("schools").select("name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
   if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) || !categories.has(invite.default_category) || !(school.enabled_categories || []).includes(invite.default_category)) return NextResponse.json({ error: "This institution invitation is no longer available." }, { status: 410 });
+  if (domainContext.school && (school.id !== domainContext.school.id || invite.role !== "student")) {
+    return NextResponse.json({ error: "This invitation is not for a student at this school portal." }, { status: 404 });
+  }
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
   if (role === "student" && body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });

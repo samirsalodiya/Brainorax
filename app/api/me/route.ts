@@ -11,9 +11,19 @@ import {
 } from "@/lib/referral";
 import { recordReferralReward } from "@/lib/referral-rewards";
 import { getInstitutionGuideAccess, getInstitutionAssessmentAccess } from "@/lib/school-access";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function GET(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
+
   const user = await getSessionUser();
+
+  if (domainContext.school && (!domainContext.school.domain_verified
+    || user?.role !== "student"
+    || user.schoolId !== domainContext.school.id)) {
+    return NextResponse.json({ user: null });
+  }
 
   if (!user) {
     return NextResponse.json({ user: null });

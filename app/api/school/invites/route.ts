@@ -52,6 +52,7 @@ async function inviteOrigin(request: NextRequest, schoolId: string) {
   return {
     origin: usingCustomDomain ? `https://${domain}` : request.nextUrl.origin,
     status,
+    studentOnlyDomain: Boolean(usingCustomDomain && !inheritance),
   };
 }
 
@@ -85,11 +86,12 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("users").select("id,name").in("id", creatorIds)
     : { data: [] };
   const creatorNames = new Map((creators || []).map((creator) => [creator.id, creator.name]));
-  const [{ origin, status: domainStatus }, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
+  const [{ origin, status: domainStatus, studentOnlyDomain }, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
   const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
   const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
-    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${origin}${joinPath}?token=${encodeURIComponent(token)}` : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
+    const targetOrigin = studentOnlyDomain && invite.role !== "student" ? request.nextUrl.origin : origin;
+    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? `${targetOrigin}${joinPath}?token=${encodeURIComponent(token)}` : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
   return NextResponse.json({ invites, domainStatus });
 }
@@ -163,14 +165,15 @@ export async function POST(request: NextRequest) {
     console.error("School invite creation failed:", { code: error?.code, message: error?.message });
     return NextResponse.json(migrationError(error, Boolean(school.demo_only)), { status: String(error?.message || "").toLowerCase().includes("seats_full") ? 409 : 503 });
   }
-  const { origin, status: domainStatus } = await inviteOrigin(request, user.schoolId);
+  const { origin, status: domainStatus, studentOnlyDomain } = await inviteOrigin(request, user.schoolId);
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
   const safeInvite = { ...created };
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${origin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name, domainStatus }, { status: 201 });
+  const targetOrigin = studentOnlyDomain && role !== "student" ? request.nextUrl.origin : origin;
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: `${targetOrigin}${joinPath}?token=${encodeURIComponent(token)}`, schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {

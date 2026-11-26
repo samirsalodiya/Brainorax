@@ -3,8 +3,15 @@ import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-ac
 import { setSession } from "@/lib/session";
 import { verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function POST(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+  if (domainContext.school && !domainContext.school.domain_verified) {
+    return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
@@ -19,6 +26,9 @@ export async function POST(request: NextRequest) {
     .eq("phone", phone)
     .maybeSingle();
   if (userError) return NextResponse.json({ error: "Could not check your school account. Please try again." }, { status: 503 });
+  if (domainContext.school && (user?.role !== "student" || user.school_id !== domainContext.school.id)) {
+    return NextResponse.json({ error: "This custom portal is for student accounts from this school only." }, { status: 403 });
+  }
   if (!user || !["teacher", "student"].includes(user.role) || !user.school_id || !verifySecret(password, user.login_password_hash, user.login_password_salt)) {
     return NextResponse.json({ error: "Mobile number or password is incorrect, or this account is not linked to a school." }, { status: 401 });
   }
@@ -29,6 +39,9 @@ export async function POST(request: NextRequest) {
     .eq("id", user.school_id)
     .maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify your institution. Please try again." }, { status: 503 });
+  if (domainContext.school && school?.id !== domainContext.school.id) {
+    return NextResponse.json({ error: "This account does not belong to the school on this portal." }, { status: 403 });
+  }
   if (!school || (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase())) {
     return NextResponse.json({ error: "This account does not belong to the institution on this sign-in link." }, { status: 403 });
   }
