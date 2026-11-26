@@ -220,7 +220,10 @@ export async function POST(request: NextRequest) {
         codes: error instanceof CloudflareSaasError ? error.codes : [],
         message,
       });
-      return NextResponse.json({ error: message }, { status: 502 });
+      // Vercel treats application-level 502 responses as gateway failures and
+      // may replace the JSON body with its HTML error page. 424 preserves the
+      // actionable JSON response while still describing an upstream failure.
+      return NextResponse.json({ error: message }, { status: 424 });
     }
     const { error } = await supabase.from("schools").update({
       custom_domain: normalizedDomain,
@@ -254,7 +257,7 @@ export async function POST(request: NextRequest) {
         message: readinessMessage(domainToCheck, status),
       });
     } catch (error) {
-      return NextResponse.json({ error: error instanceof Error ? error.message : "Could not refresh Cloudflare status." }, { status: 502 });
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Could not refresh Cloudflare status." }, { status: 424 });
     }
   }
 
@@ -264,7 +267,7 @@ export async function POST(request: NextRequest) {
       try {
         await deleteCloudflareCustomHostname(existingHostname.id);
       } catch (error) {
-        return NextResponse.json({ error: error instanceof Error ? error.message : "Could not remove the Cloudflare hostname." }, { status: 502 });
+        return NextResponse.json({ error: error instanceof Error ? error.message : "Could not remove the Cloudflare hostname." }, { status: 424 });
       }
     }
     const { error } = await supabase.from("schools").update({
