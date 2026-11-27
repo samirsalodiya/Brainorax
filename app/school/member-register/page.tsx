@@ -113,6 +113,10 @@ function SchoolMemberRegisterForm() {
         <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Registration complete" : `Register with ${domainInfo?.school.name || info?.school.name || "your school"}`}</h1>
         {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {domainInfo?.school.name}. Sign in with your WhatsApp number and password.</p> : domainInfo ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Create your student account for {domainInfo.school.name}. {domainInfo.remainingSeats} of {domainInfo.seatLimit} student seats are available.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.category}. Enter your details and choose a password to join the school.</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation or school portal.</p>}
 
+        {(info || domainInfo) ? <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+          <strong className="text-slate-900 dark:text-white">Paid offline?</strong> Register your student account first. Your principal issues the one-time activation code after verifying payment; enter that code on the <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug || domainInfo?.school.tenantSlug || "")}`} className="font-bold text-indigo-700 underline dark:text-cyan-300">student sign-in page</Link>. The code is linked to your account and cannot be used before registration.
+        </div> : null}
+
         {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
         {checkingInvite ? <p role="status" className="mt-5 text-sm text-slate-500">Checking your school invitation…</p> : null}
 
