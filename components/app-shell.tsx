@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
-import { SchoolStudentAccess } from "@/components/school-student-access";
 
 type AccountNotification = { id: string; kind: "support" | "school_support" | "weekly_challenge" | "habit_reminder"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
 
@@ -286,7 +285,6 @@ export function AppShell({
       </nav>
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
       <main className={fullHeight ? `flex min-h-0 w-full flex-1 flex-col overflow-hidden ${institutionWorkspacePage ? "pb-16 md:pb-0" : ""}` : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" || institutionWorkspacePage ? "flex-1" : ""} ${institutionWorkspacePage ? "pb-20" : ""}`}>{children}</main>
-      {role === "student" && path === "/assessment" ? <SchoolStudentAccess schoolMember={schoolMember ?? Boolean(institutionBrand?.slug)} /> : null}
       </div>
       {institutionWorkspacePage ? <nav aria-label="School dashboard shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-indigo-100 bg-white/95 px-3 py-2 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 md:hidden">
         <div className="mx-auto grid max-w-2xl grid-cols-6 gap-1">{institutionWorkspaceLinks.map((link) => {

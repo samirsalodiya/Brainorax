@@ -39,7 +39,22 @@ export async function GET() {
       });
     }
   }
-  return NextResponse.json({ members: (members || []).map((member) => ({
+  const { data: paidPayments, error: paymentsError } = await supabase.from("school_student_access_payments")
+    .select("student_user_id,payment_source")
+    .eq("school_id", schoolId)
+    .eq("status", "paid");
+  if (paymentsError) return NextResponse.json({ error: "Could not load institution payment totals." }, { status: 503 });
+  const offlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "offline").map((payment) => payment.student_user_id));
+  const onlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "razorpay").map((payment) => payment.student_user_id));
+  const studentCount = studentIds.length;
+  const summary = {
+    studentCount,
+    offlinePaidCount: offlinePaidStudents.size,
+    onlinePaidCount: onlinePaidStudents.size,
+    assessmentCompletedCount: completedByStudent.size,
+    assessmentPendingCount: Math.max(0, studentCount - completedByStudent.size),
+  };
+  return NextResponse.json({ summary, members: (members || []).map((member) => ({
     id: member.id,
     name: member.name,
     phone: member.phone,
