@@ -15,6 +15,7 @@ import { CommunityDashboardCards } from "@/components/community-dashboard-cards"
 import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import { SavedRoadmaps } from "@/components/saved-roadmaps";
 import { MonthlyPersonalReports } from "@/components/monthly-personal-reports";
+import { SchoolStudentPaymentLinks } from "@/components/school-student-payment-links";
 
 type Me = {
   user: User | null;
@@ -85,6 +86,7 @@ export default function DashboardPage() {
         </p>
 
         {u.schoolId ? <InstitutionSignInHelp /> : null}
+        {u.schoolId ? <SchoolStudentPaymentLinks schoolMember /> : null}
 
         <SavedRoadmaps userId={u.id} />
         <MonthlyPersonalReports userId={u.id} />

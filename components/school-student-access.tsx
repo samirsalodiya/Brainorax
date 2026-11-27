@@ -14,6 +14,11 @@ export function SchoolStudentAccess({ schoolMember }: { schoolMember: boolean })
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [offlineCode, setOfflineCode] = useState("");
+  const [selectedMethod, setSelectedMethod] = useState<"online" | "offline" | null>(null);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("school-payment");
+    if (requested === "online" || requested === "offline") setSelectedMethod(requested);
+  }, []);
   useEffect(() => { if (schoolMember) api<Access>("/api/school/student-access").then(setAccess).catch(() => setAccess(null)); }, [schoolMember]);
   if (!schoolMember || !access?.required) return null;
   if (access.paid) return null;
@@ -38,5 +43,17 @@ export function SchoolStudentAccess({ schoolMember }: { schoolMember: boolean })
     catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not activate this code."); }
     finally { setBusy(false); }
   }
-  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"><section role="dialog" aria-modal="true" aria-labelledby="school-access-title" className="w-full max-w-lg rounded-3xl border border-amber-300 bg-white p-6 shadow-2xl dark:border-amber-900 dark:bg-slate-950"><p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">{"School student access"}</p><h2 id="school-access-title" className="mt-2 text-2xl font-extrabold">Activate access · ₹{((access.amountPaise || 0) / 100).toLocaleString("en-IN")}</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your school requires its student access fee. Online payments go through your school’s Razorpay account; offline payments need a one-time code from your principal.</p>{access.paymentMethod !== "offline" ? <button disabled={busy} onClick={() => void pay()} className="btn-primary mt-5 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Opening secure checkout…" : "Pay school access fee online"}</button> : null}{access.paymentMethod !== "razorpay" ? <form onSubmit={(event) => void redeemCode(event)} className="mt-4 rounded-xl border p-3"><label className="block text-xs font-bold">Offline activation code<input required value={offlineCode} onChange={(event) => setOfflineCode(event.target.value.toUpperCase())} className="mt-2 w-full rounded-xl border px-3 py-2.5 uppercase tracking-widest dark:bg-slate-900" placeholder="SCH-XXXXXXXXXXXX" /></label><button disabled={busy} className="btn-primary mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Checking code…" : "Activate with school code"}</button></form> : null}{message ? <p role="status" className="mt-3 text-xs text-slate-600 dark:text-slate-300">{message}</p> : null}<button onClick={async () => { await api("/api/auth/logout", { method: "POST" }); router.replace("/school/member-login"); }} className="mt-4 w-full text-xs font-bold text-slate-500 hover:text-indigo-600">Sign out</button></section></div>;
+  const onlineEnabled = access.paymentMethod !== "offline";
+  const offlineEnabled = access.paymentMethod !== "razorpay";
+  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"><section role="dialog" aria-modal="true" aria-labelledby="school-access-title" className="w-full max-w-lg rounded-3xl border border-amber-300 bg-white p-6 shadow-2xl dark:border-amber-900 dark:bg-slate-950">
+    <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">School student access</p>
+    <h2 id="school-access-title" className="mt-2 text-2xl font-extrabold">Activate access · ₹{((access.amountPaise || 0) / 100).toLocaleString("en-IN")}</h2>
+    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{selectedMethod === "offline" ? "Pay your school directly, then enter the one-time activation code issued by your principal." : selectedMethod === "online" ? "Continue to your school’s secure online payment gateway." : "Choose one of the payment methods enabled by your school."}</p>
+    {(!selectedMethod || selectedMethod === "online") && onlineEnabled ? <button disabled={busy} onClick={() => void pay()} className="btn-primary mt-5 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Opening secure checkout…" : "Pay school access fee online"}</button> : null}
+    {(!selectedMethod || selectedMethod === "offline") && offlineEnabled ? <form onSubmit={(event) => void redeemCode(event)} className="mt-4 rounded-xl border p-3"><label className="block text-xs font-bold">One-time offline activation code<input required value={offlineCode} onChange={(event) => setOfflineCode(event.target.value.toUpperCase())} className="mt-2 w-full rounded-xl border px-3 py-2.5 uppercase tracking-widest dark:bg-slate-900" placeholder="SCH-XXXXXXXXXXXX" /></label><button disabled={busy} className="btn-primary mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Checking code…" : "Activate with offline code"}</button></form> : null}
+    {selectedMethod && onlineEnabled && offlineEnabled ? <button type="button" onClick={() => setSelectedMethod(selectedMethod === "online" ? "offline" : "online")} className="mt-3 w-full text-xs font-bold text-indigo-700 underline dark:text-cyan-300">{selectedMethod === "online" ? "Use offline code instead" : "Choose online payment instead"}</button> : null}
+    {message ? <p role="status" className="mt-3 text-xs text-slate-600 dark:text-slate-300">{message}</p> : null}
+    <button onClick={() => router.replace("/dashboard")} className="mt-5 w-full rounded-xl border px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900">← Back to student dashboard</button>
+    <button onClick={async () => { await api("/api/auth/logout", { method: "POST" }); router.replace("/school/member-login"); }} className="mt-3 w-full text-xs font-bold text-slate-500 hover:text-indigo-600">Sign out</button>
+  </section></div>;
 }
