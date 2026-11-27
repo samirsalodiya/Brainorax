@@ -34,6 +34,33 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise });
 }
 
+export async function GET() {
+  const principal = await getSessionUser();
+  if (!principal || principal.role !== "school" || !principal.schoolId) return NextResponse.json({ error: "Only the school principal can view offline payment receipts." }, { status: 403 });
+  const workspace = await getSchoolWorkspaceAccess(principal.schoolId);
+  if (!workspace.allowed) return NextResponse.json({ error: "The active school plan is required." }, { status: 403 });
+  const [{ data: school, error: schoolError }, { data: codes, error: codesError }] = await Promise.all([
+    supabase.from("schools").select("name,demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
+    supabase.from("school_student_offline_access_codes").select("id,student_user_id,amount_paise,payment_method,payment_reference,created_at").eq("school_id", principal.schoolId).order("created_at", { ascending: false }).limit(100),
+  ]);
+  if (schoolError || codesError) return NextResponse.json({ error: "Could not load offline payment receipts. Check that the offline access migration is applied." }, { status: 503 });
+  const graceEnd = schoolPlanGraceEndsAt(school?.subscription_ends_at);
+  if (!school || school.demo_only || !["paid", "complimentary"].includes(school.payment_status || "") || (school.subscription_ends_at && (!graceEnd || graceEnd <= Date.now()))) return NextResponse.json({ error: "Receipts are available only for an active paid institution plan." }, { status: 403 });
+  const studentIds = [...new Set((codes || []).map((item) => item.student_user_id))];
+  const { data: users, error: usersError } = studentIds.length
+    ? await supabase.from("users").select("id,name,class_grade").eq("school_id", principal.schoolId).eq("role", "student").in("id", studentIds)
+    : { data: [], error: null };
+  if (usersError) return NextResponse.json({ error: "Could not load the students for these receipts." }, { status: 503 });
+  const studentsById = new Map((users || []).map((student) => [student.id, student]));
+  return NextResponse.json({
+    schoolName: school.name,
+    receipts: (codes || []).flatMap((item) => {
+      const student = studentsById.get(item.student_user_id);
+      return student ? [{ id: item.id, studentName: student.name, category: student.class_grade || "Student", amountPaise: item.amount_paise, paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at }] : [];
+    }),
+  });
+}
+
 export async function PUT(request: NextRequest) {
   const student = await getSessionUser();
   if (!student || student.role !== "student" || !student.schoolId) return NextResponse.json({ error: "School student sign-in required." }, { status: 401 });
