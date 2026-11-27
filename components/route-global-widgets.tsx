@@ -23,7 +23,7 @@ export function RouteGlobalWidgets() {
 
   return (
     <>
-      {!isSignup && !isDemo && !isOffer && !isAdmin ? <MouseFx /> : null}
+      <MouseFx />
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {!isSignup && !isDemo && !isOffer ? <PwaInstallPrompt /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
