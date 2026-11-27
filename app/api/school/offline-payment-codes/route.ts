@@ -29,9 +29,27 @@ export async function POST(request: NextRequest) {
   const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
   const codeHash = createHash("sha256").update(code).digest("hex");
   const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
-  const { error } = await supabase.from("school_student_offline_access_codes").insert({ school_id: principal.schoolId, student_user_id: studentId, code_hash: codeHash, amount_paise: settings.student_fee_paise, payment_method: method, payment_reference: reference, created_by: principal.id, code_expires_at: expiresAt });
-  if (error) return NextResponse.json({ error: "Apply migration 202611070001_school_full_trial_and_offline_access.sql in Supabase, then retry." }, { status: 503 });
-  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise });
+  const { data: issued, error } = await supabase.rpc("issue_school_student_offline_access_code", {
+    p_school_id: principal.schoolId,
+    p_student_user_id: studentId,
+    p_code_hash: codeHash,
+    p_amount_paise: settings.student_fee_paise,
+    p_payment_method: method,
+    p_payment_reference: reference,
+    p_created_by: principal.id,
+    p_code_expires_at: expiresAt,
+  }).single();
+  if (error) {
+    const detail = String(error.message || "").toLowerCase();
+    if (detail.includes("payment_reference_already_used") || (error.code === "23505" && detail.includes("payment_reference"))) return NextResponse.json({ error: "This payment reference is already recorded for this student. Check the UPI transaction or receipt number." }, { status: 409 });
+    if (detail.includes("student_access_already_active")) return NextResponse.json({ error: "This student already has active school access." }, { status: 409 });
+    if (detail.includes("student_mismatch")) return NextResponse.json({ error: "That student is not in this school workspace." }, { status: 404 });
+    const schemaError = ["PGRST202", "PGRST203", "42883", "42P01", "42703"].includes(error.code || "");
+    return NextResponse.json({ error: schemaError ? "Apply migration 202611270001_school_student_receipt_numbers.sql in Supabase, then retry." : "Could not save this confirmed offline payment. Check the reference and retry." }, { status: schemaError ? 503 : 409 });
+  }
+  const receipt = Array.isArray(issued) ? issued[0] : issued;
+  if (!receipt?.receipt_id || !receipt?.receipt_number) return NextResponse.json({ error: "Could not create a receipt number. Please retry." }, { status: 503 });
+  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise, receiptNumber: receipt.receipt_number });
 }
 
 export async function GET() {
@@ -41,7 +59,7 @@ export async function GET() {
   if (!workspace.allowed) return NextResponse.json({ error: "The active school plan is required." }, { status: 403 });
   const [{ data: school, error: schoolError }, { data: codes, error: codesError }] = await Promise.all([
     supabase.from("schools").select("name,demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
-    supabase.from("school_student_offline_access_codes").select("id,student_user_id,amount_paise,payment_method,payment_reference,created_at").eq("school_id", principal.schoolId).order("created_at", { ascending: false }).limit(100),
+    supabase.from("school_student_offline_access_codes").select("id,receipt_number,student_user_id,amount_paise,payment_method,payment_reference,created_at").eq("school_id", principal.schoolId).order("created_at", { ascending: false }).limit(100),
   ]);
   if (schoolError || codesError) return NextResponse.json({ error: "Could not load offline payment receipts. Check that the offline access migration is applied." }, { status: 503 });
   const graceEnd = schoolPlanGraceEndsAt(school?.subscription_ends_at);
@@ -56,7 +74,7 @@ export async function GET() {
     schoolName: school.name,
     receipts: (codes || []).flatMap((item) => {
       const student = studentsById.get(item.student_user_id);
-      return student ? [{ id: item.id, studentName: student.name, category: student.class_grade || "Student", amountPaise: item.amount_paise, paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at }] : [];
+      return student ? [{ id: item.id, receiptNumber: item.receipt_number, studentName: student.name, category: student.class_grade || "Student", amountPaise: item.amount_paise, paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at }] : [];
     }),
   });
 }
