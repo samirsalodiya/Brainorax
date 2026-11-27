@@ -196,12 +196,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not save payment mode. Apply migration 202611270001_school_invite_payment_modes.sql and retry." }, { status: 503 });
   }
   created.payment_method = paymentMethod;
-  const activationCodes: string[] = [];
   if (paymentMethod === "offline") {
     const codeExpiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
     const codeRows = Array.from({ length: maxUses }, () => {
       const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
-      activationCodes.push(code);
       return { invite_id: created.id, school_id: user.schoolId, code_hash: crypto.createHash("sha256").update(code).digest("hex"), amount_paise: studentFeePaise, expires_at: codeExpiresAt };
     });
     const { error: codeError } = await supabase.from("school_invite_activation_codes").insert(codeRows);
@@ -218,7 +216,7 @@ export async function POST(request: NextRequest) {
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
   const targetOrigin = studentOnlyDomain && role !== "student" ? request.nextUrl.origin : origin;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), activationCodes, schoolName: school.name, domainStatus }, { status: 201 });
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
