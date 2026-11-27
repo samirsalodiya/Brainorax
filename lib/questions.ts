@@ -6,6 +6,7 @@ import { WORKING_PROFESSIONAL_QUESTIONS } from "./working-professional-question-
 import { BUSINESS_OWNER_QUESTIONS } from "./business-owner-question-bank";
 import { PARENTS_QUESTIONS } from "./parents-question-bank";
 import { JUNIOR_ENGLISH } from "./junior-question-english";
+import { JUNIOR_QUESTION_LOCALES } from "./junior-question-locales";
 
 function opt(
   id: string,
@@ -1093,19 +1094,20 @@ function jq(
 ): Question {
   const scores = SCORING_MATRIX[id] || { a: {}, b: {}, c: {}, d: {} };
   const english = JUNIOR_ENGLISH[id];
+  const localized = JUNIOR_QUESTION_LOCALES[id];
   return {
     id,
     track: "junior",
     questionText: english?.[0] || questionText,
-    questionTextHi: english?.[0] || questionText,
-    questionTextHinglish: questionText,
+    questionTextHi: localized?.hi[0] || english?.[0] || questionText,
+    questionTextHinglish: localized?.hinglish[0] || questionText,
     category,
     categoryGroup,
     options: [
-      opt("a", english?.[1] || a, english?.[1] || a, scores.a || {}, a),
-      opt("b", english?.[2] || b, english?.[2] || b, scores.b || {}, b),
-      opt("c", english?.[3] || c, english?.[3] || c, scores.c || {}, c),
-      opt("d", english?.[4] || d, english?.[4] || d, scores.d || {}, d),
+      opt("a", english?.[1] || a, localized?.hi[1] || english?.[1] || a, scores.a || {}, localized?.hinglish[1] || a),
+      opt("b", english?.[2] || b, localized?.hi[2] || english?.[2] || b, scores.b || {}, localized?.hinglish[2] || b),
+      opt("c", english?.[3] || c, localized?.hi[3] || english?.[3] || c, scores.c || {}, localized?.hinglish[3] || c),
+      opt("d", english?.[4] || d, localized?.hi[4] || english?.[4] || d, scores.d || {}, localized?.hinglish[4] || d),
     ],
   };
 }

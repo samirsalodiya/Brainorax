@@ -668,6 +668,8 @@ function AssessmentInner() {
       ? "English version could not be loaded. Switch language and try English again."
       : lang === "en"
       ? q?.questionText
+      : q?.track === "junior" && lang === "hi"
+      ? (q?.questionTextHi || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "graduate" || q?.track === "jobseeker" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
@@ -1322,6 +1324,8 @@ function AssessmentInner() {
                     ? "English text unavailable"
                     : lang === "en"
                     ? isL4 ? t(optionLabelKey) : o.text
+                    : q.track === "junior" && lang === "hi"
+                    ? (o.textHi || o.text)
                     : (o.textHinglish || o.textHi || o.text));
 
                 return (
