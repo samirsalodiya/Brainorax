@@ -164,11 +164,11 @@ export function AppShell({
   const whiteLabeledInstitution = Boolean(institutionBrand?.name && institutionBrand.name !== "Brainorax" && role === "student");
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
-    { href: institutionHabitHref, label: "Habit Tracker" },
-    { href: institutionChallengeHref, label: "Weekly Challenge" },
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
-    { href: "/guide", label: "Career Guide" },
+    { href: "/guide", label: "Career Guidebook" },
+    { href: institutionHabitHref, label: "Habit Tracker" },
+    { href: institutionChallengeHref, label: "Weekly Challenge" },
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
@@ -178,7 +178,7 @@ export function AppShell({
     "Weekly Challenge": "✦",
     Assessment: "▤",
     "My Report": "▥",
-    "Career Guide": "➜",
+    "Career Guidebook": "➜",
     Wallet: "₹",
   };
 
@@ -220,6 +220,14 @@ export function AppShell({
                 </div>
               );
             })}
+            <button
+              type="button"
+              aria-label="Help"
+              className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/65 p-3 text-left text-sm font-bold text-slate-700 transition-all hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-base text-indigo-700 dark:bg-slate-800 dark:text-cyan-300" aria-hidden="true">?</span>
+              <span>Help</span>
+            </button>
           </nav>
           <div className="mt-auto rounded-2xl border border-indigo-100 bg-white/60 p-3 text-[11px] leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">
             Keep exploring, one step at a time.
