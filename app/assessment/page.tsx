@@ -1300,7 +1300,13 @@ function AssessmentInner() {
                   <h2
                     translate="no"
                     className="notranslate relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text"
-                    style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "16px", lineHeight: 1.65, wordSpacing: "0.04em" }}
+                    style={{
+                      fontFamily: q.track === "junior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                      fontSize: q.track === "junior" ? "17px" : "16px",
+                      lineHeight: q.track === "junior" ? 1.75 : 1.65,
+                      letterSpacing: q.track === "junior" ? "0.015em" : undefined,
+                      wordSpacing: q.track === "junior" ? "0.06em" : "0.04em",
+                    }}
                   >
                     {displayQuestionText}
                   </h2>
@@ -1383,14 +1389,20 @@ function AssessmentInner() {
                             className={`notranslate text-sm sm:text-base font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+                            style={{ fontFamily: q.track === "junior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif" }}
                           >
                             {letter}:
                           </span>
                           <span
                             translate="no"
                             className="notranslate font-normal text-slate-100 text-[13px] leading-snug sm:text-base sm:leading-relaxed flex-1 min-w-0 select-text"
-                            style={{ fontFamily: "Arial, Helvetica, sans-serif", lineHeight: 1.5, wordSpacing: "0.02em" }}
+                            style={{
+                              fontFamily: q.track === "junior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                              fontSize: q.track === "junior" ? "15px" : undefined,
+                              lineHeight: q.track === "junior" ? 1.7 : 1.5,
+                              letterSpacing: q.track === "junior" ? "0.01em" : undefined,
+                              wordSpacing: q.track === "junior" ? "0.05em" : "0.02em",
+                            }}
                           >
                             {displayOptionText}
                           </span>
