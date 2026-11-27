@@ -384,9 +384,9 @@ function AssessmentInner() {
       return;
     }
 
-    // Class 9–10 and Class 11–12 have built-in Hinglish text. Use it directly;
-    // English uses the existing translation service with the simpler Hinglish source.
-    if (q.track === "junior" || (q.track === "senior" && lang !== "en")) {
+    // These tracks have built-in Hinglish text. Use it directly; English uses
+    // the existing translation service with that simpler Hinglish source.
+    if (q.track === "junior" || ((q.track === "senior" || q.track === "graduate") && lang !== "en")) {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -407,10 +407,12 @@ function AssessmentInner() {
     // The legacy question banks store most prompts in Hinglish in `text` and
     // duplicate that value into their language-specific fields. Translate in
     // both directions so EN always renders English even for those records.
-    const translationQuestion = q.track === "senior" ? (q.questionTextHinglish || q.questionText) : q.questionText;
+    const translationQuestion = q.track === "senior" || q.track === "graduate"
+      ? (q.questionTextHinglish || q.questionText)
+      : q.questionText;
     const textsToTranslate = [
       translationQuestion,
-      ...q.options.map((o) => q.track === "senior" ? (o.textHinglish || o.text) : o.text),
+      ...q.options.map((o) => q.track === "senior" || q.track === "graduate" ? (o.textHinglish || o.text) : o.text),
       q.categoryGroup || "",
     ];
 
@@ -1306,11 +1308,11 @@ function AssessmentInner() {
                     translate="no"
                     className="notranslate relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text"
                     style={{
-                      fontFamily: q.track === "junior" || q.track === "senior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
-                      fontSize: q.track === "junior" || q.track === "senior" ? "17px" : "16px",
-                      lineHeight: q.track === "junior" || q.track === "senior" ? 1.75 : 1.65,
-                      letterSpacing: q.track === "junior" || q.track === "senior" ? "0.015em" : undefined,
-                      wordSpacing: q.track === "junior" || q.track === "senior" ? "0.06em" : "0.04em",
+                      fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                      fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "17px" : "16px",
+                      lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? 1.75 : 1.65,
+                      letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "0.015em" : undefined,
+                      wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "0.06em" : "0.04em",
                     }}
                   >
                     {displayQuestionText}
@@ -1394,7 +1396,7 @@ function AssessmentInner() {
                             className={`notranslate text-sm sm:text-base font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
-                            style={{ fontFamily: q.track === "junior" || q.track === "senior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif" }}
+                            style={{ fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif" }}
                           >
                             {letter}:
                           </span>
@@ -1402,11 +1404,11 @@ function AssessmentInner() {
                             translate="no"
                             className="notranslate font-normal text-slate-100 text-[13px] leading-snug sm:text-base sm:leading-relaxed flex-1 min-w-0 select-text"
                             style={{
-                              fontFamily: q.track === "junior" || q.track === "senior" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
-                              fontSize: q.track === "junior" || q.track === "senior" ? "15px" : undefined,
-                              lineHeight: q.track === "junior" || q.track === "senior" ? 1.7 : 1.5,
-                              letterSpacing: q.track === "junior" || q.track === "senior" ? "0.01em" : undefined,
-                              wordSpacing: q.track === "junior" || q.track === "senior" ? "0.05em" : "0.02em",
+                              fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                              fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "15px" : undefined,
+                              lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? 1.7 : 1.5,
+                              letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "0.01em" : undefined,
+                              wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" ? "0.05em" : "0.02em",
                             }}
                           >
                             {displayOptionText}

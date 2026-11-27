@@ -9,6 +9,90 @@ import type { Question } from "./types";
 const modules = [module1, module2, module3, module4, module5, module6] as const;
 const moduleColors = ["#7C3AED", "#2563EB", "#0891B2", "#DB2777", "#059669", "#D97706"];
 
+function simplifyGraduateHinglish(text: string) {
+  const replacements: Array<[RegExp, string]> = [
+    [/Kaunsi activity karte waqt/gi, "Kaunsa kaam karte waqt"],
+    [/activity karte waqt/gi, "kaam karte waqt"],
+    [/sabse zyada curiosity feel hoti hai/gi, "sabse zyada jaanne ka mann hota hai"],
+    [/curiosity feel hoti hai/gi, "jaan-ne ka mann hota hai"],
+    [/feel hota hai/gi, "lagta hai"],
+    [/feel hoti hai/gi, "lagti hai"],
+    [/transferable skills/gi, "alag-alag kaamon mein kaam aane wale hunar"],
+    [/professional readiness/gi, "kaam shuru karne ki taiyaari"],
+    [/career action planning/gi, "kaam ke raaste par aage badhne ki yojana"],
+    [/skill-gap analysis/gi, "hunar mein kami ko samajhna"],
+    [/career directions/gi, "kaam ke alag raaste"],
+    [/career/gi, "kaam ka raasta"],
+    [/specialization/gi, "khaas kshetra"],
+    [/academic knowledge/gi, "padhai ki jaankari"],
+    [/practical skills/gi, "kaam ke hunar"],
+    [/professional/gi, "kaam se juda"],
+    [/internship/gi, "kaam seekhne ka mauka"],
+    [/project/gi, "kaam"],
+    [/activity/gi, "kaam"],
+    [/curiosity/gi, "jaan-ne ki ichchha"],
+    [/technology/gi, "takneek"],
+    [/tools/gi, "auzaar"],
+    [/explore/gi, "samajhna"],
+    [/solution/gi, "hal"],
+    [/problem/gi, "dikkat"],
+    [/creative/gi, "naya aur alag"],
+    [/design/gi, "roop-rekha"],
+    [/writing/gi, "likhna"],
+    [/videos/gi, "video"],
+    [/art/gi, "kala"],
+    [/presentation/gi, "sabke saamne apni baat rakhna"],
+    [/business ideas/gi, "kamaai ke kaam ke vichaar"],
+    [/planning/gi, "yojana banana"],
+    [/organizing/gi, "sahi tarah se rakhna"],
+    [/lead karna/gi, "aage badhkar sambhalna"],
+    [/strengths/gi, "khoobiyan"],
+    [/mindset/gi, "soch"],
+    [/confidence/gi, "bharosa"],
+    [/motivation/gi, "kaam karne ki wajah"],
+    [/potential/gi, "kabiliyat"],
+    [/experience/gi, "anubhav"],
+    [/priority/gi, "zaroorat"],
+    [/option/gi, "raasta"],
+    [/assessment/gi, "test"],
+    [/help/gi, "madad"],
+    [/skills/gi, "hunar"],
+    [/skill/gi, "hunar"],
+    [/challenge/gi, "mushkil kaam"],
+    [/deadline/gi, "aakhri tareekh"],
+    [/growth/gi, "tarakki"],
+    [/learning/gi, "seekhne"],
+    [/responsibility/gi, "zimmedari"],
+    [/collaboration/gi, "milkar kaam karna"],
+    [/decision-making/gi, "faisla lena"],
+    [/ethical/gi, "sahi aur imaandaar"],
+    [/empathy/gi, "doosron ki baat aur bhaavna samajhna"],
+    [/contribution/gi, "yogdaan"],
+    [/goal/gi, "lakshya"],
+    [/align/gi, "milana"],
+    [/achievement/gi, "uplabdhi"],
+    [/portfolio/gi, "apne kaam ka sangrah"],
+    [/networking/gi, "kaam ke liye logon se judna"],
+    [/communication/gi, "baat-cheet"],
+    [/strategy/gi, "tareeka"],
+    [/feedback/gi, "sujhav"],
+    [/impact/gi, "asar"],
+    [/resource/gi, "saadhan"],
+    [/resources/gi, "saadhan"],
+    [/mentor/gi, "raah dikhane wale"],
+    [/opportunity/gi, "mauka"],
+    [/opportunities/gi, "mauke"],
+    [/industry/gi, "kaam ka kshetra"],
+    [/field/gi, "kshetra"],
+    [/research/gi, "jaankari dhoondhna"],
+    [/data/gi, "jaankari"],
+    [/analyse/gi, "samajhkar dekhna"],
+    [/analysis/gi, "jaanch"],
+    [/evaluate/gi, "parakhna"],
+  ];
+  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+}
+
 function getQuestionText(question: Record<string, any>) {
   return String(question.prompt || question.question_text || "");
 }
@@ -31,6 +115,7 @@ function getQuestionOptions(question: Record<string, any>, moduleId: string) {
       id: getOptionId(option),
       text: String(option.text || ""),
       textHi: String(option.text || ""),
+      textHinglish: simplifyGraduateHinglish(String(option.text || "")),
       scores,
     };
   });
@@ -47,11 +132,13 @@ export const GRADUATE_QUESTIONS: Question[] = modules.flatMap((module, moduleInd
     const questionNumber = Number(question.number || question.question_number || 0);
     const id = String(question.id || `${moduleId}_Q${String(questionNumber).padStart(2, "0")}`);
     const prompt = getQuestionText(question);
+    const promptHinglish = simplifyGraduateHinglish(prompt);
     return {
       id,
       track: "graduate",
       questionText: prompt,
       questionTextHi: prompt,
+      questionTextHinglish: promptHinglish,
       category: "interest",
       categoryGroup: `Module ${moduleNumber}: ${moduleTitle}`,
       options: getQuestionOptions(question, moduleId),
