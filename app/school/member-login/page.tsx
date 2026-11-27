@@ -20,6 +20,7 @@ function SchoolMemberLoginForm() {
   const isStudentPortal = Boolean(schoolSlug);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [offlineCode, setOfflineCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,7 +32,7 @@ function SchoolMemberLoginForm() {
     try {
       const result = await api<LoginResponse>("/api/school/member-login", {
         method: "POST",
-        body: JSON.stringify({ phone, password, schoolSlug }),
+        body: JSON.stringify({ phone, password, schoolSlug, offlineCode: isStudentPortal ? offlineCode : "" }),
       });
       window.dispatchEvent(new Event("brainorax:authenticated"));
       router.replace(result.redirect || "/dashboard");
@@ -67,6 +68,10 @@ function SchoolMemberLoginForm() {
               </button>
             </span>
           </label>
+          {isStudentPortal ? <label className="mt-3 block text-xs font-bold text-slate-700 dark:text-slate-200">Offline payment activation code (optional)
+            <input type="text" autoComplete="off" maxLength={16} value={offlineCode} onChange={(event) => setOfflineCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16))} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 uppercase tracking-widest text-slate-950 placeholder:normal-case placeholder:tracking-normal dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="SCH-XXXXXXXXXXXX" />
+            <span className="mt-1.5 block font-normal leading-5 text-slate-500">If your principal verified an offline payment, enter the one-time code printed on your receipt. Leave blank for regular sign-in.</span>
+          </label> : null}
           <button disabled={loading || phone.length !== 10 || password.length < 8} className="btn-primary mt-5 w-full py-3 disabled:opacity-60">{loading ? "Signing in…" : "Enter my school workspace"}</button>
           <div className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300"><p><strong className="text-slate-900 dark:text-white">Forgot your password?</strong> Contact your principal for help. If you already joined, sign in instead of registering again so your account stays linked to your school.</p><p className="mt-2">You can sign in through this browser without installing the app. Installing Brainorax from your browser menu is optional and gives you a quick Home Screen shortcut.</p></div>
           {isStudentPortal ? <p className="mt-5 text-center text-xs text-slate-500">New student? Open the student registration link sent by your school.</p> : <p className="mt-3 text-center text-xs text-slate-500">Need access? Ask your principal to create a new invitation if you have not joined yet.</p>}

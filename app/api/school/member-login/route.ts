@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-access";
 import { setSession } from "@/lib/session";
@@ -15,10 +16,12 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
+  const offlineCode = String(body.offlineCode || "").trim().toUpperCase();
   const requestedSlug = String(body.schoolSlug || "").trim().toLowerCase();
   if (phone.length !== 10 || password.length < 8 || password.length > 128) {
     return NextResponse.json({ error: "Enter your 10-digit mobile number and school password." }, { status: 400 });
   }
+  if (offlineCode && !/^SCH-[A-F0-9]{12}$/.test(offlineCode)) return NextResponse.json({ error: "Enter the complete one-time code from your school payment receipt, or leave the code field blank." }, { status: 400 });
 
   const { data: user, error: userError } = await supabase
     .from("users")
@@ -59,6 +62,21 @@ export async function POST(request: NextRequest) {
 
   if (user.role === "student" && !(school.enabled_categories || []).includes(user.class_grade)) {
     return NextResponse.json({ error: "Your assessment category is not enabled for this institution. Please contact the principal." }, { status: 403 });
+  }
+
+  if (offlineCode) {
+    if (user.role !== "student") return NextResponse.json({ error: "Offline student access codes can only be used by student accounts." }, { status: 403 });
+    const codeHash = createHash("sha256").update(offlineCode).digest("hex");
+    const { error: redeemError } = await supabase.rpc("redeem_school_student_offline_code", { p_school_id: user.school_id, p_student_user_id: user.id, p_code_hash: codeHash });
+    if (redeemError) {
+      const detail = String(redeemError.message || "").toLowerCase();
+      const message = detail.includes("code_invalid_or_used")
+        ? "This one-time code is invalid, expired, already used, or belongs to another student. Check it with your principal."
+        : detail.includes("student_access_already_active")
+          ? "School access is already active for this account. Remove the optional code and sign in."
+          : "Could not activate this code. Confirm it with your principal, or sign in without the optional code.";
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
   }
 
   await setSession(user.id);

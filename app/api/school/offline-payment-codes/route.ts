@@ -36,13 +36,13 @@ export async function POST(request: NextRequest) {
   const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
   const codeHash = createHash("sha256").update(code).digest("hex");
   const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
-  const { data: issued, error } = await supabase.from("school_student_offline_access_codes").insert({ school_id: principal.schoolId, student_user_id: studentId, code_hash: codeHash, amount_paise: settings.student_fee_paise, payment_method: method, payment_reference: reference, created_by: principal.id, code_expires_at: expiresAt }).select("id").single();
+  const { data: issued, error } = await supabase.from("school_student_offline_access_codes").insert({ school_id: principal.schoolId, student_user_id: studentId, code_hash: codeHash, amount_paise: settings.student_fee_paise, payment_method: method, payment_reference: reference, created_by: principal.id, code_expires_at: expiresAt }).select("id,created_at").single();
   if (error || !issued || !school) {
     if (error?.code === "23505") return NextResponse.json({ error: "This payment reference is already recorded for this student. Check the real UPI / UTR / receipt reference." }, { status: 409 });
     return NextResponse.json({ error: "Could not save this confirmed offline payment. Please retry." }, { status: 503 });
   }
   const receiptNumber = makeReceiptNumber(school.name, school.id, issued.id);
-  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise, receiptNumber });
+  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise, receiptId: issued.id, receiptNumber, confirmedAt: issued.created_at });
 }
 
 export async function GET() {

@@ -15,6 +15,7 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [issuedReceipt, setIssuedReceipt] = useState<Receipt | null>(null);
   const [message, setMessage] = useState("");
   const [amount, setAmount] = useState(0);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -34,7 +35,7 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
 
   useEffect(() => { void loadReceipts(); }, [loadReceipts]);
 
-  function downloadReceipt(receipt: Receipt) {
+  function downloadReceipt(receipt: Receipt, accessCode?: string) {
     const pdf = new jsPDF({ unit: "mm", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     pdf.setFillColor(30, 41, 99);
@@ -65,6 +66,7 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
       ["Payment method", paymentMethodLabels[receipt.paymentMethod] || receipt.paymentMethod],
       ["Transaction / receipt reference", receipt.paymentReference],
     ];
+    if (accessCode) rows.push(["One-time student activation code", accessCode], ["How to use", "Enter this code on the school student sign-in page. It can be used once."]);
     let y = 98;
     for (const [label, value] of rows) {
       pdf.setFont("helvetica", "normal");
@@ -97,10 +99,12 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
   }
 
   async function issue(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage(""); setCode("");
+    event.preventDefault(); setBusy(true); setMessage(""); setCode(""); setIssuedReceipt(null);
     try {
-      const result = await api<{ code: string; amountPaise: number; receiptNumber: string }>("/api/school/offline-payment-codes", { method: "POST", body: JSON.stringify({ studentId, paymentMethod: method, paymentReference: reference, confirmed }) });
-      setCode(result.code); setAmount(result.amountPaise); setMessage(`Payment confirmed · Receipt ${result.receiptNumber}. Download it below. Share the one-time access code privately with the student.`); setReference(""); setConfirmed(false); await loadReceipts();
+      const result = await api<{ code: string; amountPaise: number; receiptId: string; receiptNumber: string; confirmedAt: string }>("/api/school/offline-payment-codes", { method: "POST", body: JSON.stringify({ studentId, paymentMethod: method, paymentReference: reference, confirmed }) });
+      const selectedStudent = students.find((student) => student.id === studentId);
+      const receipt = { id: result.receiptId, receiptNumber: result.receiptNumber, studentName: selectedStudent?.name || "Student", category: selectedStudent?.category || "Student", amountPaise: result.amountPaise, paymentMethod: method, paymentReference: reference, confirmedAt: result.confirmedAt };
+      setCode(result.code); setIssuedReceipt(receipt); setAmount(result.amountPaise); setMessage(`Payment confirmed · Receipt ${result.receiptNumber}. Download the PDF with the one-time code below.`); setReference(""); setConfirmed(false); await loadReceipts();
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not issue access code."); }
     finally { setBusy(false); }
   }
@@ -115,11 +119,11 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
     </div>
     <label className="mt-3 flex items-start gap-2 text-xs"><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /><span>I have personally verified the school’s receipt for the configured student fee.</span></label>
     <button disabled={busy || eligible.length === 0} className="btn-primary mt-3 px-4 py-2.5 text-xs font-bold disabled:opacity-50">{busy ? "Issuing…" : "Confirm receipt & issue student code"}</button>
-    {code ? <div className="mt-3 rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs font-bold">One-time student access code · fee ₹{(amount / 100).toLocaleString("en-IN")}</p><code className="mt-1 block select-all text-lg font-black tracking-widest">{code}</code><button type="button" onClick={() => void navigator.clipboard.writeText(code)} className="mt-2 text-xs font-bold text-emerald-800 dark:text-emerald-200">Copy access code</button><p className="mt-1 text-xs text-emerald-800 dark:text-emerald-200">The student enters this at the school access payment prompt after signing in.</p></div> : null}
+    {code ? <div className="mt-3 rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs font-bold">One-time student activation code · fee ₹{(amount / 100).toLocaleString("en-IN")}</p><code className="mt-1 block select-all text-lg font-black tracking-widest">{code}</code><div className="mt-2 flex flex-wrap gap-3"><button type="button" onClick={() => void navigator.clipboard.writeText(code)} className="text-xs font-bold text-emerald-800 dark:text-emerald-200">Copy access code</button>{issuedReceipt ? <button type="button" onClick={() => downloadReceipt(issuedReceipt, code)} className="text-xs font-bold text-indigo-700 underline dark:text-cyan-200">Download receipt PDF with code</button> : null}</div><p className="mt-1 text-xs text-emerald-800 dark:text-emerald-200">Student enters this on the school sign-in page with their mobile number and password. It works once.</p></div> : null}
     {message ? <p role="status" className="mt-2 text-xs text-slate-600 dark:text-slate-300">{message}</p> : null}
     <section className="mt-5 border-t border-emerald-100 pt-4 dark:border-emerald-900">
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-extrabold">Confirmed student receipts</h3><p className="mt-1 text-xs text-slate-500">Download the PDF after confirming a student’s offline payment.</p></div><button type="button" onClick={() => void loadReceipts()} className="rounded-xl border px-3 py-2 text-xs font-bold">Refresh</button></div>
-      {receiptError ? <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{receiptError}</p> : receipts.length ? <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{receipts.map((receipt) => <li key={receipt.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-bold">{receipt.studentName} <span className="font-normal text-slate-500">· {receipt.category}</span></p><p className="mt-1 text-xs text-slate-500">{receipt.receiptNumber} · Skill Test Fees · ₹{(receipt.amountPaise / 100).toLocaleString("en-IN")} · {new Date(receipt.confirmedAt).toLocaleDateString("en-IN")}</p></div><button type="button" onClick={() => downloadReceipt(receipt)} className="btn-primary px-3 py-2 text-xs font-bold">Download PDF</button></li>)}</ul> : <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">No offline payments have been confirmed yet.</p>}
+      {receiptError ? <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{receiptError}</p> : receipts.length ? <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{receipts.map((receipt) => { const currentCode = issuedReceipt?.id === receipt.id ? code : ""; return <li key={receipt.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-bold">{receipt.studentName} <span className="font-normal text-slate-500">· {receipt.category}</span></p><p className="mt-1 text-xs text-slate-500">{receipt.receiptNumber} · Skill Test Fees · ₹{(receipt.amountPaise / 100).toLocaleString("en-IN")} · {new Date(receipt.confirmedAt).toLocaleDateString("en-IN")}</p></div><button type="button" onClick={() => downloadReceipt(receipt, currentCode || undefined)} className="btn-primary px-3 py-2 text-xs font-bold">{currentCode ? "Download PDF with code" : "Download PDF"}</button></li>; })}</ul> : <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">No offline payments have been confirmed yet.</p>}
     </section>
   </form>;
 }
