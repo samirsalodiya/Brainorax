@@ -21,19 +21,32 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [schoolName, setSchoolName] = useState("");
   const [receiptError, setReceiptError] = useState("");
+  const [receiptSearch, setReceiptSearch] = useState("");
+  const [receiptPage, setReceiptPage] = useState(0);
+  const [totalReceipts, setTotalReceipts] = useState(0);
+  const [matchingReceipts, setMatchingReceipts] = useState(0);
+  const [receiptPageSize, setReceiptPageSize] = useState(50);
 
-  const loadReceipts = useCallback(async () => {
+  const loadReceipts = useCallback(async (search: string, page: number) => {
     try {
-      const result = await api<{ schoolName: string; receipts: Receipt[] }>("/api/school/offline-payment-codes");
+      const params = new URLSearchParams({ page: String(page) });
+      if (search.trim()) params.set("search", search.trim());
+      const result = await api<{ schoolName: string; receipts: Receipt[]; totalReceipts: number; matchCount: number; pageSize: number }>(`/api/school/offline-payment-codes?${params}`);
       setSchoolName(result.schoolName);
       setReceipts(result.receipts);
+      setTotalReceipts(result.totalReceipts);
+      setMatchingReceipts(result.matchCount);
+      setReceiptPageSize(result.pageSize);
       setReceiptError("");
     } catch (cause) {
       setReceiptError(cause instanceof Error ? cause.message : "Could not load confirmed receipts.");
     }
   }, []);
 
-  useEffect(() => { void loadReceipts(); }, [loadReceipts]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadReceipts(receiptSearch, receiptPage); }, 250);
+    return () => window.clearTimeout(timer);
+  }, [loadReceipts, receiptSearch, receiptPage]);
 
   function downloadReceipt(receipt: Receipt, accessCode?: string) {
     const pdf = new jsPDF({ unit: "mm", format: "a4" });
@@ -104,7 +117,7 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
       const result = await api<{ code: string; amountPaise: number; receiptId: string; receiptNumber: string; confirmedAt: string }>("/api/school/offline-payment-codes", { method: "POST", body: JSON.stringify({ studentId, paymentMethod: method, paymentReference: reference, confirmed }) });
       const selectedStudent = students.find((student) => student.id === studentId);
       const receipt = { id: result.receiptId, receiptNumber: result.receiptNumber, studentName: selectedStudent?.name || "Student", category: selectedStudent?.category || "Student", amountPaise: result.amountPaise, paymentMethod: method, paymentReference: reference, confirmedAt: result.confirmedAt };
-      setCode(result.code); setIssuedReceipt(receipt); setAmount(result.amountPaise); setMessage(`Payment confirmed · Receipt ${result.receiptNumber}. Download the PDF with the one-time code below.`); setReference(""); setConfirmed(false); await loadReceipts();
+      setCode(result.code); setIssuedReceipt(receipt); setAmount(result.amountPaise); setMessage(`Payment confirmed · Receipt ${result.receiptNumber}. Download the PDF with the one-time code below.`); setReference(""); setConfirmed(false); setReceiptSearch(""); setReceiptPage(0); await loadReceipts("", 0);
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not issue access code."); }
     finally { setBusy(false); }
   }
@@ -122,8 +135,15 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
     {code ? <div className="mt-3 rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs font-bold">One-time student activation code · fee ₹{(amount / 100).toLocaleString("en-IN")}</p><code className="mt-1 block select-all text-lg font-black tracking-widest">{code}</code><div className="mt-2 flex flex-wrap gap-3"><button type="button" onClick={() => void navigator.clipboard.writeText(code)} className="text-xs font-bold text-emerald-800 dark:text-emerald-200">Copy access code</button>{issuedReceipt ? <button type="button" onClick={() => downloadReceipt(issuedReceipt, code)} className="text-xs font-bold text-indigo-700 underline dark:text-cyan-200">Download receipt PDF with code</button> : null}</div><p className="mt-1 text-xs text-emerald-800 dark:text-emerald-200">Student enters this on the school sign-in page with their mobile number and password. It works once.</p></div> : null}
     {message ? <p role="status" className="mt-2 text-xs text-slate-600 dark:text-slate-300">{message}</p> : null}
     <section className="mt-5 border-t border-emerald-100 pt-4 dark:border-emerald-900">
-      <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-extrabold">Confirmed student receipts</h3><p className="mt-1 text-xs text-slate-500">Download the PDF after confirming a student’s offline payment.</p></div><button type="button" onClick={() => void loadReceipts()} className="rounded-xl border px-3 py-2 text-xs font-bold">Refresh</button></div>
-      {receiptError ? <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{receiptError}</p> : receipts.length ? <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{receipts.map((receipt) => { const currentCode = issuedReceipt?.id === receipt.id ? code : ""; return <li key={receipt.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-bold">{receipt.studentName} <span className="font-normal text-slate-500">· {receipt.category}</span></p><p className="mt-1 text-xs text-slate-500">{receipt.receiptNumber} · Skill Test Fees · ₹{(receipt.amountPaise / 100).toLocaleString("en-IN")} · {new Date(receipt.confirmedAt).toLocaleDateString("en-IN")}</p></div><button type="button" onClick={() => downloadReceipt(receipt, currentCode || undefined)} className="btn-primary px-3 py-2 text-xs font-bold">{currentCode ? "Download PDF with code" : "Download PDF"}</button></li>; })}</ul> : <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">No offline payments have been confirmed yet.</p>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <label className="min-w-56 flex-1 text-xs font-bold">Search by student name<input type="search" value={receiptSearch} onChange={(event) => { setReceiptSearch(event.target.value); setReceiptPage(0); }} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal dark:bg-slate-900" placeholder="Enter a student name" /></label>
+        <p className="text-xs font-bold text-slate-600 dark:text-slate-300">Total confirmed receipts: {totalReceipts}{receiptSearch.trim() ? ` · Matches: ${matchingReceipts}` : ""}</p>
+        <button type="button" onClick={() => void loadReceipts(receiptSearch, receiptPage)} className="rounded-xl border px-3 py-2 text-xs font-bold">Refresh</button>
+      </div>
+      {receiptError ? <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{receiptError}</p> : receipts.length ? <>
+        <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{receipts.map((receipt, index) => { const currentCode = issuedReceipt?.id === receipt.id ? code : ""; const serial = receiptPage * receiptPageSize + index + 1; return <li key={receipt.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-bold"><span className="mr-2 inline-flex min-w-8 justify-center rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{serial}</span>{receipt.studentName} <span className="font-normal text-slate-500">· {receipt.category}</span></p><p className="mt-1 text-xs text-slate-500">{receipt.receiptNumber} · Skill Test Fees · ₹{(receipt.amountPaise / 100).toLocaleString("en-IN")} · {new Date(receipt.confirmedAt).toLocaleDateString("en-IN")}</p></div><button type="button" onClick={() => downloadReceipt(receipt, currentCode || undefined)} className="btn-primary px-3 py-2 text-xs font-bold">{currentCode ? "Download PDF with code" : "Download PDF"}</button></li>; })}</ul>
+        <div className="mt-3 flex items-center justify-between gap-3 text-xs"><span className="text-slate-500">Showing {receiptPage * receiptPageSize + 1}–{receiptPage * receiptPageSize + receipts.length} of {matchingReceipts}</span><div className="flex gap-2"><button type="button" disabled={receiptPage === 0} onClick={() => setReceiptPage((page) => Math.max(0, page - 1))} className="rounded-lg border px-3 py-2 font-bold disabled:opacity-40">Previous</button><button type="button" disabled={(receiptPage + 1) * receiptPageSize >= matchingReceipts} onClick={() => setReceiptPage((page) => page + 1)} className="rounded-lg border px-3 py-2 font-bold disabled:opacity-40">Next</button></div></div>
+      </> : <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">{receiptSearch.trim() ? "No receipts found for that student name." : "No offline payments have been confirmed yet."}</p>}
     </section>
   </form>;
 }
