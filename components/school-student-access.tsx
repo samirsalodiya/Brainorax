@@ -1,71 +1,101 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
-type Access = { required: boolean; paid?: boolean; amountPaise?: number; keyId?: string | null; paymentMethod?: "razorpay" | "offline" | "both" };
+type Access = { required: boolean; paid?: boolean; amountPaise?: number; paymentMethod?: "razorpay" | "offline" | "both" };
 type Checkout = { orderId: string; amount: number; currency: string; keyId: string; name: string };
 type RazorpayResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 
 export function SchoolStudentAccess({ schoolMember }: { schoolMember: boolean }) {
   const router = useRouter();
   const [access, setAccess] = useState<Access | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [offlineCode, setOfflineCode] = useState("");
-  const [selectedMethod, setSelectedMethod] = useState<"online" | "offline" | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<"choose" | "offline">("choose");
+  const dialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("method");
-    if (requested === "online" || requested === "offline") setSelectedMethod(requested);
+  const loadAccess = useCallback(async () => {
+    setChecking(true);
+    setError("");
+    try { setAccess(await api<Access>("/api/school/student-access")); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not check your school payment status."); }
+    finally { setChecking(false); }
   }, []);
-  useEffect(() => {
-    if (!schoolMember) { setLoading(false); return; }
-    api<Access>("/api/school/student-access").then(setAccess).catch((cause) => setError(cause instanceof Error ? cause.message : "Could not check school payment status.")).finally(() => setLoading(false));
-  }, [schoolMember]);
 
-  async function pay() {
-    setBusy(true); setMessage(""); setError("");
+  useEffect(() => { if (schoolMember) void loadAccess(); else setChecking(false); }, [schoolMember, loadAccess]);
+  useEffect(() => {
+    if (checking || !access?.required || access.paid) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = () => [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])')];
+    focusable()[0]?.focus();
+    const keepFocusInside = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); return; }
+      if (event.key !== "Tab") return;
+      const controls = focusable();
+      if (!controls.length) { event.preventDefault(); return; }
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", keepFocusInside);
+    return () => document.removeEventListener("keydown", keepFocusInside);
+  }, [checking, access?.required, access?.paid, selectedMethod]);
+
+  async function payOnline() {
+    setBusy(true); setError("");
     try {
-      if (!window.Razorpay) await new Promise<void>((resolve, reject) => { const script = document.createElement("script"); script.src = "https://checkout.razorpay.com/v1/checkout.js"; script.onload = () => resolve(); script.onerror = () => reject(new Error("Could not load Razorpay Checkout.")); document.body.appendChild(script); });
+      if (!window.Razorpay) await new Promise<void>((resolve, reject) => { const script = document.createElement("script"); script.src = "https://checkout.razorpay.com/v1/checkout.js"; script.onload = () => resolve(); script.onerror = () => reject(new Error("Could not load the payment gateway.")); document.body.appendChild(script); });
       const checkout = await api<Checkout>("/api/school/student-access/order", { method: "POST" });
       const modal = new window.Razorpay!({ key: checkout.keyId, order_id: checkout.orderId, amount: checkout.amount, currency: checkout.currency, name: checkout.name, description: "School student access", handler: async (result: RazorpayResult) => {
-        try { await api("/api/school/student-access/verify", { method: "POST", body: JSON.stringify(result) }); setAccess((current) => ({ ...current, required: true, paid: true })); setMessage("Payment confirmed. Your school assessment access is now active."); }
-        catch (cause) { setError(cause instanceof Error ? cause.message : "Payment verification is pending. Please retry shortly."); }
+        try { await api("/api/school/student-access/verify", { method: "POST", body: JSON.stringify(result) }); setAccess({ required: false, paid: true }); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : "Payment verification is pending. Please try again."); }
         finally { setBusy(false); }
       }, modal: { ondismiss: () => setBusy(false) } });
       modal.open();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start the school payment."); setBusy(false); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start online payment."); setBusy(false); }
   }
 
-  async function redeemCode(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage(""); setError("");
-    try { await api("/api/school/offline-payment-codes", { method: "PUT", body: JSON.stringify({ code: offlineCode }) }); setAccess((current) => ({ ...current, required: true, paid: true })); setMessage("Payment confirmed. Your student dashboard and assessment are now unlocked."); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not activate this code."); }
+  async function redeemOffline(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError("");
+    try { await api("/api/school/offline-payment-codes", { method: "PUT", body: JSON.stringify({ code: offlineCode }) }); setAccess({ required: false, paid: true }); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not verify this activation code."); }
     finally { setBusy(false); }
   }
 
-  const onlineEnabled = access?.paymentMethod !== "offline";
-  const offlineEnabled = access?.paymentMethod !== "razorpay";
-  const showOnline = onlineEnabled && (!selectedMethod || selectedMethod === "online");
-  const showOffline = offlineEnabled && (!selectedMethod || selectedMethod === "offline");
+  if (!schoolMember) return null;
+  if (checking) return <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"><section role="status" className="rounded-2xl bg-white px-6 py-5 text-sm font-bold shadow-xl dark:bg-slate-900">Checking school access…</section></div>;
+  if (error && !access) return <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"><section role="dialog" aria-modal="true" className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-950"><h1 className="text-xl font-extrabold">School access check needed</h1><p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p><button type="button" onClick={() => void loadAccess()} className="btn-primary mt-4 w-full py-3 text-sm font-bold">Retry access check</button><button type="button" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); router.replace("/school/member-login"); }} className="mt-3 w-full text-xs font-bold text-slate-500 hover:text-indigo-600">Sign out</button></section></div>;
+  if (!access?.required || access.paid) return null;
 
-  return <section className="mx-auto w-full max-w-2xl rounded-3xl border border-indigo-100 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-950 sm:p-8">
-    <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Student access</p>
-    <h1 className="mt-2 text-2xl font-extrabold text-slate-950 dark:text-white">Complete your payment details</h1>
-    {loading ? <p role="status" className="mt-4 text-sm text-slate-500">Checking your school payment status…</p> : !schoolMember ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">This payment page is only for registered school students.</p> : error && !access ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : access?.paid || access?.required === false ? <div className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100"><p className="font-bold">Your school access is active.</p><p className="mt-1">You can continue to your student dashboard and assessment.</p></div> : access?.required ? <>
-      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">School access fee: <strong>₹{((access.amountPaise || 0) / 100).toLocaleString("en-IN")}</strong>. Choose one of the methods enabled by your school.</p>
-      <div className="mt-5 space-y-4">
-        {showOnline ? <section className="rounded-2xl border border-indigo-100 p-4 dark:border-slate-800"><h2 className="font-extrabold">Online payment</h2><p className="mt-1 text-xs leading-5 text-slate-500">Pay securely through your school’s payment gateway. Access activates after payment verification.</p><button type="button" disabled={busy} onClick={() => void pay()} className="btn-primary mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Opening secure checkout…" : "Pay online"}</button></section> : null}
-        {showOffline ? <form onSubmit={(event) => void redeemCode(event)} className="rounded-2xl border border-emerald-200 p-4 dark:border-emerald-900"><h2 className="font-extrabold">Offline payment</h2><p className="mt-1 text-xs leading-5 text-slate-500">Pay your school directly, then enter the one-time activation code printed on the receipt from your principal.</p><label className="mt-3 block text-xs font-bold">One-time activation code<input required value={offlineCode} onChange={(event) => setOfflineCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16))} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 uppercase tracking-widest dark:bg-slate-900" placeholder="SCH-XXXXXXXXXXXX" /></label><button disabled={busy || offlineCode.length !== 16} className="btn-primary mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Verifying receipt code…" : "Confirm offline payment"}</button></form> : null}
-        {selectedMethod && onlineEnabled && offlineEnabled ? <button type="button" onClick={() => { setSelectedMethod(selectedMethod === "online" ? "offline" : "online"); setError(""); }} className="w-full text-xs font-bold text-indigo-700 underline dark:text-cyan-300">{selectedMethod === "online" ? "Switch to offline payment" : "Switch to online payment"}</button> : null}
-      </div>
-    </> : !loading && !error ? <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">No school payment is required for this account.</p> : null}
-    {message ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{message}</p> : null}
-    {error && access ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
-    <button type="button" onClick={() => router.replace("/dashboard")} className="mt-5 w-full rounded-xl border px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900">← Back to student dashboard</button>
-  </section>;
+  const onlineEnabled = access.paymentMethod !== "offline";
+  const offlineEnabled = access.paymentMethod !== "razorpay";
+  const canChoose = onlineEnabled && offlineEnabled;
+  const showCodeForm = selectedMethod === "offline" || offlineEnabled && !onlineEnabled;
+
+  return <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="school-access-title" className="w-full max-w-lg rounded-3xl border border-amber-300 bg-white p-5 shadow-2xl dark:border-amber-900 dark:bg-slate-950 sm:p-7">
+      <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">School student access</p>
+      <h1 id="school-access-title" className="mt-2 text-2xl font-extrabold">Complete your payment details</h1>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">School access fee: <strong>₹{((access.amountPaise || 0) / 100).toLocaleString("en-IN")}</strong></p>
+      {showCodeForm ? <form onSubmit={(event) => void redeemOffline(event)} className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/25">
+        <p className="text-sm font-bold leading-6 text-emerald-950 dark:text-emerald-100">Enter the 12-character activation code printed on your receipt from the school.</p>
+        <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-100">One-time student activation code
+          <input required autoFocus autoComplete="off" maxLength={16} value={offlineCode} onChange={(event) => setOfflineCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16))} className="mt-1.5 w-full rounded-xl border border-emerald-200 bg-white px-3 py-3 uppercase tracking-widest dark:border-slate-700 dark:bg-slate-900" placeholder="SCH-XXXXXXXXXXXX" />
+        </label>
+        <button disabled={busy || offlineCode.length !== 16} className="btn-primary mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-50">{busy ? "Verifying code…" : "Submit code and unlock dashboard"}</button>
+        {canChoose ? <button type="button" onClick={() => { setSelectedMethod("choose"); setError(""); }} className="mt-3 w-full text-xs font-bold text-indigo-700 underline dark:text-cyan-300">← Back to payment choices</button> : null}
+      </form> : <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {onlineEnabled ? <button type="button" disabled={busy} onClick={() => void payOnline()} className="rounded-2xl bg-indigo-600 p-4 text-left text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"><span className="block text-sm font-extrabold">{busy ? "Opening gateway…" : "Pay online"}</span><span className="mt-1 block text-xs leading-5 text-indigo-100">Continue to the secure school payment gateway.</span></button> : null}
+        {offlineEnabled ? <button type="button" onClick={() => { setSelectedMethod("offline"); setError(""); }} className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-left text-emerald-950 hover:border-emerald-400 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100"><span className="block text-sm font-extrabold">Pay offline</span><span className="mt-1 block text-xs leading-5 text-emerald-800 dark:text-emerald-200">Enter the one-time code from your school receipt.</span></button> : null}
+      </div>}
+      {error ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
+      <button type="button" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); router.replace("/school/member-login"); }} className="mt-4 w-full text-xs font-bold text-slate-500 hover:text-indigo-600">Sign out</button>
+    </section>
+  </div>;
 }
