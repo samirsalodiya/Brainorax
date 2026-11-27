@@ -13,10 +13,12 @@ export async function GET() {
   if (assessmentAccess.allowed) return NextResponse.json({ required: false, paid: true, grace: Boolean(assessmentAccess.inRenewalGrace) });
   const { data: school } = await supabase.from("schools").select("demo_only").eq("id", user.schoolId).maybeSingle();
   if (school?.demo_only) return NextResponse.json({ required: false, paid: true, trial: true });
+  const { data: student } = await supabase.from("users").select("school_payment_method").eq("id", user.id).maybeSingle();
   const { data: settings, error } = await supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_key_id").eq("school_id", user.schoolId).maybeSingle();
   if (error) return NextResponse.json({ error: "School billing database setup is required." }, { status: 503 });
   if (!settings || settings.student_access_mode === "free") return NextResponse.json({ required: false, paid: true });
   const { data: paidRow, error: paymentError } = await supabase.from("school_student_access_payments").select("id").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).limit(1).maybeSingle();
   if (paymentError) return NextResponse.json({ error: "Could not check student payment status." }, { status: 503 });
-  return NextResponse.json({ required: true, paid: Boolean(paidRow), amountPaise: settings.student_fee_paise, keyId: settings.gateway_key_id || null, paymentMethod: settings.student_payment_method || "razorpay" });
+  const paymentMethod = student?.school_payment_method || "razorpay";
+  return NextResponse.json({ required: true, paid: Boolean(paidRow), amountPaise: settings.student_fee_paise, keyId: settings.gateway_key_id || null, paymentMethod });
 }

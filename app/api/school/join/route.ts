@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const token = String(request.nextUrl.searchParams.get("token") || "").trim();
   const requestedSlug = String(request.nextUrl.searchParams.get("school") || "").trim().toLowerCase();
   if (!token || token.length > 100) return NextResponse.json({ error: "Invitation link is invalid." }, { status: 400 });
-  const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools")
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     && ["paid", "complimentary"].includes(school.payment_status || "")
     && (!school.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
   return NextResponse.json({
-    invite: { role: invite.role, category: invite.default_category },
+    invite: { role: invite.role, category: invite.default_category, paymentMethod: invite.payment_method || "free" },
     school: {
       name: paidBranding ? school.name : "Brainorax",
       logoUrl: paidBranding ? branding?.logo_url || null : "/brainorax-network-icon.webp",
@@ -61,8 +61,9 @@ export async function POST(request: NextRequest) {
   const name = String(body.name || "").trim().slice(0, 100);
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
+  const activationCode = String(body.activationCode || "").trim().toUpperCase();
   if (!token || token.length > 100 || !name || phone.length !== 10 || password.length < 8 || password.length > 128) return NextResponse.json({ error: "Enter your name, 10-digit mobile number and a password of at least 8 characters." }, { status: 400 });
-  const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (inviteError || !invite) return NextResponse.json({ error: "This invitation link is invalid." }, { status: 404 });
   if (invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or is full." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
@@ -72,6 +73,9 @@ export async function POST(request: NextRequest) {
   }
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
+  const paymentMethod = role === "student" ? (invite.payment_method || "free") as "free" | "razorpay" | "offline" : "free";
+  if (role === "student" && paymentMethod === "offline" && !/^SCH-[A-F0-9]{12}$/.test(activationCode)) return NextResponse.json({ error: "Enter the 12-character one-time activation code printed on your school payment receipt." }, { status: 400 });
+  if (paymentMethod !== "offline" && activationCode) return NextResponse.json({ error: "This invitation does not use an offline receipt code." }, { status: 400 });
   if (role === "student" && body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });
   const { data: existingPhone, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();
   if (phoneError) return NextResponse.json({ error: "Could not check this mobile number. Please retry." }, { status: 503 });
@@ -89,7 +93,7 @@ export async function POST(request: NextRequest) {
     // full-column UNIQUE constraints on users.referral_code.
     school_name: school.name, role, referral_code: null, referred_by_code: null,
     wallet_balance: 0, referral_count: 0, pending_referrals: 0, pin: null, pin_hash: null, pin_salt: null,
-    login_password_hash: secret.hash, login_password_salt: secret.salt, school_id: invite.school_id, created_at: createdAt,
+    login_password_hash: secret.hash, login_password_salt: secret.salt, school_id: invite.school_id, school_payment_method: paymentMethod, created_at: createdAt,
   };
   // One database transaction validates the invite and seat, inserts the user
   // and (for students) roster row, and consumes the invite use. This avoids
@@ -98,6 +102,7 @@ export async function POST(request: NextRequest) {
     p_token_hash: tokenHash(token),
     p_requested_slug: requestedSlug || null,
     p_user: userRow,
+    p_activation_code_hash: activationCode ? tokenHash(activationCode) : null,
   });
   if (enrollmentError) {
     const message = String(enrollmentError.message || "");
@@ -115,10 +120,12 @@ export async function POST(request: NextRequest) {
     if (normalized.includes("invite_school_mismatch") || normalized.includes("invite_category_disabled")) {
       return NextResponse.json({ error: "This invitation no longer matches the institution or enabled category." }, { status: 410 });
     }
+    if (normalized.includes("offline_code_required")) return NextResponse.json({ error: "Enter the one-time activation code printed on the receipt issued by your school." }, { status: 400 });
+    if (normalized.includes("offline_code_invalid")) return NextResponse.json({ error: "This receipt code is invalid, expired, or already used. Check the receipt or ask your school for a new code." }, { status: 409 });
     console.error("Atomic school invitation enrollment failed:", { code, message: enrollmentError.message, details: enrollmentError.details, hint: enrollmentError.hint });
     const schemaError = ["PGRST202", "PGRST204", "PGRST205", "42P01", "42703", "42883"].includes(code);
     const baseMessage = schemaError
-      ? "School enrollment setup is incomplete in Supabase. Ask the administrator to apply migration 202611050007_atomic_school_invite_enrollment.sql, then reopen this invite."
+      ? "School enrollment setup is incomplete in Supabase. Ask the administrator to apply migration 202611270001_school_invite_payment_modes.sql, then reopen this invite."
       : "Could not complete your school registration. No account or invitation slot was consumed; please retry or contact the institution administrator.";
     return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: schemaError ? 503 : 400 });
   }
