@@ -109,30 +109,30 @@ export function SiteNav({
       <nav
         className={`transition-[background-color,border-color,border-radius,box-shadow,backdrop-filter,width,max-width,margin] duration-100 ease-out motion-reduce:transition-none ${
           overlay
-            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
-            : "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-6xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
+            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
+            : "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
         }`}
       >
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2.5">
-          <Logo size="responsive" href={accountDestination || "/"} />
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-4 sm:py-2.5">
+          <div className="shrink-0"><Logo size="responsive" href={accountDestination || "/"} /></div>
           {/* Desktop links */}
-          {!focused ? <div className={`hidden items-center gap-1 text-sm font-semibold md:flex ${navText}`}>
-            <Link href="/demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`rounded-full px-3 py-2 font-extrabold transition-all duration-200 ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Test Demo</Link>
-            <Link href={weeklySignupHref} className={`rounded-full px-3 py-2 transition-all duration-200 ${pathname === "/weekly-challenge" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Weekly Challenge</Link>
-            <Link href={habitSignupHref} className={`rounded-full px-3 py-2 transition-all duration-200 ${pathname === "/dashboard/habits" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Habit Tracker</Link>
-            <Link href="/#pricing" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Pricing</Link>
-            <Link href="/blog" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Blog</Link>
-            <Link href="/#refer" className={`rounded-full px-3 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
-            <Link href="/reviews" className={`rounded-full px-3 py-2 font-bold transition-all duration-200 ${navSurface} ${navHover}`}>User Reviews</Link>
+          {!focused ? <div className={`hidden min-w-0 items-center gap-0.5 text-sm font-semibold xl:flex ${navText}`}>
+            <Link href="/demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-extrabold transition-all duration-200 ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Test Demo</Link>
+            <Link href={weeklySignupHref} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 transition-all duration-200 ${pathname === "/weekly-challenge" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Weekly Challenge</Link>
+            <Link href={habitSignupHref} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 transition-all duration-200 ${pathname === "/dashboard/habits" ? "bg-indigo-600/15 text-indigo-700 dark:text-cyan-300" : `${navSurface} ${navHover}`}`}>Habit Tracker</Link>
+            <Link href="/#pricing" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Pricing</Link>
+            <Link href="/blog" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Blog</Link>
+            <Link href="/#refer" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 transition-all duration-200 ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
+            <Link href="/reviews" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-bold transition-all duration-200 ${navSurface} ${navHover}`}>User Reviews</Link>
           </div> : <div className="flex flex-1 justify-center"><span className="hidden rounded-full bg-indigo-600/10 px-4 py-2 text-sm font-black text-indigo-700 dark:text-cyan-300 sm:inline-flex">Test Demo</span></div>}
           {/* Right side controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <Link
               href={weeklySignupHref}
               aria-label="Open the Sunday Brain Challenge"
               title="Weekly Challenge"
               aria-current={pathname === "/weekly-challenge" ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-extrabold transition-colors md:hidden ${pathname === "/weekly-challenge" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[10px] font-extrabold transition-colors xl:hidden ${pathname === "/weekly-challenge" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3.75 14.4 9.6l6.35.48-4.85 4.13 1.48 6.2L12 17.07l-5.38 3.34 1.48-6.2-4.85-4.13 6.35-.48L12 3.75Z" />
@@ -144,7 +144,7 @@ export function SiteNav({
               aria-label="Open the Habit Tracker registration"
               title="Habit Tracker"
               aria-current={pathname === "/dashboard/habits" ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-extrabold transition-colors md:hidden ${pathname === "/dashboard/habits" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[10px] font-extrabold transition-colors xl:hidden ${pathname === "/dashboard/habits" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" />
@@ -156,7 +156,7 @@ export function SiteNav({
               aria-label="Open the 10-question Test Demo"
               title="Test Demo"
               aria-current={pathname === "/demo" ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-extrabold transition-colors md:hidden ${pathname === "/demo" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[10px] font-extrabold transition-colors xl:hidden ${pathname === "/demo" ? "border-indigo-500 bg-indigo-600 text-white" : "border-white/45 bg-white/20 text-current hover:bg-white/35"} ${navText}`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 3.75h6.75l4.5 4.5v11.25A1.5 1.5 0 0 1 17.25 21h-9a1.5 1.5 0 0 1-1.5-1.5v-14A1.75 1.75 0 0 1 8.5 3.75Z" />
@@ -168,11 +168,11 @@ export function SiteNav({
             {!focused && pathname !== "/demo" ? <div className="sm:hidden"><LanguageSelector compact /></div> : null}
             <ThemeToggle />
             {!accountDestination ? (
-              <Link href={loginHref} className={`inline-flex whitespace-nowrap rounded-full border border-white/55 px-2 py-2 text-[10px] font-extrabold transition-all duration-200 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-3 sm:text-xs md:text-sm ${navText}`}>
+              <Link href={loginHref} className={`inline-flex shrink-0 whitespace-nowrap rounded-full border border-white/55 px-2 py-2 text-[10px] font-extrabold transition-all duration-200 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-3 sm:text-xs md:text-sm ${navText}`}>
                 Login
               </Link>
             ) : null}
-            <Link href={accountDestination || registerHref} className={`hidden rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
+            <Link href={accountDestination || registerHref} className={`hidden shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:inline-flex md:text-sm ${navText} ${navSurface} ${navHover}`}>
               {accountDestination ? "Dashboard" : "Register"}
             </Link>
             {focused && ctaLabel ? (
