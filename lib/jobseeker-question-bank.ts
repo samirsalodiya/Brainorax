@@ -16,6 +16,71 @@ const optionMappingByKey = new Map(
   ((completeMapping as unknown as { mappings: Record<string, any>[] }).mappings || []).map((row) => [`${row.question_id}:${row.option_id}`, row]),
 );
 
+function simplifyJobseekerHinglish(text: string) {
+  const replacements: Array<[RegExp, string]> = [
+    [/target achieve kiya/gi, "lakshya poora kiya"],
+    [/problem solve ki/gi, "dikkat ka hal nikala"],
+    [/achieve kiya/gi, "poora kiya"],
+    [/Koi sahi ya galat jawab nahi hai/gi, "Ismein koi jawab sahi ya galat nahi hai"],
+    [/job preferences/gi, "kaam ki pasand"],
+    [/job search strategy/gi, "kaam dhoondhne ka tareeka"],
+    [/career direction/gi, "kaam ka raasta"],
+    [/career/gi, "kaam ka raasta"],
+    [/preferences/gi, "pasand"],
+    [/organise/gi, "sahi tarah sajana"],
+    [/organize/gi, "sahi tarah sajana"],
+    [/planning/gi, "yojana banana"],
+    [/design/gi, "roop ya naksha"],
+    [/craft/gi, "haath se banayi cheez"],
+    [/technical problem/gi, "takneek se judi dikkat"],
+    [/technical/gi, "takneek se judi"],
+    [/problem/gi, "dikkat"],
+    [/solve/gi, "hal karna"],
+    [/solution/gi, "hal"],
+    [/records/gi, "hisaab ki jaankari"],
+    [/repair/gi, "theek karna"],
+    [/practical/gi, "khud karke seekhne wala"],
+    [/hands-on/gi, "khud karke seekhne wala"],
+    [/focus/gi, "dhyaan"],
+    [/team/gi, "samooh"],
+    [/target/gi, "lakshya"],
+    [/achieve/gi, "paana"],
+    [/feedback/gi, "sujhav"],
+    [/profile/gi, "jaankaari"],
+    [/skills/gi, "hunar"],
+    [/skill/gi, "hunar"],
+    [/qualification/gi, "padhai aur yogyata"],
+    [/application/gi, "aavedan"],
+    [/interview/gi, "naukri ki baatcheet"],
+    [/networking/gi, "kaam ke liye logon se judna"],
+    [/role/gi, "kaam"],
+    [/responsibilities/gi, "zimmedariyan"],
+    [/responsibility/gi, "zimmedari"],
+    [/deadline/gi, "aakhri tareekh"],
+    [/priority/gi, "zaroori kaam"],
+    [/experience/gi, "anubhav"],
+    [/strengths/gi, "khoobiyan"],
+    [/strength/gi, "khoobi"],
+    [/motivation/gi, "kaam karne ki wajah"],
+    [/communication/gi, "baat-cheet"],
+    [/creative/gi, "naya aur alag"],
+    [/independent/gi, "apne dam par"],
+    [/collaborate/gi, "milkar kaam karna"],
+    [/collaboration/gi, "milkar kaam karna"],
+    [/strategy/gi, "tareeka"],
+    [/criteria/gi, "zaroori baatein"],
+    [/reliable/gi, "bharosemand"],
+    [/research/gi, "jaankari dhoondhna"],
+    [/evaluate/gi, "parakhna"],
+    [/opportunity/gi, "mauka"],
+    [/opportunities/gi, "mauke"],
+    [/achieve/gi, "poora karna"],
+    [/end mein/gi, "aakhir mein"],
+    [/curiosity/gi, "jaan-ne ki ichchha"],
+  ];
+  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+}
+
 function tagsFor(option: Record<string, any>, moduleNumber: number): string[] {
   const raw = option.tags || option.response_mapping?.response_theme_codes || [];
   const dimensionTags = option.response_mapping?.dimension_tags || [];
@@ -43,7 +108,7 @@ function getOptions(question: SourceQuestion, moduleNumber: number) {
       id,
       text: String(option.text || mapping.selected_response_text || ""),
       textHi: String(option.text || mapping.selected_response_text || ""),
-      textHinglish: String(option.text || mapping.selected_response_text || ""),
+      textHinglish: simplifyJobseekerHinglish(String(option.text || mapping.selected_response_text || "")),
       scores,
     };
   });
@@ -53,7 +118,7 @@ function getOptions(question: SourceQuestion, moduleNumber: number) {
       id: "SKIP",
       text: "Is sawal ko skip karna chahta/chahti hoon",
       textHi: "मैं इस सवाल को छोड़ना चाहता/चाहती हूँ",
-      textHinglish: "Is sawal ko skip karna chahta/chahti hoon",
+      textHinglish: "Is sawal ko chhodna chahta/chahti hoon",
       scores: {},
     });
   }
@@ -75,7 +140,7 @@ export const JOB_SEEKER_QUESTIONS: Question[] = sources.flatMap((source, index) 
       track: "jobseeker",
       questionText: prompt,
       questionTextHi: prompt,
-      questionTextHinglish: prompt,
+      questionTextHinglish: simplifyJobseekerHinglish(prompt),
       category: "interest",
       categoryGroup: `Module ${moduleNumber}: ${moduleTitle}`,
       options: getOptions(question, moduleNumber),
