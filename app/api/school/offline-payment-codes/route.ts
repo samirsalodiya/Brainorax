@@ -4,6 +4,13 @@ import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-access";
 
+function makeReceiptNumber(schoolName: string, schoolId: string, paymentId: string) {
+  const namePrefix = schoolName.normalize("NFKD").replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "SCHOOL";
+  const schoolCode = createHash("sha256").update(schoolId).digest("hex").slice(0, 6).toUpperCase();
+  const paymentCode = paymentId.replace(/-/g, "").toUpperCase();
+  return `${namePrefix}-${schoolCode}-TRAN-${paymentCode}`;
+}
+
 export async function POST(request: NextRequest) {
   const principal = await getSessionUser();
   if (!principal || principal.role !== "school" || !principal.schoolId) return NextResponse.json({ error: "Only the school principal can issue offline access codes." }, { status: 403 });
@@ -15,7 +22,7 @@ export async function POST(request: NextRequest) {
   const method = String(body.paymentMethod || "");
   if (body.confirmed !== true || !studentId || reference.length < 3 || !["cash", "bank_transfer", "upi", "cheque", "other"].includes(method)) return NextResponse.json({ error: "Select the student, payment method, enter its receipt/reference, and confirm the payment was received." }, { status: 400 });
   const [{ data: school }, { data: student }, { data: settings }] = await Promise.all([
-    supabase.from("schools").select("demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
+    supabase.from("schools").select("id,name,demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
     supabase.from("users").select("id").eq("id", studentId).eq("school_id", principal.schoolId).eq("role", "student").maybeSingle(),
     supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise").eq("school_id", principal.schoolId).maybeSingle(),
   ]);
@@ -29,44 +36,31 @@ export async function POST(request: NextRequest) {
   const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
   const codeHash = createHash("sha256").update(code).digest("hex");
   const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
-  const { data: issued, error } = await supabase.rpc("issue_school_student_offline_access_code", {
-    p_school_id: principal.schoolId,
-    p_student_user_id: studentId,
-    p_code_hash: codeHash,
-    p_amount_paise: settings.student_fee_paise,
-    p_payment_method: method,
-    p_payment_reference: reference,
-    p_created_by: principal.id,
-    p_code_expires_at: expiresAt,
-  }).single();
-  if (error) {
-    const detail = String(error.message || "").toLowerCase();
-    if (detail.includes("payment_reference_already_used") || (error.code === "23505" && detail.includes("payment_reference"))) return NextResponse.json({ error: "This payment reference is already recorded for this student. Check the UPI transaction or receipt number." }, { status: 409 });
-    if (detail.includes("student_access_already_active")) return NextResponse.json({ error: "This student already has active school access." }, { status: 409 });
-    if (detail.includes("student_mismatch")) return NextResponse.json({ error: "That student is not in this school workspace." }, { status: 404 });
-    const schemaError = ["PGRST202", "PGRST203", "42883", "42P01", "42703"].includes(error.code || "");
-    return NextResponse.json({ error: schemaError ? "Apply migration 202611270001_school_student_receipt_numbers.sql in Supabase, then retry." : "Could not save this confirmed offline payment. Check the reference and retry." }, { status: schemaError ? 503 : 409 });
+  const { data: issued, error } = await supabase.from("school_student_offline_access_codes").insert({ school_id: principal.schoolId, student_user_id: studentId, code_hash: codeHash, amount_paise: settings.student_fee_paise, payment_method: method, payment_reference: reference, created_by: principal.id, code_expires_at: expiresAt }).select("id").single();
+  if (error || !issued || !school) {
+    if (error?.code === "23505") return NextResponse.json({ error: "This payment reference is already recorded for this student. Check the real UPI / UTR / receipt reference." }, { status: 409 });
+    return NextResponse.json({ error: "Could not save this confirmed offline payment. Please retry." }, { status: 503 });
   }
-  const receipt = Array.isArray(issued) ? issued[0] : issued;
-  if (!receipt?.receipt_id || !receipt?.receipt_number) return NextResponse.json({ error: "Could not create a receipt number. Please retry." }, { status: 503 });
-  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise, receiptNumber: receipt.receipt_number });
+  const receiptNumber = makeReceiptNumber(school.name, school.id, issued.id);
+  return NextResponse.json({ code, expiresAt, amountPaise: settings.student_fee_paise, receiptNumber });
 }
 
 export async function GET() {
   const principal = await getSessionUser();
   if (!principal || principal.role !== "school" || !principal.schoolId) return NextResponse.json({ error: "Only the school principal can view offline payment receipts." }, { status: 403 });
-  const workspace = await getSchoolWorkspaceAccess(principal.schoolId);
+  const schoolId = principal.schoolId;
+  const workspace = await getSchoolWorkspaceAccess(schoolId);
   if (!workspace.allowed) return NextResponse.json({ error: "The active school plan is required." }, { status: 403 });
   const [{ data: school, error: schoolError }, { data: codes, error: codesError }] = await Promise.all([
-    supabase.from("schools").select("name,demo_only,payment_status,subscription_ends_at").eq("id", principal.schoolId).maybeSingle(),
-    supabase.from("school_student_offline_access_codes").select("id,receipt_number,student_user_id,amount_paise,payment_method,payment_reference,created_at").eq("school_id", principal.schoolId).order("created_at", { ascending: false }).limit(100),
+    supabase.from("schools").select("id,name,demo_only,payment_status,subscription_ends_at").eq("id", schoolId).maybeSingle(),
+    supabase.from("school_student_offline_access_codes").select("id,student_user_id,amount_paise,payment_method,payment_reference,created_at").eq("school_id", schoolId).order("created_at", { ascending: false }).limit(100),
   ]);
   if (schoolError || codesError) return NextResponse.json({ error: "Could not load offline payment receipts. Check that the offline access migration is applied." }, { status: 503 });
   const graceEnd = schoolPlanGraceEndsAt(school?.subscription_ends_at);
   if (!school || school.demo_only || !["paid", "complimentary"].includes(school.payment_status || "") || (school.subscription_ends_at && (!graceEnd || graceEnd <= Date.now()))) return NextResponse.json({ error: "Receipts are available only for an active paid institution plan." }, { status: 403 });
   const studentIds = [...new Set((codes || []).map((item) => item.student_user_id))];
   const { data: users, error: usersError } = studentIds.length
-    ? await supabase.from("users").select("id,name,class_grade").eq("school_id", principal.schoolId).eq("role", "student").in("id", studentIds)
+    ? await supabase.from("users").select("id,name,class_grade").eq("school_id", schoolId).eq("role", "student").in("id", studentIds)
     : { data: [], error: null };
   if (usersError) return NextResponse.json({ error: "Could not load the students for these receipts." }, { status: 503 });
   const studentsById = new Map((users || []).map((student) => [student.id, student]));
@@ -74,7 +68,7 @@ export async function GET() {
     schoolName: school.name,
     receipts: (codes || []).flatMap((item) => {
       const student = studentsById.get(item.student_user_id);
-      return student ? [{ id: item.id, receiptNumber: item.receipt_number, studentName: student.name, category: student.class_grade || "Student", amountPaise: item.amount_paise, paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at }] : [];
+      return student ? [{ id: item.id, receiptNumber: makeReceiptNumber(school.name, schoolId, item.id), studentName: student.name, category: student.class_grade || "Student", amountPaise: item.amount_paise, paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at }] : [];
     }),
   });
 }

@@ -10,7 +10,7 @@ const paymentMethodLabels: Record<string, string> = { upi: "UPI", cash: "Cash", 
 
 export function SchoolOfflinePayments({ students }: { students: Student[] }) {
   const [studentId, setStudentId] = useState("");
-  const [method, setMethod] = useState("upi");
+  const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -111,7 +111,7 @@ export function SchoolOfflinePayments({ students }: { students: Student[] }) {
     <div className="mt-3 grid gap-3 md:grid-cols-2">
       <label className="text-xs font-bold">Student<select required value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 dark:bg-slate-900"><option value="">Choose student</option>{eligible.map((student) => <option key={student.id} value={student.id}>{student.name} · {student.category}</option>)}</select></label>
       <label className="text-xs font-bold">Offline payment type<select value={method} onChange={(event) => setMethod(event.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 dark:bg-slate-900"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></label>
-      <label className="text-xs font-bold md:col-span-2">Actual payment reference (UPI / UTR / bank receipt)<input required minLength={3} maxLength={120} value={reference} onChange={(event) => setReference(event.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 dark:bg-slate-900" placeholder="Enter the reference from the real payment receipt" /></label>
+      <label className="text-xs font-bold md:col-span-2">Actual payment reference (UPI / UTR / cash receipt)<input required minLength={3} maxLength={120} value={reference} onChange={(event) => setReference(event.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 dark:bg-slate-900" placeholder="Enter the reference from the real payment receipt" /></label>
     </div>
     <label className="mt-3 flex items-start gap-2 text-xs"><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /><span>I have personally verified the school’s receipt for the configured student fee.</span></label>
     <button disabled={busy || eligible.length === 0} className="btn-primary mt-3 px-4 py-2.5 text-xs font-bold disabled:opacity-50">{busy ? "Issuing…" : "Confirm receipt & issue student code"}</button>
