@@ -10,6 +10,7 @@ const VIDEO_IDS = [
   "4b345462516345aebd40bd615d04dd0d",
   "967a94851cde4093b8f275283f23294c",
   "1119b6f1d60a4cb39d6fd84d8eb17918",
+  "fe2a724f99654a8e8bde72e4b84c066f",
 ];
 
 export const dynamic = "force-dynamic";

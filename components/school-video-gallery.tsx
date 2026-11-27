@@ -12,6 +12,7 @@ const VIDEOS = [
   "4b345462516345aebd40bd615d04dd0d",
   "967a94851cde4093b8f275283f23294c",
   "1119b6f1d60a4cb39d6fd84d8eb17918",
+  "fe2a724f99654a8e8bde72e4b84c066f",
 ];
 
 export function SchoolVideoGallery() {
@@ -45,7 +46,7 @@ export function SchoolVideoGallery() {
     </div>
     <div className="mt-3 flex items-center justify-between gap-3 px-1">
       <div><p className="text-sm font-black text-slate-900 dark:text-white">Explore the institution walkthroughs</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Choose a video to play it here · {selected + 1} of {VIDEOS.length}</p></div>
-      <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">9 videos</span>
+      <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">10 videos</span>
     </div>
     <div className="mt-3 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-3" aria-label="Choose a walkthrough video">
       {VIDEOS.map((id, index) => {
