@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
-import { withDb, iso } from "@/lib/db";
+import { iso } from "@/lib/db";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { computeReport } from "@/lib/report";
 import { generateReferralCode, getAssessmentPrice, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
@@ -117,112 +117,112 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ assessment: { ...mapAssessmentRow(saved), paymentId: "institution", guideUnlocked: true } });
   }
 
-  const result = await retryReferralCodeCollision(() => withDb((db) => {
-    const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);
-    if (!a) return { error: "Not found", status: 404 };
-    if (a.status !== "in_progress") return { assessment: a };
+  // Avoid loading and diffing every database table for each consumer answer.
+  // One scoped assessment read/update keeps the common Next click on the hot path.
+  const { data: row, error: readError } = await supabase
+    .from("assessments")
+    .select("*")
+    .eq("id", assessmentId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (readError) return NextResponse.json({ error: "Could not load this assessment answer. Please retry." }, { status: 503 });
+  if (!row) return NextResponse.json({ error: "Assessment not found." }, { status: 404 });
 
-    const question = ALL_QUESTIONS.find((item) => item.id === questionId && item.track === a.track);
-    const optionExists = question?.options.some((option) => option.id === optionId);
-    if (!question || !optionExists) return { error: "Invalid question or answer option", status: 400 };
-    if (a.track === "jobseeker" && question.id.startsWith("JSM4") && a.answers.__jobseeker_module4_consent !== "accepted") {
-      return { error: "Please confirm consent before answering Module 4", status: 403 };
-    }
-    if (a.track === "jobseeker" && optionId === "SKIP" && !question.id.startsWith("JSM4")) {
-      return { error: "Only optional Module 4 questions can be skipped", status: 400 };
-    }
-
-    const idx = a.questionIds.indexOf(questionId);
-    if (idx < 0) return { error: "Question is not part of this assessment", status: 400 };
-
-    if (idx >= 10 && !a.paymentId && !institutionAccess.allowed) {
-      const unusedPay = [...db.payments]
-        .reverse()
-        .find(
-          (p) =>
-            p.userId === user.id &&
-            p.status === "success" &&
-            !p.consumed &&
-            (p.kind === "assessment" || p.kind === "retest" || p.kind === "combo")
-        );
-      if (unusedPay) {
-        a.paymentId = unusedPay.id;
-        unusedPay.consumed = true;
-        unusedPay.assessmentId = a.id;
-        if (unusedPay.kind === "combo") a.guideUnlocked = true;
-      } else {
-        const amount = user.schoolId ? getComboPrice(true) : getAssessmentPrice();
-        const offer = user.schoolId ? "assessment + guidebook bundle" : "full assessment and result";
-        return { error: `Pay ₹${amount} for the ${offer} to unlock questions 11-${a.questionIds.length}`, needPay: true, status: 402 };
-      }
-    }
-
-    a.answers[questionId] = optionId;
-    a.currentIndex = Math.max(a.currentIndex, idx + 1);
-
-    const answeredQuestionCount = a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length;
-    if (answeredQuestionCount >= a.questionIds.length) {
-      a.status = "completed";
-      a.completedAt = iso();
-      a.report = computeReport(a, ALL_QUESTIONS);
-      a.scoresJson = a.report.jobSeekerProfile
-        ? a.report.jobSeekerProfile.modules.reduce<Record<string, number>>((scores, module) => {
-            for (const observation of module.observations) for (const theme of observation.themes) {
-              const key = `jobseeker:${module.id}:${theme}`;
-              scores[key] = (scores[key] || 0) + 1;
-            }
-            return scores;
-          }, {})
-        : a.report.graduateProfile
-        ? {
-            graduateAnswered: a.report.graduateProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.graduateProfile.modules.flatMap((module) =>
-              module.themes.map((theme) => [`graduate:${module.id}:${theme.label}`, theme.count]),
-            )),
-          }
-        : a.report.workingProfessionalProfile
-        ? {
-            workingProfessionalAnswered: a.report.workingProfessionalProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.workingProfessionalProfile.modules.flatMap((module) =>
-              module.themes.map((theme) => [`workingprofessional:${module.id}:${theme.label}`, theme.count]),
-            )),
-          }
-        : a.report.businessOwnerProfile
-        ? {
-            businessOwnerAnswered: a.report.businessOwnerProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.businessOwnerProfile.modules.flatMap((module) =>
-              module.themes.map((theme) => [`businessowner:${module.id}:${theme.id}`, theme.answered]),
-            )),
-          }
-        : a.report.parentsProfile
-        ? {
-            parentsAnswered: a.report.parentsProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.parentsProfile.modules.flatMap((module) => module.themes.map((theme) => [`parents:${module.id}:${theme.id}`, theme.answered]))),
-          }
-        : {
-            mindset: a.report.mindsetScore,
-            aptitude: a.report.aptitudeScore,
-            ...a.report.interestScores,
-          };
-
-      const dbUser = db.users.find((u) => u.id === user.id);
-      if (dbUser && !dbUser.schoolId && (!dbUser.referralCode || dbUser.referralCode === "")) {
-        const existingCodes = new Set(db.users.map((u) => u.referralCode).filter(Boolean));
-        dbUser.referralCode = generateReferralCode(dbUser.name, existingCodes);
-      }
-    }
-    return { assessment: a };
-  }));
-
-  if ("error" in result) {
-    return NextResponse.json({ error: result.error, needPay: result.needPay }, { status: result.status || 400 });
+  const current = mapAssessmentRow(row);
+  if (current.status !== "in_progress") return NextResponse.json({ assessment: current });
+  const question = ALL_QUESTIONS.find((item) => item.id === questionId && item.track === current.track);
+  if (!question || !question.options.some((option) => option.id === optionId)) {
+    return NextResponse.json({ error: "Invalid question or answer option." }, { status: 400 });
   }
-  // The institution entitlement is verified on every answer, but it is not
-  // stored on the assessment row. Preserve the virtual entitlement in the API
-  // response so the client does not mistake a school learner for a personal
-  // 10-question trial after saving an answer.
+  if (current.track === "jobseeker" && question.id.startsWith("JSM4") && current.answers.__jobseeker_module4_consent !== "accepted") {
+    return NextResponse.json({ error: "Please confirm consent before answering Module 4." }, { status: 403 });
+  }
+  if (current.track === "jobseeker" && optionId === "SKIP" && !question.id.startsWith("JSM4")) {
+    return NextResponse.json({ error: "Only optional Module 4 questions can be skipped." }, { status: 400 });
+  }
+  const questionIndex = current.questionIds.indexOf(questionId);
+  if (questionIndex < 0) return NextResponse.json({ error: "Question is not part of this assessment." }, { status: 400 });
+
+  let paymentId = current.paymentId;
+  let guideUnlocked = current.guideUnlocked;
+  if (questionIndex >= 10 && !paymentId && !institutionAccess.allowed) {
+    const { data: unusedPayment, error: paymentReadError } = await supabase
+      .from("payments")
+      .select("id, kind")
+      .eq("user_id", user.id)
+      .eq("status", "success")
+      .eq("consumed", false)
+      .in("kind", ["assessment", "retest", "combo"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (paymentReadError) return NextResponse.json({ error: "Could not verify your assessment payment. Please retry." }, { status: 503 });
+    if (!unusedPayment) {
+      const amount = user.schoolId ? getComboPrice(true) : getAssessmentPrice();
+      const offer = user.schoolId ? "assessment + guidebook bundle" : "full assessment and result";
+      return NextResponse.json({ error: `Pay ₹${amount} for the ${offer} to unlock questions 11-${current.questionIds.length}`, needPay: true }, { status: 402 });
+    }
+    const { data: claimedPayment, error: paymentUpdateError } = await supabase
+      .from("payments")
+      .update({ consumed: true, assessment_id: current.id })
+      .eq("id", unusedPayment.id)
+      .eq("user_id", user.id)
+      .eq("consumed", false)
+      .select("id")
+      .maybeSingle();
+    if (paymentUpdateError || !claimedPayment) return NextResponse.json({ error: "Could not apply your assessment payment. Please retry." }, { status: 503 });
+    paymentId = String(unusedPayment.id);
+    guideUnlocked = unusedPayment.kind === "combo";
+  }
+
+  const answers = { ...current.answers, [questionId]: optionId };
+  const currentIndex = Math.max(current.currentIndex, questionIndex + 1);
+  const completed = current.questionIds.every((id) => Object.hasOwn(answers, id));
+  const completedAt = completed ? iso() : undefined;
+  const report = completed ? computeReport({ ...current, answers, currentIndex, status: "completed", completedAt }, ALL_QUESTIONS) : undefined;
+  const scoresJson = report ? scoresFromReport(report) : current.scoresJson;
+  const update = {
+    answers,
+    current_index: currentIndex,
+    ...(paymentId ? { payment_id: paymentId } : {}),
+    ...(guideUnlocked ? { guide_unlocked: true } : {}),
+    ...(completed ? { status: "completed", completed_at: completedAt, report, scores_json: scoresJson } : {}),
+  };
+  const { data: saved, error: saveError } = await supabase
+    .from("assessments")
+    .update(update)
+    .eq("id", current.id)
+    .eq("user_id", user.id)
+    .eq("status", "in_progress")
+    .select("*")
+    .maybeSingle();
+  if (saveError) return NextResponse.json({ error: "Your answer could not be saved. Please retry this question." }, { status: 503 });
+  if (!saved) {
+    const { data: latest, error: latestError } = await supabase.from("assessments").select("*").eq("id", current.id).eq("user_id", user.id).maybeSingle();
+    if (latestError || !latest) return NextResponse.json({ error: "Your answer could not be confirmed. Please refresh and retry." }, { status: 503 });
+    return NextResponse.json({ assessment: mapAssessmentRow(latest) });
+  }
+
+  if (completed && !user.schoolId) {
+    // Referral generation is only needed on the final answer; keep it off the per-question hot path.
+    try {
+      await retryReferralCodeCollision(async () => {
+        const { data: dbUser, error: userReadError } = await supabase.from("users").select("referral_code").eq("id", user.id).maybeSingle();
+        if (userReadError || !dbUser || (dbUser.referral_code && String(dbUser.referral_code).trim())) return;
+        const { data: codeRows, error: codeReadError } = await supabase.from("users").select("referral_code");
+        if (codeReadError) throw codeReadError;
+        const existingCodes = new Set((codeRows ?? []).map((item) => String(item.referral_code ?? "")).filter(Boolean));
+        const referralCode = generateReferralCode(user.name, existingCodes);
+        const { error: codeUpdateError } = await supabase.from("users").update({ referral_code: referralCode }).eq("id", user.id);
+        if (codeUpdateError) throw codeUpdateError;
+      });
+    } catch (error) {
+      console.error("Could not generate assessment referral code:", error);
+    }
+  }
+
   const assessment = institutionAccess.allowed
-    ? { ...result.assessment, paymentId: "institution", guideUnlocked: true }
-    : result.assessment;
+    ? { ...mapAssessmentRow(saved), paymentId: "institution", guideUnlocked: true }
+    : mapAssessmentRow(saved);
   return NextResponse.json({ assessment });
 }
