@@ -1,0 +1,88 @@
+.visual {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  background: #e9f8ff;
+  box-shadow: 0 16px 40px rgba(55, 85, 130, 0.12);
+  isolation: isolate;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 390;
+}
+
+.sceneLabel {
+  position: absolute;
+  top: clamp(10px, 2.5vw, 22px);
+  left: clamp(10px, 2.5vw, 22px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #31586b;
+  font-size: clamp(9px, 1.5vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sceneLabel i {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #18b99a;
+  box-shadow: 0 0 0 4px rgba(24, 185, 154, 0.14);
+}
+
+.caption {
+  position: absolute;
+  bottom: clamp(9px, 2.2vw, 20px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.84);
+  color: #365b70;
+  font-size: clamp(9px, 1.55vw, 13px);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.student { transform-box: fill-box; transform-origin: center bottom; animation: student-bob 2.7s ease-in-out infinite; }
+.waveArm { transform-box: fill-box; transform-origin: 0% 10%; animation: arm-wave 2.3s ease-in-out infinite; }
+.cloud { animation: cloud-drift 18s ease-in-out infinite alternate; }
+.props { animation: props-float 3.4s ease-in-out infinite; }
+.spark { animation: sparkle 2.2s ease-in-out infinite; transform-origin: center; }
+.drops { animation: water-drops 1.5s ease-in infinite; }
+
+@keyframes student-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes arm-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-11deg); } }
+@keyframes cloud-drift { from { transform: translateX(-7px); } to { transform: translateX(12px); } }
+@keyframes props-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sparkle { 0%, 100% { opacity: .7; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes water-drops { 0%, 100% { opacity: .45; transform: translateY(-2px); } 50% { opacity: 1; transform: translateY(5px); } }
+
+@media (max-width: 520px) {
+  .visual { border-radius: 17px; }
+  .sceneLabel { gap: 6px; padding: 5px 9px; letter-spacing: .045em; }
+  .caption { padding: 5px 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student, .waveArm, .cloud, .props, .spark, .drops { animation: none; }
+}

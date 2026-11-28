@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { JuniorQuestionVisual } from "@/components/junior-question-visual";
 import { RetestModal } from "@/components/retest-modal";
 import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
@@ -474,24 +475,23 @@ function AssessmentInner() {
   }, [completionCelebration, completionCountdown, router]);
 
   useEffect(() => {
-    if (!(["graduate", "jobseeker", "workingprofessional", "businessowner", "parents"].includes(assessment?.track || "")) || milestone === null) return;
-    const moduleIndex = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
-    const moduleDuration = assessment?.track === "jobseeker"
-      ? JOB_SEEKER_MODULE_META[moduleIndex]?.durationSeconds || 10
-      : assessment?.track === "workingprofessional"
-        ? WORKING_PROFESSIONAL_MODULE_META[moduleIndex]?.durationSeconds || 10
-        : assessment?.track === "businessowner"
-          ? BUSINESS_OWNER_MODULE_META[moduleIndex]?.durationSeconds || 10
-          : assessment?.track === "parents"
-          ? PARENTS_MODULE_META[moduleIndex]?.durationSeconds || 8
-        : 10;
-    setMilestoneAdCountdown(moduleDuration);
+    if (milestone === null) return;
+    setMilestoneAdCountdown(10);
+    let remaining = 10;
     const timer = window.setInterval(() => {
-      setMilestoneAdCountdown((remaining) => Math.max(remaining - 1, 0));
+      remaining -= 1;
+      setMilestoneAdCountdown(Math.max(remaining, 0));
+      if (remaining <= 0) {
+        window.clearInterval(timer);
+        setMilestone(null);
+        if (milestone === 120) {
+          setCompletionCountdown(10);
+          setCompletionCelebration(true);
+        }
+      }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [assessment?.track, milestone]);
-
+  }, [milestone]);
   async function handleNext() {
     if (!assessment || !q || !selectedOption || saving || translationStatus === "loading") return;
 
@@ -953,6 +953,11 @@ function AssessmentInner() {
                 <p className="mt-2 text-xs font-bold text-indigo-700 dark:text-cyan-300">Continue in {milestoneAdCountdown}s</p>
               </div>
             )}
+            {!(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") ? (
+              <p className="text-xs font-bold text-indigo-700 dark:text-cyan-300" aria-live="polite">
+                Aage badhne se pehle {milestoneAdCountdown} second ka break.
+              </p>
+            ) : null}
 
             {/* 1-Minute Water Break Alert */}
             <div className="rounded-2xl p-3.5 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/60 dark:to-blue-950/60 border border-cyan-300 dark:border-cyan-700/60 text-xs md:text-sm font-bold text-cyan-800 dark:text-cyan-300 flex items-center justify-center gap-2 shadow-inner">
@@ -972,11 +977,11 @@ function AssessmentInner() {
 
             {/* Continue Button */}
             <button
-              onClick={() => { if (!(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") || milestoneAdCountdown === 0) { setMilestone(null); if (["graduate", "jobseeker", "workingprofessional", "businessowner", "parents"].includes(assessment?.track || "") && milestone === 120) { setCompletionCountdown(10); setCompletionCelebration(true); } } }}
-              disabled={(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && milestoneAdCountdown > 0}
+              onClick={() => { if (milestoneAdCountdown === 0) { setMilestone(null); if (milestone === 120) { setCompletionCountdown(10); setCompletionCelebration(true); } } }}
+              disabled={milestoneAdCountdown > 0}
               className="btn-primary w-full py-3.5 text-xs md:text-sm font-black shadow-xl hover:scale-[1.01] transition-all cursor-pointer disabled:cursor-wait disabled:opacity-60"
             >
-              {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && milestoneAdCountdown > 0 ? `Please wait ${milestoneAdCountdown}s…` : milestoneData.btn}
+              {milestoneAdCountdown > 0 ? `Aage badhenge ${milestoneAdCountdown}s mein…` : milestoneData.btn}
             </button>
           </div>
         </div>
@@ -1257,6 +1262,11 @@ function AssessmentInner() {
 
           {/* --- KBC STYLED QUESTION & OPTIONS SECTION --- */}
           <div className="pop-in mt-3.5 sm:mt-4">
+            {q.track === "junior" ? (
+              <div className="mb-4 sm:mb-5">
+                <JuniorQuestionVisual questionId={q.id} />
+              </div>
+            ) : null}
             {/* Question Bar: Counter, Free Trial Badge, and Synchronized Language Selector */}
             <div className="flex flex-wrap gap-2 justify-between items-center px-1 sm:px-2 md:px-4 mb-2">
               <div className="flex items-center gap-2">
