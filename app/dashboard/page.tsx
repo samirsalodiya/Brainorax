@@ -86,8 +86,7 @@ export default function DashboardPage() {
 
         {u.schoolId ? <InstitutionSignInHelp /> : null}
 
-        <SavedRoadmaps userId={u.id} />
-        <MonthlyPersonalReports userId={u.id} />
+        {(!u.schoolId || done) ? <><SavedRoadmaps userId={u.id} /><MonthlyPersonalReports userId={u.id} /></> : null}
 
         <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-3"}`}>
           {/* Wallet Card */}

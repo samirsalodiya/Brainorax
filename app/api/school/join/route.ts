@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
   const paymentMethod = role === "student" ? (invite.payment_method || "free") as "free" | "razorpay" | "offline" : "free";
-  if (role === "student" && paymentMethod === "offline" && !/^SCH-[A-F0-9]{12}$/.test(activationCode)) return NextResponse.json({ error: "Enter the 12-character one-time activation code printed on your school payment receipt." }, { status: 400 });
+  if (role === "student" && paymentMethod === "offline" && activationCode && !/^SCH-[A-F0-9]{12}$/.test(activationCode)) return NextResponse.json({ error: "Enter the complete one-time activation code from your school receipt, or leave it blank for the two-day preview." }, { status: 400 });
   if (paymentMethod !== "offline" && activationCode) return NextResponse.json({ error: "This invitation does not use an offline receipt code." }, { status: 400 });
   if (role === "student" && body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });
   const { data: existingPhone, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();

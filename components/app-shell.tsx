@@ -39,6 +39,7 @@ export function AppShell({
   const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
+  const [studentAccessState, setStudentAccessState] = useState<{ required: boolean; paid?: boolean; assessmentComplete?: boolean } | null>(null);
 
   useEffect(() => {
     if (!path?.startsWith("/school/dashboard")) return;
@@ -145,6 +146,9 @@ export function AppShell({
 
   const institutionHabitHref = institutionBrand?.slug ? "/school/habits" : "/dashboard/habits";
   const institutionChallengeHref = institutionBrand?.slug ? "/school/weekly-challenge" : "/weekly-challenge";
+  const institutionStudent = role === "student" && Boolean(schoolMember || institutionBrand?.schoolStudent);
+  const hideResultLinks = institutionStudent && !studentAccessState?.assessmentComplete;
+  const limitedPreviewMenu = institutionStudent && Boolean(studentAccessState?.required && !studentAccessState.paid);
   const institutionWorkspacePage = (role === "school" || role === "teacher") && (path === "/school/habits" || path === "/school/weekly-challenge");
   const institutionWorkspaceLinks = [
     { href: "/school/dashboard", label: "School Dashboard", icon: "▦", detail: "Workspace overview" },
@@ -170,7 +174,13 @@ export function AppShell({
     { href: institutionHabitHref, label: "Habit Tracker" },
     { href: institutionChallengeHref, label: "Weekly Challenge" },
     { href: "/wallet", label: "Wallet" },
-  ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
+    { href: "/help", label: "Help" },
+  ].filter((link) => {
+    if (((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet")) return false;
+    if (hideResultLinks && (link.href === "/report" || link.href === "/guide")) return false;
+    if (limitedPreviewMenu && !["/dashboard", "/assessment", institutionHabitHref, institutionChallengeHref, "/help"].includes(link.href)) return false;
+    return true;
+  });
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
@@ -180,6 +190,7 @@ export function AppShell({
     "My Report": "▥",
     "Career Guidebook": "➜",
     Wallet: "₹",
+    Help: "?",
   };
 
   async function logout() {
@@ -220,14 +231,6 @@ export function AppShell({
                 </div>
               );
             })}
-            <button
-              type="button"
-              aria-label="Help"
-              className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/65 p-3 text-left text-sm font-bold text-slate-700 transition-all hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-900"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-base text-indigo-700 dark:bg-slate-800 dark:text-cyan-300" aria-hidden="true">?</span>
-              <span>Help</span>
-            </button>
           </nav>
           <div className="mt-auto rounded-2xl border border-indigo-100 bg-white/60 p-3 text-[11px] leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">
             Keep exploring, one step at a time.
@@ -295,7 +298,7 @@ export function AppShell({
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
       <main className={fullHeight ? `flex min-h-0 w-full flex-1 flex-col overflow-hidden ${institutionWorkspacePage ? "pb-16 md:pb-0" : ""}` : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" || institutionWorkspacePage ? "flex-1" : ""} ${institutionWorkspacePage ? "pb-20" : ""}`}>{children}</main>
       </div>
-      {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} /> : null}
+      {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} onAccessChange={setStudentAccessState} /> : null}
       {institutionWorkspacePage ? <nav aria-label="School dashboard shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-indigo-100 bg-white/95 px-3 py-2 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 md:hidden">
         <div className="mx-auto grid max-w-2xl grid-cols-6 gap-1">{institutionWorkspaceLinks.map((link) => {
           const active = isWorkspaceLinkActive(link.href);

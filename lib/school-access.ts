@@ -73,8 +73,10 @@ export async function getInstitutionAssessmentAccess(user: User) {
   }
   if (billingError || paymentError) return { allowed: false, error: true, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, paymentRequired: false };
   const paymentRequired = billing?.student_access_mode === "paid" && !payment;
+  const previewExpiryMs = Date.parse(user.createdAt) + 48 * 60 * 60 * 1000;
+  const previewActive = Boolean(paymentRequired && school.status === "active" && !subscriptionExpired && categoryAllowed && Number.isFinite(previewExpiryMs) && previewExpiryMs > Date.now());
   const allowed = school.status === "active" && !subscriptionExpired && categoryAllowed && !paymentRequired;
-  return { allowed, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, planEnded, inRenewalGrace: Boolean(planEnded && !subscriptionExpired), graceEndsAt: graceEndsAt ? new Date(graceEndsAt).toISOString() : null, freeMode: subscriptionExpired, paymentRequired };
+  return { allowed, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, planEnded, inRenewalGrace: Boolean(planEnded && !subscriptionExpired), graceEndsAt: graceEndsAt ? new Date(graceEndsAt).toISOString() : null, freeMode: subscriptionExpired, paymentRequired, previewActive, previewExpiresAt: previewActive ? new Date(previewExpiryMs).toISOString() : null };
 }
 
 /** School-paid/demo learners receive the personalized guidebook with their

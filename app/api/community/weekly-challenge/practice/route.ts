@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { habitTrackForProfile } from "@/lib/habit-tracker";
 import { currentPracticeWeek, practiceContent, practiceTrackFor, type PracticeStatus } from "@/lib/weekly-practice";
 
@@ -34,6 +35,11 @@ function response(week: ReturnType<typeof currentPracticeWeek>, track: SelectedT
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to open your Weekly Challenge." }, { status: 401 });
+  if (user.role === "student" && user.schoolId) {
+    const access = await getInstitutionAssessmentAccess(user);
+    if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
+    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+  }
   const week = currentPracticeWeek();
   const profileTrack = practiceTrackFor(habitTrackForProfile(user.classGrade, user.role));
   const requestedTrack = selectedTrack(request.nextUrl.searchParams.get("track"));
@@ -47,6 +53,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to save your weekly practice." }, { status: 401 });
+  if (user.role === "student" && user.schoolId) {
+    const access = await getInstitutionAssessmentAccess(user);
+    if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
+    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+  }
   const profileTrack = practiceTrackFor(habitTrackForProfile(user.classGrade, user.role));
   let body: { date?: string; status?: PracticeStatus; reflection?: string; track?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid practice check-in." }, { status: 400 }); }

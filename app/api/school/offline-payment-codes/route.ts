@@ -103,6 +103,11 @@ export async function PUT(request: NextRequest) {
   if (!/^SCH-[A-F0-9]{12}$/.test(code)) return NextResponse.json({ error: "Enter the offline activation code from your school." }, { status: 400 });
   const codeHash = createHash("sha256").update(code).digest("hex");
   const { data, error } = await supabase.rpc("redeem_school_student_offline_code", { p_school_id: student.schoolId, p_student_user_id: student.id, p_code_hash: codeHash });
-  if (error) return NextResponse.json({ error: error.message.includes("CODE_INVALID_OR_USED") ? "This code is invalid, expired, or already used." : "Your school plan or student account could not be verified for this code." }, { status: 409 });
+  if (error?.message.includes("CODE_INVALID_OR_USED")) {
+    const inviteCode = await supabase.rpc("redeem_school_invite_activation_code", { p_school_id: student.schoolId, p_student_user_id: student.id, p_code_hash: codeHash });
+    if (inviteCode.error) return NextResponse.json({ error: inviteCode.error.message.includes("CODE_INVALID_OR_USED") ? "This code is invalid, expired, already used, or was issued to another student." : "Your school plan or student account could not be verified for this code." }, { status: 409 });
+    return NextResponse.json({ ok: true, expiresAt: inviteCode.data });
+  }
+  if (error) return NextResponse.json({ error: "Your school plan or student account could not be verified for this code." }, { status: 409 });
   return NextResponse.json({ ok: true, expiresAt: data });
 }

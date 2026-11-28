@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { HABIT_IDS, habitTrackForProfile } from "@/lib/habit-tracker";
 import type { HabitId } from "@/lib/habit-tracker";
 
@@ -24,6 +25,11 @@ function monthRange(month: string | null) {
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to use your Habit Tracker." }, { status: 401 });
+  if (user.role === "student" && user.schoolId) {
+    const access = await getInstitutionAssessmentAccess(user);
+    if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
+    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+  }
   const range = monthRange(request.nextUrl.searchParams.get("month"));
   if (!range) return NextResponse.json({ error: "Choose a valid current or past month." }, { status: 400 });
   const track = habitTrackForProfile(user.classGrade, user.role);
@@ -38,6 +44,11 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to save today's check-in." }, { status: 401 });
+  if (user.role === "student" && user.schoolId) {
+    const access = await getInstitutionAssessmentAccess(user);
+    if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
+    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+  }
   if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is not enabled for this account." }, { status: 403 });
   let body: { date?: string; habits?: Partial<Record<HabitId, boolean>> };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid check-in data." }, { status: 400 }); }
