@@ -11,6 +11,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
 import { GRADUATE_QUESTION_COPY } from "@/lib/graduate-question-copy";
+import { SENIOR_QUESTION_COPY, SENIOR_SECTION_COPY } from "@/lib/senior-question-copy";
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
@@ -388,7 +389,7 @@ function AssessmentInner() {
 
     // Built-in tracks use reviewed Hinglish directly. Parents English and Hindi
     // are translated from its simplified source text.
-    if (q.track === "junior" || q.track === "graduate" || (q.track === "parents" && lang === "hinglish") || ((q.track === "senior" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner") && lang !== "en")) {
+    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || (q.track === "parents" && lang === "hinglish") || ((q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner") && lang !== "en")) {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -409,12 +410,12 @@ function AssessmentInner() {
     // The legacy question banks store most prompts in Hinglish in `text` and
     // duplicate that value into their language-specific fields. Translate in
     // both directions so EN always renders English even for those records.
-    const translationQuestion = q.track === "senior" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents"
+    const translationQuestion = q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents"
       ? (q.questionTextHinglish || q.questionText)
       : q.questionText;
     const textsToTranslate = [
       translationQuestion,
-      ...q.options.map((o) => q.track === "senior" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? (o.textHinglish || o.text) : o.text),
+      ...q.options.map((o) => q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? (o.textHinglish || o.text) : o.text),
       q.categoryGroup || "",
     ];
 
@@ -672,7 +673,11 @@ function AssessmentInner() {
   const graduateLanguageCopy = q?.track === "graduate"
     ? GRADUATE_QUESTION_COPY[q.id as keyof typeof GRADUATE_QUESTION_COPY]?.[graduateLanguage]
     : undefined;
+  const seniorLanguageCopy = q?.track === "senior"
+    ? SENIOR_QUESTION_COPY[q.id as keyof typeof SENIOR_QUESTION_COPY]?.[graduateLanguage]
+    : undefined;
   const displayQuestionText =
+    seniorLanguageCopy?.[0] ||
     graduateLanguageCopy?.[0] ||
     translatedContent?.question ||
     (lang === "en" && translationStatus === "loading"
@@ -685,7 +690,9 @@ function AssessmentInner() {
       ? (q?.questionTextHi || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
-  const sectionTitle = q?.track === "graduate" || q?.track === "jobseeker" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
+  const sectionTitle = q?.track === "senior"
+    ? (q.categoryGroup ? SENIOR_SECTION_COPY[q.categoryGroup]?.[graduateLanguage] || q.categoryGroup : "")
+    : q?.track === "graduate" || q?.track === "jobseeker" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
     ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
     : lang === "en"
       ? section?.title
@@ -1346,7 +1353,8 @@ function AssessmentInner() {
                 const optionLabelKey = `opt_${o.id}` as keyof typeof t;
                 const isL4 = o.text === "Strongly Yes / Always";
 
-                const displayOptionText = graduateLanguageCopy?.[i + 1] ||
+                const displayOptionText = seniorLanguageCopy?.[i + 1] ||
+                  graduateLanguageCopy?.[i + 1] ||
                   translatedContent?.options?.[o.id] ||
                   (lang === "en" && translationStatus === "loading"
                     ? "…"
