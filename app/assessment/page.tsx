@@ -389,7 +389,7 @@ function AssessmentInner() {
 
     // Built-in tracks use reviewed Hinglish directly. Parents English and Hindi
     // are translated from its simplified source text.
-    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || (q.track === "parents" && lang === "hinglish") || ((q.track === "workingprofessional" || q.track === "businessowner") && lang !== "en")) {
+    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || (q.track === "parents" && lang === "hinglish") || (q.track === "businessowner" && lang !== "en")) {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -410,12 +410,12 @@ function AssessmentInner() {
     // The legacy question banks store most prompts in Hinglish in `text` and
     // duplicate that value into their language-specific fields. Translate in
     // both directions so EN always renders English even for those records.
-    const translationQuestion = q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents"
+    const translationQuestion = q.track === "businessowner" || q.track === "parents"
       ? (q.questionTextHinglish || q.questionText)
       : q.questionText;
     const textsToTranslate = [
       translationQuestion,
-      ...q.options.map((o) => q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? (o.textHinglish || o.text) : o.text),
+      ...q.options.map((o) => q.track === "businessowner" || q.track === "parents" ? (o.textHinglish || o.text) : o.text),
       q.categoryGroup || "",
     ];
 
@@ -478,9 +478,11 @@ function AssessmentInner() {
 
   useEffect(() => {
     if (milestone === null) return;
-    const jobSeekerModule = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
+    const completedModule = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
     const durationSeconds = assessment?.track === "jobseeker"
-      ? JOB_SEEKER_MODULE_META[jobSeekerModule]?.durationSeconds || 10
+      ? JOB_SEEKER_MODULE_META[completedModule]?.durationSeconds || 10
+      : assessment?.track === "workingprofessional"
+      ? WORKING_PROFESSIONAL_MODULE_META[completedModule]?.durationSeconds || 10
       : 10;
     setMilestoneAdCountdown(durationSeconds);
     let remaining = durationSeconds;
@@ -696,13 +698,19 @@ function AssessmentInner() {
       ? (q?.questionTextHinglish || q?.questionText)
       : q?.track === "junior" && lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
+      : q?.track === "workingprofessional" && lang === "hi"
+      ? (q?.questionTextHi || q?.questionText)
+      : q?.track === "workingprofessional"
+      ? (q?.questionTextHinglish || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "senior"
     ? (q.categoryGroup ? SENIOR_SECTION_COPY[q.categoryGroup]?.[graduateLanguage] || q.categoryGroup : "")
     : q?.track === "jobseeker"
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
-    : q?.track === "graduate" || q?.track === "workingprofessional" || q?.track === "businessowner" || q?.track === "parents"
+    : q?.track === "workingprofessional"
+    ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
+    : q?.track === "graduate" || q?.track === "businessowner" || q?.track === "parents"
     ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
     : lang === "en"
       ? section?.title
@@ -1378,6 +1386,10 @@ function AssessmentInner() {
                     ? (o.textHinglish || o.text)
                     : q.track === "junior" && lang === "hi"
                     ? (o.textHi || o.text)
+                    : q.track === "workingprofessional" && lang === "hi"
+                    ? (o.textHi || o.text)
+                    : q.track === "workingprofessional"
+                    ? (o.textHinglish || o.text)
                     : (o.textHinglish || o.textHi || o.text));
 
                 return (

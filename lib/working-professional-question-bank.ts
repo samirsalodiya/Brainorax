@@ -1,5 +1,19 @@
 import source from "../Working Professionals/working_professionals_assessment_v1.json";
+import localizedQuestionCopy from "./working-professional-question-copy.json";
 import type { Question, Track } from "./types";
+
+type LocalizedQuestionCopy = {
+  id: string;
+  optionIds: string[];
+  group: { en: string; hi: string; hinglish: string };
+  en: string[];
+  hi: string[];
+  hinglish: string[];
+};
+
+const localizedCopyById = new Map(
+  (localizedQuestionCopy as LocalizedQuestionCopy[]).map((question) => [question.id, question]),
+);
 
 type SourceOption = {
   id: string;
@@ -140,12 +154,16 @@ export const WORKING_PROFESSIONAL_QUESTIONS: Question[] = modules.flatMap((modul
   module.questions.map((question) => ({
     id: question.id,
     track: "workingprofessional" as Track,
-    questionText: question.prompt,
-    questionTextHi: question.prompt,
-    questionTextHinglish: simplifyWorkingProfessionalHinglish(question.prompt),
+    questionText: localizedCopyById.get(question.id)?.en[0] || question.prompt,
+    questionTextHi: localizedCopyById.get(question.id)?.hi[0] || question.prompt,
+    questionTextHinglish: localizedCopyById.get(question.id)?.hinglish[0] || simplifyWorkingProfessionalHinglish(question.prompt),
     category: "interest" as const,
-    categoryGroup: `Module ${module.order}: ${module.title}`,
+    categoryGroup: `Module ${module.order}: ${localizedCopyById.get(question.id)?.group.en || module.title}`,
+    categoryGroupHi: `मॉड्यूल ${module.order}: ${localizedCopyById.get(question.id)?.group.hi || module.title}`,
+    categoryGroupHinglish: `Module ${module.order}: ${localizedCopyById.get(question.id)?.group.hinglish || module.title}`,
     options: question.options.map((option) => {
+      const localized = localizedCopyById.get(question.id);
+      const optionIndex = localized?.optionIds.indexOf(option.code) ?? -1;
       const scores: Record<string, number> = {};
       for (const tag of option.responsePatternIds || []) {
         scores[`wp_m${module.order}_${keyPart(tag)}`] = 1;
@@ -155,9 +173,9 @@ export const WORKING_PROFESSIONAL_QUESTIONS: Question[] = modules.flatMap((modul
       }
       return {
         id: option.id,
-        text: option.text,
-        textHi: option.text,
-        textHinglish: simplifyWorkingProfessionalHinglish(option.text),
+        text: optionIndex >= 0 ? localized?.en[optionIndex + 1] || option.text : option.text,
+        textHi: optionIndex >= 0 ? localized?.hi[optionIndex + 1] || option.text : option.text,
+        textHinglish: optionIndex >= 0 ? localized?.hinglish[optionIndex + 1] || simplifyWorkingProfessionalHinglish(option.text) : simplifyWorkingProfessionalHinglish(option.text),
         scores,
       };
     }),

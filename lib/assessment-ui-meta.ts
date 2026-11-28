@@ -60,8 +60,7 @@ export const WORKING_PROFESSIONAL_MODULE_META = modules("workingprofessional", [
   "Leadership Psychology, Ownership & Decision-Making",
   "Skills, Growth & Career Advancement",
   "Career Strategy, Work-Life Priorities & Future Plan",
-], 8);
-WORKING_PROFESSIONAL_MODULE_META[5].durationSeconds = 10;
+], 10);
 
 export const BUSINESS_OWNER_MODULE_META = modules("businessowner", [
   "Entrepreneurial Mindset & Self-Discovery",
