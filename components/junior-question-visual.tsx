@@ -1,5 +1,6 @@
 import { JUNIOR_QUESTION_VISUALS } from "@/lib/junior-question-visuals";
 import { SENIOR_QUESTION_VISUALS } from "@/lib/senior-question-visuals";
+import { GRADUATE_QUESTION_VISUALS } from "@/lib/graduate-question-visuals";
 import styles from "./junior-question-visual.module.css";
 
 type VisualData = {
@@ -123,9 +124,11 @@ function Environment({ scene, colors }: { scene: string; colors: readonly string
 }
 
 export function AssessmentQuestionVisual({ questionId }: { questionId: string }) {
-  const visual = (questionId.startsWith("sq")
-    ? SENIOR_QUESTION_VISUALS[questionId as keyof typeof SENIOR_QUESTION_VISUALS]
-    : JUNIOR_QUESTION_VISUALS[questionId as keyof typeof JUNIOR_QUESTION_VISUALS]) as VisualData | undefined;
+  const visual = (questionId.startsWith("COL_M")
+    ? GRADUATE_QUESTION_VISUALS[questionId as keyof typeof GRADUATE_QUESTION_VISUALS]
+    : questionId.startsWith("sq")
+      ? SENIOR_QUESTION_VISUALS[questionId as keyof typeof SENIOR_QUESTION_VISUALS]
+      : JUNIOR_QUESTION_VISUALS[questionId as keyof typeof JUNIOR_QUESTION_VISUALS]) as VisualData | undefined;
   if (!visual) return null;
   const questionNumber = Number(questionId.replace(/\D/g, "")) || 1;
   const colors = palettes[(questionNumber - 1) % palettes.length];
