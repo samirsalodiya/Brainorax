@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
-type Access = { required: boolean; paid?: boolean; previewActive?: boolean; previewExpiresAt?: string | null; assessmentComplete?: boolean; amountPaise?: number; paymentMethod?: "razorpay" | "offline" | "both" };
+type Access = { required: boolean; paid?: boolean; assessmentComplete?: boolean; amountPaise?: number; paymentMethod?: "razorpay" | "offline" | "both" };
 type Checkout = { orderId: string; amount: number; currency: string; keyId: string; name: string };
 type RazorpayResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 
@@ -35,12 +35,10 @@ export function SchoolStudentAccess({ schoolMember, onAccessChange }: { schoolMe
     finally { setChecking(false); }
   }, [onAccessChange]);
 
-  const previewPages = ["/dashboard", "/dashboard/habits", "/school/habits", "/weekly-challenge", "/school/weekly-challenge", "/help"];
-  const previewPageAllowed = previewPages.includes(pathname);
   const reportPage = pathname === "/report" || pathname === "/guide";
   const resultNeedsAssessment = Boolean(access && reportPage && !access.assessmentComplete);
   const paymentNeeded = Boolean(access?.required && !access.paid);
-  const shouldShowAccessGate = Boolean(resultNeedsAssessment || (paymentNeeded && (!access?.previewActive || pathname === "/assessment" || !previewPageAllowed)));
+  const shouldShowAccessGate = Boolean(resultNeedsAssessment || paymentNeeded);
 
   useEffect(() => { if (schoolMember) void loadAccess(); else setChecking(false); }, [schoolMember, loadAccess]);
   useEffect(() => {
@@ -62,14 +60,6 @@ export function SchoolStudentAccess({ schoolMember, onAccessChange }: { schoolMe
     document.addEventListener("keydown", keepFocusInside);
     return () => document.removeEventListener("keydown", keepFocusInside);
   }, [checking, shouldShowAccessGate, selectedMethod]);
-
-  useEffect(() => {
-    if (!access?.previewActive || !access.previewExpiresAt) return;
-    const remaining = Date.parse(access.previewExpiresAt) - Date.now();
-    if (!Number.isFinite(remaining) || remaining <= 0) { void loadAccess(); return; }
-    const timeout = window.setTimeout(() => void loadAccess(), remaining + 250);
-    return () => window.clearTimeout(timeout);
-  }, [access?.previewActive, access?.previewExpiresAt, loadAccess]);
 
   async function payOnline() {
     setBusy(true); setError("");
@@ -115,10 +105,9 @@ export function SchoolStudentAccess({ schoolMember, onAccessChange }: { schoolMe
   return <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
     <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="school-access-title" className="w-full max-w-lg rounded-3xl border border-amber-300 bg-white p-5 shadow-2xl dark:border-amber-900 dark:bg-slate-950 sm:p-7">
       <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">School student access</p>
-      <h1 id="school-access-title" className="mt-2 text-2xl font-extrabold">{resultNeedsAssessment ? "Complete your assessment first" : access.previewActive ? "Activate your assessment" : "Your 2-day preview has ended"}</h1>
+      <h1 id="school-access-title" className="mt-2 text-2xl font-extrabold">{resultNeedsAssessment ? "Complete your assessment first" : "Complete your school payment"}</h1>
       {resultNeedsAssessment ? <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Your report and Career Guidebook will be available after you complete the assessment.</p> : <>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Enter the one-time code from your school&apos;s receipt to unlock your assessment.</p>
-        {!access.previewActive ? <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Your free access to Dashboard, Habit Tracker, Weekly Challenge and Help has ended.</p> : null}
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">School access fee: <strong>₹{((access.amountPaise || 0) / 100).toLocaleString("en-IN")}</strong></p>
       </>}
       {resultNeedsAssessment ? <button type="button" onClick={() => router.push("/assessment")} className="btn-primary mt-5 w-full px-4 py-3 text-sm font-bold">Open Assessment</button> : showCodeForm ? <form onSubmit={(event) => void redeemOffline(event)} className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/25">

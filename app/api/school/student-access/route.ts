@@ -24,6 +24,5 @@ export async function GET() {
   if (paymentError) return NextResponse.json({ error: "Could not check student payment status." }, { status: 503 });
   const paymentMethod = student?.school_payment_method || "razorpay";
   const paid = Boolean(paidRow);
-  const previewActive = !paid && Boolean(assessmentAccess.previewActive);
-  return NextResponse.json({ required: true, paid, previewActive, previewExpiresAt: previewActive ? assessmentAccess.previewExpiresAt : null, assessmentComplete, amountPaise: settings.student_fee_paise, keyId: settings.gateway_key_id || null, paymentMethod });
+  return NextResponse.json({ required: true, paid, assessmentComplete, amountPaise: settings.student_fee_paise, keyId: settings.gateway_key_id || null, paymentMethod });
 }

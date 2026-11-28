@@ -74,11 +74,13 @@ function SchoolMemberRegisterForm() {
     }
   }
 
-  const accessNotice = info?.invite.paymentMethod === "offline"
-    ? "After you register, Dashboard, Habit Tracker, Weekly Challenge and Help are available for 2 days. Enter the one-time code from your school receipt when you open Assessment."
-    : info?.invite.paymentMethod === "razorpay"
-      ? "After registration, Dashboard, Habit Tracker, Weekly Challenge and Help are available for 2 days. Complete the school payment to unlock Assessment."
+  const accessNotice = info?.invite.paymentMethod === "razorpay"
+    ? "After registration, pay the fee through your school's secure gateway to open your student workspace."
       : "Your school has enabled free student access. Register to open your student workspace.";
+
+  if (info?.invite.paymentMethod === "offline") {
+    return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white"><section className="w-full max-w-md rounded-[32px] border border-emerald-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">{info.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : null}<p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">{info.school.name}</p><h1 className="mt-2 text-2xl font-extrabold">Your school creates offline accounts</h1><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">After confirming your payment, your school will create your account and give you a receipt. Sign in with your mobile number and the SCH code on your receipt as your password.</p><Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug)}`} className="btn-primary mt-6 block w-full py-3 text-center">Go to student sign in</Link></section></main>;
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white">

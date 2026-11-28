@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   if (user.role === "student" && user.schoolId) {
     const access = await getInstitutionAssessmentAccess(user);
     if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
-    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+    if (!access.allowed) return NextResponse.json({ error: "School student access is locked until the school confirms payment. Contact your principal." }, { status: 403 });
   }
   const range = monthRange(request.nextUrl.searchParams.get("month"));
   if (!range) return NextResponse.json({ error: "Choose a valid current or past month." }, { status: 400 });
@@ -47,7 +47,7 @@ export async function PUT(request: NextRequest) {
   if (user.role === "student" && user.schoolId) {
     const access = await getInstitutionAssessmentAccess(user);
     if (access.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
-    if (!access.allowed && !access.previewActive) return NextResponse.json({ error: "Your two-day school preview has ended. Enter the activation code from your school receipt to continue." }, { status: 403 });
+    if (!access.allowed) return NextResponse.json({ error: "School student access is locked until the school confirms payment. Contact your principal." }, { status: 403 });
   }
   if (!habitTrackForProfile(user.classGrade, user.role)) return NextResponse.json({ error: "The Habit Tracker is not enabled for this account." }, { status: 403 });
   let body: { date?: string; habits?: Partial<Record<HabitId, boolean>> };
