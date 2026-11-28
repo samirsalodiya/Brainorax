@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { JuniorQuestionVisual } from "@/components/junior-question-visual";
+import { AssessmentQuestionVisual } from "@/components/junior-question-visual";
 import { RetestModal } from "@/components/retest-modal";
 import { useLanguage } from "@/components/language-context";
 import { LanguageSelector } from "@/components/language-selector";
@@ -1262,9 +1262,9 @@ function AssessmentInner() {
 
           {/* --- KBC STYLED QUESTION & OPTIONS SECTION --- */}
           <div className="pop-in mt-3.5 sm:mt-4">
-            {q.track === "junior" ? (
+            {q.track === "junior" || q.track === "senior" ? (
               <div className="mb-4 sm:mb-5">
-                <JuniorQuestionVisual questionId={q.id} />
+                <AssessmentQuestionVisual questionId={q.id} />
               </div>
             ) : null}
             {/* Question Bar: Counter, Free Trial Badge, and Synchronized Language Selector */}
