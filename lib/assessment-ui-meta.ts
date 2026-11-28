@@ -90,4 +90,4 @@ export const PARENTS_MODULE_META = modules("parents", [
   "Child Confidence, Emotional Well-being & Peer Pressure",
   "Career Choices, Independence & Future Readiness",
   "Family Career Planning & Follow-Through",
-], 8);
+], 10);

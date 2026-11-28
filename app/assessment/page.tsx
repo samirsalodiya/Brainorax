@@ -387,9 +387,8 @@ function AssessmentInner() {
       return;
     }
 
-    // Built-in tracks use reviewed Hinglish directly. Parents English and Hindi
-    // are translated from its simplified source text.
-    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || (q.track === "parents" && lang === "hinglish")) {
+    // These tracks ship reviewed copy for each supported language.
+    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents") {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -702,6 +701,10 @@ function AssessmentInner() {
       ? (q?.questionTextHi || q?.questionText)
       : q?.track === "jobseeker"
       ? (q?.questionTextHinglish || q?.questionText)
+      : q?.track === "parents" && lang === "hi"
+      ? (q?.questionTextHi || q?.questionText)
+      : q?.track === "parents" && lang === "hinglish"
+      ? (q?.questionTextHinglish || q?.questionText)
       : q?.track === "junior" && lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
       : q?.track === "workingprofessional" && lang === "hi"
@@ -718,7 +721,9 @@ function AssessmentInner() {
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
     : q?.track === "businessowner"
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
-    : q?.track === "graduate" || q?.track === "parents"
+    : q?.track === "parents"
+    ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
+    : q?.track === "graduate"
     ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
     : lang === "en"
       ? section?.title
@@ -1395,6 +1400,10 @@ function AssessmentInner() {
                     : q.track === "jobseeker" && lang === "hi"
                     ? (o.textHi || o.text)
                     : q.track === "jobseeker"
+                    ? (o.textHinglish || o.text)
+                    : q.track === "parents" && lang === "hi"
+                    ? (o.textHi || o.text)
+                    : q.track === "parents" && lang === "hinglish"
                     ? (o.textHinglish || o.text)
                     : q.track === "junior" && lang === "hi"
                     ? (o.textHi || o.text)

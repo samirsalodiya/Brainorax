@@ -1,4 +1,5 @@
 import type { Question } from "./types";
+import questionLocales from "./parents-question-locales.json";
 import module1 from "../Parents/Module 1 Everyday Parenting Interaction & Emotional Connection/module1_questions.json";
 import module2 from "../Parents/Module 2 Mobile, Social Media, Online Fame & Child Safety/module2_questions.json";
 import module3 from "../Parents/Module 3 Academic Pressure, Motivation & Learning Support/module3_questions.json";
@@ -28,6 +29,15 @@ const sources = [module1, module2, module3, module4, module5, module6];
 const mappings = [map1, map2, map3, map4, map5, map6];
 const popups = [popup1, popup2, popup3, popup4, popup5, popup6];
 const results = [result1, result2, result3, result4, result5, result6];
+const localizedQuestionById = new Map(questionLocales.map((item) => [item.id, item]));
+const moduleTitles = [
+  { hi: "रोज़मर्रा की परवरिश और भावनात्मक जुड़ाव", hinglish: "Rozmarra ki parvarish aur mann ka judav" },
+  { hi: "मोबाइल, सोशल मीडिया और बच्चे की ऑनलाइन सुरक्षा", hinglish: "Mobile, social media aur bachche ki online suraksha" },
+  { hi: "पढ़ाई का दबाव, मन लगाना और सीखने में मदद", hinglish: "Padhai ka dabaav, mann lagana aur seekhne mein madad" },
+  { hi: "बच्चे का आत्मविश्वास, मन की सेहत और दोस्तों का दबाव", hinglish: "Bachche ka bharosa, mann ki sehat aur doston ka dabaav" },
+  { hi: "काम के रास्ते चुनना, आत्मनिर्भरता और भविष्य की तैयारी", hinglish: "Kaam ke raaste chunna, khud faisle lena aur aage ki taiyaari" },
+  { hi: "परिवार की भविष्य की योजना और उस पर आगे बढ़ना", hinglish: "Parivaar ki aage ki yojana aur us par amal" },
+];
 
 function simplifyParentsHinglish(text: string) {
   const replacements: Array<[RegExp, string]> = [
@@ -139,26 +149,32 @@ export const PARENTS_MODULE_META = sources.map((source, index) => ({
 
 export const PARENTS_QUESTIONS: Question[] = sources.flatMap((source, moduleIndex) => {
   const optionMap = new Map(mappings[moduleIndex].mappings.map((mapping) => [`${mapping.question_id}:${mapping.option_id}`, mapping]));
-  return source.questions.map((question) => ({
-    id: question.question_id,
-    track: "parents",
-    questionText: question.prompt,
-    questionTextHi: question.prompt,
-    questionTextHinglish: simplifyParentsHinglish(question.prompt),
-    category: "interest",
-    categoryGroup: `Module ${moduleIndex + 1}: ${source.module.module_title}`,
-    options: question.options.map((option) => {
+  return source.questions.map((question) => {
+    const localized = localizedQuestionById.get(question.question_id);
+    return {
+      id: question.question_id,
+      track: "parents",
+      questionText: localized?.question.en || question.prompt,
+      questionTextHi: localized?.question.hi || question.prompt,
+      questionTextHinglish: localized?.question.hinglish || simplifyParentsHinglish(question.prompt),
+      category: "interest",
+      categoryGroup: `Module ${moduleIndex + 1}: ${source.module.module_title}`,
+      categoryGroupHi: `मॉड्यूल ${moduleIndex + 1}: ${moduleTitles[moduleIndex].hi}`,
+      categoryGroupHinglish: `Module ${moduleIndex + 1}: ${moduleTitles[moduleIndex].hinglish}`,
+      options: question.options.map((option) => {
       const mapped = optionMap.get(`${question.question_id}:${option.option_id}`);
+      const localizedOption = localized?.options[option.option_id as keyof typeof localized.options];
       return {
         id: option.option_id,
-        text: option.text,
-        textHi: option.text,
-        textHinglish: simplifyParentsHinglish(option.text),
+        text: localizedOption?.en || option.text,
+        textHi: localizedOption?.hi || option.text,
+        textHinglish: localizedOption?.hinglish || simplifyParentsHinglish(option.text),
         scores: {},
         mappedThemes: mapped ? [mapped.theme_id] : [],
         mappingType: "option_reflection_only" as const,
         reflectionPrompt: mapped?.reflection_prompt,
       };
-    }),
-  }));
+      }),
+    };
+  });
 });
