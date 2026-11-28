@@ -1285,7 +1285,7 @@ function AssessmentInner() {
       {q && assessment && !isAssessmentLocked ? (
         <div className="max-w-4xl mx-auto pb-8 sm:pb-12 md:pb-16">
           {/* Header Progress */}
-          <div className="mb-2.5 sm:mb-3.5 flex items-center justify-between">
+          <div className="mb-2 sm:mb-3 flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
                 <span translate="no" className="notranslate">{trackLabel}</span> · {q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? q.categoryGroup?.split(":")[0] : `SECTION ${q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"}`} · {sectionTitle}
@@ -1305,14 +1305,14 @@ function AssessmentInner() {
           </div>
 
           {/* --- KBC STYLED QUESTION & OPTIONS SECTION --- */}
-          <div className="pop-in mt-3.5 sm:mt-4">
+          <div className="pop-in mt-2.5 sm:mt-3.5">
             {q.track === "junior" || q.track === "senior" || q.track === "graduate" ? (
-              <div className="mb-4 sm:mb-5">
+              <div className="mb-2.5 sm:mb-3">
                 <AssessmentQuestionVisual questionId={q.id} />
               </div>
             ) : null}
             {/* Question Bar: Counter, Free Trial Badge, and Synchronized Language Selector */}
-            <div className="flex flex-wrap gap-2 justify-between items-center px-1 sm:px-2 md:px-4 mb-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-between items-center px-1 sm:px-2 md:px-4 mb-1.5 sm:mb-2">
               <div className="flex items-center gap-2">
                 <span translate="no" className="notranslate text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
                   QUESTION {idx + 1} OF {questions.length}
@@ -1332,7 +1332,7 @@ function AssessmentInner() {
             </div>
 
             {/* --- KBC AUTHENTIC POINTED HEXAGON QUESTION BANNER (Dynamic Height & Zero Text Overflow) --- */}
-            <div className="relative w-full my-2 sm:my-3 flex items-center justify-center">
+            <div className="relative w-full my-1.5 sm:my-2.5 flex items-center justify-center">
               {/* Horizontal Golden Laser Beam passing through pointed tips */}
               <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent pointer-events-none -z-10" />
 
@@ -1346,7 +1346,7 @@ function AssessmentInner() {
               >
                 {/* Pointed Hexagon Inner Dark Navy Body Layer */}
                 <div
-                  className="w-full py-3.5 sm:py-4 md:py-5 px-6 sm:px-10 md:px-16 bg-[#080e1e] flex items-center justify-center text-center relative overflow-hidden"
+                  className="w-full py-2.5 sm:py-3.5 md:py-4 px-5 sm:px-10 md:px-16 bg-[#080e1e] flex items-center justify-center text-center relative overflow-hidden"
                   style={{
                     clipPath: "polygon(17px 0%, calc(100% - 17px) 0%, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0% 50%)",
                   }}

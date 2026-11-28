@@ -136,7 +136,7 @@ export function AssessmentQuestionVisual({ questionId }: { questionId: string })
 
   return (
     <figure className={styles.visual} role="img" aria-label={visual.description}>
-      <svg className={styles.art} viewBox="0 0 900 390" aria-hidden="true" focusable="false">
+      <svg className={styles.art} viewBox="0 0 900 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <Environment scene={visual.scene} colors={colors} />
         <g className={styles.props} fontFamily="'Apple Color Emoji','Segoe UI Emoji',sans-serif">
           <circle cx="292" cy="244" r="48" fill="#fff" opacity=".94" />

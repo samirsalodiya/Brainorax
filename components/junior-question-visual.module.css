@@ -12,8 +12,8 @@
 .art {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 900 / 390;
+  height: clamp(150px, 23vw, 250px);
+  object-fit: cover;
 }
 
 .sceneLabel {
@@ -78,9 +78,10 @@
 @keyframes water-drops { 0%, 100% { opacity: .45; transform: translateY(-2px); } 50% { opacity: 1; transform: translateY(5px); } }
 
 @media (max-width: 520px) {
-  .visual { border-radius: 17px; }
+  .visual { border-radius: 15px; }
+  .art { height: clamp(132px, 39vw, 170px); }
   .sceneLabel { gap: 6px; padding: 5px 9px; letter-spacing: .045em; }
-  .caption { padding: 5px 9px; }
+  .caption { bottom: 7px; padding: 4px 8px; font-size: 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
