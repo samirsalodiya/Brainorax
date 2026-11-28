@@ -1,5 +1,9 @@
 import source from "../Business Owners/business_owners_assessment_v1.json";
+import localizedCopy from "./business-owner-question-locales.json";
 import type { Question, Track } from "./types";
+
+type BusinessOwnerLocalizedCopy = { en: string[]; hi: string[]; hinglish: string[]; group: { en: string; hi: string; hinglish: string } };
+const localizedQuestions = localizedCopy as Record<string, BusinessOwnerLocalizedCopy>;
 
 type BusinessOwnerOption = { id: string; code: string; text: string; mappedThemes: string[]; mappingType: "question_context_only" };
 type BusinessOwnerQuestion = { id: string; order: number; prompt: string; mappedThemes: string[]; options: BusinessOwnerOption[] };
@@ -175,24 +179,30 @@ export const BUSINESS_OWNER_MODULE_META = modules.map((module) => ({
 }));
 
 export const BUSINESS_OWNER_QUESTIONS: Question[] = modules.flatMap((module) =>
-  module.questions.map((question) => ({
-    id: question.id,
-    track: "businessowner" as Track,
-    questionText: question.prompt,
-    questionTextHi: question.prompt,
-    questionTextHinglish: simplifyBusinessOwnerHinglish(question.prompt),
-    category: "interest" as const,
-    categoryGroup: `Module ${module.order}: ${module.title}`,
-    options: question.options.map((option) => ({
-      id: option.id,
-      text: option.text,
-      textHi: option.text,
-      textHinglish: simplifyBusinessOwnerHinglish(option.text),
-      scores: {},
-      mappedThemes: option.mappedThemes,
-      mappingType: "question_context_only" as const,
-    })),
-  })),
+  module.questions.map((question) => {
+    const localized = localizedQuestions[question.id];
+    return {
+      id: question.id,
+      track: "businessowner" as Track,
+      questionText: localized?.en[0] || question.prompt,
+      questionTextHi: localized?.hi[0] || question.prompt,
+      questionTextHinglish: localized?.hinglish[0] || simplifyBusinessOwnerHinglish(question.prompt),
+      category: "interest" as const,
+      // Keep the English module prefix stable because the report groups answers by it.
+      categoryGroup: `Module ${module.order}: ${module.title}`,
+      categoryGroupHi: `मॉड्यूल ${module.order}: ${localized?.group.hi || module.title}`,
+      categoryGroupHinglish: `Module ${module.order}: ${localized?.group.hinglish || module.title}`,
+      options: question.options.map((option, index) => ({
+        id: option.id,
+        text: localized?.en[index + 1] || option.text,
+        textHi: localized?.hi[index + 1] || option.text,
+        textHinglish: localized?.hinglish[index + 1] || simplifyBusinessOwnerHinglish(option.text),
+        scores: {},
+        mappedThemes: option.mappedThemes,
+        mappingType: "question_context_only" as const,
+      })),
+    };
+  }),
 );
 
 export { modules as BUSINESS_OWNER_MODULES };

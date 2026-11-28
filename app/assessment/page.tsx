@@ -389,7 +389,7 @@ function AssessmentInner() {
 
     // Built-in tracks use reviewed Hinglish directly. Parents English and Hindi
     // are translated from its simplified source text.
-    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || (q.track === "parents" && lang === "hinglish") || (q.track === "businessowner" && lang !== "en")) {
+    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || (q.track === "parents" && lang === "hinglish")) {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -410,12 +410,12 @@ function AssessmentInner() {
     // The legacy question banks store most prompts in Hinglish in `text` and
     // duplicate that value into their language-specific fields. Translate in
     // both directions so EN always renders English even for those records.
-    const translationQuestion = q.track === "businessowner" || q.track === "parents"
+    const translationQuestion = q.track === "parents"
       ? (q.questionTextHinglish || q.questionText)
       : q.questionText;
     const textsToTranslate = [
       translationQuestion,
-      ...q.options.map((o) => q.track === "businessowner" || q.track === "parents" ? (o.textHinglish || o.text) : o.text),
+      ...q.options.map((o) => q.track === "parents" ? (o.textHinglish || o.text) : o.text),
       q.categoryGroup || "",
     ];
 
@@ -483,6 +483,8 @@ function AssessmentInner() {
       ? JOB_SEEKER_MODULE_META[completedModule]?.durationSeconds || 10
       : assessment?.track === "workingprofessional"
       ? WORKING_PROFESSIONAL_MODULE_META[completedModule]?.durationSeconds || 10
+      : assessment?.track === "businessowner"
+      ? BUSINESS_OWNER_MODULE_META[completedModule]?.durationSeconds || 10
       : 10;
     setMilestoneAdCountdown(durationSeconds);
     let remaining = durationSeconds;
@@ -692,6 +694,10 @@ function AssessmentInner() {
       ? "English version could not be loaded. Switch language and try English again."
       : lang === "en"
       ? q?.questionText
+      : q?.track === "businessowner" && lang === "hi"
+      ? (q?.questionTextHi || q?.questionText)
+      : q?.track === "businessowner" && lang === "hinglish"
+      ? (q?.questionTextHinglish || q?.questionText)
       : q?.track === "jobseeker" && lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
       : q?.track === "jobseeker"
@@ -710,7 +716,9 @@ function AssessmentInner() {
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
     : q?.track === "workingprofessional"
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
-    : q?.track === "graduate" || q?.track === "businessowner" || q?.track === "parents"
+    : q?.track === "businessowner"
+    ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
+    : q?.track === "graduate" || q?.track === "parents"
     ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
     : lang === "en"
       ? section?.title
@@ -1380,6 +1388,10 @@ function AssessmentInner() {
                     ? "English text unavailable"
                     : lang === "en"
                     ? isL4 ? t(optionLabelKey) : o.text
+                    : q.track === "businessowner" && lang === "hi"
+                    ? (o.textHi || o.text)
+                    : q.track === "businessowner" && lang === "hinglish"
+                    ? (o.textHinglish || o.text)
                     : q.track === "jobseeker" && lang === "hi"
                     ? (o.textHi || o.text)
                     : q.track === "jobseeker"
