@@ -1,58 +1,60 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withDb, id, iso } from "@/lib/db";
+import { supabase } from "@/lib/supabase";
+import { id } from "@/lib/db";
 import { setSession } from "@/lib/session";
-import { retryReferralCodeCollision } from "@/lib/referral";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const email = String(body.email || "").toLowerCase();
+  const body = await req.json().catch(() => ({}));
+  const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
-  const school = await withDb((db) => db.schools.find((s) => {
-    if (s.email.toLowerCase() !== email || !(s.password === password || verifySecret(password, s.passwordHash, s.passwordSalt))) return false;
-    // Principals retain billing access after a demo or paid term expires.
-    if (s.demoOnly || (["paid", "pending", "complimentary"].includes(s.paymentStatus || "") && s.subscriptionEndsAt && new Date(s.subscriptionEndsAt).getTime() <= Date.now())) return true;
-    return (s.status || "active") === "active";
-  }));
-  if (!school) {
-    return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
-  }
-  if (school.password) {
+  if (!email || !password) return NextResponse.json({ error: "Enter your school email and password." }, { status: 400 });
+
+  // The previous login path loaded and diffed every table in the database up
+  // to three times. Fetch just the matching school and its principal account.
+  const { data: row, error: schoolError } = await supabase.from("schools")
+    .select("id,name,principal_name,phone,email,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at")
+    .ilike("email", email).limit(1).maybeSingle();
+  if (schoolError) return NextResponse.json({ error: "Could not verify school credentials. Please try again." }, { status: 503 });
+
+  const matchesPassword = Boolean(row && (
+    row.password === password || verifySecret(password, row.password_hash, row.password_salt)
+  ));
+  const planEnded = Boolean(row && ["paid", "pending", "complimentary"].includes(row.payment_status || "")
+    && row.subscription_ends_at && Date.parse(row.subscription_ends_at) <= Date.now());
+  const canLogin = Boolean(row && matchesPassword && (
+    row.demo_only || planEnded || (row.status || "active") === "active"
+  ));
+  if (!canLogin || !row) return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
+
+  if (row.password) {
     const migrated = hashSecret(password);
-    await withDb((db) => {
-      const legacy = db.schools.find((item) => item.id === school.id);
-      if (legacy?.password === password) {
-        legacy.password = "";
-        legacy.passwordHash = migrated.hash;
-        legacy.passwordSalt = migrated.salt;
-      }
-    });
+    const { error } = await supabase.from("schools").update({ password: "", password_hash: migrated.hash, password_salt: migrated.salt }).eq("id", row.id);
+    if (error) return NextResponse.json({ error: "Could not secure the school password. Please retry." }, { status: 503 });
   }
-  const principal = await retryReferralCodeCollision(() => withDb((db) => {
-    let u = db.users.find((x) => x.role === "school" && x.schoolId === school.id);
-    if (!u) {
-      u = {
-        id: id(),
-        name: school.principalName,
-        phone: school.phone,
-        classGrade: "-",
-        email: school.email,
-        role: "school",
-        referralCode: "",
-        walletBalance: 0,
-        referralCount: 0,
-        pendingReferrals: 0,
-        schoolId: school.id,
-        createdAt: iso(),
-      };
-      db.users.push(u);
-    }
-    return u;
-  }));
+
+  let { data: principal, error: principalError } = await supabase.from("users").select("id")
+    .eq("role", "school").eq("school_id", row.id).limit(1).maybeSingle();
+  if (principalError) return NextResponse.json({ error: "Could not open the school account. Please try again." }, { status: 503 });
+  if (!principal) {
+    const { data: created, error } = await supabase.from("users").insert({
+      id: id(), name: row.principal_name || row.name, phone: row.phone, class_grade: "-",
+      email: row.email, role: "school", referral_code: "", wallet_balance: 0,
+      referral_count: 0, pending_referrals: 0, school_id: row.id,
+    }).select("id").single();
+    if (error || !created) return NextResponse.json({ error: "Could not open the school account. Please try again." }, { status: 503 });
+    principal = created;
+  }
+
   await setSession(principal.id);
-  const demoExpired = Boolean(school.demoOnly && ((school.status || "active") !== "active" || !school.demoExpiresAt || new Date(school.demoExpiresAt).getTime() <= Date.now()));
-  const graceEndsAt = schoolPlanGraceEndsAt(school.subscriptionEndsAt);
-  const subscriptionExpired = Boolean(["paid", "pending", "complimentary"].includes(school.paymentStatus || "") && school.subscriptionEndsAt && graceEndsAt !== null && graceEndsAt <= Date.now());
-  return NextResponse.json({ ok: true, redirect: demoExpired || subscriptionExpired ? "/school/upgrade" : "/school/dashboard", school: { id: school.id, name: school.name, principalName: school.principalName } });
+  const demoExpired = Boolean(row.demo_only && ((row.status || "active") !== "active" || !row.demo_expires_at || Date.parse(row.demo_expires_at) <= Date.now()));
+  const graceEndsAt = schoolPlanGraceEndsAt(row.subscription_ends_at);
+  const subscriptionExpired = Boolean(["paid", "pending", "complimentary"].includes(row.payment_status || "")
+    && row.subscription_ends_at && graceEndsAt !== null && graceEndsAt <= Date.now());
+  return NextResponse.json({
+    ok: true,
+    redirect: demoExpired || subscriptionExpired ? "/school/upgrade" : "/school/dashboard",
+    school: { id: row.id, name: row.name, principalName: row.principal_name },
+  });
 }

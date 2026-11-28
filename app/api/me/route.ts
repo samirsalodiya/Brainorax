@@ -55,6 +55,45 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ user: accountUser, assessment });
   }
 
+  // School learners do not use referral, wallet, payout, or personal-payment
+  // history. Avoid fetching those tables on every dashboard refresh. Resolve
+  // their assessment and school entitlements concurrently instead of in series.
+  if (schoolStudent) {
+    const dashboardAssessmentColumns = "id,user_id,track,status,report,created_at,completed_at,payment_id,guide_unlocked";
+    const [assessmentResult, completedResult, schoolAccess, guideAccess] = await Promise.all([
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+      getInstitutionAssessmentAccess(user),
+      getInstitutionGuideAccess(user),
+    ]);
+    if (assessmentResult.error || completedResult.error) return NextResponse.json({ error: "Could not load your account. Please try again." }, { status: 503 });
+    if (guideAccess.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
+    const latestAssessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
+    const completedAssessment = completedResult.data ? mapAssessment(completedResult.data) : undefined;
+    let assessment: Assessment | undefined = schoolAccess.allowed && !schoolAccess.error ? latestAssessment : undefined;
+    if (guideAccess.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
+      assessment = completedAssessment;
+    }
+    if (assessment && (schoolAccess.allowed || guideAccess.allowed)) {
+      assessment.paymentId = "institution";
+      assessment.guideUnlocked = true;
+    }
+    const hasCompletedAssessment = Boolean(completedAssessment);
+    return NextResponse.json({
+      user: accountUser,
+      assessment,
+      referrals: [],
+      payments: [],
+      payouts: [],
+      referrerName: undefined,
+      unusedCredit: false,
+      hasCompletedAssessment,
+      track: trackFromClass(user.classGrade),
+      canWithdraw: false,
+      referralSummary: { signups: 0, testsCompleted: 0, booksPurchased: 0, rewardsCredited: 0 },
+    });
+  }
+
   // Keep this endpoint scoped to the current account. The old withDb path read
   // every table (including every student's assessment answers) for each visit.
   const [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult] = await Promise.all([

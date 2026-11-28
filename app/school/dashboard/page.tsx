@@ -90,26 +90,32 @@ export default function SchoolDash() {
         return;
       }
       setUser(me.user);
-      let s: Stats;
-      try { s = await api<Stats>("/api/school/stats"); }
-      catch (cause) {
+      const [statsResult, membersResult, invitesResult] = await Promise.allSettled([
+        api<Stats>("/api/school/stats"),
+        api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members"),
+        api<{ invites: Invite[]; domainStatus?: InviteDomainStatus }>("/api/school/invites"),
+      ]);
+      if (!alive) return;
+      if (statsResult.status === "rejected") {
+        const cause = statsResult.reason;
         if (cause instanceof Error && cause.message.toLowerCase().includes("expired")) {
-          if (me.user.role === "school") {
-            router.replace("/school/upgrade");
-          } else {
-            setMemberMessage("This institution access period has ended. Please contact your principal to renew the workspace.");
-          }
+          if (me.user.role === "school") router.replace("/school/upgrade");
+          else setMemberMessage("This institution access period has ended. Please contact your principal to renew the workspace.");
           return;
         }
         throw cause;
       }
-      if (!alive) return;
+      const s = statsResult.value;
       setStats(s);
       if (s.school?.demoOnly) setMaxUses("1");
-      const m = await api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members");
-      if (alive) { setMembers(m.members); setMemberSummary(m.summary || null); }
-      const i = await api<{ invites: Invite[]; domainStatus?: InviteDomainStatus }>("/api/school/invites");
-      if (alive) { setInvites(i.invites); setInviteDomainStatus(i.domainStatus || null); }
+      if (membersResult.status === "fulfilled") {
+        setMembers(membersResult.value.members);
+        setMemberSummary(membersResult.value.summary || null);
+      }
+      if (invitesResult.status === "fulfilled") {
+        setInvites(invitesResult.value.invites);
+        setInviteDomainStatus(invitesResult.value.domainStatus || null);
+      }
       if (s.school?.demoOnly) {
         try {
           const results = await api<{ reports: TrialResult[] }>("/api/school/student-reports");
