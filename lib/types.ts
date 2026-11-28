@@ -58,6 +58,8 @@ export interface Question {
   questionTextHinglish?: string;
   category: QuestionCategory;
   categoryGroup?: string;
+  categoryGroupHi?: string;
+  categoryGroupHinglish?: string;
   options: QuestionOption[];
 }
 
