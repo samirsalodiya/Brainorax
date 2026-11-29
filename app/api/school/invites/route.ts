@@ -120,6 +120,7 @@ export async function POST(request: NextRequest) {
   const requestedPaymentMethod = String(body.paymentMethod || "razorpay");
   const maxUses = Number(body.maxUses || 1);
   if (!categories.has(category) || !["teacher", "student"].includes(role) || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) return NextResponse.json({ error: "Choose an account type, enabled category and valid link limit." }, { status: 400 });
+  if (role === "student") return NextResponse.json({ error: "Student self-registration is disabled. The school creates the account after confirming offline payment." }, { status: 410 });
   if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
   if (role === "teacher" && maxUses !== 1) return NextResponse.json({ error: "Teacher invitation links are single-use." }, { status: 400 });
 

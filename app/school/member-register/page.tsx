@@ -43,11 +43,11 @@ function SchoolMemberRegisterForm() {
     api<InviteInfo>(invitationUrl)
       .then((result) => {
         if (!active) return;
-        if (result.invite.role !== "student") {
-          setError("This link is not a student invitation. Ask your school for the student registration link.");
+        if (result.invite.role === "student") {
+          setError("Students no longer register themselves. Your school creates your account after offline payment. Ask the school for your mobile number and receipt password.");
           return;
         }
-        setInfo(result);
+        setError("This page is no longer used for student registration. Ask your school for your sign-in details.");
       })
       .catch((cause) => {
         if (active) setError(cause instanceof Error ? cause.message : "This invitation could not be opened.");
@@ -79,8 +79,8 @@ function SchoolMemberRegisterForm() {
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white">
       <section className="w-full max-w-md rounded-[32px] border border-violet-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">
         {info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : null}
-        <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Student registration</p>
-        <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Registration complete" : `Register with ${info?.school.name || "your school"}`}</h1>
+        <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">School student access</p>
+        <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Account ready" : "Your school creates your account"}</h1>
         {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your WhatsApp number and password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.category}. {info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and choose a password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
 
         {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
@@ -107,7 +107,7 @@ function SchoolMemberRegisterForm() {
         </form> : null}
 
         {!info && !checkingInvite && !error ? <p className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300">Open your school’s student invitation link to register.</p> : null}
-        {!registered ? <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">Already registered? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug)}`} className="font-bold text-indigo-700 hover:underline dark:text-cyan-300">Sign in</Link></p> : null}
+        {!registered ? <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">Have your receipt code? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug)}`} className="font-bold text-indigo-700 hover:underline dark:text-cyan-300">Student sign in</Link></p> : null}
       </section>
     </main>
   );
