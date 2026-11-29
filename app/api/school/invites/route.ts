@@ -16,7 +16,7 @@ type InviteDomainStatus = {
   studentOnlyDomain: boolean;
 };
 
-async function inviteOrigin(request: NextRequest, schoolId: string) {
+async function inviteOrigin(request: NextRequest, schoolId: string, verifyLiveHttps = false) {
   const inheritance = await getPartnerSchoolInheritance(schoolId);
   let domain = inheritance?.customDomain || null;
   let dnsVerified = Boolean(inheritance?.domainVerified && domain);
@@ -31,8 +31,8 @@ async function inviteOrigin(request: NextRequest, schoolId: string) {
     dnsVerified = Boolean(school?.domain_verified && domain);
   }
 
-  let httpsReady = false;
-  if (dnsVerified && domain) {
+  let httpsReady = dnsVerified;
+  if (dnsVerified && domain && verifyLiveHttps) {
     try {
       // DNS verification alone does not guarantee that a certificate has been
       // provisioned for this host. Only issue a custom-host invite after TLS works.
@@ -208,7 +208,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Could not prepare receipt codes. Apply migration 202611270001_school_invite_payment_modes.sql and retry." }, { status: 503 });
     }
   }
-  const { origin, status: domainStatus, studentOnlyDomain } = await inviteOrigin(request, user.schoolId);
+  const { origin, status: domainStatus, studentOnlyDomain } = await inviteOrigin(request, user.schoolId, true);
   const joinPath = school.tenant_slug
     ? `/school/${encodeURIComponent(school.tenant_slug)}/join`
     : "/school/join";
