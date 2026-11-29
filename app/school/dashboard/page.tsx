@@ -54,6 +54,11 @@ export default function SchoolDash() {
   }, []);
 
   useEffect(() => {
+    const availableCategories = stats?.school?.enabledCategories || [];
+    setCategory((current) => availableCategories.includes(current) ? current : availableCategories[0] || "");
+  }, [stats]);
+
+  useEffect(() => {
     if (!user || (user.role !== "school" && user.role !== "teacher")) return;
     let active = true;
     const refreshMembers = () => {
@@ -205,6 +210,7 @@ export default function SchoolDash() {
     <p className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs leading-5 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100">{isPrincipal ? "Invite teachers, create offline student accounts, and review the full school roster." : "Teacher access: view the school roster. Ask the principal to add student accounts."}</p>
     <label className="mt-4 block text-xs font-bold text-slate-800 dark:text-slate-200">Invite as<select value="teacher" disabled className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="teacher">Teacher</option></select></label>
     <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+    {!enabledCategories.length ? <p role="note" className="mt-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">No assessment categories are enabled for this school yet, so a teacher invitation cannot be created. Ask the school administrator to enable a category.</p> : null}
     {inviteRole === "student" ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Student registrations allowed on this link<input type="number" min={1} max={isTrial ? Math.max(1, trialRoleSlotsRemaining) : 10000} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></label> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use and can only be created by the principal. Trial limit: 2 teacher accounts total.</p>}
     {inviteRole === "student" ? <>
       <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Student payment method<select value={invitePaymentMethod} onChange={(e) => setInvitePaymentMethod(e.target.value as "razorpay" | "offline")} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="razorpay">Online payment · secure gateway</option><option value="offline">Offline payment · school receipt code</option></select></label>
