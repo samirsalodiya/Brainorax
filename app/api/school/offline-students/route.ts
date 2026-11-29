@@ -4,9 +4,53 @@ import { getSessionUser } from "@/lib/session";
 import { hashSecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
-const receiptNumber = (school: string, schoolId: string, id: string) => `${school.normalize("NFKD").replace(/[^a-z0-9]/gi, "").slice(0, 5).toUpperCase() || "SCHOOL"}-${createHash("sha256").update(schoolId).digest("hex").slice(0, 6).toUpperCase()}-TRAN-${id.replace(/-/g, "").toUpperCase()}`;
+const receiptNumber = (serial: number) => String(serial);
+
+export async function GET(request: NextRequest) {
+  const principal = await getSessionUser();
+  if (!principal || principal.role !== "school" || !principal.schoolId) return NextResponse.json({ error: "Principal sign-in required." }, { status: 403 });
+  const access = await getSchoolWorkspaceAccess(principal.schoolId);
+  if (!access.allowed) return NextResponse.json({ error: "An active school plan is required." }, { status: 403 });
+
+  const receiptId = request.nextUrl.searchParams.get("receiptId");
+  if (receiptId) {
+    const { data: receipt, error } = await supabase.from("school_student_offline_access_codes")
+      .select("id,student_user_id,receipt_serial,amount_paise,payment_method,payment_reference,created_at,login_code_encrypted")
+      .eq("id", receiptId).eq("school_id", principal.schoolId).maybeSingle();
+    if (error) return NextResponse.json({ error: "Could not load this receipt. Apply migration 202611290002_school_offline_receipt_history.sql." }, { status: 503 });
+    if (!receipt) return NextResponse.json({ error: "Receipt not found." }, { status: 404 });
+    const { data: student } = await supabase.from("users").select("name,phone,class_grade")
+      .eq("id", receipt.student_user_id).eq("school_id", principal.schoolId).eq("role", "student").maybeSingle();
+    const { data: school } = await supabase.from("schools").select("name").eq("id", principal.schoolId).maybeSingle();
+    const code = decryptSchoolInviteToken(receipt.login_code_encrypted);
+    if (!student || !school || !code) return NextResponse.json({ error: "The saved login code cannot be recovered. Contact support." }, { status: 409 });
+    return NextResponse.json({ code, schoolName: school.name, studentName: student.name, phone: student.phone,
+      category: student.class_grade || "Student", paymentMethod: receipt.payment_method, paymentReference: receipt.payment_reference,
+      amountPaise: receipt.amount_paise, receiptNumber: receiptNumber(receipt.receipt_serial), confirmedAt: receipt.created_at });
+  }
+
+  const { data: receipts, count: totalReceipts, error } = await supabase.from("school_student_offline_access_codes")
+    .select("id,student_user_id,receipt_serial,login_code_encrypted,amount_paise,payment_method,payment_reference,created_at", { count: "exact" })
+    .eq("school_id", principal.schoolId).not("receipt_serial", "is", null)
+    .order("receipt_serial", { ascending: false }).limit(100);
+  if (error) return NextResponse.json({ error: "Could not load saved receipts. Apply migration 202611290002_school_offline_receipt_history.sql." }, { status: 503 });
+  const ids = [...new Set((receipts || []).map((item) => item.student_user_id))];
+  const { data: students, error: studentsError } = ids.length
+    ? await supabase.from("users").select("id,name,phone,class_grade").eq("school_id", principal.schoolId).eq("role", "student").in("id", ids)
+    : { data: [], error: null };
+  if (studentsError) return NextResponse.json({ error: "Could not load students for saved receipts." }, { status: 503 });
+  const byId = new Map((students || []).map((student) => [student.id, student]));
+  return NextResponse.json({ receipts: (receipts || []).flatMap((item) => {
+    const student = byId.get(item.student_user_id);
+    return student ? [{ id: item.id, receiptNumber: receiptNumber(item.receipt_serial), studentName: student.name,
+      phone: student.phone, category: student.class_grade || "Student", amountPaise: item.amount_paise,
+      paymentMethod: item.payment_method, paymentReference: item.payment_reference, confirmedAt: item.created_at,
+      canDownload: Boolean(item.login_code_encrypted) }] : [];
+  }) , totalReceipts: totalReceipts || 0 });
+}
 
 export async function POST(request: NextRequest) {
   const principal = await getSessionUser();
@@ -35,11 +79,15 @@ export async function POST(request: NextRequest) {
   const userId = randomUUID();
   const createdAt = new Date().toISOString();
   const codeHash = createHash("sha256").update(code).digest("hex");
+  let encryptedCode: string;
+  try { encryptedCode = encryptSchoolInviteToken(code); }
+  catch { return NextResponse.json({ error: "Secure receipt storage is not configured. Contact support." }, { status: 503 }); }
   const { data, error } = await supabase.rpc("create_school_offline_student", {
     p_school_id: principal.schoolId,
     p_created_by: principal.id,
     p_user: { id: userId, name, phone, role: "student", class_grade: category, school_id: principal.schoolId, login_password_hash: password.hash, login_password_salt: password.salt },
     p_code_hash: codeHash,
+    p_code_encrypted: encryptedCode,
     p_payment_method: paymentMethod,
     p_payment_reference: paymentReference,
   });
@@ -54,7 +102,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     ok: true, code, schoolName: school.name, studentName: name, phone, category,
     paymentMethod, paymentReference, amountPaise: data.amount_paise,
-    receiptId: data.receipt_id, receiptNumber: receiptNumber(school.name, school.id, data.receipt_id),
+    receiptId: data.receipt_id, receiptNumber: receiptNumber(data.receipt_serial),
     confirmedAt: data.created_at || createdAt, expiresAt: data.expires_at,
   }, { status: 201 });
 }
