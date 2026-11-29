@@ -90,14 +90,20 @@ export async function getInstitutionGuideAccess(user: User) {
     .maybeSingle();
   if (error || !school) return { allowed: false, error: true };
 
-  const demoActive = Boolean(school.demo_only && school.status === "active"
-    && school.demo_expires_at && Date.parse(school.demo_expires_at) > Date.now());
+  const demoExpired = Boolean(school.demo_only
+    && (!school.demo_expires_at || Date.parse(school.demo_expires_at) <= Date.now()));
+  const planEnded = Boolean(!school.demo_only
+    && ["paid", "pending", "complimentary"].includes(school.payment_status || "")
+    && school.subscription_ends_at
+    && Date.parse(school.subscription_ends_at) <= Date.now());
   const graceEndsAt = schoolPlanGraceEndsAt(school.subscription_ends_at);
-  const paidPlanActive = Boolean(!school.demo_only && school.status === "active"
-    && ["paid", "complimentary"].includes(school.payment_status || "")
-    && (!school.subscription_ends_at || (graceEndsAt !== null && graceEndsAt > Date.now())));
+  const subscriptionExpired = Boolean(planEnded && graceEndsAt !== null && graceEndsAt <= Date.now());
+  // Guidebook access follows the active institution workspace entitlement.
+  // Older school plans can have payment_status="legacy"; those accounts are
+  // still active and must not be sent to student sign-in or a personal checkout.
+  const workspaceActive = school.status === "active" && !demoExpired && !subscriptionExpired;
   const categoryAllowed = Array.isArray(school.enabled_categories)
     && school.enabled_categories.includes(user.classGrade);
 
-  return { allowed: categoryAllowed && (demoActive || paidPlanActive), error: false, categoryAllowed };
+  return { allowed: categoryAllowed && workspaceActive, error: false, categoryAllowed };
 }

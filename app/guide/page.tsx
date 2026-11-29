@@ -216,20 +216,23 @@ export default function GuidePage() {
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showSample, setShowSample] = useState(false);
+  const [guideAccessNotice, setGuideAccessNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     const requestedAssessmentId = new URLSearchParams(window.location.search).get("assessmentId");
     const guideEndpoint = requestedAssessmentId ? `/api/me?view=guide&assessmentId=${encodeURIComponent(requestedAssessmentId)}` : "/api/me?view=guide";
-    api<{ user: User | null; assessment?: Assessment }>(guideEndpoint)
+    api<{ user: User | null; assessment?: Assessment; accessNotice?: string }>(guideEndpoint)
       .then((d) => {
         if (d.user) {
           setDbUser(d.user);
+          setGuideAccessNotice(d.accessNotice || "");
           if (d.assessment) {
             setAssessment(d.assessment);
           }
         }
       })
-      .catch(() => {})
+      .catch((cause) => setLoadError(cause instanceof Error ? cause.message : "Could not open your guidebook."))
       .finally(() => {
         setLoading(false);
       });
@@ -418,6 +421,14 @@ export default function GuidePage() {
 
   if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
     return <CareerRoadmapPage user={dbUser} assessment={assessment} report={assessment.report} />;
+  }
+
+  if (dbUser && guideAccessNotice) {
+    return <AppShell name={dbUser.name} role={dbUser.role} schoolMember={Boolean(dbUser.schoolId)}><main className="mx-auto max-w-2xl px-4 py-12"><section role="status" className="rounded-3xl border border-amber-200 bg-white p-7 shadow-xl dark:border-amber-900 dark:bg-slate-900"><p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">School guidebook</p><h1 className="mt-3 text-2xl font-black text-slate-950 dark:text-white">Guidebook access needs attention</h1><p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{guideAccessNotice}</p><Link href="/dashboard" className="btn-primary mt-6 inline-flex px-5 py-3 text-sm font-bold">Back to student dashboard</Link></section></main></AppShell>;
+  }
+
+  if (loadError && !dbUser) {
+    return <main className="mx-auto max-w-xl px-4 py-16 text-center"><h1 className="text-xl font-extrabold">Could not open your guidebook</h1><p role="alert" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{loadError}</p><Link href="/dashboard" className="btn-primary mt-5 inline-flex px-5 py-3 text-sm font-bold">Back to dashboard</Link></main>;
   }
 
   // Keep the unauthenticated booklet sample short and English-only. It is a
