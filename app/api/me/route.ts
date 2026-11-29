@@ -43,7 +43,15 @@ export async function GET(request: NextRequest) {
   if (request.nextUrl.searchParams.get("view") === "guide") {
     const guideAccess = user.schoolId && user.role === "student" ? await getInstitutionGuideAccess(user) : null;
     if (guideAccess?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
-    if (guideAccess && !guideAccess.allowed) return NextResponse.json({ error: "Your institution guidebook access is not active for this category." }, { status: 403 });
+    if (guideAccess && !guideAccess.allowed) {
+      // Keep an authenticated learner on the guide page with a useful access
+      // message. A 403 here made the client discard the signed-in profile and
+      // fall back to a sign-in screen, which looked like a password reset.
+      return NextResponse.json({
+        user: accountUser,
+        accessNotice: "Your school guidebook access is currently unavailable. Please contact your school administrator.",
+      });
+    }
     const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
     const assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
     const { data, error } = requestedAssessmentId
