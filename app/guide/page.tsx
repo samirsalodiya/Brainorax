@@ -1247,7 +1247,6 @@ export default function GuidePage() {
               </div>
             </div>
 
-            {/* Weekly Habit Tracker Grid */}
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
               <h4 className="text-xs font-black uppercase tracking-wider text-cyan-300 font-heading">
                 ⚡ 4 Golden Micro-Habits For Every School Student:
