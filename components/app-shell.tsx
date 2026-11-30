@@ -9,7 +9,7 @@ import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SchoolStudentAccess } from "@/components/school-student-access";
 
-type AccountNotification = { id: string; kind: "support" | "school_support" | "weekly_challenge" | "habit_reminder"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
+type AccountNotification = { id: string; kind: "support" | "school_support"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
 
 export function AppShell({
   children,
@@ -35,8 +35,6 @@ export function AppShell({
   const notificationButtonRef = useRef<HTMLButtonElement>(null);
   const notificationPanelRef = useRef<HTMLDivElement>(null);
   const [notificationPosition, setNotificationPosition] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
-  const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
@@ -48,10 +46,9 @@ export function AppShell({
 
   const loadSupportNotifications = useCallback(async () => {
     try {
-      const result = await api<{ notifications: AccountNotification[]; unreadCount: number; habitRemindersEnabled?: boolean }>("/api/account/support-notifications");
+      const result = await api<{ notifications: AccountNotification[]; unreadCount: number }>("/api/account/support-notifications");
       setSupportNotifications(result.notifications || []);
       setUnreadSupportCount(result.unreadCount || 0);
-      setHabitRemindersEnabled(result.habitRemindersEnabled !== false);
     } catch {}
   }, []);
 
@@ -131,28 +128,12 @@ export function AppShell({
     }
   }
 
-  async function setHabitReminderPreference(enabled: boolean) {
-    setReminderPreferenceBusy(true);
-    try {
-      const result = await api<{ preferences: { dashboard_reminders: boolean } }>("/api/account/tools", { method: "POST", body: JSON.stringify({ action: "preferences", dashboard_reminders: enabled }) });
-      setHabitRemindersEnabled(result.preferences.dashboard_reminders);
-    } catch {
-      void loadSupportNotifications();
-    } finally {
-      setReminderPreferenceBusy(false);
-    }
-  }
-
-  const institutionHabitHref = institutionBrand?.slug ? "/school/habits" : "/dashboard/habits";
-  const institutionChallengeHref = institutionBrand?.slug ? "/school/weekly-challenge" : "/weekly-challenge";
   const institutionWorkspacePage = (role === "school" || role === "teacher") && (path === "/school/habits" || path === "/school/weekly-challenge");
   const institutionWorkspaceLinks = [
     { href: "/school/dashboard", label: "School Dashboard", icon: "▦", detail: "Workspace overview" },
     { href: "/school/dashboard?section=members", label: "Students & teachers", icon: "♙", detail: "Manage linked accounts" },
     { href: "/school/dashboard?section=results", label: "Assessment results", icon: "▤", detail: "Progress and guidance" },
     ...(role === "school" ? [{ href: "/school/dashboard?section=school-settings", label: "School profile & payments", icon: "⚙", detail: "Branding and access" }] : []),
-    { href: "/school/habits", label: "Habit Tracker", icon: "✓", detail: "Personal daily check-in" },
-    { href: "/school/weekly-challenge", label: "Weekly Challenge", icon: "✦", detail: "LIFE365 daily practice" },
   ];
   const isWorkspaceLinkActive = (href: string) => {
     const [hrefPath, query] = href.split("?");
@@ -167,15 +148,11 @@ export function AppShell({
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guidebook" },
-    { href: institutionHabitHref, label: "Habit Tracker" },
-    { href: institutionChallengeHref, label: "Weekly Challenge" },
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
-    "Habit Tracker": "✓",
-    "Weekly Challenge": "✦",
     Assessment: "▤",
     "My Report": "▥",
     "Career Guidebook": "➜",
@@ -274,9 +251,8 @@ export function AppShell({
               </button>
               {notificationsOpen && notificationPosition ? createPortal(<div ref={notificationPanelRef} style={{ top: notificationPosition.top, left: notificationPosition.left, width: notificationPosition.width, maxHeight: "min(80dvh, 38rem)" }} className="fixed z-[100] flex flex-col overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-950">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800"><strong className="text-sm text-slate-900 dark:text-white">Notifications</strong><div className="flex items-center gap-3"><button type="button" onClick={() => void loadSupportNotifications()} className="text-xs font-bold text-indigo-600 dark:text-cyan-300">Refresh</button><button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Close notifications" className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">×</button></div></div>
-                <label className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200"><span>Daily Habit Tracker reminder<small className="mt-1 block font-normal text-slate-500 dark:text-slate-400">One in-app reminder after 24 hours if today is still unchecked.</small></span><input type="checkbox" checked={habitRemindersEnabled} disabled={reminderPreferenceBusy} onChange={(event) => void setHabitReminderPreference(event.target.checked)} className="h-4 w-4 accent-indigo-600" /></label>
                 <div className="min-h-0 flex-1 overflow-y-auto p-2">
-                  {supportNotifications.length ? supportNotifications.map((item) => <Link key={`${item.kind}-${item.id}`} href={item.href || "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (item.kind === "support") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block rounded-xl p-3 hover:bg-indigo-50 dark:hover:bg-slate-800"><div className="flex items-center justify-between gap-2"><strong className="text-xs text-slate-900 dark:text-white">{item.kind === "weekly_challenge" ? "🧠 " : item.kind === "habit_reminder" ? "✓ " : `${item.ticket_code} · `}{item.subject}</strong><span className="text-[10px] capitalize text-indigo-600 dark:text-cyan-300">{item.status.replaceAll("_", " ")}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{item.response}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.updated_at).toLocaleString()}</time></Link>) : <p className="p-4 text-xs text-slate-500">No new notifications.</p>}
+                  {supportNotifications.length ? supportNotifications.map((item) => <Link key={`${item.kind}-${item.id}`} href={item.href || "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (item.kind === "support") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block rounded-xl p-3 hover:bg-indigo-50 dark:hover:bg-slate-800"><div className="flex items-center justify-between gap-2"><strong className="text-xs text-slate-900 dark:text-white">{item.ticket_code} · {item.subject}</strong><span className="text-[10px] capitalize text-indigo-600 dark:text-cyan-300">{item.status.replaceAll("_", " ")}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{item.response}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.updated_at).toLocaleString()}</time></Link>) : <p className="p-4 text-xs text-slate-500">No new notifications.</p>}
                 </div>
                 <Link href={role === "school" ? "/school/dashboard" : "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (role !== "school") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block border-t border-slate-100 px-4 py-3 text-center text-xs font-bold text-indigo-600 dark:border-slate-800 dark:text-cyan-300">{role === "school" ? "Open school workspace" : "View support tickets"}</Link>
               </div>, document.body) : null}
@@ -292,7 +268,7 @@ export function AppShell({
           </div>
         </div>
       </nav>
-      {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
+      {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p></aside> : null}
       <main className={fullHeight ? `flex min-h-0 w-full flex-1 flex-col overflow-hidden ${institutionWorkspacePage ? "pb-16 md:pb-0" : ""}` : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" || institutionWorkspacePage ? "flex-1" : ""} ${institutionWorkspacePage ? "pb-20" : ""}`}>{children}</main>
       </div>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} /> : null}
