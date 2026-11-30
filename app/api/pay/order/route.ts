@@ -5,11 +5,6 @@ import { getAssessmentPrice, getComboPrice, getGuidePrice, RETEST_PRICE, SCHOOL_
 import { supabase } from "@/lib/supabase";
 import Razorpay from "razorpay";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
-
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
 
@@ -18,6 +13,12 @@ export async function POST(req: NextRequest) {
       { error: "Login required" },
       { status: 401 },
     );
+  }
+
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return NextResponse.json({ error: "Payment service is not configured." }, { status: 503 });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -133,6 +134,7 @@ export async function POST(req: NextRequest) {
   );
 
   try {
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.create({
       amount: amount * 100,
       currency: "INR",
@@ -157,7 +159,7 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       amount: amount * 100,
       currency: "INR",
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId,
       userName: user.name,
       userPhone: user.phone,
       kind,

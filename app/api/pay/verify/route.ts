@@ -5,11 +5,6 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import { recordReferralReward } from "@/lib/referral-rewards";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
-
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
 
@@ -18,6 +13,12 @@ export async function POST(req: NextRequest) {
       { error: "Login required" },
       { status: 401 },
     );
+  }
+
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return NextResponse.json({ error: "Payment service is not configured." }, { status: 503 });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
   }
 
   const expectedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
+    .createHmac("sha256", keySecret)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest("hex");
 
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
   let order;
   let razorpayPayment;
   try {
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     [order, razorpayPayment] = await Promise.all([
       razorpay.orders.fetch(String(razorpay_order_id)),
       razorpay.payments.fetch(String(razorpay_payment_id)),
