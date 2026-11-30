@@ -59,6 +59,10 @@ const studentApis = new Set([
 function isStaticAsset(pathname: string) {
   if (pathname.startsWith("/api/")) return false;
   return pathname.startsWith("/_next/")
+    // Embedded student result reports are public static files. Custom school
+    // domains must serve them directly instead of redirecting their iframe to
+    // the school sign-in page.
+    || (pathname.startsWith("/reports/") && /\.html?$/i.test(pathname))
     || pathname === "/favicon.ico"
     || pathname === "/manifest.webmanifest"
     || /\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|json|webmanifest|txt)$/i.test(pathname);
