@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import { SchoolBillingPanel } from "@/components/school-billing-panel";
@@ -27,7 +27,6 @@ type Stats = {
 
 export default function SchoolDash() {
   const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [nowMs, setNowMs] = useState(0);
   const [stats, setStats] = useState<Stats | null>(null);

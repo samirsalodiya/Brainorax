@@ -8,7 +8,7 @@ type PlanItem = { id: string; title: string; explanation: string; completed: boo
 type Ticket = { id: string; ticket_code: string; subject: string; message: string; status: string; response?: string | null; created_at: string };
 type AccountToolsData = {
   actionPlan: PlanItem[];
-  preferences: { dashboard_reminders: boolean; email_reminders: boolean; whatsapp_reminders: boolean };
+  preferences: { email_reminders: boolean; whatsapp_reminders: boolean };
   supportRequests: Ticket[];
 };
 
@@ -42,17 +42,6 @@ export function AccountTools() {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not update this action."); }
   }
 
-  async function saveReminderPreference(enabled: boolean) {
-    if (!data) return;
-    setBusy(true); setError("");
-    try {
-      const result = await api<{ preferences: AccountToolsData["preferences"] }>("/api/account/tools", { method: "POST", body: JSON.stringify({ action: "preferences", dashboard_reminders: enabled, email_reminders: data.preferences.email_reminders }) });
-      setData({ ...data, preferences: result.preferences });
-      setNotice("Your preference has been saved.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save your preference."); }
-    finally { setBusy(false); }
-  }
-
   async function submitSupportRequest() {
     setBusy(true); setError(""); setNotice("");
     try {
@@ -69,13 +58,12 @@ export function AccountTools() {
         <div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Your next steps</p><h2 className="mt-1 font-heading text-xl font-black text-slate-900 dark:text-white">Personal action plan</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Short, optional actions from your assessment result. Mark each one when you complete it.</p></div>
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/account/settings" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Account & privacy settings →</Link>
-          <label className="flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"><input type="checkbox" checked={Boolean(data?.preferences.dashboard_reminders)} disabled={!data || busy} onChange={(event) => void saveReminderPreference(event.target.checked)} />Dashboard reminders</label>
         </div>
       </div>
       {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
       {notice ? <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">{notice}</p> : null}
       {!data ? <p className="mt-4 text-sm text-slate-500">Loading your plan…</p> : data.actionPlan.length ? <ol className="mt-4 space-y-3">{data.actionPlan.map((item, index) => <li key={item.id} className="flex gap-3 rounded-2xl border border-slate-100 p-4 dark:border-slate-800"><input aria-label={`Mark action ${index + 1} complete`} type="checkbox" checked={item.completed} onChange={() => void toggle(item)} className="mt-1 h-4 w-4 accent-indigo-600" /><div><p className={`text-sm font-bold ${item.completed ? "text-slate-400 line-through" : "text-slate-900 dark:text-white"}`}>{item.title}</p><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Why this step: {item.explanation}</p></div></li>)}</ol> : <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">Complete an assessment to get practical next steps here.</p>}
-      <p className="mt-3 text-xs text-slate-500">WhatsApp and email reminders are not active yet. No reminders are sent outside this dashboard.</p>
+      <p className="mt-3 text-xs text-slate-500">Email and WhatsApp reminders are currently unavailable.</p>
     </div>
 
     <div id="support" className={card}>
