@@ -15,7 +15,7 @@ import type { SchoolStudent, User } from "@/lib/types";
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
 type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; assessment: { top_career: string | null; completed_at?: string | null } | null };
 type MemberSummary = { studentCount: number; offlinePaidCount: number; onlinePaidCount: number; assessmentCompletedCount: number; assessmentPendingCount: number };
-type Invite = { id: string; role: "student" | "teacher"; default_category: string; payment_method?: "free" | "razorpay" | "offline"; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null; activationCodes?: string[] };
+type Invite = { id: string; role: "student" | "teacher"; default_category: string; payment_method?: "free" | "razorpay" | "offline"; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
 type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean; studentOnlyDomain?: boolean };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
@@ -38,7 +38,6 @@ export default function SchoolDash() {
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("teacher");
   const [maxUses, setMaxUses] = useState("1");
   const [studentSeatsRemaining, setStudentSeatsRemaining] = useState<number | null>(null);
-  const [latestActivationCodes, setLatestActivationCodes] = useState<string[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [inviteDomainStatus, setInviteDomainStatus] = useState<InviteDomainStatus | null>(null);
   const [trialResults, setTrialResults] = useState<TrialResult[]>([]);
@@ -143,18 +142,17 @@ export default function SchoolDash() {
     setMemberMessage("");
     try {
       const requestedUses = inviteRole === "teacher" ? 1 : Math.max(1, Number(maxUses) || 1);
-      const result = await api<{ invite: Invite; inviteUrl: string; activationCodes?: string[]; domainStatus?: InviteDomainStatus }>("/api/school/invites", {
+      const result = await api<{ invite: Invite; inviteUrl: string; domainStatus?: InviteDomainStatus }>("/api/school/invites", {
         method: "POST", body: JSON.stringify({ category, role: inviteRole, paymentMethod: "offline", maxUses: requestedUses }),
       });
       if (result.domainStatus) setInviteDomainStatus(result.domainStatus);
-      const invite = { ...result.invite, inviteUrl: result.inviteUrl, activationCodes: result.activationCodes || [] };
+      const invite = { ...result.invite, inviteUrl: result.inviteUrl };
       setInvites((current) => [invite, ...current]);
-      setLatestActivationCodes(inviteRole === "student" ? result.activationCodes || [] : []);
       if (inviteRole === "student") setStudentSeatsRemaining((current) => current === null ? current : Math.max(0, current - requestedUses));
       setMemberMessage(result.domainStatus?.domain && result.domainStatus.dnsVerified && !result.domainStatus.httpsReady
         ? `Invitation created with the secure Brainorax link. ${result.domainStatus.domain} has DNS verified, but its HTTPS certificate is not ready yet.`
         : invite.role === "student"
-          ? `Student invitation link created for up to ${requestedUses} registration(s). Give each student one unique offline code shown below.`
+          ? `Student invitation link created for up to ${requestedUses} registration(s). Record each student's offline payment in Offline student receipts; their unique code will be included in that receipt PDF.`
           : "Teacher invitation link created. Share it with the teacher.");
     } catch (err) {
       setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
@@ -224,7 +222,6 @@ export default function SchoolDash() {
     </> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use. Trial limit: 2 teacher accounts total.</p>}
     <button disabled={memberLoading || enabledCategories.length === 0 || !category || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
     {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-100 p-3 text-xs leading-5 text-slate-800 dark:bg-slate-900 dark:text-slate-200">{memberMessage}</p> : null}
-    {latestActivationCodes.length ? <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"><p className="font-bold">One-time offline receipt codes — save or print these now:</p><p className="mt-1">Give one unique code to each student with the invitation link. These codes are shown only after the link is created.</p><ul className="mt-2 grid gap-1 sm:grid-cols-2">{latestActivationCodes.map((code) => <li key={code} className="select-all rounded-lg bg-white px-2 py-1 font-mono font-bold tracking-wide text-slate-900 dark:bg-slate-900 dark:text-white">{code}</li>)}</ul></div> : null}
     <p className="mt-3 text-[11px] leading-5 text-slate-600 dark:text-slate-400">{inviteRole === "student" ? `${studentSeatsRemaining ?? 0} student seat(s) remain after active invitations.` : `${trialRoleSlotsRemaining} teacher trial slot(s) remain. Teacher links allow one registration.`}</p>
     <div className="mt-5 space-y-2">{invites.filter((invite) => invite.role === inviteRole).slice(0, 8).map((invite) => {
       const inactive = Boolean(invite.revoked_at) || new Date(invite.expires_at).getTime() <= nowMs || invite.used_count >= invite.max_uses;
