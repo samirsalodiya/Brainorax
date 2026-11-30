@@ -234,7 +234,7 @@ export default function BlogHubPage({ posts }: { posts: BlogPost[] }) {
             Not Sure Which Stream Fits Your Child?
           </h3>
           <p className="text-xs md:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
-            Try 10 questions free, then get the full assessment and category guidebook together for ₹99 through 20 November 2026 (₹299 after the offer).
+            Try 10 questions free, then get the full assessment, personalized result, and category guidebook together for ₹129 one time.
           </p>
           <div className="pt-2">
             <Link

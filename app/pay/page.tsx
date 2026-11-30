@@ -55,8 +55,8 @@ function PayInner() {
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
-  // Keep direct purchases separate while preserving the school combo checkout.
-  const kind: PaymentKind = me?.user?.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
+  // Direct assessment checkout includes the result and guidebook.
+  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
 
   const basePrice =
     kind === "combo" ? getComboPrice(Boolean(me?.user?.schoolId)) :
@@ -271,7 +271,7 @@ function PayInner() {
               className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold uppercase tracking-wider text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
               placeholder="Enter code before paying"
             />
-            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹9.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">A qualifying referral earns ₹11 once per referred account.</span>
           </label>
         ) : null}
 
