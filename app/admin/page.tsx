@@ -125,9 +125,8 @@ export default function AdminPage() {
 
   // Free Codes State
   const [freeCodes, setFreeCodes] = useState<FreeCode[]>([]);
-  const [freeCodeType, setFreeCodeType] = useState<"free" | "discount" | "school_comp">("free");
+  const [freeCodeType, setFreeCodeType] = useState<"free" | "school_comp">("free");
   const [freeCodeKind, setFreeCodeKind] = useState<"assessment" | "combo" | "guide">("combo");
-  const [freeCodeDiscount, setFreeCodeDiscount] = useState<40 | 50>(50);
   const [freeCodeLabel, setFreeCodeLabel] = useState("");
   const [freeCodeExpiresAt, setFreeCodeExpiresAt] = useState("");
   const [freeCodeCreating, setFreeCodeCreating] = useState(false);
@@ -195,7 +194,7 @@ export default function AdminPage() {
       }
       const res = await api<{ ok: boolean; code: string }>("/api/admin/freecodes", {
         method: "POST",
-        body: JSON.stringify({ codeType: freeCodeType, kind: freeCodeKind, discountPercent: freeCodeDiscount, label: freeCodeLabel || (freeCodeType === "discount" ? `${freeCodeDiscount}% social campaign coupon` : `Free ${freeCodeKind} code`), expiresAt: freeCodeExpiresAt ? new Date(freeCodeExpiresAt).toISOString() : undefined }),
+        body: JSON.stringify({ codeType: "free", kind: freeCodeKind, label: freeCodeLabel || `Free ${freeCodeKind} code`, expiresAt: freeCodeExpiresAt ? new Date(freeCodeExpiresAt).toISOString() : undefined }),
       });
       if (res.ok) {
         setNewCode(res.code);
@@ -1625,7 +1624,7 @@ export default function AdminPage() {
                 </div>
                 <h4 className="mt-2 text-xl font-black text-white font-heading">Generate Free Access Codes</h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Generate learner assessment codes, learner coupons, and complimentary institution plans. School registrations receive their 48-hour demo automatically.
+                  Generate learner assessment access codes and complimentary institution plans. School registrations receive their 48-hour demo automatically.
                 </p>
               </div>
 
@@ -1643,19 +1642,13 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-bold uppercase text-slate-400">Code type</label>
-                    <select value={freeCodeType} onChange={(e) => setFreeCodeType(e.target.value as "free" | "discount" | "school_comp")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
+                    <select value={freeCodeType} onChange={(e) => setFreeCodeType(e.target.value as "free" | "school_comp")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
                       <option value="free">Free access · bypass payment</option>
-                      <option value="discount">Social coupon · discount</option>
                       <option value="school_comp">School · full-access complimentary plan</option>
                     </select>
                   </div>
                   <div>
-                    {freeCodeType === "discount" ? <>
-                      <label className="text-[10px] font-bold uppercase text-slate-400">Discount · assessment bundle</label>
-                      <select value={freeCodeDiscount} onChange={(e) => setFreeCodeDiscount(Number(e.target.value) as 40 | 50)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
-                        <option value={40}>40% off</option><option value={50}>50% off</option>
-                      </select>
-                    </> : freeCodeType === "free" ? <>
+                    {freeCodeType === "free" ? <>
                       <label className="text-[10px] font-bold uppercase text-slate-400">Code Unlocks</label>
                       <select value={freeCodeKind} onChange={(e) => setFreeCodeKind(e.target.value as "assessment" | "combo" | "guide")} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-500">
                         <option value="combo">Full Combo (Test + Book) — ₹0</option><option value="assessment">Assessment Only — ₹0</option><option value="guide">Career Guide Book Only — ₹0</option>
@@ -1672,7 +1665,7 @@ export default function AdminPage() {
                       type="text"
                       value={freeCodeLabel}
                       onChange={(e) => setFreeCodeLabel(e.target.value)}
-                      placeholder={freeCodeType === "discount" ? "e.g. Sunday Reel · November" : freeCodeType === "school_comp" ? "e.g. School pilot access" : "e.g. For Riya · tester"}
+                      placeholder={freeCodeType === "school_comp" ? "e.g. School pilot access" : "e.g. For Riya · tester"}
                       className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1689,7 +1682,7 @@ export default function AdminPage() {
                   disabled={freeCodeCreating}
                   className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {freeCodeCreating ? "Generating..." : freeCodeType === "discount" ? "🎟 Generate Discount Coupon" : freeCodeType === "school_comp" ? "🎓 Generate Complimentary Full-Access Pass" : "🎁 Generate Free Code"}
+                  {freeCodeCreating ? "Generating..." : freeCodeType === "school_comp" ? "🎓 Generate Complimentary Full-Access Pass" : "🎁 Generate Free Code"}
                 </button>
 
                 {newCode && (
