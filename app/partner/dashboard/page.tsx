@@ -52,15 +52,13 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
 }
 
 // ── Tab nav ──────────────────────────────────────────────────────────────────
-const TABS = ["Overview", "Schools", "Buy Plan", "Settings", "Habit Tracker", "Weekly Challenge"] as const;
+const TABS = ["Overview", "Schools", "Buy Plan", "Settings"] as const;
 type Tab = typeof TABS[number];
 const TAB_META: Record<Tab, { icon: string; desc: string }> = {
   Overview: { icon: "▦", desc: "Workspace summary" },
   Schools: { icon: "🏫", desc: "Create & manage schools" },
   "Buy Plan": { icon: "◈", desc: "Seats & capacity" },
   Settings: { icon: "⚙", desc: "Branding & gateway" },
-  "Habit Tracker": { icon: "✓", desc: "Leadership daily practice" },
-  "Weekly Challenge": { icon: "✦", desc: "LIFE365 daily practice" },
 };
 
 // ── Partner 2FA Card ──────────────────────────────────────────────────────────
@@ -953,24 +951,6 @@ export default function PartnerDashboard() {
               )}
             </div>
           </div>
-        )}
-        {tab === "Weekly Challenge" && (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-6">
-              <div><h1 className="text-lg font-black text-slate-900 dark:text-white">LIFE365 · Weekly Challenge</h1><p className="text-xs text-slate-500 dark:text-slate-400">Your partner workspace navigation stays available while you practice.</p></div>
-              <button type="button" onClick={() => setTab("Overview")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:text-slate-200">Back to Overview</button>
-            </div>
-            <iframe title="LIFE365 partner professional development challenge" src="/life365/LIFE365_30_Day_Challenge_FINAL_ALIGNED_STORIES.html" className="block h-[calc(100dvh-13rem)] min-h-[32rem] w-full border-0 bg-white" />
-          </section>
-        )}
-        {tab === "Habit Tracker" && (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-6">
-              <div><h1 className="text-lg font-black text-slate-900 dark:text-white">Leadership · Habit Tracker</h1><p className="text-xs text-slate-500 dark:text-slate-400">A private daily reflection for school and partner leaders.</p></div>
-              <button type="button" onClick={() => setTab("Overview")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:text-slate-200">Back to Overview</button>
-            </div>
-            <iframe title="Partner leadership Habit Tracker" src={`/school-partner-principal-habit-tracker.html?account=${encodeURIComponent(partner.id)}`} className="block h-[calc(100dvh-13rem)] min-h-[38rem] w-full border-0 bg-[#f4f7ff] dark:bg-slate-950" />
-          </section>
         )}
       </main>
       </div>
