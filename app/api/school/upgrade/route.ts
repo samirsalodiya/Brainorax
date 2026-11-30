@@ -3,7 +3,6 @@ import Razorpay from "razorpay";
 import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
-import { lookupSchoolCoupon, reserveSchoolCoupon } from "@/lib/school-coupons";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -21,7 +20,6 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
-  const couponCode = String(body.couponCode || "");
   const plan = getSchoolPlan(String(body.planCode || ""));
   if (!plan || plan.code === "custom" || !plan.seats) return NextResponse.json({ error: "Choose a standard annual plan. Contact Brainorax for a custom-capacity quote." }, { status: 400 });
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,payment_status,payment_order_id,subscription_ends_at").eq("id", user.schoolId).maybeSingle();
@@ -32,11 +30,6 @@ export async function POST(request: NextRequest) {
   const termEnd = school.subscription_ends_at ? new Date(school.subscription_ends_at).getTime() : null;
   const renewalEligible = !school.demo_only && termEnd !== null && termEnd <= Date.now() && ["paid", "pending", "complimentary"].includes(school.payment_status);
   if (!demoEligible && !renewalEligible) return NextResponse.json({ error: "Only an active demo or an expired paid workspace can use this checkout." }, { status: 409 });
-  let coupon: Awaited<ReturnType<typeof lookupSchoolCoupon>> | null = null;
-  if (couponCode) {
-    try { coupon = await lookupSchoolCoupon(couponCode, plan.code, school.institution_type); }
-    catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "Invalid institution coupon." }, { status: 400 }); }
-  }
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) return NextResponse.json({ error: "Online school checkout is not configured yet. Please contact Brainorax." }, { status: 503 });
@@ -44,21 +37,19 @@ export async function POST(request: NextRequest) {
   let order;
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const chargedAmount = coupon?.discountedAmount ?? planAmount;
     order = await razorpay.orders.create({
-      amount: chargedAmount * 100,
+      amount: planAmount * 100,
       currency: "INR",
       receipt: `school_${school.id.slice(0, 12)}_${Date.now()}`,
-      notes: { product: "brainorax_school_annual_plan", schoolId: school.id, planCode: plan.code, planAmount: String(chargedAmount), originalPlanAmount: String(planAmount), couponDiscountPercent: coupon ? "50" : "0", expectedStudents: String(plan.seats), institutionType: school.institution_type },
+      notes: { product: "brainorax_school_annual_plan", schoolId: school.id, planCode: plan.code, planAmount: String(planAmount), originalPlanAmount: String(planAmount), couponDiscountPercent: "0", expectedStudents: String(plan.seats), institutionType: school.institution_type },
     });
-    if (coupon) await reserveSchoolCoupon(coupon, school.id, order.id, plan.code);
   } catch (error) {
     console.error("School upgrade order creation failed:", error);
     return NextResponse.json({ error: "Could not start secure checkout. Please retry." }, { status: 502 });
   }
   let saveQuery = supabase.from("schools").update({
     plan_code: plan.code,
-    plan_amount: coupon?.discountedAmount ?? planAmount,
+    plan_amount: planAmount,
     seat_limit: plan.seats,
     payment_status: "pending",
     payment_order_id: order.id,
