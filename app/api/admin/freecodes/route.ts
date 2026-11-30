@@ -30,22 +30,20 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const codeType = body.codeType === "discount" ? "discount" : "free";
+  if (body.codeType === "discount") {
+    return NextResponse.json({ error: "Social discount coupon generation is no longer available." }, { status: 410 });
+  }
+  const codeType = "free";
   const kind: FreeCodeKind = body.kind || "combo";
   if (!["assessment", "combo", "guide"].includes(kind)) {
     return NextResponse.json({ error: "Invalid product" }, { status: 400 });
   }
-  const label = String(body.label || (codeType === "discount" ? "Social campaign coupon" : "Free Access Code")).slice(0, 120);
+  const label = String(body.label || "Free Access Code").slice(0, 120);
   const expiryDate = typeof body.expiresAt === "string" && body.expiresAt ? new Date(body.expiresAt) : undefined;
   if (body.expiresAt && (!expiryDate || !Number.isFinite(expiryDate.getTime()) || expiryDate.getTime() <= Date.now())) {
     return NextResponse.json({ error: "Expiry must be a future date and time." }, { status: 400 });
   }
   const expiresAt = expiryDate?.toISOString();
-  const discountPercent = Number(body.discountPercent);
-  if (codeType === "discount" && ![40, 50].includes(discountPercent)) {
-    return NextResponse.json({ error: "Choose a 40% or 50% coupon." }, { status: 400 });
-  }
-
   // Generate unique code
   const code = await withDb((db) => {
     if (!db.freeCodes) db.freeCodes = [];
@@ -62,7 +60,7 @@ export async function POST(req: NextRequest) {
       createdAt: iso(),
       expiresAt,
       codeType,
-      discountPercent: codeType === "discount" ? discountPercent as 40 | 50 : undefined,
+      discountPercent: undefined,
       isActive: true,
     };
     db.freeCodes.push(newCode);
