@@ -48,12 +48,6 @@ type Overview = {
   schools?: School[];
   assessments?: AssessmentSummary[];
   reviews?: Review[];
-  habitActivity?: {
-    today: string;
-    eligiblePaidUsers: number;
-    todayCheckins: number | null;
-    last7Days: Array<{ date: string; checkins: number | null }>;
-  };
 };
 
 type ActiveModule =

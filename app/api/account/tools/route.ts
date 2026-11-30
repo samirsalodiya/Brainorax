@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       supabase.from("assessments").select("id,track,status,question_ids,answers,scores_json,report,created_at,completed_at").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("user_action_plan").select("action_key,title,explanation,completed,completed_at,created_at").eq("user_id", user.id),
       supabase.from("user_guidebook_worksheets").select("assessment_id,worksheet_kind,worksheet_data,created_at,updated_at").eq("user_id", user.id),
-      supabase.from("user_preferences").select("dashboard_reminders,email_reminders,whatsapp_reminders,updated_at").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_preferences").select("email_reminders,whatsapp_reminders,updated_at").eq("user_id", user.id).maybeSingle(),
       supabase.from("support_requests").select("ticket_code,category,subject,message,status,response,created_at,updated_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
     const failed = [profile, assessments, plan, guideWorksheets, preferences, support].find((result) => result.error);
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 
   const [assessmentResult, preferenceResult, supportResult] = await Promise.all([
     supabase.from("assessments").select("id,track,status,report").eq("user_id", user.id).eq("status", "completed").not("report", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("user_preferences").select("dashboard_reminders,email_reminders,whatsapp_reminders").eq("user_id", user.id).maybeSingle(),
+    supabase.from("user_preferences").select("email_reminders,whatsapp_reminders").eq("user_id", user.id).maybeSingle(),
     supabase.from("support_requests").select("id,ticket_code,category,subject,message,status,response,created_at,updated_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
   const error = [assessmentResult, preferenceResult, supportResult].find((result) => result.error)?.error;
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     assessmentId: assessment?.id ?? null,
     actionPlan: items,
-    preferences: preferenceResult.data ?? { dashboard_reminders: true, email_reminders: false, whatsapp_reminders: false },
+    preferences: preferenceResult.data ?? { email_reminders: false, whatsapp_reminders: false },
     supportRequests: supportResult.data ?? [],
     consents: { marketing: Boolean(user.marketingConsent), partnerSharing: Boolean(user.partnerSharingConsent) },
   });
@@ -92,14 +92,13 @@ export async function POST(request: NextRequest) {
   }
 
   if (body.action === "preferences") {
-    const dashboard = Boolean(body.dashboard_reminders);
     const currentPreferences = typeof body.email_reminders === "boolean"
       ? null
       : await supabase.from("user_preferences").select("email_reminders").eq("user_id", user.id).maybeSingle();
     if (currentPreferences?.error) return NextResponse.json({ error: "Could not load reminder preferences. Please try again." }, { status: 503 });
     const email = typeof body.email_reminders === "boolean" ? body.email_reminders : Boolean(currentPreferences?.data?.email_reminders);
     // WhatsApp delivery is deliberately disabled until the official API and template approval are configured.
-    const { data, error } = await supabase.from("user_preferences").upsert({ user_id: user.id, dashboard_reminders: dashboard, email_reminders: email, whatsapp_reminders: false, updated_at: new Date().toISOString() }).select("dashboard_reminders,email_reminders,whatsapp_reminders").single();
+    const { data, error } = await supabase.from("user_preferences").upsert({ user_id: user.id, email_reminders: email, whatsapp_reminders: false, updated_at: new Date().toISOString() }).select("email_reminders,whatsapp_reminders").single();
     if (error) return NextResponse.json({ error: "Could not save reminder preferences. Please try again." }, { status: 503 });
     if (typeof body.marketing_consent === "boolean" || typeof body.partner_sharing_consent === "boolean") {
       if (body.partner_sharing_consent === true && !user.partnerSharingConsent) {

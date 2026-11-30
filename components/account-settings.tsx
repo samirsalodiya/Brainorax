@@ -5,7 +5,7 @@ import { api } from "@/lib/auth-client";
 
 type SettingsData = {
   consents: { marketing: boolean; partnerSharing: boolean };
-  preferences: { dashboard_reminders: boolean; email_reminders: boolean };
+  preferences: { email_reminders: boolean; whatsapp_reminders?: boolean };
 };
 type TicketResponse = { request: { ticket_code: string } };
 

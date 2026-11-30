@@ -1256,30 +1256,6 @@ export default function GuidePage() {
               </div>
             </div>
 
-            {/* Weekly Habit Tracker Grid */}
-            <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-wider text-cyan-300 font-heading">
-                ⚡ 4 Golden Micro-Habits For Every School Student:
-              </h4>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-                  <span className="text-cyan-400 font-bold block mb-0.5">1. Daily 15-Min Reading:</span>
-                  <p className="text-slate-300 text-[11px]">The Hindu or Mint articles to sharpen verbal reasoning.</p>
-                </div>
-                <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-                  <span className="text-cyan-400 font-bold block mb-0.5">2. Math / Aptitude Puzzles:</span>
-                  <p className="text-slate-300 text-[11px]">Solve 5 logic puzzles weekly on Chess/Sudoku/Brilliant.</p>
-                </div>
-                <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-                  <span className="text-cyan-400 font-bold block mb-0.5">3. Zero-Backlog Rule:</span>
-                  <p className="text-slate-300 text-[11px]">Clear school homework on Friday; weekend only revision.</p>
-                </div>
-                <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-                  <span className="text-cyan-400 font-bold block mb-0.5">4. One Domain Video:</span>
-                  <p className="text-slate-300 text-[11px]">Watch 1 podcast per week on your target career field.</p>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">

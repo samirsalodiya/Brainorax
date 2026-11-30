@@ -9,17 +9,8 @@ const studentPages = new Set([
   "/school/member-register",
   "/school/join",
   "/dashboard",
-  "/dashboard/habits",
   "/assessment",
   "/report",
-  "/weekly-challenge",
-  "/school/habits",
-  "/school/weekly-challenge",
-  // Student LIFE365 course documents are loaded inside the protected weekly
-  // challenge page. Keep these exact HTML assets behind the same school
-  // session check instead of treating them as general site pages.
-  "/life365/Brainorax_January_16H_Unlock.html",
-  "/life365/Brainorax_After_Graduation_January_Same_Design.html",
   "/guide",
   "/pay",
 ]);
@@ -35,8 +26,6 @@ const studentApis = new Set([
   "/api/assessment/answer",
   "/api/assessment/current",
   "/api/assessment/jobseeker-consent",
-  "/api/community/habits",
-  "/api/community/weekly-challenge/practice",
   "/api/account/institution",
   "/api/account/support-notifications",
   "/api/account/tools",
