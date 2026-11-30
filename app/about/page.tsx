@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 export default function AboutPage() {
   const comboPrice = getComboPrice();
-  const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -90,7 +89,7 @@ export default function AboutPage() {
               Brainorax provides 100-question assessments for students in Classes 9–12 and 120-question assessments for After Graduate and Job Seeker Career Discovery participants. Results are exploratory or descriptive guidance, not a validated psychological diagnosis or employment prediction.
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {offerActive ? `The full assessment and category guidebook are together for ₹${comboPrice} through 20 November 2026.` : `The assessment + guidebook bundle is ₹${comboPrice}.`}
+              {`The full assessment, personalized result, and category guidebook are together for ₹${comboPrice} one time.`}
             </p>
           </div>
         </div>
@@ -159,7 +158,7 @@ export default function AboutPage() {
             Ready to Discover Your Ideal Future?
           </h2>
           <p className="text-indigo-100 text-sm md:text-base max-w-xl mx-auto">
-            {offerActive ? `Get the full assessment and category guidebook together for ₹${comboPrice} through 20 November 2026.` : `The assessment + guidebook bundle is ₹${comboPrice}.`} Choose your category when you sign up.
+            {`Get the full assessment, personalized result, and category guidebook together for ₹${comboPrice} one time.`} Choose your category when you sign up.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link href="/demo" className="btn-primary px-8 py-3.5 text-sm md:text-base font-extrabold bg-white text-indigo-700 shadow-xl hover:bg-slate-50">

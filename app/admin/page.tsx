@@ -988,7 +988,7 @@ export default function AdminPage() {
                       Student Commission Vault
                     </h4>
                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                      ₹9 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
+                      ₹11 per qualifying referred account; payout unlocks at 10 rewarded referrals.
                       fraud and incentivize organic virality.
                     </p>
                   </div>

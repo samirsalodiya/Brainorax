@@ -22,7 +22,9 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const kind = String(body.kind || "guide");
+  const requestedKind = String(body.kind || "guide");
+  // Direct assessment purchases now include the result and guidebook.
+  const kind = !user.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
   const requestedReferralCode = String(body.referralCode || "").trim().toUpperCase();
   if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });

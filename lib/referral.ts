@@ -43,7 +43,7 @@ export async function retryReferralCodeCollision<T>(operation: () => Promise<T>,
 }
 
 export const SHARE_TEXT = (code: string) =>
-  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹9 reward milta hai.`;
+  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹11 reward milta hai.`;
 
 export function shareUrl(code: string, origin: string) {
   return `${origin}/signup?ref=${code}`;
@@ -51,14 +51,14 @@ export function shareUrl(code: string, origin: string) {
 
 export const WITHDRAW_MIN_REFERRALS = 10;
 export const WITHDRAW_MIN_WALLET = 1;
-export const REFERRAL_REWARD = 9;
+export const REFERRAL_REWARD = 11;
 
 /* Direct-to-consumer pricing. School accounts keep their separate bundle. */
-export const ASSESSMENT_PRICE = 99;
-export const ASSESSMENT_REGULAR_PRICE = 99;
+export const ASSESSMENT_PRICE = 129;
+export const ASSESSMENT_REGULAR_PRICE = 129;
 export const RETEST_PRICE = 99;
 export const SCHOOL_RETEST_PRICE = 149;
-export const COMBO_PRICE = 158;
+export const COMBO_PRICE = 129;
 export const DIRECT_COMBO_PRICE = COMBO_PRICE;
 export const COMBO_REGULAR_PRICE = DIRECT_COMBO_PRICE;
 export const SCHOOL_COMBO_REGULAR_PRICE = 299;

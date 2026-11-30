@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getAssessmentPrice, getGuidePrice } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 export default function RefundPage() {
-  const assessmentPrice = getAssessmentPrice();
-  const guidePrice = getGuidePrice();
+  const bundlePrice = getComboPrice();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -41,9 +40,8 @@ export default function RefundPage() {
               At <strong>Brainorax AI</strong>, we provide digital educational services, including:
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Access to the remaining assessment questions and result report (current assessment price: ₹{assessmentPrice}).</li>
+              <li>Access to the remaining assessment questions, result report, and Career Guidebook for direct students in one ₹{bundlePrice} payment.</li>
               <li>Instant generation and download of personalized PDF Career &amp; Stream Discovery Reports.</li>
-              <li>Access to the Career Guidebook (current price: ₹{guidePrice}).</li>
             </ul>
             <p className="pt-1">
               Because these digital services and analytical computations are unlocked and delivered electronically <strong>immediately upon payment confirmation</strong>, our refund policy is designed to be fair and transparent for both students and the platform.

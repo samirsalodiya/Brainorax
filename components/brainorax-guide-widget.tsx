@@ -21,14 +21,14 @@ const categories = [
 const topics = {
   en: [
     "Test questions",
-    "₹99 assessment",
+    "₹129 full bundle",
     "Guidebook",
     "Signup & payment",
     "Choose category",
   ],
   hinglish: [
     "Test questions",
-    "Assessment ₹99",
+    "Assessment + Guidebook ₹129",
     "Guidebook",
     "Signup & payment",
     "Category chunein",
@@ -39,13 +39,13 @@ function answerFor(text: string, language: Language) {
   const value = text.toLowerCase();
   if (/guide|book|pdf|गाइड/.test(value)) {
     return language === "en"
-      ? "The optional Career Guidebook costs ₹59 and includes practical worksheets, reflection prompts and follow-up steps related to your assessment themes. It is guidance material, not a promise of a specific career outcome."
-      : "Optional Career Guidebook ₹59 ka hai. Isme practical worksheets, reflection prompts aur follow-up steps milte hain jo aapke assessment themes se related hote hain. Yeh guidance hai, kisi career result ka promise nahi. ";
+      ? "The Career Guidebook, with practical worksheets and follow-up steps, is included with the ₹129 full assessment and result bundle. It is guidance material, not a promise of a specific career outcome."
+      : "Career Guidebook ke practical worksheets aur follow-up steps ₹129 ke full assessment aur result bundle mein shamil hain. Yeh guidance hai, kisi career result ka promise nahi. ";
   }
   if (/offer|price|₹|99|299|payment|pay|कीमत|पैसे/.test(value)) {
     return language === "en"
-      ? "For direct students, the full assessment and personalized result cost ₹99. The optional Career Guidebook is ₹59; choosing both totals ₹158. Razorpay charges once per selected purchase, with no recurring subscription. School account pricing remains separate."
-      : "Direct students ke liye full assessment aur personalized result ₹99 ke hain. Optional Career Guidebook ₹59 ka hai; dono lene par total ₹158 hota hai. Razorpay par selected purchase ka ek baar payment hota hai, recurring subscription nahi. School account pricing alag hai.";
+      ? "For direct students, one ₹129 payment includes the full assessment, personalized result, and Career Guidebook. Razorpay charges once, with no recurring subscription. School account pricing remains separate."
+      : "Direct students ke liye ek baar ₹129 dene par full assessment, personalized result aur Career Guidebook milta hai. Razorpay par ek hi baar payment hota hai; har mahine koi charge nahi. School account pricing alag hai.";
   }
   if (/signup|sign up|register|account|पंजी|रजिस्टर/.test(value)) {
     return language === "en"
@@ -162,7 +162,7 @@ export function BrainoraxGuideWidget() {
                   ))}
                 </div>
                 <Link href={signupHref} className="mt-2 inline-flex w-full justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-3 py-2 text-[10px] font-extrabold text-white shadow-md">
-                  {language === "en" ? "Continue · ₹99" : "Aage badhein · ₹99"}
+                  {language === "en" ? "Continue · ₹129" : "Aage badhein · ₹129"}
                 </Link>
                 <p className="mt-1 text-center text-[9px] text-slate-500">{language === "en" ? "One-time assessment + result checkout. Guidebook is optional." : "Assessment + result ka ek baar payment. Guidebook optional hai."}</p>
               </div>
