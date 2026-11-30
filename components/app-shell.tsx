@@ -143,16 +143,12 @@ export function AppShell({
     }
   }
 
-  const institutionHabitHref = institutionBrand?.slug ? "/school/habits" : "/dashboard/habits";
-  const institutionChallengeHref = institutionBrand?.slug ? "/school/weekly-challenge" : "/weekly-challenge";
   const institutionWorkspacePage = (role === "school" || role === "teacher") && (path === "/school/habits" || path === "/school/weekly-challenge");
   const institutionWorkspaceLinks = [
     { href: "/school/dashboard", label: "School Dashboard", icon: "▦", detail: "Workspace overview" },
     { href: "/school/dashboard?section=members", label: "Students & teachers", icon: "♙", detail: "Manage linked accounts" },
     { href: "/school/dashboard?section=results", label: "Assessment results", icon: "▤", detail: "Progress and guidance" },
     ...(role === "school" ? [{ href: "/school/dashboard?section=school-settings", label: "School profile & payments", icon: "⚙", detail: "Branding and access" }] : []),
-    { href: "/school/habits", label: "Habit Tracker", icon: "✓", detail: "Personal daily check-in" },
-    { href: "/school/weekly-challenge", label: "Weekly Challenge", icon: "✦", detail: "LIFE365 daily practice" },
   ];
   const isWorkspaceLinkActive = (href: string) => {
     const [hrefPath, query] = href.split("?");
@@ -167,15 +163,11 @@ export function AppShell({
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guidebook" },
-    { href: institutionHabitHref, label: "Habit Tracker" },
-    { href: institutionChallengeHref, label: "Weekly Challenge" },
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
-    "Habit Tracker": "✓",
-    "Weekly Challenge": "✦",
     Assessment: "▤",
     "My Report": "▥",
     "Career Guidebook": "➜",
@@ -292,7 +284,7 @@ export function AppShell({
           </div>
         </div>
       </nav>
-      {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p>{role === "student" ? <div className="mt-2 flex gap-2 text-xs font-bold"><Link href="/school/habits" className="underline">Habit Tracker</Link><Link href="/school/weekly-challenge" className="underline">Weekly Challenge</Link></div> : null}</aside> : null}
+      {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p></aside> : null}
       <main className={fullHeight ? `flex min-h-0 w-full flex-1 flex-col overflow-hidden ${institutionWorkspacePage ? "pb-16 md:pb-0" : ""}` : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" || institutionWorkspacePage ? "flex-1" : ""} ${institutionWorkspacePage ? "pb-20" : ""}`}>{children}</main>
       </div>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} /> : null}
