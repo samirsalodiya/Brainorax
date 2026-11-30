@@ -161,7 +161,7 @@ export function MobileBottomNav() {
       id: "wallet",
       label: "Wallet",
       href: "/wallet",
-      badge: "₹9",
+      badge: "₹11",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"

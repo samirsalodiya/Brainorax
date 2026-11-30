@@ -5,9 +5,12 @@ import { AppShell } from "@/components/app-shell";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme";
 import { useLanguage } from "@/components/language-context";
-import type { BusinessOwnerProfile, WorkingProfessionalProfile, User } from "@/lib/types";
+import type { User } from "@/lib/types";
 
-type ReflectionProfile = BusinessOwnerProfile | WorkingProfessionalProfile;
+type ReflectionModuleTheme = { label: string; count?: number; answered?: number; reflectionPrompt?: string; id?: string };
+type ReflectionObservation = { questionId: string; prompt: string; selectedResponse: string };
+type ReflectionModule = { id: string; title: string; answered: number; themes: ReflectionModuleTheme[]; observations: ReflectionObservation[] };
+type ReflectionProfile = { disclaimer: string; modules: ReflectionModule[]; priorities?: unknown[]; nextActions?: string[] };
 
 export function ReflectionGuidebook({ user, profile, category, onDownload, downloading }: { user: User; profile: ReflectionProfile; category: "businessowner" | "workingprofessional"; onDownload: () => void; downloading: boolean }) {
   const { lang } = useLanguage();

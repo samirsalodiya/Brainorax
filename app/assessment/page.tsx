@@ -19,8 +19,6 @@ import {
   SECTION_META,
   GRADUATE_MODULE_META,
   JOB_SEEKER_MODULE_META,
-  WORKING_PROFESSIONAL_MODULE_META,
-  BUSINESS_OWNER_MODULE_META,
   PARENTS_MODULE_META,
 } from "@/lib/assessment-ui-meta";
 import type { Assessment, Question, User } from "@/lib/types";
@@ -294,7 +292,7 @@ function AssessmentInner() {
   const answered = assessment ? assessment.questionIds.filter((id) => Object.hasOwn(assessment.answers, id)).length : 0;
   const section = q ? SECTION_META[q.category] : null;
   const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
-  const trackLabel = assessment?.track === "parents" ? "PARENTS FAMILY GUIDANCE" : assessment?.track === "graduate" ? "AFTER GRADUATE CAREER LAB" : assessment?.track === "jobseeker" ? "JOB SEEKER CAREER DISCOVERY" : assessment?.track === "workingprofessional" ? "WORKING PROFESSIONALS CAREER DISCOVERY" : assessment?.track === "businessowner" ? "BUSINESS OWNERS REFLECTION" : assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
+  const trackLabel = assessment?.track === "parents" ? "PARENTS FAMILY GUIDANCE" : assessment?.track === "graduate" ? "AFTER GRADUATE CAREER LAB" : assessment?.track === "jobseeker" ? "JOB SEEKER CAREER DISCOVERY" :  assessment?.track === "junior" ? "CLASS 9-10 STREAM LAB" : "CLASS 11-12 CAREER LAB";
 
   const launchOfferActive = isLaunchOfferActive();
   const guidePrice = getGuidePrice(Boolean(user?.schoolId));
@@ -308,36 +306,6 @@ function AssessmentInner() {
         const moduleMeta = PARENTS_MODULE_META[moduleNumber];
         const nextModule = PARENTS_MODULE_META[moduleNumber + 1];
         return { step: `Module ${moduleNumber + 1} complete · ${milestone}/120`, emoji: "💬", title: moduleMeta.completionTitle, appreciation: `${moduleMeta.completionMessage} This is a family-support reflection, not a rating or diagnosis.`, drinkWater: "Pause and continue when you are ready.", nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete", nextTopic: nextModule ? `The next module explores ${nextModule.title.toLowerCase()}.` : "Your complete family reflection report is ready.", btn: nextModule ? "Continue to next module →" : "View completion summary →" };
-      })()
-    : assessment?.track === "businessowner" && milestone !== null
-    ? (() => {
-        const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
-        const moduleMeta = BUSINESS_OWNER_MODULE_META[moduleNumber];
-        const nextModule = BUSINESS_OWNER_MODULE_META[moduleNumber + 1];
-        return {
-          step: `Module ${moduleNumber + 1} complete · ${milestone}/120`, emoji: "🌱",
-          title: moduleMeta.completionTitle,
-          appreciation: `${moduleMeta.completionMessage} These prompts support reflection; they do not score or diagnose you.`,
-          drinkWater: "Take a short pause, then continue when you feel ready.",
-          nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete",
-          nextTopic: nextModule ? "The next module explores another part of your business-owner reflection." : "Your business-owner reflection report is ready.",
-          btn: nextModule ? "Continue to next module →" : "View completion summary →",
-        };
-      })()
-    : assessment?.track === "workingprofessional" && milestone !== null
-    ? (() => {
-        const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
-        const moduleMeta = WORKING_PROFESSIONAL_MODULE_META[moduleNumber];
-        const nextModule = WORKING_PROFESSIONAL_MODULE_META[moduleNumber + 1];
-        return {
-          step: `Module ${moduleNumber + 1} complete · ${milestone}/120`, emoji: "🌱",
-          title: moduleMeta.completionTitle,
-          appreciation: `${moduleMeta.completionMessage} Your answers are reflections, not a score or fixed label.`,
-          drinkWater: "Take a short break, stretch, and continue when you feel ready.",
-          nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete",
-          nextTopic: nextModule ? "The next module explores another part of your work and career priorities." : "Your Working Professionals reflection report is ready.",
-          btn: nextModule ? "Continue to next module →" : "View completion summary →",
-        };
       })()
     : assessment?.track === "jobseeker" && milestone !== null
     ? (() => {
@@ -389,7 +357,7 @@ function AssessmentInner() {
 
     // Built-in tracks use reviewed Hinglish directly. Parents English and Hindi
     // are translated from its simplified source text.
-    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || (q.track === "parents" && lang === "hinglish")) {
+    if (q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || (q.track === "parents" && lang === "hinglish")) {
       setTranslatedContent(null);
       setTranslationStatus("ready");
       return;
@@ -481,10 +449,6 @@ function AssessmentInner() {
     const completedModule = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
     const durationSeconds = assessment?.track === "jobseeker"
       ? JOB_SEEKER_MODULE_META[completedModule]?.durationSeconds || 10
-      : assessment?.track === "workingprofessional"
-      ? WORKING_PROFESSIONAL_MODULE_META[completedModule]?.durationSeconds || 10
-      : assessment?.track === "businessowner"
-      ? BUSINESS_OWNER_MODULE_META[completedModule]?.durationSeconds || 10
       : 10;
     setMilestoneAdCountdown(durationSeconds);
     let remaining = durationSeconds;
@@ -535,7 +499,7 @@ function AssessmentInner() {
       if (data.assessment) {
         setAssessment(data.assessment);
         if (data.assessment.status === "completed") {
-          if (["graduate", "jobseeker", "workingprofessional", "businessowner", "parents"].includes(data.assessment.track)) {
+          if (["graduate", "jobseeker", "parents"].includes(data.assessment.track)) {
             setMilestone(120);
             return;
           }
@@ -546,7 +510,7 @@ function AssessmentInner() {
         if (nextIdx >= 10 && !data.assessment.paymentId) setPaywallDismissed(false);
         setIdx(nextIdx);
         // Graduate milestones pause at the end of each completed 20-question module.
-        if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "workingprofessional" || assessment.track === "businessowner" || assessment.track === "parents") && nextIdx === 100)) {
+        if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "parents") && nextIdx === 100)) {
           setMilestone(nextIdx);
         }
       } else {
@@ -580,7 +544,7 @@ function AssessmentInner() {
       const order = await api<{
         orderId: string; amount: number; currency: string;
         keyId: string; userName: string; userPhone: string;
-      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: schoolAccount ? "combo" : "assessment" }) });
+      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: "combo" }) });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rzp = new (window as any).Razorpay({
@@ -589,7 +553,7 @@ function AssessmentInner() {
         currency: order.currency,
         order_id: order.orderId,
         name: "Brainorax",
-        description: schoolAccount ? "Full Assessment + Career Guidebook" : "Full Assessment + Result",
+        description: "Full Assessment + Result + Career Guidebook",
         image: "https://www.brainorax.com/icon-192.png",
         prefill: { name: order.userName },
         theme: { color: "#4f46e5" },
@@ -606,7 +570,7 @@ function AssessmentInner() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                kind: schoolAccount ? "combo" : "assessment",
+                kind: "combo",
                 upiId: `${user?.phone}@upi`,
               }),
             });
@@ -618,7 +582,7 @@ function AssessmentInner() {
             } else {
               // Fallback: mark paymentId locally
               setAssessment((prev) =>
-                prev ? { ...prev, paymentId: "paid", guideUnlocked: schoolAccount } : prev
+                prev ? { ...prev, paymentId: "paid", guideUnlocked: true } : prev
               );
             }
             setPayModalOpen(false);
@@ -694,29 +658,17 @@ function AssessmentInner() {
       ? "English version could not be loaded. Switch language and try English again."
       : lang === "en"
       ? q?.questionText
-      : q?.track === "businessowner" && lang === "hi"
-      ? (q?.questionTextHi || q?.questionText)
-      : q?.track === "businessowner" && lang === "hinglish"
-      ? (q?.questionTextHinglish || q?.questionText)
       : q?.track === "jobseeker" && lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
       : q?.track === "jobseeker"
       ? (q?.questionTextHinglish || q?.questionText)
       : q?.track === "junior" && lang === "hi"
       ? (q?.questionTextHi || q?.questionText)
-      : q?.track === "workingprofessional" && lang === "hi"
-      ? (q?.questionTextHi || q?.questionText)
-      : q?.track === "workingprofessional"
-      ? (q?.questionTextHinglish || q?.questionText)
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "senior"
     ? (q.categoryGroup ? SENIOR_SECTION_COPY[q.categoryGroup]?.[graduateLanguage] || q.categoryGroup : "")
     : q?.track === "jobseeker"
-    ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
-    : q?.track === "workingprofessional"
-    ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
-    : q?.track === "businessowner"
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
     : q?.track === "graduate" || q?.track === "parents"
     ? translatedContent?.section || (lang === "en" && translationStatus !== "ready" ? "Preparing section…" : q.categoryGroup)
@@ -816,8 +768,6 @@ function AssessmentInner() {
                         <option value="12">Class 12 (Career Lab)</option>
                         <option value="After Graduate">After Graduate (Career Lab)</option>
                         <option value="Job Seeker Career Discovery">Job Seeker Career Discovery</option>
-                        <option value="Working Professionals">Working Professionals</option>
-                        <option value="Business Owners">Business Owners</option>
                         <option value="Parents">Parents</option>
                       </select>
                   </div>
@@ -981,7 +931,7 @@ function AssessmentInner() {
               <p>{milestoneData.appreciation}</p>
             </div>
 
-            {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && (
+            {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") && (
               <div
                 data-ad-slot={`${assessment.track}-module-milestone`}
                 className="rounded-2xl border border-dashed border-slate-400 bg-slate-100/80 px-4 py-4 text-left dark:border-slate-600 dark:bg-slate-800/80"
@@ -992,7 +942,7 @@ function AssessmentInner() {
                 <p className="mt-2 text-xs font-bold text-indigo-700 dark:text-cyan-300">Continue in {milestoneAdCountdown}s</p>
               </div>
             )}
-            {!(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") ? (
+            {!(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") ? (
               <p className="text-xs font-bold text-indigo-700 dark:text-cyan-300" aria-live="polite">
                 Aage badhne se pehle {milestoneAdCountdown} second ka break.
               </p>
@@ -1054,16 +1004,16 @@ function AssessmentInner() {
                 🎉 CONGRATULATIONS! 🎉
               </h2>
               <p className="text-sm md:text-base font-bold text-slate-800 dark:text-slate-100">
-                {assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner"
-                  ? `Aapne ${assessment.track === "jobseeker" ? "Job Seeker" : assessment.track === "workingprofessional" ? "Working Professionals" : assessment.track === "businessowner" ? "Business Owners" : "After Graduate"} ke sabhi 120 questions complete kar liye!`
+                {assessment?.track === "graduate" || assessment?.track === "jobseeker"
+                  ? `Aapne ${assessment.track === "jobseeker" ? "Job Seeker" : "After Graduate"} ke sabhi 120 questions complete kar liye!`
                   : "Aapka assessment successfully complete ho gaya hai!"}
               </p>
             </div>
 
             {/* Auto-redirect live countdown ticker */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-cyan-400 border border-indigo-200 dark:border-indigo-800">
-                  <span>⏱️ Auto-opening {assessment?.track === "jobseeker" ? "Job Seeker Reflection Report" : assessment?.track === "workingprofessional" ? "Working Professionals Reflection Report" : assessment?.track === "businessowner" ? "Business Owners Reflection Report" : assessment?.track === "parents" ? "Parents Family Reflection Report" : "AI Career Report"} in <b>{completionCountdown}s</b></span>
-              {assessment?.track !== "graduate" && assessment?.track !== "jobseeker" && assessment?.track !== "workingprofessional" && assessment?.track !== "businessowner" && (
+                  <span>⏱️ Auto-opening {assessment?.track === "jobseeker" ? "Job Seeker Reflection Report" : assessment?.track === "parents" ? "Parents Family Reflection Report" : "AI Career Report"} in <b>{completionCountdown}s</b></span>
+              {assessment?.track !== "graduate" && assessment?.track !== "jobseeker" && (
                 <button
                   type="button"
                   onClick={() => setCompletionCountdown(999)}
@@ -1074,7 +1024,7 @@ function AssessmentInner() {
               )}
             </div>
 
-            {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && (
+            {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") && (
               <div
                 data-ad-slot={`${assessment.track}-completion`}
                 className="rounded-2xl border border-dashed border-slate-400 bg-slate-100/80 px-4 py-4 text-left dark:border-slate-600 dark:bg-slate-800/80"
@@ -1087,7 +1037,7 @@ function AssessmentInner() {
             )}
 
             {/* Keep student guidebook sales copy away from the new professional track until its guide is ready. */}
-            {assessment?.track !== "workingprofessional" && assessment?.track !== "businessowner" && assessment?.track !== "parents" && <div className="rounded-3xl p-5 bg-gradient-to-br from-indigo-900 via-purple-950 to-slate-900 text-white border-2 border-amber-400/80 shadow-2xl text-left space-y-3 relative overflow-hidden">
+            {assessment?.track !== "parents" && <div className="rounded-3xl p-5 bg-gradient-to-br from-indigo-900 via-purple-950 to-slate-900 text-white border-2 border-amber-400/80 shadow-2xl text-left space-y-3 relative overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-heading">
                   💡 {assessment?.track === "jobseeker" ? "NEXT STEP AFTER YOUR RESULT" : "NEXT STEP AFTER AI REPORT"}
@@ -1138,10 +1088,10 @@ function AssessmentInner() {
               <button
                 type="button"
                 onClick={() => router.push("/report")}
-                disabled={(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && completionCountdown > 0}
+                disabled={(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") && completionCountdown > 0}
                 className="btn-primary w-full py-3.5 text-xs md:text-sm font-black shadow-xl cursor-pointer disabled:cursor-wait disabled:opacity-60"
               >
-                🚀 {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "workingprofessional" || assessment?.track === "businessowner" || assessment?.track === "parents") && completionCountdown > 0 ? `Please wait ${completionCountdown}s…` : assessment?.track === "graduate" ? "View My Career Reflection Report" : assessment?.track === "jobseeker" ? "View My Job Seeker Report" : assessment?.track === "businessowner" ? "View My Business Owners Reflection Report" : assessment?.track === "parents" ? "View My Parents Family Reflection Report" : assessment?.track === "workingprofessional" ? "View My Working Professionals Report" : "View My Career Report Now"} →
+                🚀 {(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") && completionCountdown > 0 ? `Please wait ${completionCountdown}s…` : assessment?.track === "graduate" ? "View My Career Reflection Report" : assessment?.track === "jobseeker" ? "View My Job Seeker Report" : assessment?.track === "parents" ? "View My Parents Family Reflection Report" : "View My Career Report Now"} →
               </button>
             </div>
           </div>
@@ -1189,13 +1139,13 @@ function AssessmentInner() {
                     🔥 BEST VALUE
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase">
-                    {schoolAccount ? "TEST + GUIDE" : "TEST + RESULT"}
+                    TEST + RESULT + GUIDE
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
-                    <h3 className="text-base sm:text-xl font-black font-heading text-white">{schoolAccount ? "Full Assessment + Career Guidebook" : assessment?.track === "graduate" ? "After Graduate Assessment + Result" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Result" : assessment?.track === "workingprofessional" ? "Working Professionals Assessment + Result" : "Full Assessment + Result"}</h3>
-                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">{schoolAccount ? "Full category assessment and guidebook · one-time price" : "Full category assessment and personalized result · one-time price"}</p>
+                    <h3 className="text-base sm:text-xl font-black font-heading text-white">{schoolAccount ? "Full Assessment + Career Guidebook" : assessment?.track === "graduate" ? "After Graduate Assessment + Result" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Result" : "Full Assessment + Result"}</h3>
+                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">Full category assessment, personalized result, and guidebook · one-time price</p>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-2xl sm:text-3xl font-black text-white">₹{assessmentPrice}</span>
@@ -1204,7 +1154,7 @@ function AssessmentInner() {
                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {questions.length} Questions + {assessment?.track === "graduate" ? "Career Reflection Report" : "Stream/Career Report"}</li>
                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Personalized answer-based result report</li>
-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {schoolAccount ? "Career Guidebook included" : `Career Guidebook is optional · ₹${guidePrice}`}</li>
+                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Career Guidebook included</li>
                 </ul>
                 <button
                   onClick={handlePayUnlock}
@@ -1269,7 +1219,7 @@ function AssessmentInner() {
         <section className="mx-auto max-w-3xl rounded-3xl border border-amber-300/70 bg-white/90 p-6 text-center shadow-xl dark:border-amber-700/50 dark:bg-slate-900/90 sm:p-9">
           <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">10 free questions saved</p>
           <h1 className="mt-2 font-heading text-2xl font-black text-slate-950 dark:text-white">Your assessment is paused at Question 11</h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{schoolAccount ? `Your first 10 answers are saved. Continue with the full category assessment and guidebook bundle for ₹${assessmentPrice}. You can return here later and pick up from this checkpoint.` : `Your first 10 answers are saved. Continue with the full category assessment and result for ₹${assessmentPrice}. The Career Guidebook is optional and can be purchased separately for ₹${guidePrice}. You can return here later and pick up from this checkpoint.`}</p>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Your first 10 answers are saved. Continue with the full category assessment, personalized result, and Career Guidebook for ₹{assessmentPrice}. You can return here later and pick up from this checkpoint.</p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <button type="button" onClick={() => { setPaywallDismissed(false); setPayModalOpen(true); }} className="btn-primary px-6 py-3 text-sm font-extrabold">Continue assessment · ₹{assessmentPrice} →</button>
             <button type="button" onClick={() => { setIdx(9); setPaywallDismissed(false); setPayModalOpen(false); }} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Review Question 10</button>
@@ -1283,7 +1233,7 @@ function AssessmentInner() {
           <div className="mb-2.5 sm:mb-3.5 flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
-                <span translate="no" className="notranslate">{trackLabel}</span> · {q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? q.categoryGroup?.split(":")[0] : `SECTION ${q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"}`} · {sectionTitle}
+                <span translate="no" className="notranslate">{trackLabel}</span> · {q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? q.categoryGroup?.split(":")[0] : `SECTION ${q.category === "mindset" ? "1" : q.category.includes("aptitude") ? "2" : "3"}`} · {sectionTitle}
               </p>
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black font-heading text-slate-900 dark:text-white mt-0.5">
                 <span translate="no" className="notranslate">{answered}/{questions.length} </span>{t("q_completed")}
@@ -1357,11 +1307,11 @@ function AssessmentInner() {
                     translate="no"
                     className="notranslate relative z-10 font-medium text-white text-base leading-relaxed max-w-2xl select-text"
                     style={{
-                      fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
-                      fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "17px" : "16px",
-                      lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? 1.75 : 1.65,
-                      letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "0.015em" : undefined,
-                      wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "0.06em" : "0.04em",
+                      fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                      fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "17px" : "16px",
+                      lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? 1.75 : 1.65,
+                      letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "0.015em" : undefined,
+                      wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "0.06em" : "0.04em",
                     }}
                   >
                     {displayQuestionText}
@@ -1388,20 +1338,12 @@ function AssessmentInner() {
                     ? "English text unavailable"
                     : lang === "en"
                     ? isL4 ? t(optionLabelKey) : o.text
-                    : q.track === "businessowner" && lang === "hi"
-                    ? (o.textHi || o.text)
-                    : q.track === "businessowner" && lang === "hinglish"
-                    ? (o.textHinglish || o.text)
                     : q.track === "jobseeker" && lang === "hi"
                     ? (o.textHi || o.text)
                     : q.track === "jobseeker"
                     ? (o.textHinglish || o.text)
                     : q.track === "junior" && lang === "hi"
                     ? (o.textHi || o.text)
-                    : q.track === "workingprofessional" && lang === "hi"
-                    ? (o.textHi || o.text)
-                    : q.track === "workingprofessional"
-                    ? (o.textHinglish || o.text)
                     : (o.textHinglish || o.textHi || o.text));
 
                 return (
@@ -1459,7 +1401,7 @@ function AssessmentInner() {
                             className={`notranslate text-sm sm:text-base font-black shrink-0 ${
                               isSelected ? "text-amber-300" : "text-cyan-400 group-hover:text-amber-400"
                             }`}
-                            style={{ fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif" }}
+                            style={{ fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif" }}
                           >
                             {letter}:
                           </span>
@@ -1467,11 +1409,11 @@ function AssessmentInner() {
                             translate="no"
                             className="notranslate font-normal text-slate-100 text-[13px] leading-snug sm:text-base sm:leading-relaxed flex-1 min-w-0 select-text"
                             style={{
-                              fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
-                              fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "15px" : undefined,
-                              lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? 1.7 : 1.5,
-                              letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "0.01em" : undefined,
-                              wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "workingprofessional" || q.track === "businessowner" || q.track === "parents" ? "0.05em" : "0.02em",
+                              fontFamily: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "var(--font-body), Arial, sans-serif" : "Arial, Helvetica, sans-serif",
+                              fontSize: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "15px" : undefined,
+                              lineHeight: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? 1.7 : 1.5,
+                              letterSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "0.01em" : undefined,
+                              wordSpacing: q.track === "junior" || q.track === "senior" || q.track === "graduate" || q.track === "jobseeker" || q.track === "parents" ? "0.05em" : "0.02em",
                             }}
                           >
                             {displayOptionText}

@@ -2,8 +2,7 @@ import type { Question, QuestionCategory, QuestionOption, Track } from "./types"
 import { SCORING_MATRIX } from "./scoring_matrix";
 import { GRADUATE_QUESTIONS } from "./graduate-question-bank";
 import { JOB_SEEKER_QUESTIONS } from "./jobseeker-question-bank";
-import { WORKING_PROFESSIONAL_QUESTIONS } from "./working-professional-question-bank";
-import { BUSINESS_OWNER_QUESTIONS } from "./business-owner-question-bank";
+
 import { PARENTS_QUESTIONS } from "./parents-question-bank";
 import { JUNIOR_ENGLISH } from "./junior-question-english";
 import { JUNIOR_QUESTION_LOCALES } from "./junior-question-locales";
@@ -2222,7 +2221,7 @@ export const JUNIOR_QUESTIONS: Question[] = [
   ),
 ];
 
-export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS, ...WORKING_PROFESSIONAL_QUESTIONS, ...BUSINESS_OWNER_QUESTIONS, ...PARENTS_QUESTIONS];
+export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS, ...PARENTS_QUESTIONS];
 
 export const SECTION_META: Record<
   QuestionCategory,

@@ -7,7 +7,7 @@ import { LanguageSelector } from "./language-selector";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
-import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 export function SiteNav({
   ctaHref = "/signup",
@@ -22,8 +22,6 @@ export function SiteNav({
   const [accountDestination, setAccountDestination] = useState("");
   const pathname = usePathname();
   const router = useRouter();
-  const launchOfferActive = isLaunchOfferActive();
-  const guidePrice = getGuidePrice();
   const weeklySignupHref = "/signup?next=%2Fweekly-challenge";
   const habitSignupHref = "/signup?next=%2Fdashboard%2Fhabits";
 
@@ -88,16 +86,16 @@ export function SiteNav({
       <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" || pathname === "/offer" || scrolled ? "hidden" : ""}`}>
         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
           <div className="flex items-center gap-8 px-6">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>Test + Result + Guidebook · ₹{getComboPrice()}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
+            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
           </div>
           <div className="flex items-center gap-8 px-6" aria-hidden="true">
-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
+            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>Test + Result + Guidebook · ₹{getComboPrice()}</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
+            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
             <span className="text-cyan-400/50">•</span>

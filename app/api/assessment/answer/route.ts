@@ -40,14 +40,6 @@ function scoresFromReport(report: CareerReport): Record<string, number> {
     graduateAnswered: report.graduateProfile.modules.reduce((sum, module) => sum + module.answered, 0),
     ...Object.fromEntries(report.graduateProfile.modules.flatMap((module) => module.themes.map((theme) => [`graduate:${module.id}:${theme.label}`, theme.count]))),
   };
-  if (report.workingProfessionalProfile) return {
-    workingProfessionalAnswered: report.workingProfessionalProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-    ...Object.fromEntries(report.workingProfessionalProfile.modules.flatMap((module) => module.themes.map((theme) => [`workingprofessional:${module.id}:${theme.label}`, theme.count]))),
-  };
-  if (report.businessOwnerProfile) return {
-    businessOwnerAnswered: report.businessOwnerProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-    ...Object.fromEntries(report.businessOwnerProfile.modules.flatMap((module) => module.themes.map((theme) => [`businessowner:${module.id}:${theme.id}`, theme.answered]))),
-  };
   if (report.parentsProfile) return {
     parentsAnswered: report.parentsProfile.modules.reduce((sum, module) => sum + module.answered, 0),
     ...Object.fromEntries(report.parentsProfile.modules.flatMap((module) => module.themes.map((theme) => [`parents:${module.id}:${theme.id}`, theme.answered]))),
@@ -178,20 +170,6 @@ export async function POST(req: NextRequest) {
             graduateAnswered: a.report.graduateProfile.modules.reduce((sum, module) => sum + module.answered, 0),
             ...Object.fromEntries(a.report.graduateProfile.modules.flatMap((module) =>
               module.themes.map((theme) => [`graduate:${module.id}:${theme.label}`, theme.count]),
-            )),
-          }
-        : a.report.workingProfessionalProfile
-        ? {
-            workingProfessionalAnswered: a.report.workingProfessionalProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.workingProfessionalProfile.modules.flatMap((module) =>
-              module.themes.map((theme) => [`workingprofessional:${module.id}:${theme.label}`, theme.count]),
-            )),
-          }
-        : a.report.businessOwnerProfile
-        ? {
-            businessOwnerAnswered: a.report.businessOwnerProfile.modules.reduce((sum, module) => sum + module.answered, 0),
-            ...Object.fromEntries(a.report.businessOwnerProfile.modules.flatMap((module) =>
-              module.themes.map((theme) => [`businessowner:${module.id}:${theme.id}`, theme.answered]),
             )),
           }
         : a.report.parentsProfile

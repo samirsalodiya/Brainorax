@@ -2,17 +2,13 @@ import type {
   Assessment,
   CareerRec,
   CareerReport,
-  BusinessOwnerProfile,
   ParentsProfile,
   NamedScore,
   Question,
   Track,
-  WorkingProfessionalProfile,
 } from "./types";
 import { GRADUATE_MODULE_META } from "./graduate-question-bank";
 import { JOB_SEEKER_MODULE_META } from "./jobseeker-question-bank";
-import { WORKING_PROFESSIONAL_MODULE_META, WORKING_PROFESSIONAL_THEME_LABELS } from "./working-professional-question-bank";
-import { BUSINESS_OWNER_MODULES } from "./business-owner-question-bank";
 import { PARENTS_MODULE_META } from "./parents-question-bank";
 
 const CAREERS: Array<{
@@ -205,34 +201,10 @@ const CAREERS: Array<{
       "90 दिन: छोटा ऐप शिप करो।",
       "इस साल: JEE CS vs BCA vs बूटकैम्प।",
     ],
-    tracks: ["senior"],
-  },
-  {
-    title: "Entrepreneur / Business Owner",
-    titleHi: "एंटरप्रेन्योर / बिज़नेस",
-    cluster: "Business",
-    keys: { enterprising: 1.5, grit: 1.1, social: 0.6 },
-    reason: "Ownership energy is high — commerce + skill beats only theory.",
-    reasonHi: "मालिकाना ऊर्जा ऊँची है — कॉमर्स + स्किल थ्योरी से बेहतर।",
-    subjects: ["Business studies", "Economics", "Accounts", "Optional entrepreneurship"],
-    subjectsHi: ["बिज़नेस स्टडीज़", "अर्थशास्त्र", "अकाउंट्स", "एंटरप्रेन्योरशिप"],
-    learn: ["Customer interviews", "Pricing", "Simple P&L", "Instagram shop ops"],
-    learnHi: ["कस्टमर बात", "प्राइसिंग", "सरल P&L", "इंस्टा शॉप"],
-    jobs: ["Founder", "Family business lead", "Sales lead", "Product manager"],
-    jobsHi: ["फाउंडर", "पारिवारिक बिज़नेस", "सेल्स लीड", "प्रोडक्ट मैनेजर"],
-    roadmap: [
-      "30 days: Sell one thing to 10 people.",
-      "90 days: Track profit in a notebook.",
-      "This year: Commerce 11th vs skill + side hustle.",
-    ],
-    roadmapHi: [
-      "30 दिन: 10 लोगों को एक चीज़ बेचो।",
-      "90 दिन: नोटबुक में प्रॉफिट।",
-      "इस साल: 11वीं कॉमर्स vs स्किल+हसल।",
-    ],
     tracks: ["junior", "senior"],
   },
 ];
+
 
 function clamp(n: number) {
   return Math.max(0, Math.min(100, Math.round(n)));
@@ -270,41 +242,6 @@ export function computeReport(
   assessment: Assessment,
   questions: Question[]
 ): CareerReport {
-  if (assessment.track === "businessowner") {
-    const ownerQuestions = questions.filter((question) => question.track === "businessowner");
-    const modules: BusinessOwnerProfile["modules"] = BUSINESS_OWNER_MODULES.map((module) => {
-      const moduleQuestions = ownerQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${module.order}:`));
-      const themeCounts = new Map(module.themes.map((theme) => [theme.id, 0]));
-      const observations: BusinessOwnerProfile["modules"][number]["observations"] = [];
-      for (const question of moduleQuestions) {
-        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
-        if (!selected) continue;
-        const themeIds = selected.mappedThemes || [];
-        for (const themeId of themeIds) themeCounts.set(themeId, (themeCounts.get(themeId) || 0) + 1);
-        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes: themeIds });
-      }
-      const themes = module.themes.map((theme) => ({
-        id: theme.id, label: theme.title, reflectionPrompt: theme.reflectionPrompt, answered: themeCounts.get(theme.id) || 0,
-      })).filter((theme) => theme.answered > 0);
-      return { id: module.id, title: module.title, answered: observations.length, themes, observations };
-    });
-    const nextActions = BUSINESS_OWNER_MODULES.flatMap((module) => {
-      const finalQuestion = module.questions.find((question) => question.order === 20);
-      const appQuestion = ownerQuestions.find((question) => question.id === finalQuestion?.id);
-      const selected = appQuestion?.options.find((option) => option.id === assessment.answers[appQuestion.id]);
-      return selected ? [`${module.title}: ${selected.text}`] : [];
-    });
-    const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
-    const disclaimer = "Yeh report aapke chune hue answers ke themes ko samajhne aur chhote business experiments plan karne mein madad karti hai. Har business ki situation alag hoti hai; bade financial ya legal decisions ke liye current information aur qualified advice ke saath is reflection ko use karein.";
-    return {
-      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
-      streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
-      summary: `Business Owners reflection: ${answeredCount} of ${ownerQuestions.length} questions answered across six modules. Review your selected responses and the related reflection topics.`,
-      summaryHi: `Business Owners reflection: ${answeredCount}/${ownerQuestions.length} questions ke selected responses aur reflection topics dekhein.`,
-      disclaimer, disclaimerHi: disclaimer,
-      businessOwnerProfile: { modules, nextActions, disclaimer },
-    };
-  }
 
   if (assessment.track === "parents") {
     const parentQuestions = questions.filter((question) => question.track === "parents");
@@ -338,51 +275,6 @@ export function computeReport(
     };
   }
 
-  if (assessment.track === "workingprofessional") {
-    const professionalQuestions = questions.filter((question) => question.track === "workingprofessional");
-    const modules: WorkingProfessionalProfile["modules"] = WORKING_PROFESSIONAL_MODULE_META.map((moduleData) => {
-      const moduleQuestions = professionalQuestions.filter((question) => question.categoryGroup?.startsWith(`Module ${moduleData.number}:`));
-      const counts: Record<string, number> = {};
-      const observations: WorkingProfessionalProfile["modules"][number]["observations"] = [];
-      for (const question of moduleQuestions) {
-        const selected = question.options.find((option) => option.id === assessment.answers[question.id]);
-        if (!selected) continue;
-        const themes = Object.keys(selected.scores)
-          .filter((key) => key.startsWith(`wp_m${moduleData.number}_`))
-          .map((key) => key.slice(`wp_m${moduleData.number}_`.length))
-          .map((key) => key.startsWith("dimension_")
-            ? key.slice("dimension_".length).replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
-            : WORKING_PROFESSIONAL_THEME_LABELS[key] || key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()));
-        for (const theme of themes) counts[theme] = (counts[theme] || 0) + 1;
-        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themes });
-      }
-      const themes = Object.entries(counts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-      return { id: moduleData.id, title: moduleData.title, answered: observations.length, themes, observations };
-    });
-    const priorityCounts: Record<string, number> = {};
-    for (const moduleData of modules) for (const theme of moduleData.themes) priorityCounts[theme.label] = (priorityCounts[theme.label] || 0) + theme.count;
-    const priorities = Object.entries(priorityCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, 5);
-    const lastAnswers = professionalQuestions
-      .filter((question) => /_Q20$/.test(question.id))
-      .map((question) => ({ question, selected: question.options.find((option) => option.id === assessment.answers[question.id]) }))
-      .filter((item): item is { question: Question; selected: NonNullable<typeof item.selected> } => Boolean(item.selected))
-      .slice(0, 3)
-      .map(({ question, selected }) => `${question.categoryGroup?.replace(/^Module \d+:\s*/, "")}: ${selected.text}`);
-    const nextActions = lastAnswers.length ? lastAnswers : [
-      "Choose one current work priority and define a small action you can complete this week.",
-      "Review the themes in your responses and discuss one relevant goal with a trusted mentor or colleague.",
-    ];
-    const answeredCount = modules.reduce((sum, module) => sum + module.answered, 0);
-    const disclaimer = "This reflection organizes your selected answers into themes for career conversations, learning goals, and practical work experiments. Pair the ideas with your experience, workplace context, and feedback from people you trust.";
-    return {
-      mindsetScore: 0, aptitudeScore: 0, interestScores: {}, personalityScores: {}, miScores: [], learningStyle: [],
-      streamScores: [], topCareers: [], roadmap: [], roadmapHi: [], strengths: [], strengthsHi: [],
-      summary: `Working Professionals reflection: ${answeredCount} of ${professionalQuestions.length} questions answered. Review the response themes and choose practical next steps that fit your situation.`,
-      summaryHi: `Working Professionals reflection: ${answeredCount} mein se ${professionalQuestions.length} questions answered. Response themes dekhein aur apni situation ke hisaab se next steps chunein.`,
-      disclaimer, disclaimerHi: disclaimer,
-      workingProfessionalProfile: { modules, priorities, nextActions, disclaimer },
-    };
-  }
 
   if (assessment.track === "jobseeker") {
     const resourceLabels: Record<string, string> = {

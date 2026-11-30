@@ -1,0 +1,985 @@
+diff --git a/app/about/page.tsx b/app/about/page.tsx
+index 72dd840..1d0809d 100644
+--- a/app/about/page.tsx
++++ b/app/about/page.tsx
+@@ -3,11 +3,10 @@
+ import Link from "next/link";
+ import { SiteNav } from "@/components/site-nav";
+ import { SiteFooter } from "@/components/site-footer";
+-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export default function AboutPage() {
+   const comboPrice = getComboPrice();
+-  const offerActive = isLaunchOfferActive();
+   return (
+     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
+       <SiteNav />
+@@ -90,7 +89,7 @@ export default function AboutPage() {
+               Brainorax provides 100-question assessments for students in Classes 9–12 and 120-question assessments for After Graduate and Job Seeker Career Discovery participants. Results are exploratory or descriptive guidance, not a validated psychological diagnosis or employment prediction.
+             </p>
+             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+-              {offerActive ? `The full assessment and category guidebook are together for ₹${comboPrice} through 20 November 2026.` : `The assessment + guidebook bundle is ₹${comboPrice}.`}
++              {`The full assessment, personalized result, and category guidebook are together for ₹${comboPrice} one time.`}
+             </p>
+           </div>
+         </div>
+@@ -159,7 +158,7 @@ export default function AboutPage() {
+             Ready to Discover Your Ideal Future?
+           </h2>
+           <p className="text-indigo-100 text-sm md:text-base max-w-xl mx-auto">
+-            {offerActive ? `Get the full assessment and category guidebook together for ₹${comboPrice} through 20 November 2026.` : `The assessment + guidebook bundle is ₹${comboPrice}.`} Choose your category when you sign up.
++            {`Get the full assessment, personalized result, and category guidebook together for ₹${comboPrice} one time.`} Choose your category when you sign up.
+           </p>
+           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+             <Link href="/demo" className="btn-primary px-8 py-3.5 text-sm md:text-base font-extrabold bg-white text-indigo-700 shadow-xl hover:bg-slate-50">
+diff --git a/app/admin/page.tsx b/app/admin/page.tsx
+index 2b86bef..fb6d54c 100644
+--- a/app/admin/page.tsx
++++ b/app/admin/page.tsx
+@@ -988,7 +988,7 @@ export default function AdminPage() {
+                       Student Commission Vault
+                     </h4>
+                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+-                      ₹9 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
++                      ₹11 per qualifying referred account; payout unlocks at 10 rewarded referrals.
+                       fraud and incentivize organic virality.
+                     </p>
+                   </div>
+diff --git a/app/api/pay/order/route.ts b/app/api/pay/order/route.ts
+index 2acb795..82f300d 100644
+--- a/app/api/pay/order/route.ts
++++ b/app/api/pay/order/route.ts
+@@ -22,7 +22,9 @@ export async function POST(req: NextRequest) {
+   }
+ 
+   const body = await req.json().catch(() => ({}));
+-  const kind = String(body.kind || "guide");
++  const requestedKind = String(body.kind || "guide");
++  // Direct assessment purchases now include the result and guidebook.
++  const kind = !user.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
+   const requestedReferralCode = String(body.referralCode || "").trim().toUpperCase();
+   if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
+     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
+diff --git a/app/assessment/page.tsx b/app/assessment/page.tsx
+index f858943..a05b2c8 100644
+--- a/app/assessment/page.tsx
++++ b/app/assessment/page.tsx
+@@ -580,7 +580,7 @@ function AssessmentInner() {
+       const order = await api<{
+         orderId: string; amount: number; currency: string;
+         keyId: string; userName: string; userPhone: string;
+-      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: schoolAccount ? "combo" : "assessment" }) });
++      }>("/api/pay/order", { method: "POST", body: JSON.stringify({ kind: "combo" }) });
+ 
+       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       const rzp = new (window as any).Razorpay({
+@@ -589,7 +589,7 @@ function AssessmentInner() {
+         currency: order.currency,
+         order_id: order.orderId,
+         name: "Brainorax",
+-        description: schoolAccount ? "Full Assessment + Career Guidebook" : "Full Assessment + Result",
++        description: "Full Assessment + Result + Career Guidebook",
+         image: "https://www.brainorax.com/icon-192.png",
+         prefill: { name: order.userName },
+         theme: { color: "#4f46e5" },
+@@ -606,7 +606,7 @@ function AssessmentInner() {
+                 razorpay_order_id: response.razorpay_order_id,
+                 razorpay_payment_id: response.razorpay_payment_id,
+                 razorpay_signature: response.razorpay_signature,
+-                kind: schoolAccount ? "combo" : "assessment",
++                kind: "combo",
+                 upiId: `${user?.phone}@upi`,
+               }),
+             });
+@@ -618,7 +618,7 @@ function AssessmentInner() {
+             } else {
+               // Fallback: mark paymentId locally
+               setAssessment((prev) =>
+-                prev ? { ...prev, paymentId: "paid", guideUnlocked: schoolAccount } : prev
++                prev ? { ...prev, paymentId: "paid", guideUnlocked: true } : prev
+               );
+             }
+             setPayModalOpen(false);
+@@ -1189,13 +1189,13 @@ function AssessmentInner() {
+                     🔥 BEST VALUE
+                   </span>
+                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase">
+-                    {schoolAccount ? "TEST + GUIDE" : "TEST + RESULT"}
++                    TEST + RESULT + GUIDE
+                   </span>
+                 </div>
+                 <div className="flex items-baseline justify-between gap-2">
+                   <div>
+                     <h3 className="text-base sm:text-xl font-black font-heading text-white">{schoolAccount ? "Full Assessment + Career Guidebook" : assessment?.track === "graduate" ? "After Graduate Assessment + Result" : assessment?.track === "jobseeker" ? "Job Seeker Assessment + Result" : assessment?.track === "workingprofessional" ? "Working Professionals Assessment + Result" : "Full Assessment + Result"}</h3>
+-                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">{schoolAccount ? "Full category assessment and guidebook · one-time price" : "Full category assessment and personalized result · one-time price"}</p>
++                    <p className="text-[10px] sm:text-[11px] text-cyan-300 font-mono mt-0.5">Full category assessment, personalized result, and guidebook · one-time price</p>
+                   </div>
+                   <div className="text-right shrink-0">
+                     <span className="text-2xl sm:text-3xl font-black text-white">₹{assessmentPrice}</span>
+@@ -1204,7 +1204,7 @@ function AssessmentInner() {
+                 <ul className="mt-3 space-y-1 text-xs text-indigo-100 border-t border-indigo-500/40 pt-3">
+                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {questions.length} Questions + {assessment?.track === "graduate" ? "Career Reflection Report" : "Stream/Career Report"}</li>
+                   <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Personalized answer-based result report</li>
+-                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> {schoolAccount ? "Career Guidebook included" : `Career Guidebook is optional · ₹${guidePrice}`}</li>
++                  <li className="flex items-center gap-1.5"><span className="text-cyan-300">✓</span> Career Guidebook included</li>
+                 </ul>
+                 <button
+                   onClick={handlePayUnlock}
+@@ -1269,7 +1269,7 @@ function AssessmentInner() {
+         <section className="mx-auto max-w-3xl rounded-3xl border border-amber-300/70 bg-white/90 p-6 text-center shadow-xl dark:border-amber-700/50 dark:bg-slate-900/90 sm:p-9">
+           <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">10 free questions saved</p>
+           <h1 className="mt-2 font-heading text-2xl font-black text-slate-950 dark:text-white">Your assessment is paused at Question 11</h1>
+-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{schoolAccount ? `Your first 10 answers are saved. Continue with the full category assessment and guidebook bundle for ₹${assessmentPrice}. You can return here later and pick up from this checkpoint.` : `Your first 10 answers are saved. Continue with the full category assessment and result for ₹${assessmentPrice}. The Career Guidebook is optional and can be purchased separately for ₹${guidePrice}. You can return here later and pick up from this checkpoint.`}</p>
++          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Your first 10 answers are saved. Continue with the full category assessment, personalized result, and Career Guidebook for ₹{assessmentPrice}. You can return here later and pick up from this checkpoint.</p>
+           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+             <button type="button" onClick={() => { setPaywallDismissed(false); setPayModalOpen(true); }} className="btn-primary px-6 py-3 text-sm font-extrabold">Continue assessment · ₹{assessmentPrice} →</button>
+             <button type="button" onClick={() => { setIdx(9); setPaywallDismissed(false); setPayModalOpen(false); }} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Review Question 10</button>
+diff --git a/app/blog/[slug]/page.tsx b/app/blog/[slug]/page.tsx
+index 624de6d..2625d64 100644
+--- a/app/blog/[slug]/page.tsx
++++ b/app/blog/[slug]/page.tsx
+@@ -9,7 +9,7 @@ import type { BlogPost } from "@/lib/blog";
+ import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/blog-cms";
+ import { BlogMarkdown } from "@/components/blog-markdown";
+ import { BlogComments } from "@/components/blog-comments";
+-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -88,7 +88,6 @@ export default async function BlogPostPage({
+ }: {
+   params: Promise<{ slug: string }>;
+ }) {
+-  const offerActive = isLaunchOfferActive();
+   const { slug } = await params;
+   const [post, allPosts] = await Promise.all([getPublicBlogPost(slug), getPublicBlogPosts()]);
+ 
+@@ -281,7 +280,7 @@ export default async function BlogPostPage({
+             Explore Your Possible Next Steps
+           </h3>
+           <p className="text-xs md:text-sm text-indigo-100 max-w-lg mx-auto">
+-            {offerActive ? "Try 10 questions free, then get the full category assessment and guidebook together for ₹99 through 20 November 2026." : `The assessment + guidebook bundle currently costs ₹${getComboPrice()}.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
++            {`Try 10 questions free, then get the full category assessment, personalized result, and guidebook together for ₹${getComboPrice()} one time.`} Results are exploratory guidance, not a diagnosis or a guaranteed outcome.
+           </p>
+           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+             <Link
+diff --git a/app/dashboard/page.tsx b/app/dashboard/page.tsx
+index 66cb766..fcb894b 100644
+--- a/app/dashboard/page.tsx
++++ b/app/dashboard/page.tsx
+@@ -54,6 +54,7 @@ export default function DashboardPage() {
+   const u = me.user;
+   const a = me.assessment;
+   const done = a?.status === "completed";
++  const guideIncluded = Boolean(a?.guideUnlocked);
+   const inProgress = a?.status === "in_progress";
+   const progress = a ? a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length : 0;
+   const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "workingprofessional" ? "Working Professionals Career Discovery" : me.track === "businessowner" ? "Business Owners Reflection" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
+@@ -159,7 +160,7 @@ export default function DashboardPage() {
+               )}
+               <li className="flex items-start gap-2">
+                 <span className="text-indigo-500 font-bold">3.</span>
+-                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "businessowner" ? `Business-owner reflection result free. Guidebook: themes, decision worksheets and a practical 30-day action plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "workingprofessional" ? `Work and career reflection result free. Guidebook: priorities, skill-growth prompts and a practical 30-day experiment plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
++                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "businessowner" ? `Business-owner reflection result free. Guidebook: themes, decision worksheets and a practical 30-day action plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "workingprofessional" ? `Work and career reflection result free. Guidebook: priorities, skill-growth prompts and a practical 30-day experiment plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
+               </li>
+             </ul>
+             {done ? (
+@@ -167,7 +168,7 @@ export default function DashboardPage() {
+                 href={u.schoolId || a?.guideUnlocked ? "/guide" : "/pay?kind=guide"}
+                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
+               >
+-                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "businessowner" ? "Open Business Owners Guidebook" : me.track === "workingprofessional" ? "Open Working Professionals Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId ? " →" : ` · ₹${guidePrice} →`}
++                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "businessowner" ? "Open Business Owners Guidebook" : me.track === "workingprofessional" ? "Open Working Professionals Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId || guideIncluded ? " →" : ` · ₹${guidePrice} →`}
+               </Link>
+             ) : (
+               !u.schoolId ? <Link
+@@ -218,7 +219,7 @@ export default function DashboardPage() {
+             <div>
+               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
+               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+-                Earn ₹9 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
++                Earn ₹11 once per qualifying referred account. Payout requests unlock at 10 rewarded referrals.
+               </p>
+             </div>
+             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>
+diff --git a/app/demo/page.tsx b/app/demo/page.tsx
+index 522b9f0..57fb328 100644
+--- a/app/demo/page.tsx
++++ b/app/demo/page.tsx
+@@ -5,7 +5,7 @@ import { OfferReviews } from "@/components/offer-reviews";
+ import { SiteFooter } from "@/components/site-footer";
+ import { SiteNav } from "@/components/site-nav";
+ import { DemoWalkthroughVideo } from "@/components/demo-walkthrough-video";
+-import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export const metadata: Metadata = {
+   title: "Test Demo · Try 10 Questions | Brainorax",
+@@ -19,14 +19,14 @@ const loginForBundle = "/login?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1";
+ const included = [
+   { icon: "🧭", title: "Full category assessment", detail: "A structured set of questions for the category you select, covering interests, preferences and ways of approaching decisions." },
+   { icon: "📊", title: "Your result report", detail: "Review your responses and explore suggested directions and practical next steps in your account." },
+-  { icon: "📘", title: "Optional category career guidebook", detail: "A downloadable guide with worksheets and follow-up steps matched to your selected category. ₹59 separately, or included when you choose both products for ₹158." },
+-  { icon: "🔐", title: "One-time checkout", detail: "Pay once for your selected product. Assessment + result is ₹99; the optional guidebook is ₹59. No recurring plan is added." },
++  { icon: "📘", title: "Career Guidebook included", detail: "A downloadable guide with worksheets and follow-up steps matched to your selected category, included in the ₹129 bundle." },
++  { icon: "🔐", title: "One-time checkout", detail: "Pay ₹129 once for the full assessment, personalized result, and guidebook. No recurring plan is added." },
+ ];
+ 
+ const steps = [
+   ["01", "Try the Test Demo", "Answer 10 general questions here first. Demo answers are not scored or saved to your account."],
+   ["02", "Create your account", "Enter your name, category, WhatsApp number and a 4-digit PIN for future sign-in."],
+-  ["03", "Pay securely", "Razorpay checkout opens for your chosen purchase. Assessment + result is ₹99; the optional guidebook is ₹59."],
++  ["03", "Pay securely", "Razorpay checkout opens for the one-time ₹129 assessment, result, and guidebook bundle."],
+   ["04", "Complete your assessment", "Continue with the assessment for your chosen category, then review your result and access the guidebook."],
+ ] as const;
+ 
+@@ -39,8 +39,8 @@ const benefits = [
+ 
+ const faqs = [
+   { q: "What is the Test Demo?", a: "It is a 10-question preview with general questions in English or Hinglish. It shows the question-and-answer experience; demo answers are not scored, saved to your account or included in a report." },
+-  { q: "What does the full assessment cost?", a: "For direct students, the full category assessment and personalized result cost ₹99. School account pricing is separate." },
+-  { q: "How much is the Career Guidebook?", a: "The Career Guidebook is optional and costs ₹59. You can also choose the assessment and guidebook together for ₹158 total." },
++  { q: "What does the full assessment cost?", a: "For direct students, one ₹129 payment includes the full category assessment, personalized result, and Career Guidebook. School account pricing is separate." },
++  { q: "How much is the Career Guidebook?", a: "The Career Guidebook is included with the full assessment and result in the one-time ₹129 direct-student bundle." },
+   { q: "Are these recurring prices?", a: "No. Each selected product is a one-time Razorpay payment. School account pricing is separate." },
+   { q: "Which categories can use Brainorax?", a: "Brainorax currently has experiences for Class 9–10, Class 11–12, graduates, job seekers, working professionals, business owners and parents." },
+   { q: "How do I start the full assessment?", a: "Create an account, choose your category and complete the one-time Razorpay checkout. Once payment is verified, you can continue with the full assessment." },
+@@ -48,13 +48,11 @@ const faqs = [
+   { q: "How long does the assessment take?", a: "It depends on your pace and category. You can take time to read each question and answer thoughtfully; there is no need to rush." },
+   { q: "What happens to my Demo answers?", a: "Demo answers are temporary and are not carried into the paid assessment or your report. Your full assessment starts separately after checkout." },
+   { q: "Does the assessment guarantee a career, job or admission?", a: "No. Brainorax is an exploratory reflection and planning tool. Its report and guidebook offer prompts and next steps, not a diagnosis or a guarantee of a specific outcome." },
+-  { q: "Can I download the career guidebook?", a: "Yes. Buy the optional ₹59 guidebook separately or choose the ₹158 assessment-and-guidebook combo. Access is available after the required assessment and payment steps are complete." },
++  { q: "Can I download the career guidebook?", a: "Yes. It is included in the one-time ₹129 direct-student bundle and is available after payment and assessment steps are complete." },
+   { q: "What payment methods are available?", a: "The checkout is handled by Razorpay and shows the currently available methods for your device and account, such as UPI, cards or net banking." },
+ ];
+ 
+ export default function DemoPage() {
+-  const assessmentPrice = getAssessmentPrice();
+-  const guidePrice = getGuidePrice();
+   const bundlePrice = getComboPrice();
+ 
+   return (
+@@ -75,13 +73,13 @@ export default function DemoPage() {
+         <section className="relative overflow-hidden border-b border-indigo-100 bg-[radial-gradient(ellipse_at_10%_0%,rgba(99,102,241,.18),transparent_45%),radial-gradient(ellipse_at_90%_5%,rgba(34,211,238,.18),transparent_42%),linear-gradient(180deg,#f8faff,#f2efff)] px-4 pb-12 pt-9 dark:border-slate-800 dark:bg-[radial-gradient(ellipse_at_10%_0%,rgba(99,102,241,.18),transparent_45%),radial-gradient(ellipse_at_90%_5%,rgba(34,211,238,.12),transparent_42%),linear-gradient(180deg,#0a1120,#100c20)] sm:pb-16 sm:pt-14">
+           <div className="mx-auto max-w-5xl text-center">
+             <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/60 bg-white/80 px-4 py-1.5 text-[11px] font-black uppercase tracking-[.14em] text-indigo-700 shadow-sm dark:border-cyan-400/30 dark:bg-slate-900/70 dark:text-cyan-300">
+-              Direct student pricing · Assessment + result ₹{assessmentPrice} · Optional guidebook ₹{guidePrice}
++              Direct student pricing · Assessment + result + guidebook ₹{bundlePrice}
+             </p>
+             <h1 className="mx-auto mt-4 max-w-4xl font-heading text-3xl font-black leading-tight tracking-tight text-slate-950 dark:text-white sm:text-5xl md:text-6xl">
+               Test Demo: take a thoughtful next step
+             </h1>
+             <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
+-              Get a feel for the experience with a 10-question preview. When you are ready, choose your category and continue with the full assessment and result for ₹99; the ₹59 career guidebook is optional.
++              Get a feel for the experience with a 10-question preview. When you are ready, choose your category and continue with the full assessment, result, and Career Guidebook for ₹{bundlePrice} one time.
+             </p>
+             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+               <Link href="#test-demo" className="inline-flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-7 text-sm font-black text-white shadow-lg shadow-indigo-600/20">Try the 10-question Test Demo ↓</Link>
+@@ -186,7 +184,7 @@ export default function DemoPage() {
+             <div className="mt-4 flex items-center justify-center gap-3">
+               <span className="text-5xl font-black tracking-tight">₹{bundlePrice}</span>
+             </div>
+-            <p className="mt-2 text-sm text-slate-300">One-time payment for both products: ₹{assessmentPrice} assessment + result and ₹{guidePrice} Career Guidebook.</p>
++            <p className="mt-2 text-sm text-slate-300">One-time payment of ₹{bundlePrice} for the assessment, result, and Career Guidebook.</p>
+             <p className="mt-1 text-xs text-slate-400">One-time payment · no subscription · the full assessment starts after successful payment verification.</p>
+             <Link href={signupForBundle} className="mt-6 inline-flex min-h-12 w-full max-w-sm items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-7 text-sm font-black text-white shadow-xl shadow-indigo-950/30 transition hover:brightness-110">Register · Pay ₹{bundlePrice} · Start assessment →</Link>
+             <p className="mt-4 text-[11px] leading-5 text-slate-400">Secure checkout via Razorpay. Assessment guidance is exploratory and does not guarantee a career, admission or employment outcome.</p>
+diff --git a/app/guide/page.tsx b/app/guide/page.tsx
+index ceab79c..73442a2 100644
+--- a/app/guide/page.tsx
++++ b/app/guide/page.tsx
+@@ -1883,7 +1883,7 @@ export default function GuidePage() {
+               <h2 className="text-2xl font-black font-heading text-slate-900">
+                 Apne Doston Ko Share Karein &amp; Payout Kamaein
+               </h2>
+-              <p className="text-xs text-slate-600">Refer &amp; Earn ₹9 Per Referred Account · UPI payout at 10 verified referrals</p>
++              <p className="text-xs text-slate-600">Refer &amp; Earn ₹11 Per Referred Account · UPI payout at 10 verified referrals</p>
+             </div>
+ 
+             {/* Big Referral Banner */}
+@@ -1893,7 +1893,7 @@ export default function GuidePage() {
+                 {refCode}
+               </div>
+               <p className="text-xs text-indigo-200 max-w-md mx-auto">
+-                नया यूज़र आपके कोड से रजिस्टर करे, या मौजूदा यूज़र paid Guidebook/Combo खरीदते समय कोड लगाए, तो हर referred account पर एक बार <b>₹9</b> reward मिलेगा।
++                हर qualifying referred account पर एक बार <b>₹11</b> reward मिलेगा।
+               </p>
+               <div className="pt-2 flex items-center justify-center gap-4 text-xs font-bold text-cyan-300">
+                 <span>3 Friends = ₹27</span>
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 996eb21..aa08896 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -31,7 +31,7 @@ export const viewport: Viewport = {
+ export const metadata: Metadata = {
+   title: "Brainorax — Class 9-12 Stream & Career Discovery",
+   description:
+-    "Try a free 10-question preview. The full category assessment and career guidebook are together for ₹99 through 20 November 2026, then ₹299. Guidance only — not a final decision.",
++    "Try a free 10-question preview. One payment of ₹129 includes the full category assessment, result, and career guidebook. Guidance only — not a final decision.",
+   manifest: "/manifest.webmanifest",
+   appleWebApp: {
+     capable: true,
+diff --git a/app/mission/page.tsx b/app/mission/page.tsx
+index db93219..066a9ba 100644
+--- a/app/mission/page.tsx
++++ b/app/mission/page.tsx
+@@ -3,11 +3,10 @@
+ import Link from "next/link";
+ import { SiteNav } from "@/components/site-nav";
+ import { SiteFooter } from "@/components/site-footer";
+-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export default function MissionPage() {
+   const comboPrice = getComboPrice();
+-  const offerActive = isLaunchOfferActive();
+   return (
+     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
+       <SiteNav />
+@@ -54,7 +53,7 @@ export default function MissionPage() {
+               {
+                 icon: "💰",
+                 title: "1. Radical Affordability",
+-                desc: `Visitors can try 10 demo questions for free. ${offerActive ? `The full assessment and category guidebook bundle is ₹${comboPrice} through 20 November 2026.` : `The full assessment + guidebook bundle is ₹${comboPrice}.`} Results are exploratory guidance, not a diagnosis.`,
++                desc: `Visitors can try 10 demo questions for free. The full assessment, result, and category guidebook bundle is ₹${comboPrice} one time. Results are exploratory guidance, not a diagnosis.`,
+                 badge: "Accessible to All",
+               },
+               {
+diff --git a/app/page.tsx b/app/page.tsx
+index 431ebcd..63c885e 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
+ import { FaqSection } from "@/components/faq-section";
+ import { CategoryCarouselSection } from "@/components/category-carousel-section";
+ import { HomeSignupReminder } from "@/components/home-signup-reminder";
+-import { getAssessmentPrice, getGuidePrice } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
+ 
+ const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
+@@ -13,8 +13,7 @@ const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
+ const GUIDE_VIDEO_URL = "";
+ 
+ export default function Home() {
+-  const guidePrice = getGuidePrice();
+-  const assessmentPrice = getAssessmentPrice();
++  const bundlePrice = getComboPrice();
+ 
+   const steps = [
+     { n: "01", tKey: "step_1_title", dKey: "step_1_desc", dynamic: "signup" },
+@@ -73,18 +72,18 @@ export default function Home() {
+                   : step.dynamic === "questions"
+                     ? "Try 10 questions free"
+                     : step.dynamic === "assessment"
+-                  ? `Full assessment + result · ₹${assessmentPrice}`
+-                  : step.dynamic === "guide" ? `Explore the Career Guidebook · ₹${guidePrice}` : t(step.tKey)}
++                  ? `Full assessment + result + guidebook · ₹${bundlePrice}`
++                  : step.dynamic === "guide" ? "Explore your included Career Guidebook" : t(step.tKey)}
+               </p>
+ 
+               <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                 {step.dynamic === "signup"
+                   ? "Enter your name, category, school or organization, city and WhatsApp number. A parent or guardian can help a minor student with signup."
+                   : step.dynamic === "questions"
+-                    ? `Try 10 general questions free. The full assessment and personalized result cost ₹${assessmentPrice}; the Career Guidebook is optional at ₹${guidePrice}. Class 9–12 has 100 questions; adult career tracks have up to 120.`
++                    ? `Try 10 general questions free. One payment of ₹${bundlePrice} includes the full assessment, personalized result, and Career Guidebook. Class 9–12 has 100 questions; adult career tracks have up to 120.`
+                     : step.dynamic === "assessment"
+-                      ? `Complete your category assessment and review your personalized result for ₹${assessmentPrice}. The Career Guidebook is optional at ₹${guidePrice}.`
+-                      : step.dynamic === "guide" ? `Get the Career Guidebook separately for ₹${guidePrice}.` : t(step.dKey)}
++                      ? `Complete your category assessment, review your personalized result, and open the Career Guidebook with one ₹${bundlePrice} payment.`
++                      : step.dynamic === "guide" ? "Use the included Career Guidebook to plan practical next steps." : t(step.dKey)}
+               </p>
+             </div>
+           ))}
+@@ -104,7 +103,7 @@ export default function Home() {
+               className="glass rounded-3xl p-6 transition-all hover:border-indigo-400/30"
+             >
+               <p className="font-heading text-lg font-bold text-indigo-600 dark:text-cyan-400">
+-                {index === 3 ? `Career Guidebook · ₹${guidePrice}` : t(feature.tKey)}
++                {index === 3 ? "Career Guidebook · included" : t(feature.tKey)}
+               </p>
+ 
+               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+@@ -125,15 +124,15 @@ export default function Home() {
+         <div className="mx-auto mb-10 max-w-3xl space-y-3 text-center">
+           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+             <span>🎓</span>
+-            Direct student pricing · Assessment and Guidebook sold separately
++            Direct student offer · One-time bundle
+           </div>
+ 
+           <h2 className="font-heading text-3xl font-black text-slate-900 dark:text-white md:text-5xl">
+-            {`Assessment + Result · ₹${assessmentPrice} | Optional Career Guidebook · ₹${guidePrice}`}
++            {`Assessment + Result + Career Guidebook · ₹${bundlePrice}`}
+           </h2>
+ 
+           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
+-            {`Complete your full category assessment and receive your personalized result for ₹${assessmentPrice}. The Career Guidebook is optional for ₹${guidePrice}. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`}
++            {`One-time payment of ₹${bundlePrice} includes your full category assessment, personalized result, and Career Guidebook. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`}
+           </p>
+         </div>
+ 
+@@ -143,7 +142,7 @@ export default function Home() {
+             <div>
+               <div className="mb-2 flex items-center justify-between gap-2">
+                 <p className="font-heading text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+-                  Full Assessment + Result
++                  Full Assessment + Result + Guidebook
+                 </p>
+ 
+                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+@@ -153,13 +152,13 @@ export default function Home() {
+ 
+               <div className="mt-2 flex items-baseline gap-2.5">
+                 <h3 className="font-heading text-4xl font-black text-emerald-600 dark:text-emerald-400 md:text-5xl">
+-                  ₹{assessmentPrice}
++                  ₹{bundlePrice}
+                 </h3>
+ 
+               </div>
+ 
+               <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
+-                Complete your category assessment and receive your personalized answer-based result report.
++                Complete your category assessment, receive your personalized result, and use the included Career Guidebook.
+               </p>
+ 
+               <div className="mt-5 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+@@ -191,7 +190,7 @@ export default function Home() {
+                   <span className="font-black text-emerald-500">✓</span>
+                   <span>
+                     <b>One-time purchase:</b>{" "}
+-                    Full assessment + personalized result · ₹{assessmentPrice}
++                    Full assessment + result + Career Guidebook · ₹{bundlePrice}
+                   </span>
+                 </p>
+               </div>
+@@ -199,10 +198,10 @@ export default function Home() {
+ 
+             <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
+               <Link
+-                href="/signup?next=%2Fpay%3Fkind%3Dassessment%26autopay%3D1"
++                href="/signup?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1"
+                 className="btn-primary block w-full py-3 text-center text-xs font-extrabold shadow-md md:text-sm"
+               >
+-                Get assessment + result · ₹{assessmentPrice} →
++                Get the full bundle · ₹{bundlePrice} →
+               </Link>
+             </div>
+           </div>
+@@ -216,13 +215,13 @@ export default function Home() {
+                 </p>
+ 
+                 <span className="rounded-full border border-cyan-500/40 bg-cyan-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+-                  Optional purchase
++                  Included in the bundle
+                 </span>
+               </div>
+ 
+               <div className="mt-2 flex items-baseline gap-2.5">
+                 <h3 className="font-heading text-4xl font-black text-slate-900 dark:text-white md:text-5xl">
+-                  ₹{guidePrice}
++                  Included
+                 </h3>
+ 
+ 
+@@ -287,26 +286,26 @@ export default function Home() {
+ 
+             <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
+               <Link
+-                href="/signup?next=%2Fpay%3Fkind%3Dguide"
++                href="/signup?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1"
+                 className="block w-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 py-3.5 text-center text-xs font-black text-slate-950 shadow-lg transition-all hover:brightness-110 md:text-sm"
+               >
+-                Get Guidebook for ₹{guidePrice} →
++                Get the bundle · ₹{bundlePrice} →
+               </Link>
+ 
+               <p className="mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
+-                Available after an assessment · One-time Razorpay payment
++                Included with the full assessment and result · one-time payment
+               </p>
+             </div>
+           </div>
+         </div>
+ 
+         <p className="mt-5 text-center text-sm font-bold text-slate-700 dark:text-slate-200">
+-          Choose both if useful · ₹{assessmentPrice + guidePrice} total
++          One payment. Assessment, result, and guidebook included.
+         </p>
+ 
+         <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-semibold text-indigo-700 dark:text-cyan-300">
+           🎁 Refer someone who completes the assessment and makes a qualifying purchase
+-          the Guidebook. Earn ₹9 once per referred account when they register with your code, or use it for a verified paid Guidebook/Combo purchase.
++          the Guidebook. Earn ₹11 once per qualifying referred account.
+         </div>
+       </section>
+ 
+@@ -318,7 +317,7 @@ export default function Home() {
+ 
+         <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">
+           Refer students to Brainorax. Your referral reward is released only
+-          after the referred student purchases the paid Career Guidebook.
++          after a qualifying referral is confirmed.
+         </p>
+ 
+         <div className="mt-6 grid gap-4 md:grid-cols-3">
+diff --git a/app/pay/page.tsx b/app/pay/page.tsx
+index 2282077..0c1b5d1 100644
+--- a/app/pay/page.tsx
++++ b/app/pay/page.tsx
+@@ -55,8 +55,8 @@ function PayInner() {
+   const [couponCode, setCouponCode] = useState("");
+   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number } | null>(null);
+   const [couponLoading, setCouponLoading] = useState(false);
+-  // Keep direct purchases separate while preserving the school combo checkout.
+-  const kind: PaymentKind = me?.user?.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
++  // Direct assessment checkout includes the result and guidebook.
++  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
+ 
+   const basePrice =
+     kind === "combo" ? getComboPrice(Boolean(me?.user?.schoolId)) :
+@@ -271,7 +271,7 @@ function PayInner() {
+               className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold uppercase tracking-wider text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+               placeholder="Enter code before paying"
+             />
+-            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹9.</span>
++            <span className="mt-1 block text-xs font-normal text-slate-500">A qualifying referral earns ₹11 once per referred account.</span>
+           </label>
+         ) : null}
+ 
+diff --git a/app/refund/page.tsx b/app/refund/page.tsx
+index 48dcd44..7889da5 100644
+--- a/app/refund/page.tsx
++++ b/app/refund/page.tsx
+@@ -3,11 +3,10 @@
+ import Link from "next/link";
+ import { SiteNav } from "@/components/site-nav";
+ import { SiteFooter } from "@/components/site-footer";
+-import { getAssessmentPrice, getGuidePrice } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export default function RefundPage() {
+-  const assessmentPrice = getAssessmentPrice();
+-  const guidePrice = getGuidePrice();
++  const bundlePrice = getComboPrice();
+   return (
+     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
+       <SiteNav />
+@@ -41,9 +40,8 @@ export default function RefundPage() {
+               At <strong>Brainorax AI</strong>, we provide digital educational services, including:
+             </p>
+             <ul className="list-disc pl-5 space-y-1.5">
+-              <li>Access to the remaining assessment questions and result report (current assessment price: ₹{assessmentPrice}).</li>
++              <li>Access to the remaining assessment questions, result report, and Career Guidebook for direct students in one ₹{bundlePrice} payment.</li>
+               <li>Instant generation and download of personalized PDF Career &amp; Stream Discovery Reports.</li>
+-              <li>Access to the Career Guidebook (current price: ₹{guidePrice}).</li>
+             </ul>
+             <p className="pt-1">
+               Because these digital services and analytical computations are unlocked and delivered electronically <strong>immediately upon payment confirmation</strong>, our refund policy is designed to be fair and transparent for both students and the platform.
+diff --git a/app/terms/page.tsx b/app/terms/page.tsx
+index ecd7d92..e797622 100644
+--- a/app/terms/page.tsx
++++ b/app/terms/page.tsx
+@@ -3,12 +3,10 @@
+ import Link from "next/link";
+ import { SiteNav } from "@/components/site-nav";
+ import { SiteFooter } from "@/components/site-footer";
+-import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export default function TermsPage() {
+-  const guidePrice = getGuidePrice();
+   const comboPrice = getComboPrice();
+-  const assessmentPrice = getAssessmentPrice();
+   return (
+     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
+       <SiteNav />
+@@ -69,16 +67,16 @@ export default function TermsPage() {
+             </h2>
+             <ul className="list-disc pl-5 space-y-2">
+               <li>
+-                <strong>Assessment and result:</strong> For direct students, the full category assessment and personalized report cost ₹{assessmentPrice}. Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions. School account pricing is separate.
++                <strong>Assessment, result, and guidebook:</strong> For direct students, these are included together for ₹{comboPrice} one time. Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions. School account pricing is separate.
+               </li>
+               <li>
+                 <strong>Result interpretation:</strong> Job Seeker results reflect selected responses. They are not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction.
+               </li>
+               <li>
+-                <strong>Career Guidebook:</strong> The optional guidebook costs <strong>₹{guidePrice}</strong> for direct students and is provided after the required assessment and payment steps.
++                <strong>Career Guidebook:</strong> For direct students, the guidebook is included with the full assessment and result in the one-time <strong>₹{comboPrice}</strong> bundle. Existing standalone guidebook purchases remain available to eligible accounts.
+               </li>
+               <li>
+-                <strong>Assessment + Guidebook:</strong> The assessment and guidebook together total <strong>₹{comboPrice}</strong> for direct students. School account pricing is separate.
++                <strong>Assessment + Guidebook:</strong> The full assessment, result, and guidebook are included in one <strong>₹{comboPrice}</strong> payment for direct students. School account pricing is separate.
+               </li>
+             </ul>
+             <p className="text-xs text-slate-500">
+@@ -96,10 +94,10 @@ export default function TermsPage() {
+             </p>
+             <ul className="list-disc pl-5 space-y-2">
+               <li>
+-                <strong>Reward Rate:</strong> The referrer earns ₹9 once per referred account when a new user registers with the code, or when an existing user uses the code for a successfully captured and verified paid Guidebook/Combo purchase. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
++                <strong>Reward Rate:</strong> The referrer earns ₹11 once per qualifying referred account. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
+               </li>
+               <li>
+-                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹9 rate, 10 qualifying referrals generate ₹90 before any prior withdrawals.
++                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹11 rate, 10 qualifying referrals generate ₹110 before any prior withdrawals.
+               </li>
+               <li>
+                 <strong>Prohibited Fraud Activities:</strong> Self-referral, device cloning, simulated GPS/IP proxy manipulations, or fake phone numbers will trigger our automated Fraud Radar. Any fraudulent balance will be forfeited and the associated account suspended immediately.
+diff --git a/app/wallet/page.tsx b/app/wallet/page.tsx
+index 2e576db..ff49ac6 100644
+--- a/app/wallet/page.tsx
++++ b/app/wallet/page.tsx
+@@ -162,14 +162,14 @@ export default function WalletPage() {
+           <div className="pop-in glass rounded-[32px] p-6 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden border border-indigo-100 dark:border-indigo-900/60 bg-white/85 dark:bg-slate-900/85">
+             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+-              🎁 Refer Friends & Earn · ₹9 Per Verified Referral
++              🎁 Refer Friends & Earn · ₹11 Per Verified Referral
+             </div>
+ 
+             <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-black font-heading text-slate-900 dark:text-white leading-[1.15]">
+               Brainorax Referral Wallet
+             </h1>
+             <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+-              Complete your assessment and view your result to unlock a referral code. Earn <strong className="text-indigo-600 dark:text-cyan-400">₹9</strong> when a new user registers with your code, or when an existing user uses it for a successfully paid Guidebook or Combo purchase. Only one reward is credited per referred account. Request a UPI payout after 10 verified referrals.
++              Complete your assessment and view your result to unlock a referral code. Earn <strong className="text-indigo-600 dark:text-cyan-400">₹11</strong> once per qualifying referred account. Request a UPI payout after 10 verified referrals.
+             </p>
+ 
+             {/* Live Balance Preview Card */}
+@@ -212,7 +212,7 @@ export default function WalletPage() {
+                   <div className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 w-[5%] rounded-full" />
+                 </div>
+                 <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+-                  🔒 UPI payout requests unlock after 10 verified referrals and a positive wallet balance. The 10th referral earns ₹90 in total at the current rate.
++                  🔒 UPI payout requests unlock after 10 verified referrals and a positive wallet balance. Ten qualifying referrals earn ₹110 before any prior withdrawals.
+                 </p>
+               </div>
+             </div>
+@@ -241,7 +241,7 @@ export default function WalletPage() {
+           {/* 3-Step Program Guide */}
+           <div className="glass rounded-[32px] p-6 sm:p-8 shadow-xl border border-indigo-100 dark:border-indigo-900/50 bg-white/80 dark:bg-slate-900/80">
+             <h2 className="text-xl sm:text-2xl font-black font-heading text-slate-900 dark:text-white">
+-              How the ₹9 Referral Program Works
++              How the ₹11 Referral Program Works
+             </h2>
+             <div className="mt-6 grid gap-4 sm:grid-cols-3">
+               <div className="rounded-2xl bg-white/70 dark:bg-slate-800/70 p-5 border border-slate-100 dark:border-slate-800">
+@@ -260,7 +260,7 @@ export default function WalletPage() {
+                   2. Friend Buys Guidebook
+                 </p>
+                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+-                  The referred user can qualify once: either by registering with your code (credited after account creation), or by using your code for a successfully paid Guidebook/Combo purchase. The reward is ₹9.
++                  The referred user can qualify once: through signup with your code or a verified qualifying purchase. The reward is ₹11.
+                 </p>
+               </div>
+ 
+@@ -283,9 +283,9 @@ export default function WalletPage() {
+             </h2>
+             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+               {[
+-                ["10 Friends", "₹90", "Payout Eligible"],
++                ["10 Friends", "₹110", "Payout Eligible"],
+                 ["25 Friends", "₹475", "At current rate"],
+-                ["50 Friends", "₹950", "At current rate"],
++                ["50 Friends", "₹550", "At current rate"],
+                 ["100 Friends", "₹1,900", "At current rate"],
+               ].map(([friends, earnings, badge]) => (
+                 <div
+@@ -351,7 +351,7 @@ export default function WalletPage() {
+               Rs {u.walletBalance}
+             </p>
+             <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+-              ₹9 per verified referred account (one reward each)
++              ₹11 per verified referred account (one reward each)
+             </p>
+           </div>
+ 
+diff --git a/components/blog-hub.tsx b/components/blog-hub.tsx
+index 32643be..e94fc55 100644
+--- a/components/blog-hub.tsx
++++ b/components/blog-hub.tsx
+@@ -234,7 +234,7 @@ export default function BlogHubPage({ posts }: { posts: BlogPost[] }) {
+             Not Sure Which Stream Fits Your Child?
+           </h3>
+           <p className="text-xs md:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
+-            Try 10 questions free, then get the full assessment and category guidebook together for ₹99 through 20 November 2026 (₹299 after the offer).
++            Try 10 questions free, then get the full assessment, personalized result, and category guidebook together for ₹129 one time.
+           </p>
+           <div className="pt-2">
+             <Link
+diff --git a/components/brainorax-guide-widget.tsx b/components/brainorax-guide-widget.tsx
+index b1ffe95..652b86f 100644
+--- a/components/brainorax-guide-widget.tsx
++++ b/components/brainorax-guide-widget.tsx
+@@ -21,14 +21,14 @@ const categories = [
+ const topics = {
+   en: [
+     "Test questions",
+-    "₹99 assessment",
++    "₹129 full bundle",
+     "Guidebook",
+     "Signup & payment",
+     "Choose category",
+   ],
+   hinglish: [
+     "Test questions",
+-    "Assessment ₹99",
++    "Assessment + Guidebook ₹129",
+     "Guidebook",
+     "Signup & payment",
+     "Category chunein",
+@@ -39,13 +39,13 @@ function answerFor(text: string, language: Language) {
+   const value = text.toLowerCase();
+   if (/guide|book|pdf|गाइड/.test(value)) {
+     return language === "en"
+-      ? "The optional Career Guidebook costs ₹59 and includes practical worksheets, reflection prompts and follow-up steps related to your assessment themes. It is guidance material, not a promise of a specific career outcome."
+-      : "Optional Career Guidebook ₹59 ka hai. Isme practical worksheets, reflection prompts aur follow-up steps milte hain jo aapke assessment themes se related hote hain. Yeh guidance hai, kisi career result ka promise nahi. ";
++      ? "The Career Guidebook, with practical worksheets and follow-up steps, is included with the ₹129 full assessment and result bundle. It is guidance material, not a promise of a specific career outcome."
++      : "Career Guidebook ke practical worksheets aur follow-up steps ₹129 ke full assessment aur result bundle mein shamil hain. Yeh guidance hai, kisi career result ka promise nahi. ";
+   }
+   if (/offer|price|₹|99|299|payment|pay|कीमत|पैसे/.test(value)) {
+     return language === "en"
+-      ? "For direct students, the full assessment and personalized result cost ₹99. The optional Career Guidebook is ₹59; choosing both totals ₹158. Razorpay charges once per selected purchase, with no recurring subscription. School account pricing remains separate."
+-      : "Direct students ke liye full assessment aur personalized result ₹99 ke hain. Optional Career Guidebook ₹59 ka hai; dono lene par total ₹158 hota hai. Razorpay par selected purchase ka ek baar payment hota hai, recurring subscription nahi. School account pricing alag hai.";
++      ? "For direct students, one ₹129 payment includes the full assessment, personalized result, and Career Guidebook. Razorpay charges once, with no recurring subscription. School account pricing remains separate."
++      : "Direct students ke liye ek baar ₹129 dene par full assessment, personalized result aur Career Guidebook milta hai. Razorpay par ek hi baar payment hota hai; har mahine koi charge nahi. School account pricing alag hai.";
+   }
+   if (/signup|sign up|register|account|पंजी|रजिस्टर/.test(value)) {
+     return language === "en"
+@@ -162,7 +162,7 @@ export function BrainoraxGuideWidget() {
+                   ))}
+                 </div>
+                 <Link href={signupHref} className="mt-2 inline-flex w-full justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-3 py-2 text-[10px] font-extrabold text-white shadow-md">
+-                  {language === "en" ? "Continue · ₹99" : "Aage badhein · ₹99"}
++                  {language === "en" ? "Continue · ₹129" : "Aage badhein · ₹129"}
+                 </Link>
+                 <p className="mt-1 text-center text-[9px] text-slate-500">{language === "en" ? "One-time assessment + result checkout. Guidebook is optional." : "Assessment + result ka ek baar payment. Guidebook optional hai."}</p>
+               </div>
+diff --git a/components/faq-section.tsx b/components/faq-section.tsx
+index 0f64c4b..f0bb24d 100644
+--- a/components/faq-section.tsx
++++ b/components/faq-section.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useState } from "react";
+-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ interface FAQItem {
+   q: string;
+@@ -12,7 +12,7 @@ interface FAQItem {
+ const FAQS: FAQItem[] = [
+   {
+     q: "Full assessment aur guidebook ka price kya hai?",
+-    a: "10-question demo free hai. Full category assessment aur guidebook ek bundle mein milte hain: 20 November 2026 tak ₹99, aur 21 November 2026 se ₹299.",
++    a: "10-question demo free hai. Full category assessment, personal result aur guidebook ₹129 ke ek one-time bundle mein milte hain.",
+     tag: "Festival Bundle",
+   },
+   {
+@@ -32,7 +32,7 @@ const FAQS: FAQItem[] = [
+   },
+   {
+     q: "Refer & Earn se paise kaise milte hain aur UPI withdrawal kaise hoga?",
+-    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Naya user aapke code se register kare to account banne par ₹9 reward milega. Ya existing user paid Guidebook/Combo purchase ke waqt code use kare to payment verify hone par ₹9 reward milega. Har referred account par ek hi reward milta hai. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
++    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Har qualifying referred account par ek baar ₹11 reward milega. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
+     tag: "Referral & UPI",
+   },
+   {
+@@ -45,19 +45,18 @@ const FAQS: FAQItem[] = [
+ export function FaqSection() {
+   const [openIndex, setOpenIndex] = useState<number | null>(0);
+   const comboPrice = getComboPrice();
+-  const offerActive = isLaunchOfferActive();
+   const faqs = FAQS.map((item, index) => {
+     if (index === 0) {
+       return {
+         ...item,
+-        a: `10 general questions ka Demo free hai. Full assessment aur category guidebook ke bundle ka price ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${comboPrice} hai${offerActive ? "; 21 November 2026 se bundle ₹299 hoga" : ""}.`,
++        a: `10 general questions ka Demo free hai. Full assessment, personal result aur category guidebook ek saath ₹${comboPrice} ke one-time bundle mein milte hain.`,
+       };
+     }
+ 
+     if (index === 2) {
+       return {
+         ...item,
+-        a: `Payment verify hone ke baad full assessment shuru hota hai. Assessment complete karne par aapki category-specific result report account mein milti hai; Guidebook bundle mein included hai. ${offerActive ? "Bundle offer 20 November 2026 tak ₹99 hai, phir ₹299 hoga." : `Bundle ki current price ₹${comboPrice} hai.`}`,
++        a: `Payment verify hone ke baad full assessment shuru hota hai. Assessment complete karne par aapki category-specific result report aur Career Guidebook account mein milte hain. Bundle ki one-time price ₹${comboPrice} hai.`,
+       };
+     }
+ 
+diff --git a/components/mobile-bottom-nav.tsx b/components/mobile-bottom-nav.tsx
+index adcd0b7..cc0daf5 100644
+--- a/components/mobile-bottom-nav.tsx
++++ b/components/mobile-bottom-nav.tsx
+@@ -161,7 +161,7 @@ export function MobileBottomNav() {
+       id: "wallet",
+       label: "Wallet",
+       href: "/wallet",
+-      badge: "₹9",
++      badge: "₹11",
+       icon: (active: boolean) => (
+         <svg
+           xmlns="http://www.w3.org/2000/svg"
+diff --git a/components/share-bar.tsx b/components/share-bar.tsx
+index 15e5993..fafec78 100644
+--- a/components/share-bar.tsx
++++ b/components/share-bar.tsx
+@@ -51,7 +51,7 @@ export function ShareBar({ code }: { code?: string }) {
+       </div>
+       <p className="mt-2 font-mono text-3xl md:text-4xl font-black tracking-[0.25em] gradient-text">{code}</p>
+       <p className="mt-2 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+-        🎉 Test result ke baad code unlock hua. Naya user aapke code se register kare, ya existing user paid Guidebook/Combo kharidte waqt code lagaye, to ek baar ₹9 reward milega. Review dena optional hai.
++        🎉 Test result ke baad code unlock hua. Har qualifying referred account par ek baar ₹11 reward milega. Review dena optional hai.
+       </p>
+       <div className="mt-5 flex flex-wrap gap-2.5">
+         <a href={wa} target="_blank" rel="noreferrer" className="btn-primary px-5 py-2.5 text-xs md:text-sm font-extrabold shadow-md">
+diff --git a/components/site-footer.tsx b/components/site-footer.tsx
+index f2f6bd4..3fc6202 100644
+--- a/components/site-footer.tsx
++++ b/components/site-footer.tsx
+@@ -64,7 +64,7 @@ export function SiteFooter() {
+               </li>
+               <li>
+                 <Link href="/#refer" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
+-                  Refer & Earn (₹9/Friend)
++                  Refer & Earn (₹11/Friend)
+                 </Link>
+               </li>
+               <li>
+diff --git a/components/site-nav.tsx b/components/site-nav.tsx
+index d441be6..b8f9aa4 100644
+--- a/components/site-nav.tsx
++++ b/components/site-nav.tsx
+@@ -7,7 +7,7 @@ import { LanguageSelector } from "./language-selector";
+ import { useEffect, useState } from "react";
+ import { usePathname, useRouter } from "next/navigation";
+ import { api } from "@/lib/auth-client";
+-import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
++import { getComboPrice } from "@/lib/referral";
+ 
+ export function SiteNav({
+   ctaHref = "/signup",
+@@ -22,8 +22,6 @@ export function SiteNav({
+   const [accountDestination, setAccountDestination] = useState("");
+   const pathname = usePathname();
+   const router = useRouter();
+-  const launchOfferActive = isLaunchOfferActive();
+-  const guidePrice = getGuidePrice();
+   const weeklySignupHref = "/signup?next=%2Fweekly-challenge";
+   const habitSignupHref = "/signup?next=%2Fdashboard%2Fhabits";
+ 
+@@ -88,16 +86,16 @@ export function SiteNav({
+       <div className={`overflow-hidden border-b border-white/10 bg-[#05070c] py-1 text-xs font-semibold text-white select-none shadow-inner ${pathname === "/demo" || pathname === "/offer" || scrolled ? "hidden" : ""}`}>
+         <div className="flex w-max whitespace-nowrap animate-marquee-smooth hover:[animation-play-state:paused]">
+           <div className="flex items-center gap-8 px-6">
+-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
++            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>Test + Result + Guidebook · ₹{getComboPrice()}</span></span>
+             <span className="text-cyan-400/50">•</span>
+-            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
++            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
+             <span className="text-cyan-400/50">•</span>
+             <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
+           </div>
+           <div className="flex items-center gap-8 px-6" aria-hidden="true">
+-            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>{launchOfferActive ? "Test + Guidebook bundle · ₹99 until 20 Nov 2026" : `Test + Guidebook bundle · ₹${getComboPrice()}`}</span></span>
++            <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>Test + Result + Guidebook · ₹{getComboPrice()}</span></span>
+             <span className="text-cyan-400/50">•</span>
+-            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide · ₹{guidePrice}</span></span>
++            <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
+             <span className="text-cyan-400/50">•</span>
+             <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
+             <span className="text-cyan-400/50">•</span>
+diff --git a/lib/language-dictionary-en.ts b/lib/language-dictionary-en.ts
+index 9ba78fe..99bd812 100644
+--- a/lib/language-dictionary-en.ts
++++ b/lib/language-dictionary-en.ts
+@@ -16,11 +16,11 @@ export const ENGLISH_DICTIONARY: Record<string, string> = {
+     hero_h1_part1: "Discover Your Strengths with AI.",
+     hero_h1_part2: "Choose Your Future.",
+     hero_desc:
+-      "Try a free 10-question preview. The full category assessment and career guidebook are together for ₹99 through 20 November 2026; the bundle is ₹299 from 21 November.",
++      "Try a free 10-question preview. One payment of ₹129 includes the full category assessment, result, and career guidebook.",
+     hero_guidance: "Guidance recommendations only.",
+     hero_start_btn: "Try 10-Question Test Demo",
+     hero_login_btn: "Already Registered? Login",
+-    hero_refer_note: "🎁 Refer Friends: Earn ₹9 once per referred account at signup or a verified paid Guidebook/Combo purchase. UPI payout unlocks at 10 rewarded referrals.",
++    hero_refer_note: "🎁 Refer Friends: Earn ₹11 once per qualifying referred account. UPI payout unlocks at 10 rewarded referrals.",
+ 
+     card_report_snapshot: "REPORT SNAPSHOT",
+     card_demo_tag: "Class 10 Demo",
+@@ -40,7 +40,7 @@ export const ENGLISH_DICTIONARY: Record<string, string> = {
+     step_1_desc: "Enter your Name, Class (9–12) & Mobile Number.",
+     step_2_title: "Solve 10 Free Questions",
+     step_2_desc: "Experience the assessment lab 100% free with trial questions.",
+-    step_3_title: "Full Assessment + Guidebook · ₹99",
++    step_3_title: "Full Assessment + Guidebook · ₹129",
+     step_3_desc: "Complete stream fit analysis, aptitude tests & career maps.",
+     step_4_title: "Your Result + Career Guidebook",
+     step_4_desc: "Download your personalized career roadmap & stream booklet.",
+@@ -57,16 +57,16 @@ export const ENGLISH_DICTIONARY: Record<string, string> = {
+ 
+     pricing_title: "Transparent & Affordable Pricing",
+     pricing_assess_tag: "Assessment Test",
+-    pricing_assess_desc: "Try 10 questions free, then continue with the full assessment and career guidebook bundle for ₹99 through 20 November 2026 (₹299 after the offer).",
++    pricing_assess_desc: "Try 10 questions free, then get the full assessment, personalized result, and career guidebook together for ₹129 one time.",
+     pricing_guide_tag: "Full Career Guide PDF",
+     pricing_guide_desc: "Complete subject list for Top 3 career paths, skills to learn, and career options post-graduation.",
+     pricing_guide_note: "Included in Full Assessment flow or unlock separately",
+ 
+     refer_title: "Refer & Earn Program",
+-    refer_sub: "Complete the assessment and view your result to unlock a referral code. Earn ₹9 once when a new user registers with it, or an existing user uses it for a verified paid Guidebook/Combo purchase. Payout unlocks at 10 unique rewarded referrals.",
++    refer_sub: "Complete the assessment and view your result to unlock a referral code. Earn ₹11 once per qualifying referred account. Payout unlocks at 10 unique rewarded referrals.",
+     refer_card_1_title: "Code After Your Result",
+     refer_card_1_desc: "Complete your test and view the result. A review is welcome but optional.",
+-    refer_card_2_title: "₹9 per Referred Account",
++    refer_card_2_title: "₹11 per Referred Account",
+     refer_card_2_desc: "One reward is credited at signup with your code, or after a verified paid Guidebook/Combo purchase using it.",
+     refer_card_3_title: "UPI Withdrawal at 10 Referrals",
+     refer_card_3_desc: "Reach 10 unique rewarded referrals and keep a positive wallet balance to request a UPI payout.",
+@@ -93,7 +93,7 @@ export const ENGLISH_DICTIONARY: Record<string, string> = {
+     dash_continue_test: "Continue Test",
+     dash_retest: "View / Retest",
+     dash_refer_code: "Your Referral Code",
+-    dash_refer_desc: "Earn ₹9 once per referred account at signup or a verified paid Guidebook/Combo purchase. Payout unlocks at 10 referrals.",
++    dash_refer_desc: "Earn ₹11 once per qualifying referred account. Payout unlocks at 10 referrals.",
+     q_completed: "Completed",
+     q_free_trial: "Free Trial",
+     q_left: "remaining",
+diff --git a/lib/referral.ts b/lib/referral.ts
+index f262b5f..cf7f773 100644
+--- a/lib/referral.ts
++++ b/lib/referral.ts
+@@ -43,7 +43,7 @@ export async function retryReferralCodeCollision<T>(operation: () => Promise<T>,
+ }
+ 
+ export const SHARE_TEXT = (code: string) =>
+-  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹9 reward milta hai.`;
++  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹11 reward milta hai.`;
+ 
+ export function shareUrl(code: string, origin: string) {
+   return `${origin}/signup?ref=${code}`;
+@@ -51,14 +51,14 @@ export function shareUrl(code: string, origin: string) {
+ 
+ export const WITHDRAW_MIN_REFERRALS = 10;
+ export const WITHDRAW_MIN_WALLET = 1;
+-export const REFERRAL_REWARD = 9;
++export const REFERRAL_REWARD = 11;
+ 
+ /* Direct-to-consumer pricing. School accounts keep their separate bundle. */
+-export const ASSESSMENT_PRICE = 99;
+-export const ASSESSMENT_REGULAR_PRICE = 99;
++export const ASSESSMENT_PRICE = 129;
++export const ASSESSMENT_REGULAR_PRICE = 129;
+ export const RETEST_PRICE = 99;
+ export const SCHOOL_RETEST_PRICE = 149;
+-export const COMBO_PRICE = 158;
++export const COMBO_PRICE = 129;
+ export const DIRECT_COMBO_PRICE = COMBO_PRICE;
+ export const COMBO_REGULAR_PRICE = DIRECT_COMBO_PRICE;
+ export const SCHOOL_COMBO_REGULAR_PRICE = 299;

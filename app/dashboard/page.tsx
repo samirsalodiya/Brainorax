@@ -54,9 +54,10 @@ export default function DashboardPage() {
   const u = me.user;
   const a = me.assessment;
   const done = a?.status === "completed";
+  const guideIncluded = Boolean(a?.guideUnlocked);
   const inProgress = a?.status === "in_progress";
   const progress = a ? a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length : 0;
-  const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "workingprofessional" ? "Working Professionals Career Discovery" : me.track === "businessowner" ? "Business Owners Reflection" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
+  const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
 
   function goAssess() {
     const credit = Boolean(me?.unusedCredit);
@@ -112,7 +113,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-300">{t("dash_assessment")}</p>
               <p className="mt-2 text-3xl font-black font-heading">
-                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" || me.track === "jobseeker" || me.track === "workingprofessional" || me.track === "businessowner" || me.track === "parents" ? 120 : 100)}` : t("dash_start_test")}
+                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" || me.track === "jobseeker" || me.track === "parents" ? 120 : 100)}` : t("dash_start_test")}
               </p>
             </div>
             <button
@@ -131,16 +132,6 @@ export default function DashboardPage() {
             <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {me.track === "parents" ? (
                 <><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Reflect on everyday connection, digital safety, learning support, wellbeing, career exploration and family follow-through across six modules.</span></li><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report preserves selected answers and gentle conversation prompts. It does not grade parenting or diagnose a child.</span></li></>
-              ) : me.track === "businessowner" ? (
-                <>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Reflect on entrepreneurial mindset, business pressure, leadership, relationships, future priorities and personal growth across six modules.</span></li>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report preserves selected answers and related topics. It is not a business-performance rating, diagnosis or prediction.</span></li>
-                </>
-              ) : me.track === "workingprofessional" ? (
-                <>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Explore career satisfaction, workplace pressures, communication, leadership, skills growth and future priorities across six modules.</span></li>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report reflects selected answers. It is a reflection aid, not a performance review, diagnosis, business evaluation or career prediction.</span></li>
-                </>
               ) : me.track === "graduate" ? (
                 <>
                   <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>After Graduate: explore role directions, practical skills, work evidence, and next steps.</span></li>
@@ -159,7 +150,7 @@ export default function DashboardPage() {
               )}
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 font-bold">3.</span>
-                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "businessowner" ? `Business-owner reflection result free. Guidebook: themes, decision worksheets and a practical 30-day action plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "workingprofessional" ? `Work and career reflection result free. Guidebook: priorities, skill-growth prompts and a practical 30-day experiment plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
+                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
               </li>
             </ul>
             {done ? (
@@ -167,7 +158,7 @@ export default function DashboardPage() {
                 href={u.schoolId || a?.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
-                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "businessowner" ? "Open Business Owners Guidebook" : me.track === "workingprofessional" ? "Open Working Professionals Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId ? " →" : ` · ₹${guidePrice} →`}
+                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId || guideIncluded ? " →" : ` · ₹${guidePrice} →`}
               </Link>
             ) : (
               !u.schoolId ? <Link
@@ -218,7 +209,7 @@ export default function DashboardPage() {
             <div>
               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Earn ₹9 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
+                Earn ₹11 once per qualifying referred account. Payout requests unlock at 10 rewarded referrals.
               </p>
             </div>
             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>

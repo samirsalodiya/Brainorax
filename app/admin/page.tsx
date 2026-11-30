@@ -76,8 +76,6 @@ const STUDENT_CATEGORIES = [
   { value: "12", label: "Class 12" },
   { value: "After Graduate", label: "After Graduate" },
   { value: "Job Seeker Career Discovery", label: "Job Seeker" },
-  { value: "Working Professionals", label: "Working Professional" },
-  { value: "Business Owners", label: "Business Owner" },
   { value: "Parents", label: "Parent" },
 ] as const;
 
@@ -86,16 +84,14 @@ function categoryLabel(classGrade: string) {
 }
 
 function categoryForTrack(track: Track) {
-  const trackLabels: Record<Track, string> = {
+  const trackLabels: Partial<Record<Track, string>> = {
     junior: "Class 9–10",
     senior: "Class 11–12",
     graduate: "After Graduate",
     jobseeker: "Job Seeker",
-    workingprofessional: "Working Professional",
-    businessowner: "Business Owner",
     parents: "Parent",
   };
-  return trackLabels[track];
+  return trackLabels[track] || track;
 }
 
 
@@ -988,7 +984,7 @@ export default function AdminPage() {
                       Student Commission Vault
                     </h4>
                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                      ₹9 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
+                      ₹11 per qualifying referred account; payout unlocks at 10 rewarded referrals.
                       fraud and incentivize organic virality.
                     </p>
                   </div>

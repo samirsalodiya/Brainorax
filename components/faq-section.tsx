@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 interface FAQItem {
   q: string;
@@ -12,7 +12,7 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: "Full assessment aur guidebook ka price kya hai?",
-    a: "10-question demo free hai. Full category assessment aur guidebook ek bundle mein milte hain: 20 November 2026 tak ₹99, aur 21 November 2026 se ₹299.",
+    a: "10-question demo free hai. Full category assessment, personal result aur guidebook ₹129 ke ek one-time bundle mein milte hain.",
     tag: "Festival Bundle",
   },
   {
@@ -32,7 +32,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "Refer & Earn se paise kaise milte hain aur UPI withdrawal kaise hoga?",
-    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Naya user aapke code se register kare to account banne par ₹9 reward milega. Ya existing user paid Guidebook/Combo purchase ke waqt code use kare to payment verify hone par ₹9 reward milega. Har referred account par ek hi reward milta hai. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
+    a: "Aapka referral code test complete karke result dekhne par unlock hota hai; review optional hai. Har qualifying referred account par ek baar ₹11 reward milega. 10 unique rewarded referrals ke baad positive wallet balance se UPI payout request kar sakte hain.",
     tag: "Referral & UPI",
   },
   {
@@ -45,19 +45,18 @@ const FAQS: FAQItem[] = [
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const comboPrice = getComboPrice();
-  const offerActive = isLaunchOfferActive();
   const faqs = FAQS.map((item, index) => {
     if (index === 0) {
       return {
         ...item,
-        a: `10 general questions ka Demo free hai. Full assessment aur category guidebook ke bundle ka price ${offerActive ? "20 November 2026 tak" : "abhi"} ₹${comboPrice} hai${offerActive ? "; 21 November 2026 se bundle ₹299 hoga" : ""}.`,
+        a: `10 general questions ka Demo free hai. Full assessment, personal result aur category guidebook ek saath ₹${comboPrice} ke one-time bundle mein milte hain.`,
       };
     }
 
     if (index === 2) {
       return {
         ...item,
-        a: `Payment verify hone ke baad full assessment shuru hota hai. Assessment complete karne par aapki category-specific result report account mein milti hai; Guidebook bundle mein included hai. ${offerActive ? "Bundle offer 20 November 2026 tak ₹99 hai, phir ₹299 hoga." : `Bundle ki current price ₹${comboPrice} hai.`}`,
+        a: `Payment verify hone ke baad full assessment shuru hota hai. Assessment complete karne par aapki category-specific result report aur Career Guidebook account mein milte hain. Bundle ki one-time price ₹${comboPrice} hai.`,
       };
     }
 

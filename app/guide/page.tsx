@@ -402,15 +402,6 @@ export default function GuidePage() {
     return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents Family Guidance</p><h1 className="mt-3 text-3xl font-black">Your family conversation guidebook</h1><p className="mt-3 text-sm leading-6">A practical guide connected to your six-module reflection, with supportive conversation prompts, a four-week family plan, and a printable English PDF.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Answer-based module themes and reflection prompts</li><li>Low-pressure family conversations about learning, wellbeing, online safety and career exploration</li><li>Downloadable guidebook PDF</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice(Boolean(dbUser?.schoolId))} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
   }
 
-  if (dbUser && assessment?.track === "workingprofessional" && assessment.report?.workingProfessionalProfile) {
-    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.workingProfessionalProfile} category="workingprofessional" onDownload={handlePrintOrPdf} downloading={downloading} />;
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Working Professionals" description="A personalized reflection workbook for career satisfaction, workplace communication, skills growth, priorities and a practical 30-day experiment plan." schoolAccount={Boolean(dbUser.schoolId)} />;
-  }
-
-  if (dbUser && assessment?.track === "businessowner" && assessment.report?.businessOwnerProfile) {
-    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.businessOwnerProfile} category="businessowner" onDownload={handlePrintOrPdf} downloading={downloading} />;
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Business Owners" description="A personalized workbook to turn your business-owner reflection themes into small, reviewable actions for leadership, operations, relationships and future planning." schoolAccount={Boolean(dbUser.schoolId)} />;
-  }
 
   // School assessments (Classes 9–12) use the 15-page school guide below.
   // Keep the complete personalized guide behind the same paid guidebook

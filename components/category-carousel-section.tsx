@@ -45,26 +45,6 @@ const slides = [
     cta: "Explore your next step",
     position: "70% 25%",
   },
-  {
-    label: "Working professionals",
-    title: "Plan your next career move with confidence.",
-    image: "/images/carousel/working-professionals.webp",
-    mobileImage: "/images/carousel/working-professionals-mobile.webp",
-    alt: "Professional reviewing a career plan at a desk",
-    href: "/signup?class=workingprofessional",
-    cta: "Explore your next step",
-    position: "70% 25%",
-  },
-  {
-    label: "Business owners",
-    title: "Discover strengths that can move your work forward.",
-    image: "/images/carousel/slide-6.webp",
-    mobileImage: "/images/carousel/slider-6-mobile.webp",
-    alt: "Business owners planning their next steps together",
-    href: "/signup?class=businessowner",
-    cta: "Explore your next step",
-    position: "70% 25%",
-  },
 ];
 
 const quickLinks = [
@@ -74,8 +54,6 @@ const quickLinks = [
   { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Register for Class 11–12", tone: "from-cyan-500 to-blue-600" },
   { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Register after graduation", tone: "from-amber-500 to-orange-500" },
   { label: "Job Seeker", href: "/signup?class=jobseeker", icon: "⌕", hint: "Register as a job seeker", tone: "from-violet-500 to-indigo-500" },
-  { label: "Working Professional", href: "/signup?class=workingprofessional", icon: "↗", hint: "Register as a professional", tone: "from-cyan-500 to-blue-600" },
-  { label: "Business Owner", href: "/signup?class=businessowner", icon: "◆", hint: "Register as a business owner", tone: "from-amber-500 to-orange-500" },
   { label: "Parents", href: "/signup?class=parents", icon: "♡", hint: "Register as a parent", tone: "from-rose-500 to-pink-600" },
 ];
 
