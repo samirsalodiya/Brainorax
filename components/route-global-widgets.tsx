@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
-const MouseFx = dynamic(() => import("@/components/mouse-fx").then((module) => module.MouseFx));
 const MobileBottomNav = dynamic(() => import("@/components/mobile-bottom-nav").then((module) => module.MobileBottomNav));
 const PwaInstallPrompt = dynamic(() => import("@/components/pwa-install-prompt").then((module) => module.PwaInstallPrompt));
 const LoginReminder = dynamic(() => import("@/components/login-reminder").then((module) => module.LoginReminder));
@@ -23,7 +22,6 @@ export function RouteGlobalWidgets() {
 
   return (
     <>
-      {!isSignup && !isDemo && !isOffer && !isAdmin ? <MouseFx /> : null}
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {!isSignup && !isDemo && !isOffer ? <PwaInstallPrompt /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}

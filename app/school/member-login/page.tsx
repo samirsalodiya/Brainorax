@@ -17,6 +17,7 @@ function SchoolMemberLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const schoolSlug = searchParams.get("school") || "";
+  const isStudentPortal = Boolean(schoolSlug);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -43,13 +44,13 @@ function SchoolMemberLoginForm() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white">
-      <SiteNav />
+      {!isStudentPortal ? <SiteNav /> : null}
       <main className="flex flex-1 items-center justify-center px-4 py-8">
         <form onSubmit={submit} className="w-full max-w-md rounded-[32px] border border-violet-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-          <Link href="/school" className="mb-5 inline-flex rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">← Principal sign in</Link>
+          {!isStudentPortal ? <Link href="/school" className="mb-5 inline-flex rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">← Principal sign in</Link> : null}
           <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Institution workspace</p>
-          <h1 className="mt-2 text-2xl font-extrabold">Teacher and student sign in</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Use the mobile number and password you set when joining through your school invitation.</p>
+          <h1 className="mt-2 text-2xl font-extrabold">{isStudentPortal ? "Student sign in" : "Teacher and student sign in"}</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Use the mobile number and SCH code printed on the offline payment receipt. The SCH code is your permanent password.</p>
           {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
           <label className="mt-6 block text-xs font-bold text-slate-700 dark:text-slate-200">WhatsApp / mobile number
             <input required type="tel" inputMode="numeric" autoComplete="username" maxLength={10} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="10-digit mobile number" />
@@ -67,11 +68,11 @@ function SchoolMemberLoginForm() {
             </span>
           </label>
           <button disabled={loading || phone.length !== 10 || password.length < 8} className="btn-primary mt-5 w-full py-3 disabled:opacity-60">{loading ? "Signing in…" : "Enter my school workspace"}</button>
-          <div className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300"><p><strong className="text-slate-900 dark:text-white">Forgot your password?</strong> Contact your principal for help with your existing account. Don&apos;t register again; your account stays linked to your school.</p><p className="mt-2">You can sign in through this browser without installing the app. Installing Brainorax from your browser menu is optional and gives you a quick Home Screen shortcut.</p></div>
-          <p className="mt-3 text-center text-xs text-slate-500">Need access? Ask your principal to create a new invitation if you have not joined yet.</p>
+          <div className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300"><p><strong className="text-slate-900 dark:text-white">Need help?</strong> Contact your principal if you have not received your offline payment receipt or need your account details checked.</p><p className="mt-2">You can sign in through this browser without installing the app. Installing Brainorax from your browser menu is optional and gives you a quick Home Screen shortcut.</p></div>
+          {isStudentPortal ? <p className="mt-5 text-center text-xs text-slate-500">The school creates your account after confirming offline payment.</p> : <p className="mt-3 text-center text-xs text-slate-500">Students: contact your school for the receipt code and sign-in details.</p>}
         </form>
       </main>
-      <SiteFooter />
+      {!isStudentPortal ? <SiteFooter /> : null}
     </div>
   );
 }

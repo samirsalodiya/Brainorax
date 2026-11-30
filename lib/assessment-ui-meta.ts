@@ -60,8 +60,7 @@ export const WORKING_PROFESSIONAL_MODULE_META = modules("workingprofessional", [
   "Leadership Psychology, Ownership & Decision-Making",
   "Skills, Growth & Career Advancement",
   "Career Strategy, Work-Life Priorities & Future Plan",
-], 8);
-WORKING_PROFESSIONAL_MODULE_META[5].durationSeconds = 10;
+], 10);
 
 export const BUSINESS_OWNER_MODULE_META = modules("businessowner", [
   "Entrepreneurial Mindset & Self-Discovery",
@@ -71,6 +70,18 @@ export const BUSINESS_OWNER_MODULE_META = modules("businessowner", [
   "Business Vision, Priorities & Future Direction",
   "Personal Growth, Action Planning & Guided Progress",
 ], 10);
+const businessOwnerCompletions = [
+  ["Aapne Apni Entrepreneurial Thinking Ko Explore Kiya!", "Aapne Module 1 complete kar liya hai. Apne business ke peeche ki motivation, apni strengths aur challenges ko samajhne ke liye waqt nikalna ek useful step hai. Aapke answers aapko apni thinking par reflect karne mein madad kar sakte hain. Agla module business pressure aur emotional resilience ko explore karega."],
+  ["Aapne Business Pressure Ko Samajhne Ke Liye Waqt Nikala!", "Module 2 complete karne ke liye shukriya. Aapne business responsibilities, setbacks aur pressure ke dauraan apne responses par gaur kiya. Har business phase alag hota hai; apni habits ko pehchanna aapko practical next steps choose karne mein madad kar sakta hai. Agla module leadership, communication aur team relationships ko explore karega."],
+  ["Aapne Apni Leadership Style Ko Explore Kiya!", "Module 3 complete karne ke liye shukriya. Aapne trust, communication, team relationships aur decision-making ke dauraan apne responses par reflect kiya. Har team aur business ki situation alag hoti hai; apne patterns ko pehchanna aapko practical next steps choose karne mein madad kar sakta hai. Agla module business identity, trust, expectations aur difficult conversations mein aapke responses ko explore karega."],
+  ["Aapne Apne Relationship Patterns Ko Explore Kiya!", "Module 4 complete karne ke liye shukriya. Aapne trust, boundaries, difficult conversations aur relationships mein apne responses par reflect kiya. Har relationship aur situation alag hoti hai; apne patterns ko pehchanna aapko thoughtful next steps choose karne mein madad kar sakta hai. Agla module aapko apni business direction aur future priorities par reflect karne mein madad karega."],
+  ["Aapne Apni Future Direction Par Reflect Kiya!", "Module 5 complete karne ke liye shukriya. Aapne apne business ke future, personal priorities aur success ke meaning par reflect kiya. Aapki direction samay ke saath badal sakti hai; apni priorities ko samajhna aapko zyada thoughtful next steps choose karne mein madad kar sakta hai."],
+  ["Aapne Apni Growth Journey Par Reflect Kiya!", "Module 6 complete karne ke liye shukriya. Aapne apni learning preferences, practical action aur business growth ke liye useful support par reflect kiya. Apni priorities ko organize karna aur relevant guidance ko zaroorat ke waqt refer kar pana aapko apne next steps par thoughtfully kaam karne mein madad kar sakta hai."],
+];
+BUSINESS_OWNER_MODULE_META.forEach((module, index) => {
+  module.completionTitle = businessOwnerCompletions[index][0];
+  module.completionMessage = businessOwnerCompletions[index][1];
+});
 
 export const PARENTS_MODULE_META = modules("parents", [
   "Everyday Parenting Interaction & Emotional Connection",

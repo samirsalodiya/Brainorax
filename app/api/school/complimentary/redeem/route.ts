@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { hashSecret } from "@/lib/secret-hash";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
   if (!name || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || password.length < 8 || password.length > 128 || !["school", "college", "university"].includes(institutionType) || selected.length === 0) {
     return NextResponse.json({ error: "Complete institution details, choose at least one assessment track, and set a password of 8 or more characters." }, { status: 400 });
   }
-  if (!plan || plan.code === "custom" || !plan.amount || !plan.seats) return NextResponse.json({ error: "Complimentary passes are available only for fixed six-month plans." }, { status: 400 });
+  const planAmount = getInstitutionPlanAmount(plan?.code || "", institutionType);
+  if (!plan || plan.code === "custom" || !planAmount || !plan.seats) return NextResponse.json({ error: "Complimentary passes are available only for fixed annual plans." }, { status: 400 });
   if (!/^SCHFREE[A-F0-9]{12}$/.test(code)) {
     return NextResponse.json({ error: "This is not a school complimentary pass. Use the SCHFREE code issued from Admin → School Partners → Plans & seats; learner free-access codes and coupons cannot activate an institution plan." }, { status: 400 });
   }
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
     p_categories: selected,
     p_tenant_slug: tenantSlug,
     p_plan_code: plan.code,
-    p_plan_amount: plan.amount,
+    p_plan_amount: planAmount,
     p_seat_limit: plan.seats,
   });
   if (error) {

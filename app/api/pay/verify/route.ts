@@ -15,6 +15,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return NextResponse.json({ error: "Payment service is not configured." }, { status: 503 });
+  }
+
   const body = await req.json().catch(() => ({}));
 
   const {
@@ -40,12 +46,6 @@ export async function POST(req: NextRequest) {
       { error: "Incomplete payment verification data" },
       { status: 400 },
     );
-  }
-
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) {
-    return NextResponse.json({ error: "Payments are temporarily unavailable." }, { status: 503 });
   }
 
   const expectedSignature = crypto

@@ -6,6 +6,9 @@ import { WITHDRAW_MIN_REFERRALS, WITHDRAW_MIN_WALLET } from "@/lib/referral";
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  if (user.schoolId || user.role !== "student") {
+    return NextResponse.json({ error: "School accounts do not have a personal referral wallet." }, { status: 403 });
+  }
   const body = await req.json();
   const upiId = String(body.upiId || "").trim();
   if (!upiId.includes("@")) {

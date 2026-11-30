@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { FaqSection } from "@/components/faq-section";
 import { CategoryCarouselSection } from "@/components/category-carousel-section";
 import { HomeSignupReminder } from "@/components/home-signup-reminder";
-import { COMBO_REGULAR_PRICE, getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
 
 const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
@@ -13,9 +13,7 @@ const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
 const GUIDE_VIDEO_URL = "";
 
 export default function Home() {
-  const launchOfferActive = isLaunchOfferActive();
-  const guidePrice = getGuidePrice();
-  const comboPrice = getComboPrice();
+  const bundlePrice = getComboPrice();
 
   const steps = [
     { n: "01", tKey: "step_1_title", dKey: "step_1_desc", dynamic: "signup" },
@@ -33,7 +31,7 @@ export default function Home() {
 
   return (
     <div translate="no" className="notranslate flex min-h-screen flex-col aptora-grid">
-      <SiteNav homeHeader />
+      <SiteNav overlay />
       <HomeSignupReminder />
       <CategoryCarouselSection />
 
@@ -74,18 +72,18 @@ export default function Home() {
                   : step.dynamic === "questions"
                     ? "Try 10 questions free"
                     : step.dynamic === "assessment"
-                  ? `Full assessment + guidebook · ₹${comboPrice}`
-                  : step.dynamic === "guide" ? `Explore the Career Guidebook · ₹${guidePrice}` : t(step.tKey)}
+                  ? `Full assessment + result + guidebook · ₹${bundlePrice}`
+                  : step.dynamic === "guide" ? "Explore your included Career Guidebook" : t(step.tKey)}
               </p>
 
               <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {step.dynamic === "signup"
                   ? "Enter your name, category, school or organization, city and WhatsApp number. A parent or guardian can help a minor student with signup."
                   : step.dynamic === "questions"
-                    ? `Try 10 general questions free. The full assessment and category guidebook are included in the ₹${comboPrice} bundle. Class 9–12 has 100 questions; adult career tracks have up to 120.`
+                    ? `Try 10 general questions free. One payment of ₹${bundlePrice} includes the full assessment, personalized result, and Career Guidebook. Class 9–12 has 100 questions; adult career tracks have up to 120.`
                     : step.dynamic === "assessment"
-                      ? `Complete your category assessment and review your result with the assessment + guidebook bundle for ₹${comboPrice}.`
-                      : step.dynamic === "guide" ? "Get the Guidebook separately, or combine it with the assessment for ₹" + comboPrice + "." : t(step.dKey)}
+                      ? `Complete your category assessment, review your personalized result, and open the Career Guidebook with one ₹${bundlePrice} payment.`
+                      : step.dynamic === "guide" ? "Use the included Career Guidebook to plan practical next steps." : t(step.dKey)}
               </p>
             </div>
           ))}
@@ -105,7 +103,7 @@ export default function Home() {
               className="glass rounded-3xl p-6 transition-all hover:border-indigo-400/30"
             >
               <p className="font-heading text-lg font-bold text-indigo-600 dark:text-cyan-400">
-                {index === 3 ? `Career Guidebook · ₹${guidePrice}` : t(feature.tKey)}
+                {index === 3 ? "Career Guidebook · included" : t(feature.tKey)}
               </p>
 
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -126,44 +124,41 @@ export default function Home() {
         <div className="mx-auto mb-10 max-w-3xl space-y-3 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
             <span>🎓</span>
-            {launchOfferActive ? "Launch Offer · Valid Until 20 November 2026" : "Regular Pricing · From 21 November 2026"}
+            Direct student offer · One-time bundle
           </div>
 
           <h2 className="font-heading text-3xl font-black text-slate-900 dark:text-white md:text-5xl">
-            {launchOfferActive ? `Festival Bundle · Test + Guidebook ₹${comboPrice}` : `Test + Guidebook Bundle · ₹${comboPrice}`}
+            {`Assessment + Result + Career Guidebook · ₹${bundlePrice}`}
           </h2>
 
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
-            {launchOfferActive
-              ? `Get the full category assessment and career guidebook together for ₹${comboPrice} through 20 November 2026. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`
-              : `Get the full category assessment and career guidebook together for ₹${comboPrice}. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`}
+            {`One-time payment of ₹${bundlePrice} includes your full category assessment, personalized result, and Career Guidebook. Class 9–12 assessments have 100 questions; adult career tracks have up to 120.`}
           </p>
         </div>
 
         <div className="grid items-stretch gap-6 lg:grid-cols-2">
-                  {/* Full assessment + guidebook bundle */}
+          {/* Full assessment and result */}
           <div className="glass flex flex-col justify-between rounded-[32px] border border-emerald-500/30 p-6 shadow-sm transition-all hover:border-emerald-500/60 md:p-8">
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="font-heading text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                  Complete Assessment
+                  Full Assessment + Result + Guidebook
                 </p>
 
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                  {launchOfferActive ? "Festival bundle" : "Bundle price"}
+                  One-time price
                 </span>
               </div>
 
               <div className="mt-2 flex items-baseline gap-2.5">
                 <h3 className="font-heading text-4xl font-black text-emerald-600 dark:text-emerald-400 md:text-5xl">
-                  ₹{comboPrice}
+                  ₹{bundlePrice}
                 </h3>
 
-                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹{COMBO_REGULAR_PRICE}</span>}
               </div>
 
               <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 md:text-sm">
-                Complete your category assessment and receive an answer-based reflection or stream and career discovery report, plus the category guidebook.
+                Complete your category assessment, receive your personalized result, and use the included Career Guidebook.
               </p>
 
               <div className="mt-5 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -186,16 +181,16 @@ export default function Home() {
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>Category-specific guidance:</b> Student insights or
-                    job-search planning reflections, without a hiring verdict
+                    <b>Category-specific result:</b> Student exploration insights or
+                    adult-track planning reflections; guidance, not a hiring verdict
                   </span>
                 </p>
 
                 <p className="flex items-start gap-2">
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
-                    <b>One-time bundle:</b>{" "}
-                    {launchOfferActive ? `Full assessment + guidebook for ₹${comboPrice} until 20 November 2026` : `Full assessment + guidebook for ₹${comboPrice}`}
+                    <b>One-time purchase:</b>{" "}
+                    Full assessment + result + Career Guidebook · ₹{bundlePrice}
                   </span>
                 </p>
               </div>
@@ -206,7 +201,7 @@ export default function Home() {
                 href="/signup?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1"
                 className="btn-primary block w-full py-3 text-center text-xs font-extrabold shadow-md md:text-sm"
               >
-                {launchOfferActive ? `Get the ₹${comboPrice} bundle →` : `Get the bundle · ₹${comboPrice} →`}
+                Get the full bundle · ₹{bundlePrice} →
               </Link>
             </div>
           </div>
@@ -220,19 +215,18 @@ export default function Home() {
                 </p>
 
                 <span className="rounded-full border border-cyan-500/40 bg-cyan-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
-                  {launchOfferActive ? "34% OFF" : "Regular Price"}
+                  Included in the bundle
                 </span>
               </div>
 
               <div className="mt-2 flex items-baseline gap-2.5">
                 <h3 className="font-heading text-4xl font-black text-slate-900 dark:text-white md:text-5xl">
-                  ₹{guidePrice}
+                  Included
                 </h3>
 
-                {launchOfferActive && <span className="text-xl font-bold text-slate-400 line-through">₹149</span>}
 
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                  {launchOfferActive ? "Save ₹50" : "Guidebook"}
+                  Guidebook
                 </span>
               </div>
 
@@ -292,26 +286,26 @@ export default function Home() {
 
             <div className="mt-6 border-t border-slate-200/80 pt-5 dark:border-slate-800">
               <Link
-                href="/pay?kind=guide"
+                href="/signup?next=%2Fpay%3Fkind%3Dcombo%26autopay%3D1"
                 className="block w-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 py-3.5 text-center text-xs font-black text-slate-950 shadow-lg transition-all hover:brightness-110 md:text-sm"
               >
-                Get Guidebook for ₹{guidePrice} →
+                Get the bundle · ₹{bundlePrice} →
               </Link>
 
               <p className="mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
-                {launchOfferActive ? "Launch price valid until 20 November 2026" : "Regular pricing from 21 November 2026"} · Secure payment via Razorpay
+                Included with the full assessment and result · one-time payment
               </p>
             </div>
           </div>
         </div>
 
         <p className="mt-5 text-center text-sm font-bold text-slate-700 dark:text-slate-200">
-          Assessment + Career Guidebook: ₹{comboPrice} total
+          One payment. Assessment, result, and guidebook included.
         </p>
 
         <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-semibold text-indigo-700 dark:text-cyan-300">
           🎁 Refer someone who completes the assessment and makes a qualifying purchase
-          the Guidebook. Earn ₹9 once per referred account when they register with your code, or use it for a verified paid Guidebook/Combo purchase.
+          the Guidebook. Earn ₹11 once per qualifying referred account.
         </div>
       </section>
 
@@ -323,7 +317,7 @@ export default function Home() {
 
         <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">
           Refer students to Brainorax. Your referral reward is released only
-          after the referred student purchases the paid Career Guidebook.
+          after a qualifying referral is confirmed.
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">

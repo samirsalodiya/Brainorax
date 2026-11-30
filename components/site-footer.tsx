@@ -64,7 +64,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/#refer" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-                  Refer & Earn (₹9/Friend)
+                  Refer & Earn (₹11/Friend)
                 </Link>
               </li>
               <li>
@@ -89,6 +89,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/school" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
                   School Login
+                </Link>
+              </li>
+              <li>
+                <Link href="/partner" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors font-semibold text-indigo-700 dark:text-indigo-300">
+                  🤝 Partner Program
                 </Link>
               </li>
               <li>

@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getComboPrice, getGuidePrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 export default function TermsPage() {
-  const guidePrice = getGuidePrice();
   const comboPrice = getComboPrice();
-  const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -69,20 +67,20 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Assessment and result:</strong> The full category assessment and report are part of the paid assessment + guidebook bundle. {offerActive ? `The bundle is ₹${comboPrice} through 20 November 2026.` : `The bundle is ₹${comboPrice}.`} Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions.
+                <strong>Assessment, result, and guidebook:</strong> For direct students, these are included together for ₹{comboPrice} one time. Class 9–12 assessments have 100 questions; adult career tracks have up to 120 questions. School account pricing is separate.
               </li>
               <li>
                 <strong>Result interpretation:</strong> Job Seeker results reflect selected responses. They are not a score, diagnosis, tested skill level, employability rating, job recommendation, or hiring prediction.
               </li>
               <li>
-                <strong>Career Guidebook:</strong> Included in the assessment + guidebook bundle. It may also be available separately for <strong>₹{guidePrice}</strong> where offered.
+                <strong>Career Guidebook:</strong> For direct students, the guidebook is included with the full assessment and result in the one-time <strong>₹{comboPrice}</strong> bundle. Existing standalone guidebook purchases remain available to eligible accounts.
               </li>
               <li>
-                <strong>Assessment + Guidebook:</strong> Together available for <strong>₹{comboPrice}</strong>.
+                <strong>Assessment + Guidebook:</strong> The full assessment, result, and guidebook are included in one <strong>₹{comboPrice}</strong> payment for direct students. School account pricing is separate.
               </li>
             </ul>
             <p className="text-xs text-slate-500">
-              {offerActive ? "The ₹99 festival bundle price is valid through 20 November 2026; the bundle is ₹299 from 21 November 2026." : "The ₹299 regular bundle price applies from 21 November 2026."} Payments are processed via Razorpay.
+              Payments are processed through Razorpay. The website shows the applicable price before checkout.
             </p>
           </section>
 
@@ -96,10 +94,10 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Reward Rate:</strong> The referrer earns ₹9 once per referred account when a new user registers with the code, or when an existing user uses the code for a successfully captured and verified paid Guidebook/Combo purchase. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
+                <strong>Reward Rate:</strong> The referrer earns ₹11 once per qualifying referred account. A referred account can generate only one reward in total. Self-referrals, same-phone/device activity, and other suspicious or duplicate activity are not eligible.
               </li>
               <li>
-                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹9 rate, 10 qualifying referrals generate ₹90 before any prior withdrawals.
+                <strong>Withdrawal Threshold:</strong> Payout requests unlock after 10 unique rewarded referrals and require a positive wallet balance. At the current ₹11 rate, 10 qualifying referrals generate ₹110 before any prior withdrawals.
               </li>
               <li>
                 <strong>Prohibited Fraud Activities:</strong> Self-referral, device cloning, simulated GPS/IP proxy manipulations, or fake phone numbers will trigger our automated Fraud Radar. Any fraudulent balance will be forfeited and the associated account suspended immediately.

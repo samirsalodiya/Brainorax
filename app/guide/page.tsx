@@ -25,8 +25,6 @@ interface PathwayDetails {
   top5Subjects: string[];
   entranceExams: string;
   jobRoles: string[];
-  startingSalary: string;
-  experiencedSalary: string;
   topCompanies: string[];
   year1Syllabus: string;
   year2Syllabus: string;
@@ -50,8 +48,6 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
       top5Subjects: ["Biology", "Chemistry", "Physics", "English Core", "Psychology / Biotechnology"],
       entranceExams: "NEET-UG (Target 650+ for Govt MBBS, 520+ for BAMS) | CUET-UG (Top Central Universities)",
       jobRoles: ["General Physician", "Clinical Researcher", "Biotechnologist", "Healthcare Administrator", "Diagnostic Specialist"],
-      startingSalary: "₹6.0L – ₹14.0L LPA",
-      experiencedSalary: "₹18.0L – ₹35.0L LPA",
       topCompanies: ["Apollo Hospitals", "Fortis Healthcare", "Max Healthcare", "Biocon", "Dr. Reddy's Laboratories"],
       year1Syllabus: "Human Anatomy, Medical Biochemistry, Physiology & Medical Ethics",
       year2Syllabus: "Pathology, Microbiology, Pharmacology & Forensic Medicine",
@@ -70,8 +66,6 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
       top5Subjects: ["Accountancy", "Business Studies", "Economics", "Applied Mathematics", "English Core"],
       entranceExams: "CUET-UG (Target 780+/800 for SRCC/Hindu) | CA Foundation (250+ Marks) | IPMAT (IIM Indore)",
       jobRoles: ["Investment Banking Analyst", "Chartered Accountant", "Risk Advisory Consultant", "Equity Research Associate", "Financial Controller"],
-      startingSalary: "₹5.5L – ₹15.0L LPA",
-      experiencedSalary: "₹16.0L – ₹32.0L LPA",
       topCompanies: ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "Goldman Sachs", "HDFC Bank"],
       year1Syllabus: "Financial Accounting, Microeconomics, Business Laws & Quantitative Methods",
       year2Syllabus: "Corporate Accounting, Direct Tax & GST, Macroeconomics & Costing",
@@ -90,8 +84,6 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
       top5Subjects: ["Legal Studies", "Political Science", "Economics", "History", "English Core"],
       entranceExams: "CLAT (All India Rank < 500 for Top NLUs) | AILET (NLU Delhi) | CUET-UG (DU/JNU)",
       jobRoles: ["Corporate Legal Counsel", "Cyber Law Specialist", "Policy Analyst", "Judicial Officer", "M&A Legal Advisor"],
-      startingSalary: "₹7.5L – ₹16.0L LPA",
-      experiencedSalary: "₹18.0L – ₹38.0L LPA",
       topCompanies: ["Shardul Amarchand Mangaldas", "Khaitan & Co", "AZB & Partners", "Trilegal", "UN Agencies", "NITI Aayog"],
       year1Syllabus: "Constitutional Law, Legal Methods, Law of Torts & Political Theory",
       year2Syllabus: "Criminal Law (BNS), Contract Law, Family Law & Macroeconomics",
@@ -110,8 +102,6 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
       top5Subjects: ["Fine Arts / Painting", "English Core", "Computer Applications", "Psychology", "Design"],
       entranceExams: "UCEED (IIT Bombay/Delhi) | NID DAT (NID Ahmedabad) | NIFT (Design) | Portfolio Review",
       jobRoles: ["UI/UX Product Designer", "Brand Identity Specialist", "Motion Graphics Animator", "Visual Experience Lead", "Game Asset Designer"],
-      startingSalary: "₹5.0L – ₹12.0L LPA",
-      experiencedSalary: "₹15.0L – ₹28.0L LPA",
       topCompanies: ["Google", "CRED", "Swiggy", "Zomato", "Microsoft India", "Razorpay", "Ogilvy"],
       year1Syllabus: "Design Fundamentals, Drawing & Visualization, Color Psychology & Typography",
       year2Syllabus: "User Interface (UI) Design, User Research (UX), Wireframing & Figma Mastery",
@@ -131,8 +121,6 @@ function getCareerPathwayDetails(c: CareerRec): PathwayDetails {
       top5Subjects: ["Physics", "Mathematics", "Chemistry", "Computer Science (Python)", "English Core"],
       entranceExams: "JEE Main (Target 98.5+ Percentile for Top NITs/IIITs) | JEE Advanced (IITs) | BITSAT (Score 290+)",
       jobRoles: ["Generative AI Engineer", "Full Stack Software Developer", "Cloud Solutions Architect", "Data Scientist", "Cybersecurity Analyst"],
-      startingSalary: "₹7.5L – ₹18.0L LPA",
-      experiencedSalary: "₹20.0L – ₹45.0L LPA",
       topCompanies: ["Microsoft", "Google", "Amazon", "Adobe", "TCS Digital", "Flipkart", "NVIDIA"],
       year1Syllabus: "Engineering Mathematics (Calculus), Python Programming, Engineering Physics & CAD",
       year2Syllabus: "Data Structures & Algorithms (DSA), Object Oriented Programming, DBMS & SQL",
@@ -216,8 +204,8 @@ async function downloadGuidePdf(lang: string, userName: string) {
   window.print();
 }
 
-function GuidebookUnlockPrompt({ name, role, category, description }: { name: string; role: User["role"]; category: string; description: string }) {
-  return <AppShell name={name} role={role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{category}</p><h1 className="mt-3 text-3xl font-black">Your category guidebook</h1><p className="mt-3 text-sm leading-6">{description}</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Content connected to the themes and selected answers in your completed assessment</li><li>Practical worksheets and next-step planning</li><li>Downloadable PDF in English</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
+function GuidebookUnlockPrompt({ name, role, category, description, schoolAccount = false }: { name: string; role: User["role"]; category: string; description: string; schoolAccount?: boolean }) {
+  return <AppShell name={name} role={role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{category}</p><h1 className="mt-3 text-3xl font-black">Your category guidebook</h1><p className="mt-3 text-sm leading-6">{description}</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Content connected to the themes and selected answers in your completed assessment</li><li>Practical worksheets and next-step planning</li><li>Downloadable PDF in English</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice(schoolAccount)} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
 }
 
 export default function GuidePage() {
@@ -228,20 +216,23 @@ export default function GuidePage() {
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showSample, setShowSample] = useState(false);
+  const [guideAccessNotice, setGuideAccessNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     const requestedAssessmentId = new URLSearchParams(window.location.search).get("assessmentId");
     const guideEndpoint = requestedAssessmentId ? `/api/me?view=guide&assessmentId=${encodeURIComponent(requestedAssessmentId)}` : "/api/me?view=guide";
-    api<{ user: User | null; assessment?: Assessment }>(guideEndpoint)
+    api<{ user: User | null; assessment?: Assessment; accessNotice?: string }>(guideEndpoint)
       .then((d) => {
         if (d.user) {
           setDbUser(d.user);
+          setGuideAccessNotice(d.accessNotice || "");
           if (d.assessment) {
             setAssessment(d.assessment);
           }
         }
       })
-      .catch(() => {})
+      .catch((cause) => setLoadError(cause instanceof Error ? cause.message : "Could not open your guidebook."))
       .finally(() => {
         setLoading(false);
       });
@@ -396,40 +387,39 @@ export default function GuidePage() {
 
   if (dbUser && assessment?.track === "graduate" && assessment.report?.graduateProfile) {
     if (assessment.guideUnlocked) return <CareerRoadmapPage user={dbUser} assessment={assessment} report={assessment.report} />;
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="After Graduate" description="A role-research, practical-skills, work-evidence and application-planning workbook connected to your assessment themes." />;
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="After Graduate" description="A role-research, practical-skills, work-evidence and application-planning workbook connected to your assessment themes." schoolAccount={Boolean(dbUser.schoolId)} />;
   }
 
   if (dbUser && assessment?.track === "jobseeker" && assessment.report?.jobSeekerProfile) {
     if (assessment.guideUnlocked) {
       return <JobSeekerGuidebook user={dbUser} assessment={assessment} profile={assessment.report.jobSeekerProfile} lang={lang} onDownload={handlePrintOrPdf} downloading={downloading} />;
     }
-    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-3 text-3xl font-black">Your job-search guidebook</h1><p className="mt-3 text-sm leading-6">A practical companion to your free result, with worksheets for role research, skill practice, truthful resume examples, vacancy verification, application tracking and interview preparation.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Personalized priorities connected to your selected answers</li><li>Seven-day job-search starter plan</li><li>Downloadable PDF in English</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
+    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-3 text-3xl font-black">Your job-search guidebook</h1><p className="mt-3 text-sm leading-6">A practical companion to your free result, with worksheets for role research, skill practice, truthful resume examples, vacancy verification, application tracking and interview preparation.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Personalized priorities connected to your selected answers</li><li>Seven-day job-search starter plan</li><li>Downloadable PDF in English</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice(Boolean(dbUser?.schoolId))} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
   }
 
   if (dbUser && assessment?.track === "parents" && assessment.report?.parentsProfile) {
     if (assessment.guideUnlocked) return <ParentsGuidebook name={dbUser.name} role={dbUser.role} profile={assessment.report.parentsProfile} onDownload={handlePrintOrPdf} downloading={downloading} />;
-    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents Family Guidance</p><h1 className="mt-3 text-3xl font-black">Your family conversation guidebook</h1><p className="mt-3 text-sm leading-6">A practical guide connected to your six-module reflection, with supportive conversation prompts, a four-week family plan, and a printable English PDF.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Answer-based module themes and reflection prompts</li><li>Low-pressure family conversations about learning, wellbeing, online safety and career exploration</li><li>Downloadable guidebook PDF</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice()} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
+    return <AppShell name={dbUser.name} role={dbUser.role}><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border border-indigo-200 bg-white p-7 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"><p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents Family Guidance</p><h1 className="mt-3 text-3xl font-black">Your family conversation guidebook</h1><p className="mt-3 text-sm leading-6">A practical guide connected to your six-module reflection, with supportive conversation prompts, a four-week family plan, and a printable English PDF.</p><ul className="mt-5 list-disc space-y-2 pl-5 text-sm"><li>Answer-based module themes and reflection prompts</li><li>Low-pressure family conversations about learning, wellbeing, online safety and career exploration</li><li>Downloadable guidebook PDF</li></ul><Link href="/pay?kind=guide" className="btn-primary mt-7 inline-flex px-6 py-3 text-sm font-extrabold">Unlock Guidebook · ₹{getGuidePrice(Boolean(dbUser?.schoolId))} →</Link><p className="mt-3 text-xs text-slate-500">Your assessment result remains free. This purchase is only for the guidebook.</p></section></main></AppShell>;
   }
 
-  if (dbUser && assessment?.track === "workingprofessional" && assessment.report?.workingProfessionalProfile) {
-    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.workingProfessionalProfile} category="workingprofessional" onDownload={handlePrintOrPdf} downloading={downloading} />;
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Working Professionals" description="A personalized reflection workbook for career satisfaction, workplace communication, skills growth, priorities and a practical 30-day experiment plan." />;
-  }
-
-  if (dbUser && assessment?.track === "businessowner" && assessment.report?.businessOwnerProfile) {
-    if (assessment.guideUnlocked) return <ReflectionGuidebook user={dbUser} profile={assessment.report.businessOwnerProfile} category="businessowner" onDownload={handlePrintOrPdf} downloading={downloading} />;
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category="Business Owners" description="A personalized workbook to turn your business-owner reflection themes into small, reviewable actions for leadership, operations, relationships and future planning." />;
-  }
 
   // School assessments (Classes 9–12) use the 15-page school guide below.
   // Keep the complete personalized guide behind the same paid guidebook
   // entitlement as the other tracks; assessment completion alone is not access.
   if (dbUser && isSchoolAssessment && assessment?.report && !assessment.guideUnlocked) {
-    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category={`Class ${dbUser.classGrade}`} description="Your personalized 15-page school career guidebook is a separate purchase from your free assessment result. It includes stream-planning worksheets, entrance-exam research prompts and a practical study roadmap." />;
+    return <GuidebookUnlockPrompt name={dbUser.name} role={dbUser.role} category={`Class ${dbUser.classGrade}`} description="Your personalized 15-page school career guidebook is a separate purchase from your free assessment result. It includes stream-planning worksheets, entrance-exam research prompts and a practical study roadmap." schoolAccount={Boolean(dbUser.schoolId)} />;
   }
 
   if (dbUser && isSchoolAssessment && assessment?.report && assessment.guideUnlocked) {
     return <CareerRoadmapPage user={dbUser} assessment={assessment} report={assessment.report} />;
+  }
+
+  if (dbUser && guideAccessNotice) {
+    return <AppShell name={dbUser.name} role={dbUser.role} schoolMember={Boolean(dbUser.schoolId)}><main className="mx-auto max-w-2xl px-4 py-12"><section role="status" className="rounded-3xl border border-amber-200 bg-white p-7 shadow-xl dark:border-amber-900 dark:bg-slate-900"><p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">School guidebook</p><h1 className="mt-3 text-2xl font-black text-slate-950 dark:text-white">Guidebook access needs attention</h1><p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{guideAccessNotice}</p><Link href="/dashboard" className="btn-primary mt-6 inline-flex px-5 py-3 text-sm font-bold">Back to student dashboard</Link></section></main></AppShell>;
+  }
+
+  if (loadError && !dbUser) {
+    return <main className="mx-auto max-w-xl px-4 py-16 text-center"><h1 className="text-xl font-extrabold">Could not open your guidebook</h1><p role="alert" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{loadError}</p><Link href="/dashboard" className="btn-primary mt-5 inline-flex px-5 py-3 text-sm font-bold">Back to dashboard</Link></main>;
   }
 
   // Keep the unauthenticated booklet sample short and English-only. It is a
@@ -611,7 +601,7 @@ export default function GuidePage() {
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
                 <span className="text-base">🎯</span>
                 <p className="font-extrabold text-xs text-slate-900 dark:text-white mt-1">Top 3 Career Roadmaps</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Job roles &amp; 2026 Salary Packages</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Career pathways &amp; study options</p>
               </div>
               <div className="glass rounded-xl p-3 border border-indigo-100 dark:border-indigo-950">
                 <span className="text-base">🗺️</span>
@@ -956,17 +946,6 @@ export default function GuidePage() {
               </div>
             </div>
 
-            {/* Salary Package Box */}
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border-2 border-emerald-400 p-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-900 font-mono">2026 Starting Package (India):</span>
-                <p className="text-2xl font-black font-heading text-emerald-800">{c1Details.startingSalary}</p>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] font-bold text-slate-500 uppercase font-mono">3-Year Growth Package:</span>
-                <p className="text-base font-black text-slate-900">{c1Details.experiencedSalary}</p>
-              </div>
-            </div>
 
             {/* Job Roles & Top Companies */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -1062,16 +1041,6 @@ export default function GuidePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-blue-500/10 border-2 border-purple-400 p-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-900 font-mono">2026 Starting Package (India):</span>
-                <p className="text-2xl font-black font-heading text-purple-900">{c2Details.startingSalary}</p>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] font-bold text-slate-500 uppercase font-mono">3-Year Growth Package:</span>
-                <p className="text-base font-black text-slate-900">{c2Details.experiencedSalary}</p>
-              </div>
-            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -1165,16 +1134,6 @@ export default function GuidePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-rose-500/10 border-2 border-amber-400 p-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 font-mono">2026 Starting Package (India):</span>
-                <p className="text-2xl font-black font-heading text-amber-900">{c3Details.startingSalary}</p>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] font-bold text-slate-500 uppercase font-mono">3-Year Growth Package:</span>
-                <p className="text-base font-black text-slate-900">{c3Details.experiencedSalary}</p>
-              </div>
-            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -1613,9 +1572,9 @@ export default function GuidePage() {
                 </span>
                 <h4 className="font-bold text-slate-900">अगर MBBS न मिले तो:</h4>
                 <ul className="space-y-1 text-slate-700 text-[11px]">
-                  <li>• <b>B.Sc Clinical Psychology:</b> भारत में मेंटल हेल्थ प्रोफेशनल्स की भारी कमी है (₹8L–₹16L).</li>
-                  <li>• <b>Biotechnology &amp; Genetics:</b> फार्मा और वैक्सीन रिसर्च (₹6L–₹14L).</li>
-                  <li>• <b>BAMS / BHMS (Ayush):</b> वेलनेस व सरकारी मेडिकल अफसर (₹7L–₹15L).</li>
+                  <li>• <b>B.Sc Clinical Psychology:</b> मनोविज्ञान, शोध और मानसिक स्वास्थ्य सहायता के अध्ययन मार्ग.</li>
+                  <li>• <b>Biotechnology &amp; Genetics:</b> फार्मा और वैक्सीन रिसर्च के लिए जीवन-विज्ञान अध्ययन मार्ग.</li>
+                  <li>• <b>BAMS / BHMS (Ayush):</b> मान्य आयुष पाठ्यक्रम और वर्तमान प्रवेश नियमों के अनुसार स्वास्थ्य सेवा मार्ग.</li>
                   <li>• <b>Forensic Science &amp; Cyber Forensics:</b> जांच एजेंसियों में डायरेक्ट मांग.</li>
                 </ul>
               </div>
@@ -1627,10 +1586,10 @@ export default function GuidePage() {
                 </span>
                 <h4 className="font-bold text-slate-900">अगर IIT/NIT न मिले तो:</h4>
                 <ul className="space-y-1 text-slate-700 text-[11px]">
-                  <li>• <b>BCA + MCA Integrated:</b> टॉप IT कंपनियों में B.Tech के बराबर पैकेज (₹7L–₹18L).</li>
-                  <li>• <b>B.Sc Data Science:</b> IIT मद्रास ऑनलाइन डिग्री + लोकल कॉलेज (हाई ROI).</li>
-                  <li>• <b>Merchant Navy (DNS/B.Sc Nautical):</b> 22 साल की उम्र में टैक्स-फ्री डॉलर सैलरी (₹12L+).</li>
-                  <li>• <b>Top State Govt Colleges:</b> CET के जरिए कम फीस में बेहतरीन प्लेसमेंट.</li>
+                  <li>• <b>BCA + MCA Integrated:</b> कंप्यूटिंग और सॉफ्टवेयर अध्ययन का एकीकृत मार्ग.</li>
+                  <li>• <b>B.Sc Data Science:</b> IIT मद्रास ऑनलाइन डिग्री या मान्यता प्राप्त स्थानीय अध्ययन मार्ग.</li>
+                  <li>• <b>Merchant Navy (DNS/B.Sc Nautical):</b> समुद्री प्रशिक्षण, सुरक्षा और वर्तमान प्रमाणन नियमों वाला विशेष मार्ग.</li>
+                  <li>• <b>Top State Govt Colleges:</b> वर्तमान राज्य प्रवेश प्रक्रिया के जरिए उपलब्ध वैकल्पिक कॉलेज मार्ग.</li>
                 </ul>
               </div>
 
@@ -1643,7 +1602,7 @@ export default function GuidePage() {
                 <ul className="space-y-1 text-slate-700 text-[11px]">
                   <li>• <b>BBA Finance + CFA Level 1:</b> 21 साल की उम्र में ग्लोबल इन्वेस्टमेंट बैंक.</li>
                   <li>• <b>Corporate Law via Private NLUs:</b> सिम्बायोसिस, जिंदल या NMIMS.</li>
-                  <li>• <b>Product &amp; UI/UX Design:</b> जीरो कोडिंग, केवल यूजर मनोविज्ञान पर ₹8L–₹16L.</li>
+                  <li>• <b>Product &amp; UI/UX Design:</b> उपयोगकर्ता अनुभव, शोध और डिजिटल उत्पाद डिजाइन का मार्ग.</li>
                   <li>• <b>Applied Economics &amp; Analytics:</b> फिनटेक कंपनियों में भारी मांग.</li>
                 </ul>
               </div>
@@ -1739,27 +1698,27 @@ export default function GuidePage() {
         </div>
 
         {/* ========================================================================= */}
-        {/* PAGE 12: 2026-2030 FUTURE SKILLS & SALARY REALITY CHECK                   */}
+        {/* PAGE 12: FUTURE SKILLS & CAREER CLAIMS                                    */}
         {/* ========================================================================= */}
         <div id="page-12" className="pdf-page flex flex-col justify-between">
           <div className="space-y-5">
             <div className="border-b-2 border-slate-900 pb-2">
               <span className="text-xs font-mono font-extrabold text-cyan-700 uppercase tracking-widest">
-                MARKET INTELLIGENCE &amp; FUTURE SALARIES
+                CAREER RESEARCH &amp; FUTURE SKILLS
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                2026–2030 Future Skills &amp; Salary Reality Check
+                Future Skills &amp; Career Research
               </h2>
               <p className="text-xs text-slate-600">औसत पैकेज बनाम 1 करोड़ के झांसे का कड़वा सच + 4 अनिवार्य कॉलेज स्किल्स</p>
             </div>
 
-            {/* Average vs Highest CTC Reality */}
+            {/* Review career and placement claims */}
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs">
               <h4 className="font-black text-indigo-950 uppercase text-xs font-heading">
-                📊 कॉलेज पैम्फलेट्स का गणित: Average vs Highest Package का सच
+                📊 कॉलेज के outcome claims को कैसे जाँचें
               </h4>
               <p className="text-slate-700 leading-relaxed text-[11px]">
-                प्राइवेट कॉलेज विज्ञापनों में &quot;₹1.2 Crore International Package&quot; दिखाते हैं जो 5,000 छात्रों में से सिर्फ 1 को मिलता है (और उसमें भी टैक्स कटने के बाद हाथ में आधा ही आता है)। असली पैमाना कॉलेज का <b>औसत (Average) पैकेज</b> और <b>मीडियन (Median) प्लेसमेंट</b> होता है। भारत में टियर-1 का औसत पैकेज ₹14L–₹22L और टियर-2 का औसत ₹4.5L–₹7.5L होता है।
+                विज्ञापनों में असाधारण placement claims को निश्चित परिणाम न मानें। कॉलेज के आधिकारिक outcome data, cohort size, median placement, role type और methodology को ध्यान से जाँचें।
               </p>
             </div>
 
@@ -1799,7 +1758,7 @@ export default function GuidePage() {
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
             <span>Brainorax AI · Industry Analytics &amp; Future Skills Cell</span>
-            <span className="font-bold text-slate-900">Page 12 of 15 · Salary Reality Check</span>
+            <span className="font-bold text-slate-900">Page 12 of 15 · Career Research</span>
           </div>
         </div>
 
@@ -1876,96 +1835,30 @@ export default function GuidePage() {
         </div>
 
         {/* ========================================================================= */}
-        {/* PAGE 14: PARENT COLLEGE BUDGET & ROI GUIDE                                */}
+        {/* PAGE 14: PARENT STUDY SUPPORT GUIDE                                      */}
         {/* ========================================================================= */}
         <div id="page-14" className="pdf-page flex flex-col justify-between">
           <div className="space-y-5">
             <div className="border-b-2 border-slate-900 pb-2">
               <span className="text-xs font-mono font-extrabold text-indigo-700 uppercase tracking-widest">
-                FAMILY FINANCIAL PLANNING &amp; SCHOLARSHIPS
+                FAMILY STUDY PLANNING &amp; SUPPORT
               </span>
               <h2 className="text-2xl font-black font-heading text-slate-900">
-                Parent College Budget &amp; ROI Guide (सरकारी vs प्राइवेट)
+                Parent Study Planning Guide
               </h2>
-              <p className="text-xs text-slate-600">4 साल की पढ़ाई, हॉस्टल खर्च, एजुकेशन लोन (विद्यालक्ष्मी) और सरकारी स्कॉलरशिप्स</p>
+              <p className="text-xs text-slate-600">Course, location, accessibility और student-support की जानकारी official notices से verify करें.</p>
             </div>
 
-            {/* Govt vs Private Cost Comparison Table */}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 text-xs shadow-sm">
-              <table className="w-full text-left border-collapse text-[11px]">
-                <thead>
-                  <tr className="bg-slate-900 text-white">
-                    <th className="p-2.5 font-heading">कॉलेज का प्रकार</th>
-                    <th className="p-2.5 font-heading">4-साल की कुल फीस</th>
-                    <th className="p-2.5 font-heading">हॉस्टल व रहने का खर्च</th>
-                    <th className="p-2.5 font-heading">औसत प्लेसमेंट (CTC)</th>
-                    <th className="p-2.5 font-heading">ROI रिकवरी समय</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  <tr className="bg-emerald-50/50">
-                    <td className="p-2.5 font-bold text-emerald-950">टॉप सरकारी (IIT/NIT/DU/NLU)</td>
-                    <td className="p-2.5 font-mono font-bold">₹2.5L – ₹8.0L</td>
-                    <td className="p-2.5 font-mono">₹2.0L – ₹4.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-emerald-700">₹12.0L – ₹22.0L</td>
-                    <td className="p-2.5 font-bold text-emerald-800">मात्र 6 से 12 महीने</td>
-                  </tr>
-                  <tr className="bg-white">
-                    <td className="p-2.5 font-bold text-indigo-950">टियर-1 प्राइवेट (BITS/Manipal/Symbiosis)</td>
-                    <td className="p-2.5 font-mono font-bold">₹16.0L – ₹24.0L</td>
-                    <td className="p-2.5 font-mono">₹5.0L – ₹8.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-indigo-700">₹10.0L – ₹16.0L</td>
-                    <td className="p-2.5 text-slate-700 font-semibold">2 से 3 साल</td>
-                  </tr>
-                  <tr className="bg-rose-50/50">
-                    <td className="p-2.5 font-bold text-rose-950">लोकल प्राइवेट कॉलेज (बिना ब्रांड)</td>
-                    <td className="p-2.5 font-mono font-bold">₹6.0L – ₹12.0L</td>
-                    <td className="p-2.5 font-mono">₹3.0L – ₹5.0L</td>
-                    <td className="p-2.5 font-mono font-bold text-rose-700">₹3.0L – ₹4.5L</td>
-                    <td className="p-2.5 font-bold text-rose-800">4 से 6 साल (खराब ROI)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Education Loan Portal Guide */}
-            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-black text-indigo-950 uppercase font-heading text-xs">
-                  🏦 Vidya Lakshmi Portal (Govt of India Education Loan):
-                </span>
-                <span className="font-bold text-indigo-700 text-[11px]">www.vidyalakshmi.co.in</span>
-              </div>
-              <p className="text-slate-700 leading-relaxed text-[11px]">
-                भारत सरकार के नियम अनुसार <b>₹7.5 लाख तक के शिक्षा ऋण पर किसी भी तरह की गारंटी (Collateral Security) की आवश्यकता नहीं होती</b>। यदि परिवार की वार्षिक आय ₹4.5 लाख से कम है, तो &quot;CSIS स्कीम&quot; के तहत पढ़ाई की अवधि के दौरान ब्याज पर 100% सब्सिडी (Subsidy) मिलती है।
-              </p>
-            </div>
-
-            {/* Scholarships Grid */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-              <span className="font-black text-slate-900 uppercase text-xs font-heading">
-                🎓 3 प्रमुख सरकारी व राष्ट्रीय स्कॉलरशिप्स:
-              </span>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
-                <div className="p-2.5 bg-white rounded-xl border border-slate-200">
-                  <p className="font-bold text-indigo-900">National Scholarship Portal (NSP):</p>
-                  <p className="text-slate-600">scholarships.gov.in — मेरिट व वर्ग अनुसार कॉलेज ट्यूशन फीस में ₹20,000 से ₹50,000 प्रति वर्ष।</p>
-                </div>
-                <div className="p-2.5 bg-white rounded-xl border border-slate-200">
-                  <p className="font-bold text-indigo-900">PM-USP Higher Education Scheme:</p>
-                  <p className="text-slate-600">12वीं बोर्ड में टॉप 20th परसेंटाइल आने वाले मेधावी छात्रों को कॉलेज के लिए सालाना ₹12,000–₹20,000।</p>
-                </div>
-                <div className="p-2.5 bg-white rounded-xl border border-slate-200">
-                  <p className="font-bold text-indigo-900">State Govt Fee Waivers:</p>
-                  <p className="text-slate-600">महाराष्ट्र, यूपी, दिल्ली, बंगाल आदि राज्यों में सरकारी कॉलेज में कम आय वाले छात्रों की 50-100% फीस छूट।</p>
-                </div>
-              </div>
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs leading-relaxed text-slate-700">
+              <h3 className="font-black text-indigo-950">परिवार के लिए अगला कदम</h3>
+              <p className="mt-2">हर कॉलेज, course और admission year के नियम अलग हो सकते हैं। परिवार current official prospectus, counselling notice और student-support information साथ बैठकर देखे; brochure के placement claims को guaranteed outcome न माने।</p>
+              <p className="mt-2">देखें: <a className="font-bold text-indigo-700 underline" href="https://www.ugc.gov.in/" target="_blank" rel="noreferrer">UGC official information</a> · <a className="font-bold text-indigo-700 underline" href="https://scholarships.gov.in/" target="_blank" rel="noreferrer">National Scholarship Portal</a></p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Brainorax AI · Family Financial Planning Wing</span>
-            <span className="font-bold text-slate-900">Page 14 of 15 · College Budget &amp; Loan Guide</span>
+            <span>Brainorax AI · Family Study Support</span>
+            <span className="font-bold text-slate-900">Page 14 of 15 · Study Planning</span>
           </div>
         </div>
 
@@ -2025,7 +1918,7 @@ export default function GuidePage() {
             {/* Statutory Disclaimer & Support */}
             <div className="space-y-2 text-[11px] text-slate-500 text-center leading-relaxed">
               <p>
-                <b>Guidance note:</b> This booklet contains exploratory career suggestions based on assessment responses. It is not a psychological diagnosis or final verdict. Check current salary and admission information with official sources, as figures and cutoffs can change.
+                <b>Guidance note:</b> This booklet contains exploratory career suggestions based on assessment responses. It is not a psychological diagnosis or final verdict. Check current admission and eligibility information with official sources, as rules and cutoffs can change.
               </p>
               <p>
                 Corporate Division: <b>Brainorax — A product by Zodark Digital</b> (<a href="https://www.zodark.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-indigo-600">www.zodark.in</a>).<br />

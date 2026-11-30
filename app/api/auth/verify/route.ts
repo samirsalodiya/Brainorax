@@ -4,9 +4,17 @@ import { setSession } from "@/lib/session";
 import { generateReferralCode, isReferralCodeUniqueConflict, retryReferralCodeCollision } from "@/lib/referral";
 import { recordReferralReward } from "@/lib/referral-rewards";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
+import { supabase } from "@/lib/supabase";
+import { validateTotpCode, matchBackupCode } from "@/lib/totp";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function POST(req: NextRequest) {
   try {
+    const domainContext = await getSchoolCustomDomainContext(req);
+    if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+    if (domainContext.school && !domainContext.school.domain_verified) {
+      return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+    }
     const body = await req.json();
     const phone = String(body.phone || "").replace(/\D/g, "");
     const whatsapp = String(body.whatsapp || body.phone || "").replace(/\D/g, "");
@@ -21,6 +29,9 @@ export async function POST(req: NextRequest) {
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
     const deviceId = String(body.deviceId || "");
     const isSignup = Boolean(body.isSignup);
+    if (domainContext.school && isSignup) {
+      return NextResponse.json({ error: "Registration is invitation-only on this school portal. Open the invitation sent by your school." }, { status: 403 });
+    }
     const pinInput = String(body.pin || "");
     const pin = isSignup ? pinInput.trim() : pinInput;
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
@@ -28,9 +39,7 @@ export async function POST(req: NextRequest) {
     if (phone.length !== 10) {
       return NextResponse.json({ error: "Valid 10-digit mobile number required" }, { status: 400 });
     }
-    if (isSignup && !/^\d{4}$/.test(pin)) {
-      return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
-    }
+    // PIN not required — phone-only registration
     if (isSignup && !dataUseConsent) {
       return NextResponse.json({ error: "Please confirm how Brainorax uses registration and assessment data to create your report." }, { status: 400 });
     }
@@ -61,7 +70,7 @@ export async function POST(req: NextRequest) {
           const referrerHasResult = Boolean(referrer && db.assessments.some(
             (assessment) => assessment.userId === referrer.id && assessment.status === "completed" && Boolean(assessment.report),
           ));
-          if (!referrer || !referrerHasResult) return { error: "Invalid referral code" };
+          if (!referrer || referrer.schoolId || !referrerHasResult) return { error: "Invalid referral code" };
           if (referrer.phone === phone) {
             db.fraudFlags.push({
               id: id(),
@@ -84,7 +93,8 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const userPin = hashSecret(pin || "1234");
+        // Auto-generate a system pin for passwordless students
+        const userPin = hashSecret("auto-" + phone);
         user = {
           id: id(),
           name,
@@ -121,13 +131,24 @@ export async function POST(req: NextRequest) {
         return { user };
       }
 
-      // Require the account Security PIN on every login, including trusted devices.
-      const trusted = user.trustedDevices || (user.deviceId ? [user.deviceId] : []);
+      // Phone-only login for students — no PIN required.
+      // Admin / school accounts still need their password (handled below).
+      const isStudentAccount = !user.loginPasswordHash && !user.loginPasswordSalt;
+      if (isStudentAccount) {
+        // Trust this device on login
+        if (deviceId) {
+          user.trustedDevices = Array.from(new Set([...(user.trustedDevices || []), deviceId]));
+          user.deviceId = deviceId;
+        }
+        user.ip = ip;
+        return { user };
+      }
 
+      // Admin / school / teacher with password — require PIN or password
       if (!pin) {
         return {
           needPin: true,
-          message: "Enter your 4-digit Security PIN to continue.",
+          message: "Enter your Security PIN or password to continue.",
         };
       }
 
@@ -162,9 +183,9 @@ export async function POST(req: NextRequest) {
         user.pinSalt = migratedPin.salt;
       }
 
-      // PIN matched; remember this device after verification.
+      // PIN matched; remember this device.
       if (deviceId) {
-        user.trustedDevices = Array.from(new Set([...trusted, deviceId]));
+        user.trustedDevices = Array.from(new Set([...(user.trustedDevices || (user.deviceId ? [user.deviceId] : [])), deviceId]));
         user.deviceId = deviceId;
       }
       user.ip = ip;
@@ -194,6 +215,54 @@ export async function POST(req: NextRequest) {
     if (!("user" in result) || !result.user) {
       return NextResponse.json({ error: "Auth failed" }, { status: 400 });
     }
+
+    if (domainContext.school && (result.user.role !== "student" || result.user.schoolId !== domainContext.school.id)) {
+      return NextResponse.json({ error: "This portal is only for student accounts invited by this school." }, { status: 403 });
+    }
+
+    // ── 2FA check (fault-tolerant — safe if columns not migrated yet) ────────
+    try {
+      const { data: totpRow } = await supabase
+        .from("users")
+        .select("totp_enabled,totp_secret,totp_backup_codes")
+        .eq("id", result.user.id)
+        .maybeSingle();
+
+      if (totpRow?.totp_enabled && totpRow.totp_secret) {
+        const totpCode = String(body.totpCode || "").replace(/\s/g, "");
+
+        if (!totpCode) {
+          // Password correct but 2FA code not provided — show 2FA screen
+          return NextResponse.json({ needs2fa: true }, { status: 200 });
+        }
+
+        // Try 6-digit TOTP
+        let totpValid = false;
+        if (/^\d{6}$/.test(totpCode)) {
+          totpValid = validateTotpCode(totpRow.totp_secret, totpCode);
+        }
+
+        // Try 8-char backup code
+        if (!totpValid && totpCode.length === 8) {
+          const storedHashes: string[] = JSON.parse(totpRow.totp_backup_codes as unknown as string || "[]");
+          const matchIdx = matchBackupCode(totpCode, storedHashes);
+          if (matchIdx >= 0) {
+            storedHashes.splice(matchIdx, 1);
+            await supabase.from("users").update({
+              totp_backup_codes: JSON.stringify(storedHashes),
+            }).eq("id", result.user.id);
+            totpValid = true;
+          }
+        }
+
+        if (!totpValid) {
+          return NextResponse.json({ needs2fa: true, error: "Incorrect authenticator code. Try again or use a backup code." }, { status: 200 });
+        }
+      }
+    } catch {
+      // If totp columns don't exist yet — ignore and allow login normally
+    }
+    // ── End 2FA ────────────────────────────────────────────────────────────
 
     await setSession(result.user.id);
     if (result.user.referredByCode) {

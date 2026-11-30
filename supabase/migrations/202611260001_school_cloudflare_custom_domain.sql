@@ -1,0 +1,2 @@
+-- This integration reads hostname and certificate states directly from Cloudflare.
+-- No database schema change is required for school custom-domain automation.

@@ -76,3 +76,34 @@ export async function getInstitutionAssessmentAccess(user: User) {
   const allowed = school.status === "active" && !subscriptionExpired && categoryAllowed && !paymentRequired;
   return { allowed, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, planEnded, inRenewalGrace: Boolean(planEnded && !subscriptionExpired), graceEndsAt: graceEndsAt ? new Date(graceEndsAt).toISOString() : null, freeMode: subscriptionExpired, paymentRequired };
 }
+
+/** School-paid/demo learners receive the personalized guidebook with their
+ * institution plan, even when the school separately charges for assessment
+ * access. Guide entitlement is therefore workspace/category scoped rather than
+ * tied to a student's assessment-fee payment row. */
+export async function getInstitutionGuideAccess(user: User) {
+  if (!user.schoolId || user.role !== "student") return { allowed: false, error: false };
+
+  const { data: school, error } = await supabase.from("schools")
+    .select("status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
+    .eq("id", user.schoolId)
+    .maybeSingle();
+  if (error || !school) return { allowed: false, error: true };
+
+  const demoExpired = Boolean(school.demo_only
+    && (!school.demo_expires_at || Date.parse(school.demo_expires_at) <= Date.now()));
+  const planEnded = Boolean(!school.demo_only
+    && ["paid", "pending", "complimentary"].includes(school.payment_status || "")
+    && school.subscription_ends_at
+    && Date.parse(school.subscription_ends_at) <= Date.now());
+  const graceEndsAt = schoolPlanGraceEndsAt(school.subscription_ends_at);
+  const subscriptionExpired = Boolean(planEnded && graceEndsAt !== null && graceEndsAt <= Date.now());
+  // Guidebook access follows the active institution workspace entitlement.
+  // Older school plans can have payment_status="legacy"; those accounts are
+  // still active and must not be sent to student sign-in or a personal checkout.
+  const workspaceActive = school.status === "active" && !demoExpired && !subscriptionExpired;
+  const categoryAllowed = Array.isArray(school.enabled_categories)
+    && school.enabled_categories.includes(user.classGrade);
+
+  return { allowed: categoryAllowed && workspaceActive, error: false, categoryAllowed };
+}

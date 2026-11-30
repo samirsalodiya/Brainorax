@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
 import {
-  ASSESSMENT_REGULAR_PRICE, COMBO_REGULAR_PRICE, GUIDE_REGULAR_PRICE,
-  getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
+  ASSESSMENT_REGULAR_PRICE, SCHOOL_COMBO_REGULAR_PRICE,
+  RETEST_PRICE, SCHOOL_RETEST_PRICE, getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive,
 } from "@/lib/referral";
 import type { Assessment, PaymentKind, Track, User } from "@/lib/types";
 import { trackMetaEvent } from "@/lib/meta-pixel";
@@ -46,9 +46,6 @@ function PayInner() {
   const router = useRouter();
   const params = useSearchParams();
   const requestedKind = (params.get("kind") as PaymentKind) || "assessment";
-  // The current paid full-test offer is the assessment + guidebook bundle.
-  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
-
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -58,15 +55,20 @@ function PayInner() {
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: 40 | 50; originalPrice: number; discountedPrice: number } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
+  // Direct assessment checkout includes the result and guidebook.
+  const kind: PaymentKind = requestedKind === "assessment" ? "combo" : requestedKind;
 
   const basePrice =
-    kind === "combo" ? getComboPrice() :
-    kind === "guide" ? getGuidePrice() :
+    kind === "combo" ? getComboPrice(Boolean(me?.user?.schoolId)) :
+    kind === "guide" ? getGuidePrice(Boolean(me?.user?.schoolId)) :
+    kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
     getAssessmentPrice();
   const price = appliedCoupon?.discountedPrice ?? basePrice;
   const regularPrice =
-    kind === "combo" ? COMBO_REGULAR_PRICE :
-    kind === "guide" ? GUIDE_REGULAR_PRICE : ASSESSMENT_REGULAR_PRICE;
+    kind === "combo" ? (me?.user?.schoolId ? SCHOOL_COMBO_REGULAR_PRICE : getComboPrice()) :
+    kind === "guide" ? getGuidePrice(Boolean(me?.user?.schoolId)) :
+    kind === "retest" ? (me?.user?.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
+    ASSESSMENT_REGULAR_PRICE;
   const savings = regularPrice - price;
   const discountPercent = appliedCoupon ? `${appliedCoupon.discountPercent}% COUPON` : savings > 0 ? `${Math.round((savings / regularPrice) * 100)}% OFF` : "REGULAR PRICE";
   const title =
@@ -75,17 +77,17 @@ function PayInner() {
     kind === "retest" ? "Retest Unlock" : "Full Assessment & Stream Report";
 
   useEffect(() => {
-    if (kind === "retest" && getAssessmentPrice() === 0) {
+    if (requestedKind === "retest" && getAssessmentPrice() === 0) {
       router.push("/assessment?new=1");
       return;
     }
     api<Me>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
-      if (kind !== "guide" && kind !== "retest" && d.unusedCredit)
+      if (requestedKind !== "guide" && requestedKind !== "retest" && d.unusedCredit)
         return router.push("/assessment");
       setMe(d);
     });
-  }, [router, kind]);
+  }, [router, requestedKind]);
 
   const handlePay = useCallback(async () => {
     if (!me?.user) return;
@@ -269,7 +271,7 @@ function PayInner() {
               className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold uppercase tracking-wider text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
               placeholder="Enter code before paying"
             />
-            <span className="mt-1 block text-xs font-normal text-slate-500">A verified paid Guidebook or Combo purchase earns the referrer ₹9.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">A qualifying referral earns ₹11 once per referred account.</span>
           </label>
         ) : null}
 

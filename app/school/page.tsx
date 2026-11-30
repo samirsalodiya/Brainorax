@@ -16,9 +16,18 @@ export default function SchoolLoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const existingEmail = new URLSearchParams(window.location.search).get("email");
     if (existingEmail) setEmail(existingEmail);
-  }, []);
+    api<{ user: { role?: string; schoolId?: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => {
+        if (!active || !user) return;
+        if (user.role === "school" || user.role === "teacher") router.replace("/school/dashboard");
+        else if (user.role === "student" && user.schoolId) router.replace("/dashboard");
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

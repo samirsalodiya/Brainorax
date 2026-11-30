@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
@@ -15,9 +15,21 @@ import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE, getUserReferralCode } from "@/lib/referral";
 import { waitForTranslationIdle } from "@/lib/translation-client";
 import { romanizeHindi } from "@/lib/hindi-romanization";
-import type { Assessment, BusinessOwnerProfile, GraduateProfile, JobSeekerProfile, ParentsProfile, User, WorkingProfessionalProfile } from "@/lib/types";
+import type { Assessment, GraduateProfile, JobSeekerProfile, ParentsProfile, User } from "@/lib/types";
 import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 import { SchoolReportView } from "@/components/school-report-view";
+
+function TrialDemoNotice({ active, lang }: { active: boolean; lang: string }) {
+  if (!active) return null;
+  const hindi = lang === "hindi";
+  const hinglish = lang === "hinglish";
+  const message = hindi
+    ? "यह परिणाम आपके संस्थान के 48-hour free trial के दौरान बनाया गया है। यह आपके चुने गए उत्तरों पर आधारित demo preview है—paid report या अंतिम निर्णय नहीं।"
+    : hinglish
+      ? "Yeh result aapke institution ke 48-hour free trial mein bana hai. Yeh aapke selected answers ka demo preview hai—paid report ya final decision nahi."
+      : "This result was created during your institution’s 48-hour free trial. It is a demo preview based on your selected answers—not a paid report or a final decision.";
+  return <aside className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 print:border-slate-400 print:bg-white print:text-black"><p className="text-xs font-black uppercase tracking-wider">BRAINORAX · FREE 48-HOUR SCHOOL TRIAL · TEST DEMO</p><p className="mt-1 text-sm leading-relaxed">{message}</p></aside>;
+}
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, item.reflectionPrompt])]), ...profile.nextActions];
@@ -39,72 +51,6 @@ function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDown
   return <AppShell name={user.name} role={user.role}><div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Parents</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button></div></div><article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, title, themes, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{themes.map(({ theme, label, prompt }) => <div key={theme.id} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{t(label)} · {theme.answered}</p><p className="mt-1 text-sm text-slate-600">{t(prompt)}</p></div>)}{observations.map(({ item, prompt, response, reflection }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p><p className="mt-1 text-xs text-slate-600">{t(reflection)}</p></div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(6)}</h3><p className="mt-1 text-sm">{t(7)}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article></AppShell>;
 }
 
-function BusinessOwnerReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
-  user: User; assessment: Assessment; profile: BusinessOwnerProfile; lang: string; pdfLoading: boolean; onDownload: () => void;
-}) {
-  const strings = ["Business Owners Reflection Report", "Selected answer samples (up to 5 per module)", profile.disclaimer, "Module reflections", "Answered", "Reflection topics", "Prompt", "Your chosen next steps", "These are the actions you selected in the final question of each module. They are not a purchase commitment.", "Brainorax · Business Owners", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, theme.reflectionPrompt]), ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`])]), ...profile.nextActions];
-  const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "en");
-  useEffect(() => {
-    let active = true;
-    if (lang === "en") { setTranslations([]); setReady(true); return; }
-    setReady(false);
-    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
-      .then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } })
-      .catch(() => { if (active) setReady(true); });
-    return () => { active = false; };
-  // Completed report data is immutable for this assessment.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assessment.id, lang]);
-  const t = (i: number) => translations[i] || strings[i];
-  let cursor = 10;
-  const translatedModules = profile.modules.map((module) => {
-    const title = cursor++;
-    const themes = module.themes.map((theme) => { const label = cursor++; const prompt = cursor++; return { theme, label, prompt }; });
-    const observations = module.observations.slice(0, 5).map((item) => { const prompt = cursor++; const response = cursor++; return { item, prompt, response }; });
-    return { module, title, themes, observations };
-  });
-  const actionsStart = cursor;
-  return <AppShell name={user.name} role={user.role}>
-    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Business Owners</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Business Owners Guidebook →" : `Get Business Owners Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
-    <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(9)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{translatedModules.map(({ module, title, themes, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{themes.map(({ theme, label, prompt }) => <div key={theme.id} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{t(label)}</p><p className="mt-1 text-sm text-slate-600">{t(prompt)}</p></div>)}</div><div className="mt-3 space-y-3">{observations.map(({ item, prompt, response }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p></div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(7)}</h3><p className="mt-1 text-sm">{t(8)}</p><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article>
-  </AppShell>;
-}
-
-function WorkingProfessionalReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
-  user: User; assessment: Assessment; profile: WorkingProfessionalProfile; lang: string; pdfLoading: boolean; onDownload: () => void;
-}) {
-  const strings = ["Working Professionals Career Discovery Report", "Your response themes", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Priority themes", "Suggested next actions", "These are reflection prompts. Choose steps that fit your circumstances.", "Brainorax · Working Professionals", ...profile.modules.flatMap((module) => [module.title, ...module.observations.slice(0, 5).flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, ...item.themes])]), ...profile.priorities.map((item) => `${item.label} · ${item.count} response signals`), ...profile.nextActions];
-  const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "en");
-  useEffect(() => {
-    let active = true;
-    if (lang === "en") { setTranslations([]); setReady(true); return; }
-    setReady(false);
-    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) })
-      .then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } })
-      .catch(() => { if (active) setReady(true); });
-    return () => { active = false; };
-  // Report payload does not change after completion.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assessment.id, lang]);
-  const t = (i: number) => translations[i] || strings[i];
-  let cursor = 10;
-  const modules = profile.modules.map((module) => {
-    const title = cursor++;
-    const observations = module.observations.slice(0, 5).map((item) => {
-      const prompt = cursor++; const response = cursor++; const themes = item.themes.map(() => cursor++);
-      return { item, prompt, response, themes };
-    });
-    return { module, title, observations };
-  });
-  const prioritiesStart = cursor;
-  const actionsStart = prioritiesStart + profile.priorities.length;
-  return <AppShell name={user.name} role={user.role}>
-    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Working Professionals Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div><div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !ready} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !ready ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Working Professionals Guidebook →" : `Get Working Professionals Guidebook · ₹${getGuidePrice()} →`}</Link></div></div>
-    <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10"><header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(9)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header><section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"><h3 className="text-lg font-black">{t(1)}</h3><p className="mt-2 text-sm leading-relaxed">{t(2)}</p></section><section className="space-y-4"><h3 className="text-xl font-black">{t(3)}</h3><div className="grid gap-4 md:grid-cols-2">{modules.map(({ module, title, observations }) => <div key={module.id} className="rounded-2xl border border-slate-200 p-5"><h4 className="font-extrabold">{t(title)}</h4><p className="mt-1 text-xs text-slate-500">{t(4)}: {module.answered}/20</p><div className="mt-3 space-y-3">{observations.map(({ item, prompt, response, themes }) => <div key={item.questionId} className="border-t border-slate-100 pt-3"><p className="text-sm font-semibold">{t(prompt)}</p><p className="mt-1 text-sm text-indigo-700">{t(response)}</p>{themes.length > 0 && <p className="mt-1 text-xs text-slate-500">{themes.map(t).join(" · ")}</p>}</div>)}</div></div>)}</div></section><section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5"><h3 className="text-lg font-black">{t(6)}</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{profile.priorities.map((_, i) => <li key={i}>{t(prioritiesStart + i)}</li>)}</ul><h3 className="mt-5 text-lg font-black">{t(7)}</h3><p className="mt-1 text-sm">{t(8)}</p><ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">{profile.nextActions.map((_, i) => <li key={i}>{t(actionsStart + i)}</li>)}</ol></section></article>
-  </AppShell>;
-}
 
 function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: {
   user: User; assessment: Assessment; profile: JobSeekerProfile; lang: string; pdfLoading: boolean; onDownload: () => void;
@@ -159,7 +105,7 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
   return <AppShell name={user.name} role={user.role}>
     <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div>
-      <div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice()} →`}</Link></div>
+      <div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice(Boolean(user.schoolId))} →`}</Link></div>
     </div>
     <article data-report-pdf className="space-y-6 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
       <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white"><p className="text-xs font-bold uppercase tracking-widest">{t(10)}</p><h2 className="mt-2 text-2xl font-black">{t(0)}</h2><p className="mt-2 text-sm">{user.name} · {new Date(assessment.completedAt || assessment.createdAt).toLocaleDateString()}</p></header>
@@ -181,6 +127,7 @@ function GraduateReportView({
   guidePrice,
   launchOfferActive,
   onDownload,
+  trialDemo,
 }: {
   user: User;
   assessment: Assessment;
@@ -190,6 +137,7 @@ function GraduateReportView({
   guidePrice: number;
   launchOfferActive: boolean;
   onDownload: () => void;
+  trialDemo: boolean;
 }) {
   const [translations, setTranslations] = useState<string[]>([]);
   const [translationReady, setTranslationReady] = useState(lang === "en");
@@ -312,6 +260,7 @@ function GraduateReportView({
       </div>
 
       <article data-report-pdf className="space-y-7 rounded-3xl bg-white p-6 text-slate-900 shadow-xl md:p-10">
+        <TrialDemoNotice active={trialDemo} lang={lang} />
         <header className="rounded-3xl bg-gradient-to-r from-indigo-700 to-cyan-600 p-7 text-white">
           <p className="text-xs font-bold uppercase tracking-widest">{t(8)}</p>
           <h2 className="mt-2 text-2xl font-black">{t(0)}</h2>
@@ -363,15 +312,51 @@ function GraduateReportView({
   );
 }
 
+function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
+    return () => { document.title = previousTitle; };
+  }, [user.name]);
+  const sendReportData = useCallback(() => {
+    const payload = {
+      type: "brainorax-premium-report-data",
+      payload: {
+        trialDemo,
+        user: { name: user.name, classGrade: user.classGrade, schoolName: user.schoolName, role: user.role },
+        assessment: {
+          track: assessment.track,
+          completedAt: assessment.completedAt || assessment.createdAt,
+          questionIds: assessment.questionIds,
+          answeredCount: assessment.questionIds.filter((questionId) => Boolean(assessment.answers[questionId])).length,
+          report: assessment.report,
+        },
+        language: lang,
+      },
+    };
+    frameRef.current?.contentWindow?.postMessage(payload, window.location.origin);
+  }, [user.name, user.classGrade, user.role, assessment, lang, trialDemo]);
+
+  useEffect(() => { sendReportData(); }, [sendReportData]);
+
+  return <AppShell name={user.name} role={user.role}>
+    <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
+      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={sendReportData} className="block h-[calc(100dvh-5rem)] min-h-[760px] w-full border-0 bg-[#f3f5fb]" />
+    </div>
+  </AppShell>;
+}
+
 function ReportInner() {
   const router = useRouter();
   const { lang } = useLanguage();
-  const guidePrice = getGuidePrice();
-  const launchOfferActive = isLaunchOfferActive();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
+  const [trialDemo, setTrialDemo] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [noReport, setNoReport] = useState(false);
+  const guidePrice = getGuidePrice(Boolean(user?.schoolId));
+  const launchOfferActive = isLaunchOfferActive();
 
   useEffect(() => {
     api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
@@ -384,6 +369,13 @@ function ReportInner() {
       setAssessment(d.assessment);
     });
   }, [router]);
+
+  useEffect(() => {
+    fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
+      const institution = data?.institution;
+      setTrialDemo(Boolean(institution?.demoOnly));
+    }).catch(() => setTrialDemo(false));
+  }, []);
 
   const handlePdfDownload = useCallback(async () => {
     if (!user) return;
@@ -404,25 +396,43 @@ function ReportInner() {
         import("jspdf"),
       ]);
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const canvas = await html2canvas(report, {
-        scale: isMobile ? 1.3 : 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-        windowWidth: Math.max(900, report.scrollWidth),
-      });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const imageH = (canvas.height * pageW) / canvas.width;
-      const image = canvas.toDataURL("image/jpeg", 0.88);
-
-      for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
-        if (page > 0) pdf.addPage();
-        pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+      const resultPages = Array.from(report.querySelectorAll<HTMLElement>("[data-result-page]"));
+      if (resultPages.length) {
+        for (const [index, pageElement] of resultPages.entries()) {
+          const canvas = await html2canvas(pageElement, {
+            scale: isMobile ? 1.3 : 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            windowWidth: Math.max(900, pageElement.scrollWidth),
+          });
+          if (index > 0) pdf.addPage();
+          const margin = 8;
+          const fit = Math.min((pageW - margin * 2) / canvas.width, (pageH - margin * 2) / canvas.height);
+          const imageW = canvas.width * fit;
+          const imageH = canvas.height * fit;
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - imageW) / 2, (pageH - imageH) / 2, imageW, imageH);
+          canvas.width = canvas.height = 0;
+        }
+      } else {
+        const canvas = await html2canvas(report, {
+          scale: isMobile ? 1.3 : 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+          windowWidth: Math.max(900, report.scrollWidth),
+        });
+        const imageH = (canvas.height * pageW) / canvas.width;
+        const image = canvas.toDataURL("image/jpeg", 0.88);
+        for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
+          if (page > 0) pdf.addPage();
+          pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+        }
+        canvas.width = canvas.height = 0;
       }
-
-      canvas.width = canvas.height = 0;
       const blobUrl = URL.createObjectURL(pdf.output("blob"));
       const link = document.createElement("a");
       link.href = blobUrl;
@@ -497,6 +507,25 @@ function ReportInner() {
             </Link>
           </div>
 
+          <section className="space-y-3 rounded-2xl border border-indigo-100 bg-white/90 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
+            <div>
+              <h2 className="text-sm font-black text-slate-900 dark:text-white">Sample result reports · Demo only</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">These examples use fictional sample scores. Your personal result will use your assessment answers.</p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[
+                ["Parents & Child Development", "/reports/demos/Brainorax_Parents_Child_Development_Report.html"],
+                ["Job Seeker · Human Potential", "/reports/demos/Brainorax_Job_Seeker_Human_Potential_Report.html"],
+                ["Working Professional · Human Potential", "/reports/demos/Brainorax_Working_Professional_Human_Potential_Report.html"],
+                ["Business Owner · Human Potential", "/reports/demos/Brainorax_Business_Owner_Human_Potential_Report.html"],
+              ].map(([label, href]) => (
+                <a key={href} href={href} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">
+                  <span>{label}</span><span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
           {/* Reassurance */}
           <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
             🔒 Your data is safe · {user?.classGrade === "Job Seeker Career Discovery" || user?.classGrade === "Business Owners" ? `${user.classGrade} result is free during the launch offer` : "Free to start during the launch offer"}
@@ -522,6 +551,7 @@ function ReportInner() {
         guidePrice={guidePrice}
         launchOfferActive={launchOfferActive}
         onDownload={handlePdfDownload}
+        trialDemo={trialDemo}
       />
     );
   }
@@ -530,16 +560,13 @@ function ReportInner() {
     return <JobSeekerReportView user={user} assessment={assessment} profile={assessment.report.jobSeekerProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
   }
 
-  if (assessment.track === "workingprofessional" && assessment.report.workingProfessionalProfile) {
-    return <WorkingProfessionalReportView user={user} assessment={assessment} profile={assessment.report.workingProfessionalProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
-  }
-
-  if (assessment.track === "businessowner" && assessment.report.businessOwnerProfile) {
-    return <BusinessOwnerReportView user={user} assessment={assessment} profile={assessment.report.businessOwnerProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
-  }
 
   if (assessment.track === "parents" && assessment.report.parentsProfile) {
     return <ParentsReportView user={user} assessment={assessment} profile={assessment.report.parentsProfile} lang={lang} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
+  }
+
+  if (user.role === "student" && (assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
+    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} />;
   }
 
   if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {

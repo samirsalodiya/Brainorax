@@ -53,7 +53,7 @@ export async function GET() {
   );
   const { data: checkins, error: checkinError } = await supabase
     .from("daily_habit_checkins")
-    .select("checkin_date,user_id")
+    .select("checkin_date,user_id,habits")
     .gte("checkin_date", firstDay)
     .lte("checkin_date", today);
 
@@ -61,6 +61,8 @@ export async function GET() {
   if (!checkinError) {
     for (const checkin of checkins ?? []) {
       if (!eligibleUserIds.has(checkin.user_id)) continue;
+      const habitValues = checkin.habits && typeof checkin.habits === "object" ? Object.values(checkin.habits as Record<string, unknown>) : [];
+      if (!habitValues.some((value) => typeof value === "boolean")) continue;
       const usersForDay = dailyUsers.get(checkin.checkin_date) ?? new Set<string>();
       usersForDay.add(checkin.user_id);
       dailyUsers.set(checkin.checkin_date, usersForDay);

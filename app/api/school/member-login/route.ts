@@ -1,17 +1,27 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSchoolWorkspaceAccess, schoolPlanGraceEndsAt } from "@/lib/school-access";
 import { setSession } from "@/lib/session";
 import { verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function POST(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
+  if (domainContext.school && !domainContext.school.domain_verified) {
+    return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
+  const offlineCode = String(body.offlineCode || "").trim().toUpperCase();
   const requestedSlug = String(body.schoolSlug || "").trim().toLowerCase();
   if (phone.length !== 10 || password.length < 8 || password.length > 128) {
     return NextResponse.json({ error: "Enter your 10-digit mobile number and school password." }, { status: 400 });
   }
+  if (offlineCode && !/^SCH-[A-F0-9]{12}$/.test(offlineCode)) return NextResponse.json({ error: "Enter the complete one-time code from your school payment receipt, or leave the code field blank." }, { status: 400 });
 
   const { data: user, error: userError } = await supabase
     .from("users")
@@ -19,6 +29,9 @@ export async function POST(request: NextRequest) {
     .eq("phone", phone)
     .maybeSingle();
   if (userError) return NextResponse.json({ error: "Could not check your school account. Please try again." }, { status: 503 });
+  if (domainContext.school && (user?.role !== "student" || user.school_id !== domainContext.school.id)) {
+    return NextResponse.json({ error: "This custom portal is for student accounts from this school only." }, { status: 403 });
+  }
   if (!user || !["teacher", "student"].includes(user.role) || !user.school_id || !verifySecret(password, user.login_password_hash, user.login_password_salt)) {
     return NextResponse.json({ error: "Mobile number or password is incorrect, or this account is not linked to a school." }, { status: 401 });
   }
@@ -29,6 +42,9 @@ export async function POST(request: NextRequest) {
     .eq("id", user.school_id)
     .maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify your institution. Please try again." }, { status: 503 });
+  if (domainContext.school && school?.id !== domainContext.school.id) {
+    return NextResponse.json({ error: "This account does not belong to the school on this portal." }, { status: 403 });
+  }
   if (!school || (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase())) {
     return NextResponse.json({ error: "This account does not belong to the institution on this sign-in link." }, { status: 403 });
   }
@@ -48,6 +64,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Your assessment category is not enabled for this institution. Please contact the principal." }, { status: 403 });
   }
 
+  if (offlineCode) {
+    if (user.role !== "student") return NextResponse.json({ error: "Offline student access codes can only be used by student accounts." }, { status: 403 });
+    const codeHash = createHash("sha256").update(offlineCode).digest("hex");
+    const { error: redeemError } = await supabase.rpc("redeem_school_student_offline_code", { p_school_id: user.school_id, p_student_user_id: user.id, p_code_hash: codeHash });
+    if (redeemError) {
+      const detail = String(redeemError.message || "").toLowerCase();
+      const message = detail.includes("code_invalid_or_used")
+        ? "This one-time code is invalid, expired, already used, or belongs to another student. Check it with your principal."
+        : detail.includes("student_access_already_active")
+          ? "School access is already active for this account. Remove the optional code and sign in."
+          : "Could not activate this code. Confirm it with your principal, or sign in without the optional code.";
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
+  }
+
   await setSession(user.id);
   const redirect = user.role === "teacher" ? "/school/dashboard" : "/dashboard";
   const graceEndsAt = schoolPlanGraceEndsAt(school.subscription_ends_at);
@@ -60,6 +91,9 @@ export async function POST(request: NextRequest) {
     ok: true,
     role: user.role,
     redirect,
-    school: { name: school.name, logoUrl: branding?.logo_url || null },
+    school: {
+      name: paidAccess ? school.name : "Brainorax",
+      logoUrl: paidAccess ? branding?.logo_url || null : "/brainorax-network-icon.webp",
+    },
   });
 }

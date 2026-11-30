@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { supabase } from "@/lib/supabase";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 
 export function normalizeSchoolCoupon(code: string) {
   return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -10,9 +10,10 @@ export function hashSchoolCoupon(code: string) {
   return createHash("sha256").update(normalizeSchoolCoupon(code)).digest("hex");
 }
 
-export async function lookupSchoolCoupon(code: string, planCode: string) {
+export async function lookupSchoolCoupon(code: string, planCode: string, institutionType = "school") {
   const plan = getSchoolPlan(planCode);
-  if (!plan?.amount || planCode === "custom") throw new Error("Coupons are valid only for the fixed six-month institution plans.");
+  const originalAmount = getInstitutionPlanAmount(planCode, institutionType);
+  if (!plan || !originalAmount || planCode === "custom") throw new Error("Coupons are valid only for the fixed annual institution plans.");
   const normalized = normalizeSchoolCoupon(code);
   if (normalized.length < 8 || normalized.length > 16) throw new Error("Enter a valid institution coupon code.");
 
@@ -30,8 +31,8 @@ export async function lookupSchoolCoupon(code: string, planCode: string) {
   if (reservationError) throw new Error("Could not check the coupon usage limit. Please retry.");
   if ((count || 0) >= coupon.max_redemptions) throw new Error("This institution coupon has reached its use limit.");
 
-  const discountedAmount = Math.round(plan.amount * (100 - Number(coupon.discount_percent)) / 100);
-  return { couponId: coupon.id, codeHash: hashSchoolCoupon(normalized), percent: Number(coupon.discount_percent), originalAmount: plan.amount, discountedAmount };
+  const discountedAmount = Math.round(originalAmount * (100 - Number(coupon.discount_percent)) / 100);
+  return { couponId: coupon.id, codeHash: hashSchoolCoupon(normalized), percent: Number(coupon.discount_percent), originalAmount, discountedAmount };
 }
 
 export async function reserveSchoolCoupon(coupon: Awaited<ReturnType<typeof lookupSchoolCoupon>>, schoolId: string, orderId: string, planCode: string) {

@@ -14,6 +14,7 @@ import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
 import { CommunityDashboardCards } from "@/components/community-dashboard-cards";
 import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import { SavedRoadmaps } from "@/components/saved-roadmaps";
+import { MonthlyPersonalReports } from "@/components/monthly-personal-reports";
 
 type Me = {
   user: User | null;
@@ -35,10 +36,10 @@ type Me = {
 export default function DashboardPage() {
   const router = useRouter();
   const { t } = useLanguage();
-  const guidePrice = getGuidePrice();
   const launchOfferActive = isLaunchOfferActive();
   const [me, setMe] = useState<Me | null>(null);
   const [retestOpen, setRetestOpen] = useState(false);
+  const guidePrice = getGuidePrice(Boolean(me?.user?.schoolId));
 
   useEffect(() => {
     api<Me>("/api/me").then((d) => {
@@ -53,9 +54,10 @@ export default function DashboardPage() {
   const u = me.user;
   const a = me.assessment;
   const done = a?.status === "completed";
+  const guideIncluded = Boolean(a?.guideUnlocked);
   const inProgress = a?.status === "in_progress";
   const progress = a ? a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length : 0;
-  const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "workingprofessional" ? "Working Professionals Career Discovery" : me.track === "businessowner" ? "Business Owners Reflection" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
+  const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
 
   function goAssess() {
     const credit = Boolean(me?.unusedCredit);
@@ -86,23 +88,24 @@ export default function DashboardPage() {
         {u.schoolId ? <InstitutionSignInHelp /> : null}
 
         <SavedRoadmaps userId={u.id} />
+        <MonthlyPersonalReports userId={u.id} />
 
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-3"}`}>
           {/* Wallet Card */}
-          <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
+          {!u.schoolId ? <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_wallet")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">Rs {u.walletBalance}</p>
             <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{u.referralCount} unique rewarded referrals</p>
-          </div>
+          </div> : null}
 
           {/* Referral Lock Card */}
-          <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
+          {!u.schoolId ? <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_referral_lock")}</p>
             <p className="mt-2 text-4xl font-black text-slate-900 dark:text-white font-heading">{u.referralCount}/10</p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-normal">
               10 unique rewarded referrals aur positive balance hone par withdraw active hoga ({u.referralCount}/10 done)
             </p>
-          </div>
+          </div> : null}
 
           {/* Assessment Card */}
           <div className="rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden flex flex-col justify-between">
@@ -110,7 +113,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-300">{t("dash_assessment")}</p>
               <p className="mt-2 text-3xl font-black font-heading">
-                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" || me.track === "jobseeker" || me.track === "workingprofessional" || me.track === "businessowner" || me.track === "parents" ? 120 : 100)}` : t("dash_start_test")}
+                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" || me.track === "jobseeker" || me.track === "parents" ? 120 : 100)}` : t("dash_start_test")}
               </p>
             </div>
             <button
@@ -122,23 +125,13 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <ShareBar code={u.referralCode} />
+        <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-2"}`}>
+          {!u.schoolId ? <ShareBar code={u.referralCode} /> : null}
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="font-bold text-slate-900 dark:text-white text-base font-heading">Kya next?</p>
             <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {me.track === "parents" ? (
                 <><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Reflect on everyday connection, digital safety, learning support, wellbeing, career exploration and family follow-through across six modules.</span></li><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report preserves selected answers and gentle conversation prompts. It does not grade parenting or diagnose a child.</span></li></>
-              ) : me.track === "businessowner" ? (
-                <>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Reflect on entrepreneurial mindset, business pressure, leadership, relationships, future priorities and personal growth across six modules.</span></li>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report preserves selected answers and related topics. It is not a business-performance rating, diagnosis or prediction.</span></li>
-                </>
-              ) : me.track === "workingprofessional" ? (
-                <>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Explore career satisfaction, workplace pressures, communication, leadership, skills growth and future priorities across six modules.</span></li>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report reflects selected answers. It is a reflection aid, not a performance review, diagnosis, business evaluation or career prediction.</span></li>
-                </>
               ) : me.track === "graduate" ? (
                 <>
                   <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>After Graduate: explore role directions, practical skills, work evidence, and next steps.</span></li>
@@ -157,30 +150,30 @@ export default function DashboardPage() {
               )}
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 font-bold">3.</span>
-                <span>{me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "businessowner" ? `Business-owner reflection result free. Guidebook: themes, decision worksheets and a practical 30-day action plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "workingprofessional" ? `Work and career reflection result free. Guidebook: priorities, skill-growth prompts and a practical 30-day experiment plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
+                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
               </li>
             </ul>
             {done ? (
               <Link
-                href={!a?.guideUnlocked ? "/pay?kind=guide" : "/guide"}
+                href={u.schoolId || a?.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
-                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "businessowner" ? "Open Business Owners Guidebook" : me.track === "workingprofessional" ? "Open Working Professionals Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"} · ₹{guidePrice} →
+                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId || guideIncluded ? " →" : ` · ₹${guidePrice} →`}
               </Link>
             ) : (
-              <Link
+              !u.schoolId ? <Link
                 href="/wallet"
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
                 Wallet & history →
-              </Link>
+              </Link> : null
             )}
           </div>
         </div>
 
         <CommunityDashboardCards />
 
-        <section className="mt-6 hidden glass flex-col gap-5 rounded-3xl border border-emerald-200/70 p-5 shadow-xl dark:border-emerald-900/60 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex">
+        {!u.schoolId ? <section className="mt-6 hidden glass flex-col gap-5 rounded-3xl border border-emerald-200/70 p-5 shadow-xl dark:border-emerald-900/60 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md shadow-emerald-500/20" aria-hidden="true">
               <svg viewBox="0 0 32 32" className="h-7 w-7" fill="currentColor">
@@ -207,16 +200,16 @@ export default function DashboardPage() {
           >
             {t("dash_whatsapp_cta")} <span className="ml-2" aria-hidden="true">→</span>
           </a>
-        </section>
+        </section> : null}
 
         <AccountTools />
 
-        <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
+        {!u.schoolId ? <section className="mt-6 glass rounded-3xl border border-indigo-100 p-6 shadow-xl dark:border-indigo-900/50">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="font-heading text-xl font-black text-slate-900 dark:text-white">Referral Activity</h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Earn ₹9 once per referred account: after signup with your code, or after a verified paid Guidebook/Combo purchase using it. Payout requests unlock at 10 rewarded referrals.
+                Earn ₹11 once per qualifying referred account. Payout requests unlock at 10 rewarded referrals.
               </p>
             </div>
             <Link href="/wallet" className="text-xs font-bold text-indigo-600 hover:underline dark:text-cyan-400">Wallet details →</Link>
@@ -270,12 +263,14 @@ export default function DashboardPage() {
               {me.hasCompletedAssessment ? "No students have joined through your code yet. Share it to start tracking referrals." : "Complete the assessment and view your result to unlock your referral code. Sharing a review is welcome but optional."}
             </p>
           )}
-        </section>
+        </section> : null}
 
         <RetestModal
           open={retestOpen}
+          schoolStudent={Boolean(u.schoolId)}
           onView={() => router.push("/report")}
-          onRetest={() => router.push("/assessment?new=1")}
+          onRetest={() => router.push(u.schoolId ? "/pay?kind=retest" : "/assessment?new=1")}
+          onBack={() => router.push("/dashboard")}
         />
       </div>
     </AppShell>

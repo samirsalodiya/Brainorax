@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { id, iso } from "@/lib/db";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
 import { lookupSchoolCoupon, reserveSchoolCoupon } from "@/lib/school-coupons";
@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
   if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university"].includes(institutionType)) {
     return NextResponse.json({ error: "Enter the institution, contact name, valid work email, institution type and 10-digit phone." }, { status: 400 });
   }
-  if (!plan || categoriesRequested.length === 0 || !Number.isInteger(expectedStudents) || expectedStudents < 1 || expectedStudents > 100000) {
+  const planAmount = getInstitutionPlanAmount(String(body.planCode || ""), institutionType);
+  if (!plan || (!planAmount && plan.code !== "custom") || categoriesRequested.length === 0 || !Number.isInteger(expectedStudents) || expectedStudents < 1 || expectedStudents > 100000) {
     return NextResponse.json({ error: "Choose a plan and at least one assessment category." }, { status: 400 });
   }
   if (couponCode && plan.code === "custom") return NextResponse.json({ error: "Institution coupons apply to fixed-capacity plans; request a custom quote without a coupon." }, { status: 400 });
@@ -41,8 +42,9 @@ export async function POST(request: NextRequest) {
       message: note || "Custom capacity request from School Plans page.",
     });
     if (error) return NextResponse.json({ error: error.code === "23505" ? "A pending request already exists for this email." : "Could not submit the custom plan request." }, { status: error.code === "23505" ? 409 : 503 });
-    return NextResponse.json({ ok: true, custom: true, message: "Custom plan request received. Brainorax will review it and share a six-month quote and payment steps using the contact details you provided. This step is handled manually; the workspace activates after payment is verified." }, { status: 201 });
+    return NextResponse.json({ ok: true, custom: true, message: "Custom annual plan request received. Brainorax will review it and share a quote and payment steps using the contact details you provided. This step is handled manually; the workspace activates after payment is verified." }, { status: 201 });
   }
+  if (!planAmount) return NextResponse.json({ error: "This institution type does not have a valid annual price." }, { status: 400 });
   if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Set a principal password with at least 8 characters." }, { status: 400 });
 
   const { data: existing, error: existingError } = await supabase.from("schools").select("id,status,payment_status,password_hash,password_salt")
@@ -64,11 +66,11 @@ export async function POST(request: NextRequest) {
     password: null, password_hash: credentials.hash, password_salt: credentials.salt,
     institution_type: institutionType, enabled_categories: categoriesRequested,
     seat_limit: expectedStudents, status: "paused", tenant_slug: tenantSlug,
-    plan_code: plan.code, plan_amount: plan.amount, payment_status: "pending", created_at: existing ? undefined : iso(),
+    plan_code: plan.code, plan_amount: planAmount, payment_status: "pending", created_at: existing ? undefined : iso(),
   };
   let coupon: Awaited<ReturnType<typeof lookupSchoolCoupon>> | null = null;
   if (couponCode) {
-    try { coupon = await lookupSchoolCoupon(couponCode, plan.code); }
+    try { coupon = await lookupSchoolCoupon(couponCode, plan.code, institutionType); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid institution coupon." }, { status: 400 }); }
   }
   const { error: saveError } = await supabase.from("schools").upsert(row);
@@ -78,11 +80,11 @@ export async function POST(request: NextRequest) {
   }
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const chargedAmount = coupon?.discountedAmount ?? Number(plan.amount);
+    const chargedAmount = coupon?.discountedAmount ?? planAmount;
     const order = await razorpay.orders.create({
       amount: chargedAmount * 100, currency: "INR",
       receipt: `school_${schoolId.slice(0, 12)}_${Date.now()}`,
-      notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(chargedAmount), originalPlanAmount: String(plan.amount), couponDiscountPercent: coupon ? "50" : "0", expectedStudents: String(expectedStudents) },
+      notes: { product: "brainorax_school_annual_plan", schoolId, planCode: plan.code, planAmount: String(chargedAmount), originalPlanAmount: String(planAmount), couponDiscountPercent: coupon ? "50" : "0", expectedStudents: String(expectedStudents), institutionType },
     });
     if (coupon) await reserveSchoolCoupon(coupon, schoolId, order.id, plan.code);
     const { error: orderSaveError } = await supabase.from("schools").update({ payment_order_id: order.id, plan_amount: chargedAmount }).eq("id", schoolId).eq("payment_status", "pending");

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
-import { AdminWeeklyChallenge } from "@/components/admin-weekly-challenge";
+import { PartnerProgramPanel } from "@/components/admin-partner-panel";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -66,7 +66,6 @@ type ActiveModule =
   | "schools"
   | "reviews"
   | "freecodes"
-  | "weekly"
   | "blogs"
   | "support";
 
@@ -77,8 +76,6 @@ const STUDENT_CATEGORIES = [
   { value: "12", label: "Class 12" },
   { value: "After Graduate", label: "After Graduate" },
   { value: "Job Seeker Career Discovery", label: "Job Seeker" },
-  { value: "Working Professionals", label: "Working Professional" },
-  { value: "Business Owners", label: "Business Owner" },
   { value: "Parents", label: "Parent" },
 ] as const;
 
@@ -87,16 +84,14 @@ function categoryLabel(classGrade: string) {
 }
 
 function categoryForTrack(track: Track) {
-  const trackLabels: Record<Track, string> = {
+  const trackLabels: Partial<Record<Track, string>> = {
     junior: "Class 9–10",
     senior: "Class 11–12",
     graduate: "After Graduate",
     jobseeker: "Job Seeker",
-    workingprofessional: "Working Professional",
-    businessowner: "Business Owner",
     parents: "Parent",
   };
-  return trackLabels[track];
+  return trackLabels[track] || track;
 }
 
 
@@ -522,7 +517,6 @@ export default function AdminPage() {
                   badge: pendingReviewsCount > 0 ? `${pendingReviewsCount} New` : null,
                 },
                 { id: "freecodes", label: "Free Access Codes", icon: "🎁", badge: null },
-                { id: "weekly", label: "Weekly Challenge", icon: "🧠", badge: "20 Qs" },
                 { id: "blogs", label: "Blog Manager", icon: "📝", badge: null },
                 { id: "support", label: "Support Tickets", icon: "🎫", badge: supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length ? `${supportTickets.filter((ticket) => ticket.status === "open" || ticket.status === "in_progress").length}` : null },
               ].map((m) => {
@@ -917,7 +911,6 @@ export default function AdminPage() {
               </section>
               <section className="flex flex-col gap-4 rounded-2xl border border-violet-900/60 bg-gradient-to-r from-violet-950/45 to-cyan-950/30 p-5 shadow-xl sm:flex-row sm:items-center sm:justify-between">
                 <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-violet-300">Admin content controls</p><h4 className="mt-1 text-lg font-black text-white font-heading">Prepare the next Sunday Challenge</h4><p className="mt-1 text-xs text-slate-400">Edit 20 bilingual questions, preview the four options and publish an in-app bell reminder.</p></div>
-                <button onClick={() => setActiveTab("weekly")} className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-4 py-2.5 text-xs font-extrabold text-white">Edit weekly questions →</button>
               </section>
               <div
                 className="grid gap-5"
@@ -990,7 +983,7 @@ export default function AdminPage() {
                       Student Commission Vault
                     </h4>
                     <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                      ₹9 per unique signup or verified paid Guidebook/Combo referral; payout unlocks at 10 rewarded referrals.
+                      ₹11 per qualifying referred account; payout unlocks at 10 rewarded referrals.
                       fraud and incentivize organic virality.
                     </p>
                   </div>
@@ -1569,48 +1562,54 @@ export default function AdminPage() {
 
           {/* MODULE: SCHOOL PARTNERS */}
           {activeTab === "schools" && (
-            <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h4 className="text-lg font-black text-white font-heading">
-                    Institutional School Partners ({data.schools?.length || 0})
-                  </h4>
-                  <p className="text-xs text-slate-400">
-                    B2B bulk student assessment codes and school counselor dashboards.
-                  </p>
-                </div>
-                <Link
-                  href="/admin/schools"
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
-                >
-                  Open B2B Workspace →
-                </Link>
-              </div>
+            <div className="space-y-6">
+              {/* ── PARTNER PROGRAM ──────────────────────────────── */}
+              <PartnerProgramPanel />
 
-              <div className="space-y-3">
-                {data.schools?.map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex items-center justify-between"
+              {/* ── SCHOOL LIST ────────────────────────────────── */}
+              <div className="rounded-2xl bg-[#0d1322] border border-slate-800 p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h4 className="text-lg font-black text-white font-heading">
+                      Institutional School Partners ({data.schools?.length || 0})
+                    </h4>
+                    <p className="text-xs text-slate-400">
+                      B2B bulk student assessment codes and school counselor dashboards.
+                    </p>
+                  </div>
+                  <Link
+                    href="/admin/schools"
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/20 text-cyan-300 border border-indigo-500/40 hover:bg-indigo-600/30 transition-all"
                   >
-                    <div>
-                      <h5 className="font-bold text-white text-sm">{s.name}</h5>
-                      <p className="text-xs text-slate-400">
-                        Principal: <span className="text-slate-300 font-semibold">{s.principalName}</span> ·
-                        Contact: {s.email || s.phone}
-                      </p>
+                    Open B2B Workspace →
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  {data.schools?.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-4 rounded-xl bg-[#090d18] border border-slate-800 flex items-center justify-between"
+                    >
+                      <div>
+                        <h5 className="font-bold text-white text-sm">{s.name}</h5>
+                        <p className="text-xs text-slate-400">
+                          Principal: <span className="text-slate-300 font-semibold">{s.principalName}</span> ·
+                          Contact: {s.email || s.phone}
+                        </p>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
+                        {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
+                      </span>
+                      {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
                     </div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
-                      {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
-                    </span>
-                    {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
-                  </div>
-                ))}
-                {!data.schools?.length && (
-                  <div className="py-12 text-center text-slate-500 text-xs">
-                    No school partners onboarded yet. Open the B2B workspace to review the SaaS framework.
-                  </div>
-                )}
+                  ))}
+                  {!data.schools?.length && (
+                    <div className="py-12 text-center text-slate-500 text-xs">
+                      No school partners onboarded yet. Open the B2B workspace to review the SaaS framework.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -2019,7 +2018,6 @@ export default function AdminPage() {
           )}
 
           {activeTab === "blogs" && <AdminBlogManager />}
-          {activeTab === "weekly" && <AdminWeeklyChallenge />}
         </div>
       </main>
 

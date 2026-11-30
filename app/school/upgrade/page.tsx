@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { api } from "@/lib/auth-client";
-import { SCHOOL_PLANS } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 
-type UpgradeInfo = { school: { id: string; name: string; status: string; demoExpiresAt: string | null; demoExpired: boolean; subscriptionEndsAt: string | null; subscriptionExpired: boolean; renewal: boolean } };
+type UpgradeInfo = { school: { id: string; name: string; institutionType: "school" | "college" | "university"; status: string; demoExpiresAt: string | null; demoExpired: boolean; subscriptionEndsAt: string | null; subscriptionExpired: boolean; renewal: boolean } };
 type Checkout = { schoolId: string; institutionName: string; email: string; phone: string; planName: string; orderId: string; amount: number; currency: string; keyId: string };
 function loadRazorpay() {
   return new Promise<boolean>((resolve) => {
@@ -57,7 +57,7 @@ export default function SchoolUpgradePage() {
         amount: result.amount,
         currency: result.currency || "INR",
         name: "Brainorax",
-        description: `${result.planName} · six-month institution workspace`,
+        description: `${result.planName} · annual institution workspace`,
         prefill: { name: result.institutionName, email: result.email, contact: result.phone },
         notes: { schoolId: result.schoolId },
         theme: { color: "#5638ed" },
@@ -94,7 +94,8 @@ export default function SchoolUpgradePage() {
     } finally { setComplimentaryBusy(false); }
   }
 
-  const selectedPlan = SCHOOL_PLANS.find((plan) => plan.code === planCode);
+  const selectedAmount = getInstitutionPlanAmount(planCode, info?.institutionType || "school");
+  const payableAmount = selectedAmount;
 
   async function checkPaymentStatus() {
     setCheckingPayment(true); setError(""); setNotice("");
@@ -107,7 +108,7 @@ export default function SchoolUpgradePage() {
       setNotice(result.state === "no_pending_order"
         ? "No pending school payment was found. Select a plan and continue checkout."
         : result.state === "expired"
-          ? "The previous six-month term has ended. Choose a plan and renew this workspace to restore access."
+          ? "The previous annual term has ended. Choose a plan and renew this workspace to restore access."
         : "Payment is not confirmed yet. Wait briefly, then check again—please do not pay twice while it is processing.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not confirm payment status right now.");
@@ -117,17 +118,18 @@ export default function SchoolUpgradePage() {
   }
 
   return <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white"><SiteNav /><main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-10"><section className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
-    <Link href="/school" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← School sign in</Link>
+    <Link href="/school/dashboard" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← Back to school dashboard</Link>
     <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Continue your institution workspace</p>
-    <h1 className="mt-2 text-3xl font-black">{info?.demoExpired ? "Your 48-hour demo has ended" : info?.renewal ? "Renew your institution plan" : "Choose a six-month plan"}</h1>
+    <h1 className="mt-2 text-3xl font-black">{info?.demoExpired ? "Your 48-hour demo has ended" : info?.renewal ? "Renew your institution plan" : "Choose an annual plan"}</h1>
     <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{info ? `${info.name} stays yours. Choose a plan and complete secure payment to ${info.renewal ? "renew access to" : "activate"} the existing workspace, principal account, logo, and saved roster.` : "Sign in with the principal email and password used to create the demo. After payment, this same workspace is activated."}</p>
     {info?.demoExpiresAt ? <p className="mt-3 text-xs text-slate-500">Demo ended: {new Date(info.demoExpiresAt).toLocaleString()}</p> : null}
-    {info?.subscriptionExpired && info.subscriptionEndsAt ? <p className="mt-3 text-xs text-slate-500">Previous six-month term ended: {new Date(info.subscriptionEndsAt).toLocaleString()}</p> : null}
-    <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{info?.renewal ? "Each plan term lasts six calendar months from confirmed payment. Expired workspaces pause learner and staff access; this principal-only page renews the same workspace and retains its roster and branding." : "The 48-hour full-product trial includes up to 2 teachers and 3 students. Each student can complete one full assessment; staff can view the result and career guidebook. Trial downloads and printing are disabled and watermarked. After 48 hours, access pauses; upgrading keeps this workspace and its roster."}</p>
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => <button type="button" key={plan.code} onClick={() => setPlanCode(plan.code)} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{plan.amount?.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">for 6 months</span><span className="mt-3 block text-xs leading-5 text-slate-500">{plan.description}</span></button>)}</div>
+    {info?.subscriptionExpired && info.subscriptionEndsAt ? <p className="mt-3 text-xs text-slate-500">Previous annual term ended: {new Date(info.subscriptionEndsAt).toLocaleString()}</p> : null}
+    <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{info?.renewal ? "Each plan term lasts one year from confirmed payment. Expired workspaces pause learner and staff access; this principal-only page renews the same workspace and retains its roster and branding." : "The 48-hour full-product trial includes up to 2 teachers and 3 students. Each student can complete one full assessment; staff can view the result and career guidebook. Trial downloads and printing are disabled and watermarked. After 48 hours, access pauses; upgrading keeps this workspace and its roster."}</p>
+    <p className="mt-5 text-xs leading-5 text-slate-500">School plan totals already include 18% GST. College and university prices are calculated separately, with GST added at checkout.</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => { const institutionType = info?.institutionType || "school"; const base = getInstitutionPlanBaseAmount(plan.code, institutionType) || 0; const gst = getInstitutionPlanTaxAmount(base); const amount = getInstitutionPlanAmount(plan.code, institutionType) || 0; const gstLabel = institutionType === "school" ? "GST 18% · included" : "GST 18% · added"; return <button type="button" key={plan.code} onClick={() => setPlanCode(plan.code)} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-xs text-slate-500">Base plan fee · ₹{base.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">{gstLabel} · ₹{gst.toLocaleString("en-IN")}</span><span className="mt-3 block border-t border-slate-200 pt-3 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-700">Total · annual, incl. GST</span><span className="mt-0.5 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{amount.toLocaleString("en-IN")}</span><span className="mt-2 block text-xs leading-5 text-slate-500">{plan.description}</span></button>; })}</div>
     <div className="mt-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 dark:border-emerald-800 dark:bg-emerald-950/30"><p className="text-sm font-black text-emerald-950 dark:text-emerald-100">Have a free school access pass?</p><p className="mt-1 text-xs leading-5 text-emerald-900 dark:text-emerald-200">Paste the complete 19-character SCHFREE pass from Admin here. This field is for complimentary passes; no payment is charged.</p><label className="mt-3 block text-xs font-bold">SCHFREE complimentary pass<input value={complimentaryCode} onChange={(event) => setComplimentaryCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 19))} onPaste={(event) => { event.preventDefault(); setComplimentaryCode(event.clipboardData.getData("text").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 19)); }} maxLength={19} autoCapitalize="characters" autoComplete="off" spellCheck={false} className="mt-2 w-full rounded-xl border border-emerald-400 bg-white px-3 py-3 text-sm font-bold uppercase tracking-wider dark:border-emerald-800 dark:bg-slate-950 sm:max-w-md" placeholder="SCHFREE + 12 characters" /></label><p className="mt-1 text-[11px] text-emerald-800 dark:text-emerald-300">19 characters · the whole value will paste here. Do not enter it in the discount coupon field.</p><button type="button" disabled={complimentaryBusy || !info || complimentaryCode.length !== 19} onClick={() => void applyComplimentaryPass()} className="mt-3 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">{complimentaryBusy ? "Activating pass…" : "Activate free school access"}</button></div>
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
-    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${selectedPlan?.amount?.toLocaleString("en-IN")} & activate this workspace`}</button><button type="button" disabled={checkingPayment || !info} onClick={() => void checkPaymentStatus()} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold disabled:opacity-50 dark:border-slate-700">{checkingPayment ? "Checking payment…" : "I’ve paid · Check status"}</button><Link href="/school/register/apply" className="text-center text-sm font-bold text-indigo-700 dark:text-cyan-300">Register a different institution</Link></div>
+    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} including GST & activate workspace`}</button><button type="button" disabled={checkingPayment || !info} onClick={() => void checkPaymentStatus()} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold disabled:opacity-50 dark:border-slate-700">{checkingPayment ? "Checking payment…" : "I’ve paid · Check status"}</button><Link href="/school/register/apply" className="text-center text-sm font-bold text-indigo-700 dark:text-cyan-300">Register a different institution</Link></div>
   </section></main><SiteFooter /></div>;
 }

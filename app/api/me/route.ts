@@ -10,26 +10,48 @@ import {
   retryReferralCodeCollision,
 } from "@/lib/referral";
 import { recordReferralReward } from "@/lib/referral-rewards";
-import { getInstitutionAssessmentAccess } from "@/lib/school-access";
+import { getInstitutionGuideAccess, getInstitutionAssessmentAccess } from "@/lib/school-access";
+import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 
 export async function GET(request: NextRequest) {
+  const domainContext = await getSchoolCustomDomainContext(request);
+  if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
+
   const user = await getSessionUser();
+
+  if (domainContext.school && (!domainContext.school.domain_verified
+    || user?.role !== "student"
+    || user.schoolId !== domainContext.school.id)) {
+    return NextResponse.json({ user: null });
+  }
 
   if (!user) {
     return NextResponse.json({ user: null });
   }
 
+  const schoolStudent = Boolean(user.schoolId && user.role === "student");
+  const accountUser = schoolStudent
+    ? { ...user, referralCode: "", referredByCode: undefined, walletBalance: 0, referralCount: 0, pendingReferrals: 0 }
+    : user;
+
   if (request.nextUrl.searchParams.get("view") === "identity") {
-    return NextResponse.json({ user });
+    return NextResponse.json({ user: accountUser });
   }
 
   // The guide page needs only the signed-in profile and latest result. Avoid
   // loading wallet, referral, and payment history just to display the booklet.
   if (request.nextUrl.searchParams.get("view") === "guide") {
-    const access = user.schoolId ? await getInstitutionAssessmentAccess(user) : null;
-    if (access?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
-    if (user.schoolId && access && !access.allowed) return NextResponse.json({ error: "Your institution access period has ended." }, { status: 403 });
-    if (access?.paymentRequired) return NextResponse.json({ error: "Pay your school's student access fee from your dashboard to unlock this report." }, { status: 403 });
+    const guideAccess = user.schoolId && user.role === "student" ? await getInstitutionGuideAccess(user) : null;
+    if (guideAccess?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
+    if (guideAccess && !guideAccess.allowed) {
+      // Keep an authenticated learner on the guide page with a useful access
+      // message. A 403 here made the client discard the signed-in profile and
+      // fall back to a sign-in screen, which looked like a password reset.
+      return NextResponse.json({
+        user: accountUser,
+        accessNotice: "Your school guidebook access is currently unavailable. Please contact your school administrator.",
+      });
+    }
     const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
     const assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
     const { data, error } = requestedAssessmentId
@@ -37,8 +59,47 @@ export async function GET(request: NextRequest) {
       : await assessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
     const assessment = data ? mapAssessment(data) : undefined;
-    if (assessment && access?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
-    return NextResponse.json({ user, assessment });
+    if (assessment && guideAccess?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
+    return NextResponse.json({ user: accountUser, assessment });
+  }
+
+  // School learners do not use referral, wallet, payout, or personal-payment
+  // history. Avoid fetching those tables on every dashboard refresh. Resolve
+  // their assessment and school entitlements concurrently instead of in series.
+  if (schoolStudent) {
+    const dashboardAssessmentColumns = "id,user_id,track,status,report,created_at,completed_at,payment_id,guide_unlocked";
+    const [assessmentResult, completedResult, schoolAccess, guideAccess] = await Promise.all([
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+      getInstitutionAssessmentAccess(user),
+      getInstitutionGuideAccess(user),
+    ]);
+    if (assessmentResult.error || completedResult.error) return NextResponse.json({ error: "Could not load your account. Please try again." }, { status: 503 });
+    if (guideAccess.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
+    const latestAssessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
+    const completedAssessment = completedResult.data ? mapAssessment(completedResult.data) : undefined;
+    let assessment: Assessment | undefined = schoolAccess.allowed && !schoolAccess.error ? latestAssessment : undefined;
+    if (guideAccess.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
+      assessment = completedAssessment;
+    }
+    if (assessment && (schoolAccess.allowed || guideAccess.allowed)) {
+      assessment.paymentId = "institution";
+      assessment.guideUnlocked = true;
+    }
+    const hasCompletedAssessment = Boolean(completedAssessment);
+    return NextResponse.json({
+      user: accountUser,
+      assessment,
+      referrals: [],
+      payments: [],
+      payouts: [],
+      referrerName: undefined,
+      unusedCredit: false,
+      hasCompletedAssessment,
+      track: trackFromClass(user.classGrade),
+      canWithdraw: false,
+      referralSummary: { signups: 0, testsCompleted: 0, booksPurchased: 0, rewardsCredited: 0 },
+    });
   }
 
   // Keep this endpoint scoped to the current account. The old withDb path read
@@ -76,8 +137,8 @@ export async function GET(request: NextRequest) {
     createdAt: row.created_at,
   } : user;
   const schoolAccess = user.schoolId && user.role === "student" ? await getInstitutionAssessmentAccess(user) : null;
-  if (schoolAccess?.error) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
-  const assessments = schoolAccess && !schoolAccess.allowed ? [] : (assessmentsResult.data ?? []).map(mapAssessment);
+  if (schoolAccess?.error && !schoolStudent) return NextResponse.json({ error: "Could not verify your institution access." }, { status: 503 });
+  const assessments = schoolAccess && (!schoolAccess.allowed || schoolAccess.error) ? [] : (assessmentsResult.data ?? []).map(mapAssessment);
   const payments = (paymentsResult.data ?? []).map((item): Payment => ({
     id: item.id, userId: item.user_id, assessmentId: item.assessment_id ?? "", amount: Number(item.amount),
     status: item.status, kind: item.kind ?? "assessment", razorpayId: item.razorpay_id ?? undefined,
@@ -93,12 +154,26 @@ export async function GET(request: NextRequest) {
     id: item.id, userId: item.user_id, amount: Number(item.amount), upiId: item.upi_id,
     status: item.status, requestAt: item.request_at ?? item.created_at, payBeforeAt: item.pay_before_at ?? item.created_at,
   }));
-  const assessment = assessments[0];
+  let assessment = assessments[0];
+  const schoolGuideAccess = schoolStudent ? await getInstitutionGuideAccess(user) : null;
+  if (schoolGuideAccess?.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
+  if (schoolStudent && schoolGuideAccess?.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
+    const { data: completedGuide, error: guideError } = await supabase.from("assessments").select("*")
+      .eq("user_id", user.id).eq("status", "completed").not("report", "is", null)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (guideError) return NextResponse.json({ error: "Could not load your completed school guidebook." }, { status: 503 });
+    if (completedGuide) assessment = mapAssessment(completedGuide);
+  }
   if (assessment && schoolAccess?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
-  const hasCompletedAssessment = assessments.some((item) => item.status === "completed" && Boolean(item.report));
+  if (assessment?.status === "completed" && assessment.report && schoolGuideAccess?.allowed) {
+    assessment.paymentId = "institution";
+    assessment.guideUnlocked = true;
+  }
+  const hasCompletedAssessment = Boolean(assessment?.status === "completed" && assessment.report)
+    || assessments.some((item) => item.status === "completed" && Boolean(item.report));
 
   // Retry any reward whose payment was captured but whose RPC request briefly failed.
-  for (const payment of payments) {
+  for (const payment of schoolStudent ? [] : payments) {
     if (payment.status !== "success" || payment.amount <= 0 || !["guide", "combo"].includes(payment.kind)) continue;
     const code = dbUser.referredByCode;
     if (!code) continue;
@@ -115,7 +190,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Keep legacy referral-code creation behavior, while fetching only this small column.
-  if (hasCompletedAssessment && !dbUser.referralCode) {
+  if (!schoolStudent && hasCompletedAssessment && !dbUser.referralCode) {
     dbUser.referralCode = await retryReferralCodeCollision(async () => {
       const { data: codeRows, error: readError } = await supabase.from("users").select("referral_code").not("referral_code", "is", null);
       if (readError) throw new Error(readError.message);
@@ -161,21 +236,23 @@ export async function GET(request: NextRequest) {
       bookPurchasedAt: guidePayment?.created_at,
     };
   });
-  const referrerResult = dbUser.referredByCode
+  const referrerResult = !schoolStudent && dbUser.referredByCode
     ? await supabase.from("users").select("name").eq("referral_code", dbUser.referredByCode).maybeSingle()
     : { data: null };
-  const safeUser = { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
-  const unusedCredit = payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
-  const canWithdraw = dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
+  const safeUser = schoolStudent
+    ? { ...dbUser, referralCode: "", referredByCode: undefined, walletBalance: 0, referralCount: 0, pendingReferrals: 0 }
+    : { ...dbUser, referralCode: hasCompletedAssessment ? dbUser.referralCode : "" };
+  const unusedCredit = !schoolStudent && payments.some((payment) => payment.status === "success" && !payment.consumed && ["assessment", "retest", "combo"].includes(payment.kind));
+  const canWithdraw = !schoolStudent && dbUser.referralCount >= WITHDRAW_MIN_REFERRALS && dbUser.walletBalance >= WITHDRAW_MIN_WALLET;
   const referralSummary = {
-    signups: enrichedReferrals.filter((referral) => referral.source === "registration").length,
-    testsCompleted: enrichedReferrals.filter((referral) => referral.testCompleted).length,
-    booksPurchased: enrichedReferrals.filter((referral) => referral.bookPurchased).length,
-    rewardsCredited: enrichedReferrals.reduce((total, referral) => total + (referral.status === "paid" ? referral.amount : 0), 0),
+    signups: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.source === "registration").length,
+    testsCompleted: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.testCompleted).length,
+    booksPurchased: schoolStudent ? 0 : enrichedReferrals.filter((referral) => referral.bookPurchased).length,
+    rewardsCredited: schoolStudent ? 0 : enrichedReferrals.reduce((total, referral) => total + (referral.status === "paid" ? referral.amount : 0), 0),
   };
 
   return NextResponse.json({
-    user: safeUser, assessment, referrals: enrichedReferrals, payments, payouts,
+    user: safeUser, assessment, referrals: schoolStudent ? [] : enrichedReferrals, payments, payouts: schoolStudent ? [] : payouts,
     referrerName: referrerResult.data?.name, unusedCredit, hasCompletedAssessment,
     track: trackFromClass(dbUser.classGrade), canWithdraw, referralSummary,
   });

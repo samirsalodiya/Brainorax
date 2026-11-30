@@ -5,6 +5,7 @@ import module4 from "../Job Seeker Data/Module 4 Mind & Social Strength/brainora
 import module5 from "../Job Seeker Data/Module 5 Work Style & Leadership/brainorax_jobseekers_module5_work_style_leadership.json";
 import module6 from "../Job Seeker Data/Module 6 Job Search Strategy & Action Plan/brainorax_jobseekers_module6_job_search_strategy.json";
 import completeMapping from "../Job Seeker Data/Job Seeker Career Discovery/job_seeker_complete_option_mapping.json";
+import { JOB_SEEKER_QUESTION_LOCALES } from "./jobseeker-question-locales";
 import type { Question } from "./types";
 
 type SourceQuestion = Record<string, any>;
@@ -16,14 +17,79 @@ const optionMappingByKey = new Map(
   ((completeMapping as unknown as { mappings: Record<string, any>[] }).mappings || []).map((row) => [`${row.question_id}:${row.option_id}`, row]),
 );
 
+function simplifyJobseekerHinglish(text: string) {
+  const replacements: Array<[RegExp, string]> = [
+    [/target achieve kiya/gi, "lakshya poora kiya"],
+    [/problem solve ki/gi, "dikkat ka hal nikala"],
+    [/achieve kiya/gi, "poora kiya"],
+    [/Koi sahi ya galat jawab nahi hai/gi, "Ismein koi jawab sahi ya galat nahi hai"],
+    [/job preferences/gi, "kaam ki pasand"],
+    [/job search strategy/gi, "kaam dhoondhne ka tareeka"],
+    [/career direction/gi, "kaam ka raasta"],
+    [/career/gi, "kaam ka raasta"],
+    [/preferences/gi, "pasand"],
+    [/organise/gi, "sahi tarah sajana"],
+    [/organize/gi, "sahi tarah sajana"],
+    [/planning/gi, "yojana banana"],
+    [/design/gi, "roop ya naksha"],
+    [/craft/gi, "haath se banayi cheez"],
+    [/technical problem/gi, "takneek se judi dikkat"],
+    [/technical/gi, "takneek se judi"],
+    [/problem/gi, "dikkat"],
+    [/solve/gi, "hal karna"],
+    [/solution/gi, "hal"],
+    [/records/gi, "hisaab ki jaankari"],
+    [/repair/gi, "theek karna"],
+    [/practical/gi, "khud karke seekhne wala"],
+    [/hands-on/gi, "khud karke seekhne wala"],
+    [/focus/gi, "dhyaan"],
+    [/team/gi, "samooh"],
+    [/target/gi, "lakshya"],
+    [/achieve/gi, "paana"],
+    [/feedback/gi, "sujhav"],
+    [/profile/gi, "jaankaari"],
+    [/skills/gi, "hunar"],
+    [/skill/gi, "hunar"],
+    [/qualification/gi, "padhai aur yogyata"],
+    [/application/gi, "aavedan"],
+    [/interview/gi, "naukri ki baatcheet"],
+    [/networking/gi, "kaam ke liye logon se judna"],
+    [/role/gi, "kaam"],
+    [/responsibilities/gi, "zimmedariyan"],
+    [/responsibility/gi, "zimmedari"],
+    [/deadline/gi, "aakhri tareekh"],
+    [/priority/gi, "zaroori kaam"],
+    [/experience/gi, "anubhav"],
+    [/strengths/gi, "khoobiyan"],
+    [/strength/gi, "khoobi"],
+    [/motivation/gi, "kaam karne ki wajah"],
+    [/communication/gi, "baat-cheet"],
+    [/creative/gi, "naya aur alag"],
+    [/independent/gi, "apne dam par"],
+    [/collaborate/gi, "milkar kaam karna"],
+    [/collaboration/gi, "milkar kaam karna"],
+    [/strategy/gi, "tareeka"],
+    [/criteria/gi, "zaroori baatein"],
+    [/reliable/gi, "bharosemand"],
+    [/research/gi, "jaankari dhoondhna"],
+    [/evaluate/gi, "parakhna"],
+    [/opportunity/gi, "mauka"],
+    [/opportunities/gi, "mauke"],
+    [/achieve/gi, "poora karna"],
+    [/end mein/gi, "aakhir mein"],
+    [/curiosity/gi, "jaan-ne ki ichchha"],
+  ];
+  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+}
+
 function tagsFor(option: Record<string, any>, moduleNumber: number): string[] {
   const raw = option.tags || option.response_mapping?.response_theme_codes || [];
   const dimensionTags = option.response_mapping?.dimension_tags || [];
   return [...new Set([...raw, ...dimensionTags].map(String))];
 }
 
-function getOptions(question: SourceQuestion, moduleNumber: number) {
-  const options = (question.options || []).map((option: Record<string, any>) => {
+function getOptions(question: SourceQuestion, moduleNumber: number, locale?: (typeof JOB_SEEKER_QUESTION_LOCALES)[string]) {
+  const options = (question.options || []).map((option: Record<string, any>, index: number) => {
     const id = String(option.option_id || option.id || "");
     const mapping = option.response_mapping || {};
     const aggregateMapping = optionMappingByKey.get(`${question.id}:${id}`) || {};
@@ -41,9 +107,9 @@ function getOptions(question: SourceQuestion, moduleNumber: number) {
     if (responseId) scores[`jobseeker_response_${String(responseId)}`] = 1;
     return {
       id,
-      text: String(option.text || mapping.selected_response_text || ""),
-      textHi: String(option.text || mapping.selected_response_text || ""),
-      textHinglish: String(option.text || mapping.selected_response_text || ""),
+      text: String(locale?.en[index + 1] || option.text || mapping.selected_response_text || ""),
+      textHi: String(locale?.hi[index + 1] || option.text || mapping.selected_response_text || ""),
+      textHinglish: String(locale?.hinglish[index + 1] || simplifyJobseekerHinglish(String(option.text || mapping.selected_response_text || ""))),
       scores,
     };
   });
@@ -53,7 +119,7 @@ function getOptions(question: SourceQuestion, moduleNumber: number) {
       id: "SKIP",
       text: "Is sawal ko skip karna chahta/chahti hoon",
       textHi: "मैं इस सवाल को छोड़ना चाहता/चाहती हूँ",
-      textHinglish: "Is sawal ko skip karna chahta/chahti hoon",
+      textHinglish: "Is sawal ko chhodna chahta/chahti hoon",
       scores: {},
     });
   }
@@ -70,15 +136,18 @@ export const JOB_SEEKER_QUESTIONS: Question[] = sources.flatMap((source, index) 
   const moduleId = String(source.module_id || `jobseekers_module${moduleNumber}`);
   return moduleQuestions(source, index).map((question) => {
     const prompt = String(question.prompt || question.text || question.question || "");
+    const locale = JOB_SEEKER_QUESTION_LOCALES[String(question.id)];
     return {
       id: String(question.id || `${moduleId}_Q${String(question.number || 0).padStart(2, "0")}`),
       track: "jobseeker",
-      questionText: prompt,
-      questionTextHi: prompt,
-      questionTextHinglish: prompt,
+      questionText: locale?.en[0] || prompt,
+      questionTextHi: locale?.hi[0] || prompt,
+      questionTextHinglish: locale?.hinglish[0] || simplifyJobseekerHinglish(prompt),
       category: "interest",
-      categoryGroup: `Module ${moduleNumber}: ${moduleTitle}`,
-      options: getOptions(question, moduleNumber),
+      categoryGroup: `Module ${moduleNumber}: ${locale?.group.en || moduleTitle}`,
+      categoryGroupHi: `मॉड्यूल ${moduleNumber}: ${locale?.group.hi || moduleTitle}`,
+      categoryGroupHinglish: `Module ${moduleNumber}: ${locale?.group.hinglish || moduleTitle}`,
+      options: getOptions(question, moduleNumber, locale),
     };
   });
 });

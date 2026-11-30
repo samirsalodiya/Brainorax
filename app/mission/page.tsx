@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getComboPrice, isLaunchOfferActive } from "@/lib/referral";
+import { getComboPrice } from "@/lib/referral";
 
 export default function MissionPage() {
   const comboPrice = getComboPrice();
-  const offerActive = isLaunchOfferActive();
   return (
     <div className="flex min-h-screen flex-col aptora-grid bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       <SiteNav />
@@ -54,7 +53,7 @@ export default function MissionPage() {
               {
                 icon: "💰",
                 title: "1. Radical Affordability",
-                desc: `Visitors can try 10 demo questions for free. ${offerActive ? `The full assessment and category guidebook bundle is ₹${comboPrice} through 20 November 2026.` : `The full assessment + guidebook bundle is ₹${comboPrice}.`} Results are exploratory guidance, not a diagnosis.`,
+                desc: `Visitors can try 10 demo questions for free. The full assessment, result, and category guidebook bundle is ₹${comboPrice} one time. Results are exploratory guidance, not a diagnosis.`,
                 badge: "Accessible to All",
               },
               {

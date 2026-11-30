@@ -35,11 +35,19 @@ export async function POST(req: NextRequest) {
   }
 
   const latest = latestResult.data;
-  const unusedPay = institutionAccess.demoOnly ? null : paymentResult.data;
+  // Demo school access includes one free assessment. A verified Brainorax
+  // retest purchase can still unlock a new attempt for that same student.
+  const paidSchoolRetest = user.schoolId && paymentResult.data?.kind === "retest"
+    ? paymentResult.data
+    : null;
+  const unusedPay = institutionAccess.demoOnly ? paidSchoolRetest : paymentResult.data;
   let assessment: Assessment;
 
-  if (institutionAccess.demoOnly && latest?.status === "completed") {
-    return NextResponse.json({ alreadyDone: true, assessment: mapAssessment(latest) });
+  if (institutionAccess.demoOnly && latest?.status === "completed" && !unusedPay) {
+    return NextResponse.json({
+      alreadyDone: true,
+      assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true },
+    });
   }
 
   if (latest?.status === "in_progress" && (!forceNew || institutionAccess.demoOnly)) {

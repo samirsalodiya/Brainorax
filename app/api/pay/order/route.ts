@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb } from "@/lib/db";
-import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral";
+import { getAssessmentPrice, getComboPrice, getGuidePrice, RETEST_PRICE, SCHOOL_RETEST_PRICE } from "@/lib/referral";
 import { supabase } from "@/lib/supabase";
 import Razorpay from "razorpay";
 
@@ -15,16 +15,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return NextResponse.json({ error: "Payment service is not configured." }, { status: 503 });
+  }
+
   const body = await req.json().catch(() => ({}));
-  const kind = String(body.kind || "guide");
+  const requestedKind = String(body.kind || "guide");
+  // Direct assessment purchases now include the result and guidebook.
+  const kind = !user.schoolId && requestedKind === "assessment" ? "combo" : requestedKind;
   const requestedReferralCode = String(body.referralCode || "").trim().toUpperCase();
   if (!["guide", "assessment", "combo", "retest"].includes(kind)) {
     return NextResponse.json({ error: "Invalid payment type" }, { status: 400 });
   }
+  if (user.schoolId && kind === "assessment") {
+    return NextResponse.json({ error: "School accounts should use the existing school assessment checkout." }, { status: 400 });
+  }
 
   const baseAmount =
-    kind === "guide" ? getGuidePrice() :
-    kind === "combo" ? getComboPrice() : getAssessmentPrice();
+    kind === "guide" ? getGuidePrice(Boolean(user.schoolId)) :
+    kind === "combo" ? getComboPrice(Boolean(user.schoolId)) :
+    kind === "retest" ? (user.schoolId ? SCHOOL_RETEST_PRICE : RETEST_PRICE) :
+    getAssessmentPrice();
   if (baseAmount <= 0) {
     return NextResponse.json(
       { error: "The payment amount is not available. Please refresh and try again." },
@@ -68,24 +81,27 @@ export async function POST(req: NextRequest) {
   let referralCode = "";
   if (kind === "guide" || kind === "combo") {
     const { data: currentUser, error: currentUserError } = await supabase
-      .from("users").select("referred_by_code, phone, device_id").eq("id", user.id).maybeSingle();
+      .from("users").select("referred_by_code, phone, device_id, school_id").eq("id", user.id).maybeSingle();
     if (currentUserError || !currentUser) {
       return NextResponse.json({ error: "Could not verify your referral details. Please retry." }, { status: 503 });
     }
-    const existingCode = String(currentUser.referred_by_code || "").trim().toUpperCase();
+    const existingCode = currentUser.school_id ? "" : String(currentUser.referred_by_code || "").trim().toUpperCase();
+    if (currentUser.school_id && requestedReferralCode) {
+      return NextResponse.json({ error: "School accounts cannot use personal referral codes." }, { status: 400 });
+    }
     if (existingCode && requestedReferralCode && existingCode !== requestedReferralCode) {
       return NextResponse.json({ error: "A referral code is already linked to this account." }, { status: 400 });
     }
     referralCode = existingCode || requestedReferralCode;
     if (referralCode) {
       const [{ data: referrer, error: referrerError }, { data: priorReferral, error: priorReferralError }] = await Promise.all([
-        supabase.from("users").select("id, phone, device_id").eq("referral_code", referralCode).maybeSingle(),
+        supabase.from("users").select("id, phone, device_id, school_id").eq("referral_code", referralCode).maybeSingle(),
         supabase.from("referrals").select("referrer_user_id").eq("referred_user_id", user.id).maybeSingle(),
       ]);
       if (referrerError || priorReferralError) {
         return NextResponse.json({ error: "Could not validate the referral code. Please retry." }, { status: 503 });
       }
-      if (!referrer || referrer.id === user.id) {
+      if (!referrer || referrer.school_id || referrer.id === user.id) {
         return NextResponse.json({ error: "That referral code is not valid." }, { status: 400 });
       }
       const { data: referrerResult, error: resultError } = await supabase
@@ -118,12 +134,6 @@ export async function POST(req: NextRequest) {
   const activeAssessment = await withDb((db) =>
     [...db.assessments].reverse().find((assessment) => assessment.userId === user.id),
   );
-
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) {
-    return NextResponse.json({ error: "Payments are temporarily unavailable." }, { status: 503 });
-  }
 
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });

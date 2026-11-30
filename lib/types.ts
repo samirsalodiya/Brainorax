@@ -4,7 +4,7 @@ export type ReferralStatus = "pending" | "paid";
 export type PaymentStatus = "created" | "success" | "failed";
 export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
 export type PaymentKind = "assessment" | "retest" | "guide" | "combo";
-export type Track = "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional" | "businessowner" | "parents";
+export type Track = "junior" | "senior" | "graduate" | "jobseeker" | "parents";
 export type FreeCodeKind = "assessment" | "combo" | "guide";
 
 export type QuestionCategory =
@@ -58,6 +58,8 @@ export interface Question {
   questionTextHinglish?: string;
   category: QuestionCategory;
   categoryGroup?: string;
+  categoryGroupHi?: string;
+  categoryGroupHinglish?: string;
   options: QuestionOption[];
 }
 
@@ -108,8 +110,7 @@ export interface CareerReport {
   disclaimerHi: string;
   graduateProfile?: GraduateProfile;
   jobSeekerProfile?: JobSeekerProfile;
-  workingProfessionalProfile?: WorkingProfessionalProfile;
-  businessOwnerProfile?: BusinessOwnerProfile;
+
   parentsProfile?: ParentsProfile;
 }
 
@@ -119,30 +120,7 @@ export interface ParentsProfile {
   disclaimer: string;
 }
 
-export interface BusinessOwnerProfile {
-  modules: Array<{
-    id: string;
-    title: string;
-    answered: number;
-    themes: Array<{ id: string; label: string; reflectionPrompt: string; answered: number }>;
-    observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themes: string[] }>;
-  }>;
-  nextActions: string[];
-  disclaimer: string;
-}
 
-export interface WorkingProfessionalProfile {
-  modules: Array<{
-    id: string;
-    title: string;
-    answered: number;
-    themes: Array<{ label: string; count: number }>;
-    observations: Array<{ questionId: string; prompt: string; selectedResponse: string; themes: string[] }>;
-  }>;
-  priorities: Array<{ label: string; count: number }>;
-  nextActions: string[];
-  disclaimer: string;
-}
 
 export interface JobSeekerProfile {
   modules: Array<{

@@ -5,7 +5,7 @@ import { activateSchoolPayment } from "@/lib/school-billing";
 import { setSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { finalizeSchoolCoupon } from "@/lib/school-coupons";
-import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
@@ -39,12 +39,14 @@ export async function POST(request: NextRequest) {
   const expectedAmount = couponPercent === 50 ? Math.round(originalAmount * 0.5) : originalAmount;
   if (order.notes?.product !== "brainorax_school_annual_plan" || order.notes?.schoolId !== schoolId || order.id !== orderId ||
       payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== order.amount || order.currency !== "INR" ||
-      !plan?.amount || !Number.isSafeInteger(originalAmount) || originalAmount !== plan.amount || ![0, 50].includes(couponPercent) ||
+      !plan || !Number.isSafeInteger(originalAmount) || ![0, 50].includes(couponPercent) ||
       order.amount !== Number(order.notes?.planAmount) * 100 || order.amount !== expectedAmount * 100) {
     return NextResponse.json({ error: "The captured payment does not match this school plan." }, { status: 400 });
   }
 
   const { data: school, error: schoolError } = await supabase.from("schools").select("*").eq("id", schoolId).maybeSingle();
+  const expectedOriginalAmount = school ? getInstitutionPlanAmount(String(order.notes?.planCode || ""), school.institution_type) : null;
+  if (!expectedOriginalAmount || originalAmount !== expectedOriginalAmount) return NextResponse.json({ error: "The captured payment does not match this institution type and plan." }, { status: 400 });
   if (schoolError || !school || school.payment_order_id !== orderId || school.plan_code !== order.notes?.planCode || Number(school.plan_amount) * 100 !== order.amount) {
     return NextResponse.json({ error: "School checkout details did not match. Contact Brainorax support before retrying." }, { status: 409 });
   }

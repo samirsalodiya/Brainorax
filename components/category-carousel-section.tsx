@@ -45,35 +45,16 @@ const slides = [
     cta: "Explore your next step",
     position: "70% 25%",
   },
-  {
-    label: "Working professionals",
-    title: "Plan your next career move with confidence.",
-    image: "/images/carousel/working-professionals.webp",
-    mobileImage: "/images/carousel/working-professionals-mobile.webp",
-    alt: "Professional reviewing a career plan at a desk",
-    href: "/signup?class=workingprofessional",
-    cta: "Explore your next step",
-    position: "70% 25%",
-  },
-  {
-    label: "Business owners",
-    title: "Discover strengths that can move your work forward.",
-    image: "/images/carousel/slide-6.webp",
-    mobileImage: "/images/carousel/slider-6-mobile.webp",
-    alt: "Business owners planning their next steps together",
-    href: "/signup?class=businessowner",
-    cta: "Explore your next step",
-    position: "70% 25%",
-  },
 ];
 
 const quickLinks = [
-  { label: "Class 9–10", href: "/signup?class=9", icon: "✦", hint: "Explore subjects", tone: "from-violet-500 to-indigo-500" },
-  { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Plan a career path", tone: "from-cyan-500 to-blue-600" },
-  { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Find your next step", tone: "from-amber-500 to-orange-500" },
-  { label: "Career Guide", href: "/guide", icon: "⌘", hint: "Explore pathways", tone: "from-violet-500 to-indigo-500" },
-  { label: "Weekly Challenge", href: "/weekly-challenge", icon: "✧", hint: "Try a weekly activity", tone: "from-cyan-500 to-blue-600" },
-  { label: "School Partners", href: "/school/register", icon: "▦", hint: "Create a workspace", tone: "from-amber-500 to-orange-500" },
+  { label: "School", href: "/school/register", icon: "▦", hint: "Create a school workspace", tone: "from-amber-500 to-orange-500" },
+  { label: "Partner", href: "/partner", icon: "♙", hint: "Explore partner program", tone: "from-cyan-500 to-blue-600" },
+  { label: "Class 9–10", href: "/signup?class=9", icon: "✦", hint: "Register for Class 9–10", tone: "from-violet-500 to-indigo-500" },
+  { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Register for Class 11–12", tone: "from-cyan-500 to-blue-600" },
+  { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Register after graduation", tone: "from-amber-500 to-orange-500" },
+  { label: "Job Seeker", href: "/signup?class=jobseeker", icon: "⌕", hint: "Register as a job seeker", tone: "from-violet-500 to-indigo-500" },
+  { label: "Parents", href: "/signup?class=parents", icon: "♡", hint: "Register as a parent", tone: "from-rose-500 to-pink-600" },
 ];
 
 export function CategoryCarouselSection() {
@@ -230,12 +211,12 @@ export function CategoryCarouselSection() {
             </div>
             <span className="hidden rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex">Quick links</span>
           </div>
-          <nav aria-label="Brainorax dashboard shortcuts" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+          <nav aria-label="Brainorax dashboard shortcuts" className="grid grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-5">
             {quickLinks.map((item) => (
-              <Link key={item.label} href={item.href} className="group relative isolate flex min-h-[92px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center shadow-[0_5px_18px_rgba(15,23,42,.06)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out before:absolute before:inset-x-5 before:top-0 before:h-0.5 before:rounded-full before:bg-gradient-to-r before:from-violet-500 before:via-indigo-500 before:to-cyan-400 before:opacity-0 before:transition-opacity before:duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:bg-slate-50 hover:shadow-[0_16px_32px_rgba(79,70,229,.16),0_4px_10px_rgba(15,23,42,.06)] hover:ring-4 hover:ring-indigo-500/[.07] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-indigo-400/60 dark:hover:bg-slate-900 motion-reduce:transition-none hover:before:opacity-100 sm:min-h-[112px] sm:rounded-[20px]">
-                <span className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${item.tone} text-lg font-black text-white shadow-sm transition-[transform,box-shadow] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:rotate-[-3deg] group-hover:shadow-md motion-reduce:transition-none`} aria-hidden="true">{item.icon}</span>
-                <span className="relative z-10 text-[10px] font-extrabold leading-tight text-slate-800 transition-colors duration-200 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-cyan-200 sm:text-xs">{item.label}</span>
-                <span className="relative z-10 hidden text-[10px] text-slate-500 transition-colors duration-200 group-hover:text-slate-600 dark:text-slate-400 dark:group-hover:text-slate-300 sm:block">{item.hint}</span>
+              <Link key={item.label} href={item.href} className="group relative isolate flex min-h-[92px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center shadow-[0_5px_18px_rgba(15,23,42,.06)] transition-all duration-300 ease-out before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:rounded-full before:bg-gradient-to-r before:from-violet-500 before:via-indigo-500 before:to-cyan-400 before:opacity-0 before:transition-opacity before:duration-300 hover:-translate-y-1.5 hover:scale-[1.015] hover:border-indigo-300 hover:bg-gradient-to-br hover:from-white hover:via-indigo-50 hover:to-cyan-50 hover:shadow-[0_24px_50px_-20px_rgba(79,70,229,.42)] hover:ring-1 hover:ring-indigo-300/70 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-cyan-700 dark:hover:from-slate-900 dark:hover:via-indigo-950/70 dark:hover:to-cyan-950/50 motion-reduce:transition-none hover:before:opacity-100 sm:min-h-[112px] sm:rounded-[20px]">
+                <span className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${item.tone} text-lg font-black text-white shadow-[0_5px_12px_rgba(79,70,229,.22)] transition-all duration-300 ease-out group-hover:scale-110 group-hover:rotate-[-4deg] group-hover:shadow-[0_10px_22px_rgba(79,70,229,.35)] motion-reduce:transition-none`} aria-hidden="true">{item.icon}</span>
+                <span className="relative z-10 text-[10px] font-extrabold leading-tight text-slate-800 transition-colors duration-300 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-cyan-200 sm:text-xs">{item.label}</span>
+                <span className="relative z-10 hidden text-[10px] text-slate-500 transition-colors duration-300 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200 sm:block">{item.hint}</span>
               </Link>
             ))}
           </nav>

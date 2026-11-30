@@ -1,4 +1,4 @@
-export type HabitTrack = "class_9_10" | "class_11_12" | "after_graduate" | "job_seeker" | "working_professional" | "business_owner" | "parents";
+export type HabitTrack = "class_9_10" | "class_11_12" | "after_graduate" | "job_seeker" | "parents";
 export type HabitId =
   | "movement" | "sleep" | "water" | "screen_break" | "balanced_energy"
   | "reading" | "learning" | "study_focus" | "ask_question" | "revision"
@@ -201,100 +201,7 @@ export const HABIT_TRACKS: Record<HabitTrack, { label: string; sections: HabitSe
       ]) },
     ],
   },
-  working_professional: {
-    label: "Working Professional",
-    sections: [
-      { id: "health", en: "Energy & recovery", hi: "Energy aur recovery", descriptionEn: "Make room for movement and recovery around work.", descriptionHi: "Work ke saath movement aur recovery ke liye jagah banayein.", habits: copy([
-        ["movement", "I made time to walk, stretch, or move during my workday.", "Workday mein maine walk, stretch ya movement ke liye time nikala."],
-        ["sleep", "I followed a rest routine that supports my work and personal life.", "Maine aisa rest routine follow kiya jo work aur personal life ko support kare."],
-        ["water", "I took a moment to hydrate between work tasks.", "Work tasks ke beech maine paani peene ka waqt nikala."],
-        ["screen_break", "I took a screen break during a long work session.", "Lambe work session ke dauran maine screen break liya."],
-        ["balanced_energy", "I made room for a meal or pause that supported my energy.", "Maine meal ya pause ke liye jagah banayi jo energy support kare."],
-      ]) },
-      { id: "learning", en: "Professional learning", hi: "Professional learning", descriptionEn: "Keep skills current through focused, manageable practice.", descriptionHi: "Focused aur manageable practice se skills par kaam jaari rakhein.", habits: copy([
-        ["reading", "I read one useful work, industry, or skill resource.", "Maine work, industry ya skill se judi ek useful cheez padhi."],
-        ["learning", "I practised one skill that supports my current or future role.", "Maine current ya future role ko support karne wali ek skill practice ki."],
-        ["study_focus", "I completed one focused block on a meaningful work priority.", "Maine meaningful work priority par ek focused block poora kiya."],
-        ["ask_question", "I clarified one task expectation or work-related question.", "Maine task expectation ya work-related ek sawaal clear kiya."],
-        ["revision", "I reviewed one piece of work and identified a useful improvement.", "Maine ek work item review karke useful improvement identify ki."],
-      ]) },
-      { id: "digital", en: "Digital boundaries", hi: "Digital boundaries", descriptionEn: "Use devices intentionally across work and personal time.", descriptionHi: "Work aur personal time mein devices soch-samajh kar use karein.", habits: copy([
-        ["social_media", "I used social media within the limit I set for myself.", "Maine social media apni set ki hui limit mein use kiya."],
-        ["gaming_plan", "I kept entertainment within my planned personal time.", "Maine entertainment ko apne planned personal time tak rakha."],
-        ["phone_free", "I put my phone away for one focused work or personal activity.", "Ek focused work ya personal activity ke liye phone door rakha."],
-        ["stop_scroll", "I paused scrolling when it interrupted work or rest.", "Scrolling work ya rest ko interrupt karne lagi toh maine pause kiya."],
-        ["entertainment_after_priority", "I made room for downtime after a planned priority.", "Planned priority ke baad downtime ke liye time nikala."],
-      ]) },
-      { id: "respect", en: "Work & personal relationships", hi: "Work aur personal relationships", descriptionEn: "Practise clear, respectful communication with colleagues and family.", descriptionHi: "Colleagues aur family ke saath clear, respectful communication karein.", habits: copy([
-        ["family_listen", "I listened attentively to a colleague or family member.", "Maine colleague ya family member ko dhyan se suna."],
-        ["respectful_speak", "I shared a work or personal viewpoint respectfully.", "Maine work ya personal viewpoint respect se share kiya."],
-        ["help_home", "I contributed to one agreed responsibility at home.", "Maine ghar ki ek agreed responsibility mein yogdaan diya."],
-        ["appreciate", "I acknowledged someone's contribution or helpful feedback.", "Maine kisi ke contribution ya helpful feedback ko appreciate kiya."],
-        ["calm_disagreement", "I considered another perspective before replying to a disagreement.", "Disagreement ka reply dene se pehle maine doosra perspective socha."],
-      ]) },
-      { id: "decisions", en: "Priorities & decisions", hi: "Priorities aur decisions", descriptionEn: "Choose priorities and make considered next-step plans.", descriptionHi: "Priorities chunein aur soch-samajh kar next-step plan banayein.", habits: copy([
-        ["daily_plan", "I completed one priority from my work or personal plan.", "Maine work ya personal plan ka ek priority poora kiya."],
-        ["priority_first", "I moved one important responsibility forward.", "Maine ek important responsibility par progress ki."],
-        ["compare_options", "I considered options before making a work-related decision.", "Work-related decision se pehle maine options par vichaar kiya."],
-        ["time_estimate", "I set a realistic time block for one task.", "Maine ek task ke liye realistic time block rakha."],
-        ["reflect_decision", "I reviewed one decision and what I may need to learn next.", "Maine ek decision aur aage kya seekhna hai, review kiya."],
-      ]) },
-      { id: "growth", en: "Wellbeing & development", hi: "Wellbeing aur development", descriptionEn: "Notice workload, recovery, progress, and support needs.", descriptionHi: "Workload, recovery, progress aur support ki zaroorat notice karein.", habits: copy([
-        ["name_feeling", "I checked in with myself about workload or energy.", "Maine apne workload ya energy ka haal notice kiya."],
-        ["ask_support", "I asked a trusted person for input when it would help.", "Helpful laga toh maine trusted person se input maanga."],
-        ["reset_break", "I took a pause to reset during a demanding day.", "Demanding din mein reset ke liye pause liya."],
-        ["notice_progress", "I recognised one contribution or skill I practised today.", "Maine aaj apna ek contribution ya practice ki hui skill notice ki."],
-        ["tomorrow_step", "I chose one manageable next step for tomorrow.", "Maine kal ke liye ek manageable agla step chuna."],
-      ]) },
-    ],
-  },
-  business_owner: {
-    label: "Business Owner",
-    sections: [
-      { id: "health", en: "Energy & sustainability", hi: "Energy aur sustainability", descriptionEn: "Support your wellbeing while managing business responsibilities.", descriptionHi: "Business responsibilities ke saath apni wellbeing ka bhi dhyan rakhein.", habits: copy([
-        ["movement", "I made time to walk, stretch, or move between business tasks.", "Business tasks ke beech walk, stretch ya movement ka time nikala."],
-        ["sleep", "I kept a rest routine that supports tomorrow's responsibilities.", "Maine aisa rest routine rakha jo kal ki responsibilities support kare."],
-        ["water", "I remembered to hydrate during my workday.", "Workday ke dauran maine paani peena yaad rakha."],
-        ["screen_break", "I stepped away from screens during a long work block.", "Lambe work block mein maine screen se break liya."],
-        ["balanced_energy", "I made time for a meal or pause that supported my energy.", "Maine meal ya pause ke liye time nikala jo energy support kare."],
-      ]) },
-      { id: "learning", en: "Business learning", hi: "Business learning", descriptionEn: "Build knowledge through focused, practical learning.", descriptionHi: "Focused practical learning se business knowledge badhayein.", habits: copy([
-        ["reading", "I reviewed one reliable resource relevant to my customers or industry.", "Customers ya industry se judi ek reliable resource review ki."],
-        ["learning", "I practised one skill useful to my business or team.", "Business ya team ke kaam aane wali ek skill practice ki."],
-        ["study_focus", "I completed one focused block on an important business priority.", "Important business priority par ek focused block poora kiya."],
-        ["ask_question", "I clarified one customer, operations, or finance question.", "Customer, operations ya finance ka ek sawaal clear kiya."],
-        ["revision", "I reviewed one process or customer communication for improvement.", "Improvement ke liye ek process ya customer communication review ki."],
-      ]) },
-      { id: "digital", en: "Digital boundaries", hi: "Digital boundaries", descriptionEn: "Keep business tools useful while protecting focus and downtime.", descriptionHi: "Business tools useful rakhein aur focus aur downtime ko bhi protect karein.", habits: copy([
-        ["social_media", "I used social media intentionally for business or personal time.", "Maine social media business ya personal use ke liye soch-samajh kar use kiya."],
-        ["gaming_plan", "I kept entertainment within the time I planned.", "Maine entertainment ko planned time ke andar rakha."],
-        ["phone_free", "I put my phone away for one focused planning or family moment.", "Ek focused planning ya family moment mein phone door rakha."],
-        ["stop_scroll", "I paused nonessential scrolling during a business priority.", "Business priority ke waqt unnecessary scrolling pause ki."],
-        ["entertainment_after_priority", "I made room for downtime after a planned responsibility.", "Planned responsibility ke baad downtime ke liye jagah banayi."],
-      ]) },
-      { id: "respect", en: "Customers & relationships", hi: "Customers aur relationships", descriptionEn: "Communicate clearly and respectfully with customers, team, and family.", descriptionHi: "Customers, team aur family ke saath clear aur respectful communication karein.", habits: copy([
-        ["family_listen", "I listened carefully to a customer, team member, or family member.", "Maine customer, team member ya family member ko dhyan se suna."],
-        ["respectful_speak", "I communicated one business decision or request respectfully.", "Maine ek business decision ya request respect se communicate ki."],
-        ["help_home", "I shared one agreed responsibility at home.", "Maine ghar ki ek agreed responsibility share ki."],
-        ["appreciate", "I recognised someone's contribution to work or home.", "Maine work ya home mein kisi ke contribution ko appreciate kiya."],
-        ["calm_disagreement", "I considered another person's concern before deciding how to respond.", "Reply decide karne se pehle maine doosre person ki concern samjhi."],
-      ]) },
-      { id: "decisions", en: "Operations & decisions", hi: "Operations aur decisions", descriptionEn: "Turn business goals into manageable, informed actions.", descriptionHi: "Business goals ko manageable aur informed actions mein badlein.", habits: copy([
-        ["daily_plan", "I completed one priority from my business plan.", "Maine business plan ka ek priority task poora kiya."],
-        ["priority_first", "I moved one important customer, team, or operations task forward.", "Maine customer, team ya operations ka ek important task aage badhaya."],
-        ["compare_options", "I compared practical options before a business decision.", "Business decision se pehle maine practical options compare kiye."],
-        ["time_estimate", "I set a realistic time block for one business task.", "Ek business task ke liye realistic time block rakha."],
-        ["reflect_decision", "I reviewed one decision and noted any information still needed.", "Ek decision review karke jo information abhi chahiye woh note ki."],
-      ]) },
-      { id: "growth", en: "Resilience & reflection", hi: "Resilience aur reflection", descriptionEn: "Notice progress, recovery, and where support could help.", descriptionHi: "Progress aur recovery notice karein, aur dekhein support kahan helpful hoga.", habits: copy([
-        ["name_feeling", "I checked in with myself about stress or energy.", "Maine apne stress ya energy ka haal check kiya."],
-        ["ask_support", "I sought trusted advice when it could help me assess an option.", "Option assess karne mein helpful ho toh trusted advice maangi."],
-        ["reset_break", "I took a short reset break during a demanding day.", "Demanding din mein maine chhota reset break liya."],
-        ["notice_progress", "I recognised one useful step I or my team took today.", "Maine aaj apna ya team ka ek useful step notice kiya."],
-        ["tomorrow_step", "I chose one manageable business or personal step for tomorrow.", "Kal ke liye ek manageable business ya personal step chuna."],
-      ]) },
-    ],
-  },
+
   parents: {
     label: "Parents",
     sections: [
@@ -347,16 +254,12 @@ export const HABIT_TRACKS: Record<HabitTrack, { label: string; sections: HabitSe
 export const HABIT_IDS = HABIT_TRACKS.class_9_10.sections.flatMap((section) => section.habits.map((habit) => habit.id));
 
 export function habitTrackForProfile(classGrade: string, role: string): HabitTrack | null {
-  // Teachers and institution principals use the adult work-and-wellbeing track.
-  if (role === "teacher" || role === "school") return "working_professional";
   if (role !== "student") return null;
-  const value = classGrade.toLowerCase().replace(/[–—]/g, "-").trim();
-  if (/^(class\s*)?(9|10)$/.test(value)) return "class_9_10";
-  if (/^(class\s*)?(11|12)$/.test(value)) return "class_11_12";
+  const value = classGrade.toLowerCase().replace(/[\u2013\u2014]/g, "-").trim();
+  if (/^(class\s*)?(9|10)(?:\s*-\s*10)?(?:\b.*)?$/.test(value)) return "class_9_10";
+  if (/^(class\s*)?(11|12)(?:\s*-\s*12)?(?:\b.*)?$/.test(value)) return "class_11_12";
   if (value === "after graduate" || value === "graduate") return "after_graduate";
   if (value.includes("job seeker")) return "job_seeker";
-  if (value.includes("working professional")) return "working_professional";
-  if (value.includes("business owner")) return "business_owner";
   if (value === "parent" || value === "parents") return "parents";
   return null;
 }

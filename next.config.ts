@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  // Allows isolated production builds while `next dev` owns the default .next directory.
+  distDir: process.env.NEXT_BUILD_DIR || ".next",
   experimental: {
     agentUpgrade: "security",
   },

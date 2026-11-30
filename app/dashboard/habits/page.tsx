@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { useTheme } from "@/components/theme";
 import { api } from "@/lib/auth-client";
-import { HABIT_IDS, HABIT_TRACKS } from "@/lib/habit-tracker";
+import { HABIT_IDS, HABIT_TRACKS, habitTrackForProfile } from "@/lib/habit-tracker";
 import type { HabitId, HabitTrack } from "@/lib/habit-tracker";
 import type { User } from "@/lib/types";
 import { jsPDF } from "jspdf";
@@ -20,12 +22,15 @@ function previousMonth(month: string, delta: number) {
   return new Date(Date.UTC(year, m - 1 + delta, 1)).toISOString().slice(0, 7);
 }
 
-export default function HabitTrackerPage() {
+export function HabitTrackerPage({ initialViewer, useEmbeddedCourse = true }: { initialViewer?: User | null; useEmbeddedCourse?: boolean } = {}) {
   const router = useRouter();
   const pathname = usePathname();
+  const { mode: dashboardTheme } = useTheme();
   const habitPath = pathname.startsWith("/school/") ? "/school/habits" : "/dashboard/habits";
-  const [viewer, setViewer] = useState<User | null>(null);
-  const [identityReady, setIdentityReady] = useState(false);
+  const trackerFrameRef = useRef<HTMLIFrameElement>(null);
+  const [trackerFrameHeight, setTrackerFrameHeight] = useState(900);
+  const [viewer, setViewer] = useState<User | null>(initialViewer ?? null);
+  const [identityReady, setIdentityReady] = useState(Boolean(initialViewer));
   const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState<HabitsResponse | null>(null);
   const [todayValues, setTodayValues] = useState<Record<HabitId, boolean>>(emptyHabits);
@@ -38,8 +43,20 @@ export default function HabitTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const viewerHabitTrack = viewer ? habitTrackForProfile(viewer.classGrade, viewer.role) : null;
+  const embeddedTrackerPath = useEmbeddedCourse && viewer?.role === "student"
+    ? viewerHabitTrack === "after_graduate"
+      ? "/habit-tracker-after-graduation.html?embedded=1"
+      : viewerHabitTrack === "class_9_10" || viewerHabitTrack === "class_11_12"
+        ? "/habit-tracker-class-9-12.html?embedded=1"
+        : null
+    : null;
+  const leadershipTrackerPath = viewer && (viewer.role === "school" || viewer.role === "teacher")
+    ? `/school-partner-principal-habit-tracker.html?account=${encodeURIComponent(viewer.id)}`
+    : null;
 
   useEffect(() => {
+    if (initialViewer) return;
     let active = true;
     api<{ user: User | null }>("/api/me?view=identity")
       .then(({ user }) => {
@@ -52,7 +69,24 @@ export default function HabitTrackerPage() {
       })
       .finally(() => { if (active) setIdentityReady(true); });
     return () => { active = false; };
-  }, [habitPath, router]);
+  }, [habitPath, initialViewer, router]);
+
+  const syncEmbeddedTrackerTheme = useCallback(() => {
+    trackerFrameRef.current?.contentWindow?.postMessage(
+      { type: "brainorax-habit-theme", mode: dashboardTheme },
+      window.location.origin,
+    );
+  }, [dashboardTheme]);
+  useEffect(() => { syncEmbeddedTrackerTheme(); }, [syncEmbeddedTrackerTheme, embeddedTrackerPath]);
+  useEffect(() => {
+    const handleTrackerMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== trackerFrameRef.current?.contentWindow || event.data?.type !== "brainorax-habit-height") return;
+      const nextHeight = Number(event.data.height);
+      if (Number.isFinite(nextHeight)) setTrackerFrameHeight(Math.max(600, Math.min(40_000, Math.ceil(nextHeight))));
+    };
+    window.addEventListener("message", handleTrackerMessage);
+    return () => window.removeEventListener("message", handleTrackerMessage);
+  }, [embeddedTrackerPath]);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -72,7 +106,9 @@ export default function HabitTrackerPage() {
     } finally { setLoading(false); }
   }, [habitPath, month, router]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (identityReady && viewer && !embeddedTrackerPath && !leadershipTrackerPath) void load();
+  }, [embeddedTrackerPath, identityReady, leadershipTrackerPath, load, viewer]);
   useEffect(() => {
     setClockNow(Date.now());
     const timer = window.setInterval(() => setClockNow(Date.now()), 30_000);
@@ -235,12 +271,27 @@ export default function HabitTrackerPage() {
 
   if (!identityReady) return <div className="flex min-h-[70vh] items-center justify-center p-6 text-center font-bold text-indigo-600 dark:text-cyan-300">Opening your Habit Tracker…</div>;
 
+  if (embeddedTrackerPath || leadershipTrackerPath) return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
+    <main className="w-full min-w-0 overflow-hidden">
+      <iframe
+        ref={trackerFrameRef}
+        title={leadershipTrackerPath ? "School leadership Habit Tracker" : viewerHabitTrack === "after_graduate" ? "After Graduation Habit Tracker" : "Class 9–12 Habit Tracker"}
+        src={leadershipTrackerPath || embeddedTrackerPath || undefined}
+        onLoad={syncEmbeddedTrackerTheme}
+        style={leadershipTrackerPath ? { height: "calc(100dvh - 5.25rem)" } : { height: `${trackerFrameHeight}px` }}
+        className="block min-h-[600px] w-full border-0 bg-transparent"
+      />
+    </main>
+  </AppShell>;
+
   return <AppShell name={viewer?.name} role={viewer?.role} schoolMember={Boolean(viewer?.schoolId)}>
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">{copy ? "Daily Habits · Personal tracker" : "Daily Habits · Aapka personal tracker"}</p><h1 className="mt-1 font-heading text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">{copy ? "Small steps, your pace" : "Chhote steps, aapki pace"}</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy ? "Six areas, five habits each. Check in privately—this is a reflection tool, not a test or a streak to maintain." : "Chhe areas, har ek mein paanch habits. Apna private check-in karein—yeh reflection tool hai, test ya streak nahi."}</p></div>
         <div className="flex rounded-full border border-slate-200 p-1 dark:border-slate-700"><button onClick={() => setLanguage("en")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${copy ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>English</button><button onClick={() => setLanguage("hi")} className={`rounded-full px-3 py-1.5 text-xs font-bold ${!copy ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>Hinglish</button></div>
       </div>
+
+      <Link href={pathname.startsWith("/school/") ? "/school/weekly-challenge" : "/weekly-challenge"} className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200 bg-cyan-50/80 p-4 transition hover:border-cyan-400 dark:border-cyan-900 dark:bg-cyan-950/30"><div><p className="text-xs font-black uppercase tracking-wider text-cyan-800 dark:text-cyan-300">Weekly Challenge · Sunday topic</p><p className="mt-1 text-sm text-slate-700 dark:text-slate-200">A separate daily practice, private reflection, and 7-day report for your learner category.</p></div><span className="rounded-full bg-cyan-700 px-4 py-2 text-xs font-extrabold text-white">Open this week →</span></Link>
 
       {error ? <p role="alert" className="mt-5 rounded-2xl bg-rose-50 p-4 text-sm font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
       {loading ? <p className="mt-8 text-center font-bold text-indigo-600">{copy ? "Loading your private tracker…" : "Aapka private tracker load ho raha hai…"}</p> : data && !data.enabled ? <section className="mt-6 rounded-3xl border border-amber-200 bg-amber-50 p-6 shadow-lg dark:border-amber-900 dark:bg-amber-950/30 sm:p-8"><p className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-200">{copy ? "Learner profile required" : "Learner profile zaroori hai"}</p><h2 className="mt-2 font-heading text-2xl font-black text-slate-900 dark:text-white">{copy ? "Habit Tracker is for individual learner accounts" : "Habit Tracker individual learner accounts ke liye hai"}</h2><p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{copy ? "Choose a learner category in your profile to see its tailored daily habits. School staff and admin accounts do not have personal check-ins." : "Apne profile mein learner category select karein, phir us category ki daily habits dikhengi. School staff aur admin accounts ke personal check-ins nahi hote."}</p></section> : data ? <>
@@ -273,6 +324,8 @@ export default function HabitTrackerPage() {
     </main>
   </AppShell>;
 }
+
+export default HabitTrackerPage;
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p><p className="mt-2 font-heading text-2xl font-black text-indigo-700 dark:text-cyan-300">{value}</p></div>;

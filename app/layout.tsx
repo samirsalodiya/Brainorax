@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Brainorax — Class 9-12 Stream & Career Discovery",
   description:
-    "Try a free 10-question preview. The full category assessment and career guidebook are together for ₹99 through 20 November 2026, then ₹299. Guidance only — not a final decision.",
+    "Try a free 10-question preview. One payment of ₹129 includes the full category assessment, result, and career guidebook. Guidance only — not a final decision.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -42,11 +42,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-    ],
+    icon: "/favicon.ico",
     apple: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -1,4 +1,4 @@
-﻿import { randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 
 const REFERRAL_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -43,7 +43,7 @@ export async function retryReferralCodeCollision<T>(operation: () => Promise<T>,
 }
 
 export const SHARE_TEXT = (code: string) =>
-  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹9 reward milta hai.`;
+  `Maine Brainorax par apna career assessment kiya. Tum bhi demo try karke apne options explore karo. Signup ya paid Guidebook/Combo checkout par mera referral code use karna: ${code}. Valid referral par mujhe ek baar ₹11 reward milta hai.`;
 
 export function shareUrl(code: string, origin: string) {
   return `${origin}/signup?ref=${code}`;
@@ -51,34 +51,33 @@ export function shareUrl(code: string, origin: string) {
 
 export const WITHDRAW_MIN_REFERRALS = 10;
 export const WITHDRAW_MIN_WALLET = 1;
-export const REFERRAL_REWARD = 9;
+export const REFERRAL_REWARD = 11;
 
-/* Legacy standalone assessment price retained for compatibility. The full
- * assessment gate is paid; the launch bundle includes the guidebook. */
-export const ASSESSMENT_PRICE = 99;
-export const ASSESSMENT_REGULAR_PRICE = 99;
+/* Direct-to-consumer pricing. School accounts keep their separate bundle. */
+export const ASSESSMENT_PRICE = 129;
+export const ASSESSMENT_REGULAR_PRICE = 129;
 export const RETEST_PRICE = 99;
-export const COMBO_PRICE = 99;
-export const COMBO_REGULAR_PRICE = 299;
+export const SCHOOL_RETEST_PRICE = 149;
+export const COMBO_PRICE = 129;
+export const DIRECT_COMBO_PRICE = COMBO_PRICE;
+export const COMBO_REGULAR_PRICE = DIRECT_COMBO_PRICE;
+export const SCHOOL_COMBO_REGULAR_PRICE = 299;
 
 export function getAssessmentPrice(_now = new Date()): number {
   return ASSESSMENT_REGULAR_PRICE;
 }
 
-export function getComboPrice(now = new Date()): number {
-  return isLaunchOfferActive(now) ? COMBO_PRICE : COMBO_REGULAR_PRICE;
+export function getComboPrice(schoolAccount = false): number {
+  if (schoolAccount) return SCHOOL_COMBO_REGULAR_PRICE;
+  return DIRECT_COMBO_PRICE;
 }
 
-/*
- * Career Guidebook pricing:
- * ₹99 until 20 November 2026.
- * ₹149 from 21 November 2026.
- */
-export const GUIDE_OFFER_PRICE = 99;
+/* Direct student price is ₹59; school account price remains ₹149. */
+export const GUIDE_OFFER_PRICE = 59;
 export const GUIDE_REGULAR_PRICE = 149;
 
-export function getGuidePrice(now = new Date()): number {
-  return isLaunchOfferActive(now) ? GUIDE_OFFER_PRICE : GUIDE_REGULAR_PRICE;
+export function getGuidePrice(schoolAccount = false): number {
+  return schoolAccount ? GUIDE_REGULAR_PRICE : GUIDE_OFFER_PRICE;
 }
 
 /*
@@ -94,14 +93,12 @@ export function getUserReferralCode(
   return generateReferralCode("", new Set());
 }
 
-export function trackFromClass(classGrade: string): "junior" | "senior" | "graduate" | "jobseeker" | "workingprofessional" | "businessowner" | "parents" {
+export function trackFromClass(classGrade: string): "junior" | "senior" | "graduate" | "jobseeker" | "parents" {
   const category = classGrade.trim().toLowerCase();
   if (category === "after graduate") return "graduate";
-  if (/class\s*11|class\s*12|11\s*[-–]\s*12/.test(category)) return "senior";
-  if (/class\s*9|class\s*10|9\s*[-–]\s*10/.test(category)) return "junior";
+  if (/class\s*11|class\s*12|11\s*[-\u2013]\s*12/.test(category)) return "senior";
+  if (/class\s*9|class\s*10|9\s*[-\u2013]\s*10/.test(category)) return "junior";
   if (category === "job seeker career discovery" || category === "job seeker") return "jobseeker";
-  if (category === "working professionals" || category === "working professional") return "workingprofessional";
-  if (category === "business owners" || category === "business owner") return "businessowner";
   if (category === "parents" || category === "parent") return "parents";
   const n = Number(classGrade);
   return n >= 11 ? "senior" : "junior";

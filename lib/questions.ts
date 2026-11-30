@@ -2,10 +2,10 @@ import type { Question, QuestionCategory, QuestionOption, Track } from "./types"
 import { SCORING_MATRIX } from "./scoring_matrix";
 import { GRADUATE_QUESTIONS } from "./graduate-question-bank";
 import { JOB_SEEKER_QUESTIONS } from "./jobseeker-question-bank";
-import { WORKING_PROFESSIONAL_QUESTIONS } from "./working-professional-question-bank";
-import { BUSINESS_OWNER_QUESTIONS } from "./business-owner-question-bank";
+
 import { PARENTS_QUESTIONS } from "./parents-question-bank";
 import { JUNIOR_ENGLISH } from "./junior-question-english";
+import { JUNIOR_QUESTION_LOCALES } from "./junior-question-locales";
 
 function opt(
   id: string,
@@ -15,6 +15,113 @@ function opt(
   textHinglish?: string
 ): QuestionOption {
   return { id, text, textHi, textHinglish: textHinglish || text, scores };
+}
+
+function simplifySeniorHinglish(text: string): string {
+  const replacements: Array<[RegExp, string]> = [
+    [/difficult chapter ka concept samajh nahi aata/gi, "chapter ki koi baat samajh nahi aati"],
+    [/results expected nahi aate/gi, "nateeje soch ke mutabik nahi aate"],
+    [/monthly budget/gi, "har mahine ke kharch ka hisaab"],
+    [/dobara check karunga/gi, "dobara dekhunga"],
+    [/check karunga/gi, "dekhunga"],
+    [/check karungi/gi, "dekhungi"],
+    [/try karke/gi, "aazma kar"],
+    [/compare karke/gi, "tulna karke"],
+    [/chhote parts/gi, "chhote hisson"],
+    [/needs aur wants/gi, "zarooratein aur ichchhayein"],
+    [/monthly/gi, "har mahine ka"],
+    [/formula/gi, "sootr"],
+    [/friend/gi, "dost"],
+    [/list banaunga/gi, "suchi banaunga"],
+    [/list banaungi/gi, "suchi banaungi"],
+    [/list/gi, "suchi"],
+    [/review karwaunga/gi, "dobara dekhne ko kahunga"],
+    [/practical example/gi, "rozmarra ki misaal"],
+    [/real-life example/gi, "asli zindagi ki misaal"],
+    [/step-by-step explanation/gi, "ek-ek karke samjhana"],
+    [/specific doubt/gi, "khaas sawaal"],
+    [/original sources/gi, "jaankari ke asli zariye"],
+    [/reliable sources/gi, "bharosemand jagahen"],
+    [/difficult/gi, "mushkil"],
+    [/concept/gi, "baat"],
+    [/project/gi, "kaam"],
+    [/results/gi, "nateeje"],
+    [/data/gi, "jaankari"],
+    [/possible reasons/gi, "mumkin wajahen"],
+    [/teammate/gi, "team ke dost"],
+    [/approach/gi, "tareeka"],
+    [/review/gi, "dobara dekhna"],
+    [/method/gi, "tareeka"],
+    [/evidence/gi, "saboot"],
+    [/logic/gi, "tark"],
+    [/resources/gi, "saadhan"],
+    [/small test/gi, "chhota aazmaav"],
+    [/experienced person/gi, "anubhavi vyakti"],
+    [/advice/gi, "salah"],
+    [/assignment/gi, "group ka kaam"],
+    [/benefits/gi, "fayde"],
+    [/similar/gi, "milte-julte"],
+    [/available evidence/gi, "maujood saboot"],
+    [/tasks/gi, "kaam"],
+    [/deadlines/gi, "aakhri tareekhein"],
+    [/team/gi, "samooh"],
+    [/steps/gi, "kadam"],
+    [/step/gi, "kadam"],
+    [/check/gi, "dekhna"],
+    [/identify/gi, "pata karna"],
+    [/organize/gi, "sahi tarah rakhna"],
+    [/current/gi, "abhi ke"],
+    [/connect/gi, "jodna"],
+    [/experiences/gi, "anubhav"],
+    [/regular/gi, "niyamit"],
+    [/lecture/gi, "kaksha"],
+    [/trusted resource/gi, "bharosemand jaankari"],
+    [/alternate/gi, "doosra"],
+    [/online/gi, "internet par"],
+    [/sources/gi, "zariye"],
+    [/source/gi, "zariya"],
+    [/verify/gi, "jaanch"],
+    [/assumptions/gi, "maan kar chali baatein"],
+    [/reliable/gi, "bharosemand"],
+    [/conclusion/gi, "nateeja"],
+    [/budget/gi, "mahine ke kharch ka hisaab"],
+    [/income/gi, "aamdani"],
+    [/fixed expenses/gi, "pakke kharche"],
+    [/needs and wants/gi, "zarooratein aur ichchhayein"],
+    [/pattern/gi, "tareeka"],
+    [/unexpected costs/gi, "achanak hone wale kharche"],
+    [/claim/gi, "daava"],
+    [/opinions/gi, "raay"],
+    [/judge/gi, "parakh"],
+    [/critical task/gi, "sabse zaroori kaam"],
+    [/availability/gi, "kaun kab khaali hai"],
+    [/estimate/gi, "andaaza"],
+    [/long-term impact/gi, "aage chal kar asar"],
+    [/risk and uncertainty/gi, "khatra aur anishchit baat"],
+    [/priorities/gi, "zaroori baatein"],
+    [/unfamiliar topic/gi, "naya vishay"],
+    [/presentation/gi, "sabke saamne batane ki taiyaari"],
+    [/subtopics/gi, "chhote vishay"],
+    [/reliable sources/gi, "bharosemand jagah se"],
+    [/key facts/gi, "zaroori jaankari"],
+    [/structure/gi, "tarteeb"],
+    [/knowledgeable person/gi, "jaankaar vyakti"],
+    [/introductory material/gi, "shuruaati jaankari"],
+    [/experiment/gi, "prayog"],
+    [/syllabus/gi, "padhai ke vishayon ki list"],
+    [/current subjects/gi, "abhi ke padhai ke vishay"],
+    [/spaced revision/gi, "thode-thode samay baad dohraai"],
+    [/practice questions/gi, "abhyas ke sawaal"],
+    [/flashcards/gi, "yaad karne ke chhote cards"],
+    [/visual notes/gi, "tasveer ya chart wale notes"],
+    [/clarification/gi, "saaf jawaab"],
+    [/proceed/gi, "aage badhenge"],
+    [/doubt/gi, "sawaal"],
+    [/alternate method/gi, "doosra tareeka"],
+    [/small/gi, "chhota"],
+  ];
+
+  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
 }
 
 // ============================================================================
@@ -50,14 +157,14 @@ function sq(
     track: "senior",
     questionText,
     questionTextHi: questionText,
-    questionTextHinglish: questionText,
+    questionTextHinglish: simplifySeniorHinglish(questionText),
     category,
     categoryGroup,
     options: [
-      opt("a", a, a, scores.a || {}, a),
-      opt("b", b, b, scores.b || {}, b),
-      opt("c", c, c, scores.c || {}, c),
-      opt("d", d, d, scores.d || {}, d),
+      opt("a", a, a, scores.a || {}, simplifySeniorHinglish(a)),
+      opt("b", b, b, scores.b || {}, simplifySeniorHinglish(b)),
+      opt("c", c, c, scores.c || {}, simplifySeniorHinglish(c)),
+      opt("d", d, d, scores.d || {}, simplifySeniorHinglish(d)),
     ],
   };
 }
@@ -1093,19 +1200,20 @@ function jq(
 ): Question {
   const scores = SCORING_MATRIX[id] || { a: {}, b: {}, c: {}, d: {} };
   const english = JUNIOR_ENGLISH[id];
+  const localized = JUNIOR_QUESTION_LOCALES[id];
   return {
     id,
     track: "junior",
     questionText: english?.[0] || questionText,
-    questionTextHi: english?.[0] || questionText,
-    questionTextHinglish: questionText,
+    questionTextHi: localized?.hi[0] || english?.[0] || questionText,
+    questionTextHinglish: localized?.hinglish[0] || questionText,
     category,
     categoryGroup,
     options: [
-      opt("a", english?.[1] || a, english?.[1] || a, scores.a || {}, a),
-      opt("b", english?.[2] || b, english?.[2] || b, scores.b || {}, b),
-      opt("c", english?.[3] || c, english?.[3] || c, scores.c || {}, c),
-      opt("d", english?.[4] || d, english?.[4] || d, scores.d || {}, d),
+      opt("a", english?.[1] || a, localized?.hi[1] || english?.[1] || a, scores.a || {}, localized?.hinglish[1] || a),
+      opt("b", english?.[2] || b, localized?.hi[2] || english?.[2] || b, scores.b || {}, localized?.hinglish[2] || b),
+      opt("c", english?.[3] || c, localized?.hi[3] || english?.[3] || c, scores.c || {}, localized?.hinglish[3] || c),
+      opt("d", english?.[4] || d, localized?.hi[4] || english?.[4] || d, scores.d || {}, localized?.hinglish[4] || d),
     ],
   };
 }
@@ -2113,7 +2221,7 @@ export const JUNIOR_QUESTIONS: Question[] = [
   ),
 ];
 
-export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS, ...WORKING_PROFESSIONAL_QUESTIONS, ...BUSINESS_OWNER_QUESTIONS, ...PARENTS_QUESTIONS];
+export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...JUNIOR_QUESTIONS, ...GRADUATE_QUESTIONS, ...JOB_SEEKER_QUESTIONS, ...PARENTS_QUESTIONS];
 
 export const SECTION_META: Record<
   QuestionCategory,
