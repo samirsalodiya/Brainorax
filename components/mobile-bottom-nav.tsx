@@ -192,14 +192,6 @@ export function MobileBottomNav() {
       icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m-6-12 6-6 6 6M6 15l6 6 6-6" /></svg>,
     },
     {
-      id: "habits", label: "Habit Tracker", href: "/dashboard/habits", isActive: pathname?.startsWith("/dashboard/habits"),
-      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>,
-    },
-    {
-      id: "weekly", label: "Weekly Challenge", href: "/weekly-challenge", isActive: pathname?.startsWith("/weekly-challenge"),
-      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M12 8l1.3 2.7L16 12l-2.7 1.3L12 16l-1.3-2.7L8 12l2.7-1.3z" /></svg>,
-    },
-    {
       id: "more", label: "More", isActive: ["/guide", "/reviews", "/wallet", "/report"].some((root) => pathname === root || pathname?.startsWith(`${root}/`)),
       icon: () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>,
     },
@@ -207,8 +199,6 @@ export function MobileBottomNav() {
 
   const staffTabs: MobileTab[] = [
     { id: "workspace", label: accountRole === "teacher" ? "Staff" : "School", href: "/school/dashboard", isActive: pathname?.startsWith("/school/dashboard"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg> },
-    { id: "habits", label: "Habit Tracker", href: "/dashboard/habits", isActive: pathname?.startsWith("/dashboard/habits"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" /></svg> },
-    { id: "weekly", label: "Weekly Challenge", href: "/weekly-challenge", isActive: pathname?.startsWith("/weekly-challenge"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Zm7 12 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg> },
   ];
 
   const moreItems = [
@@ -221,7 +211,7 @@ export function MobileBottomNav() {
   const guideCategories = guideCategoriesForClass(accountClassGrade);
 
   const staffRole = accountRole === "school" || accountRole === "teacher";
-  const staffArea = pathname?.startsWith("/school/") || pathname?.startsWith("/dashboard/habits") || pathname?.startsWith("/weekly-challenge");
+  const staffArea = pathname?.startsWith("/school/");
   if (staffArea && !identityChecked) return null;
   if (staffArea && accountRole !== "student" && !staffRole) return null;
   const visibleTabs = accountRole === "student" ? studentTabs : staffRole ? staffTabs : tabs;
