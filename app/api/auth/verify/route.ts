@@ -39,9 +39,7 @@ export async function POST(req: NextRequest) {
     if (phone.length !== 10) {
       return NextResponse.json({ error: "Valid 10-digit mobile number required" }, { status: 400 });
     }
-    if (isSignup && !/^\d{4}$/.test(pin)) {
-      return NextResponse.json({ error: "Set a 4-digit Security PIN to create your account" }, { status: 400 });
-    }
+    // PIN not required — phone-only registration
     if (isSignup && !dataUseConsent) {
       return NextResponse.json({ error: "Please confirm how Brainorax uses registration and assessment data to create your report." }, { status: 400 });
     }
@@ -95,7 +93,8 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const userPin = hashSecret(pin || "1234");
+        // Auto-generate a system pin for passwordless students
+        const userPin = hashSecret("auto-" + phone);
         user = {
           id: id(),
           name,
@@ -132,13 +131,24 @@ export async function POST(req: NextRequest) {
         return { user };
       }
 
-      // Require the account Security PIN on every login, including trusted devices.
-      const trusted = user.trustedDevices || (user.deviceId ? [user.deviceId] : []);
+      // Phone-only login for students — no PIN required.
+      // Admin / school accounts still need their password (handled below).
+      const isStudentAccount = !user.loginPasswordHash && !user.loginPasswordSalt;
+      if (isStudentAccount) {
+        // Trust this device on login
+        if (deviceId) {
+          user.trustedDevices = Array.from(new Set([...(user.trustedDevices || []), deviceId]));
+          user.deviceId = deviceId;
+        }
+        user.ip = ip;
+        return { user };
+      }
 
+      // Admin / school / teacher with password — require PIN or password
       if (!pin) {
         return {
           needPin: true,
-          message: "Enter your 4-digit Security PIN to continue.",
+          message: "Enter your Security PIN or password to continue.",
         };
       }
 
@@ -173,9 +183,9 @@ export async function POST(req: NextRequest) {
         user.pinSalt = migratedPin.salt;
       }
 
-      // PIN matched; remember this device after verification.
+      // PIN matched; remember this device.
       if (deviceId) {
-        user.trustedDevices = Array.from(new Set([...trusted, deviceId]));
+        user.trustedDevices = Array.from(new Set([...(user.trustedDevices || (user.deviceId ? [user.deviceId] : [])), deviceId]));
         user.deviceId = deviceId;
       }
       user.ip = ip;
