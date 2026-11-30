@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useState } from "react";
 import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SchoolStudentAccess } from "@/components/school-student-access";
 
-type AccountNotification = { id: string; kind: "support" | "school_support" | "weekly_challenge" | "habit_reminder"; ticket_code: string; subject: string; status: string; response: string; href: string; updated_at: string; user_read_at: string | null };
 
 export function AppShell({
   children,
@@ -28,70 +26,9 @@ export function AppShell({
 }) {
   const path = usePathname();
   const router = useRouter();
-  const [schoolDashboardSection, setSchoolDashboardSection] = useState("overview");
-  const [supportNotifications, setSupportNotifications] = useState<AccountNotification[]>([]);
-  const [unreadSupportCount, setUnreadSupportCount] = useState(0);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const notificationButtonRef = useRef<HTMLButtonElement>(null);
-  const notificationPanelRef = useRef<HTMLDivElement>(null);
-  const [notificationPosition, setNotificationPosition] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [habitRemindersEnabled, setHabitRemindersEnabled] = useState(true);
-  const [reminderPreferenceBusy, setReminderPreferenceBusy] = useState(false);
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
-  useEffect(() => {
-    if (!path?.startsWith("/school/dashboard")) return;
-    const requestedSection = new URLSearchParams(window.location.search).get("section");
-    setSchoolDashboardSection(requestedSection || "overview");
-  }, [path]);
-
-  const loadSupportNotifications = useCallback(async () => {
-    try {
-      const result = await api<{ notifications: AccountNotification[]; unreadCount: number; habitRemindersEnabled?: boolean }>("/api/account/support-notifications");
-      setSupportNotifications(result.notifications || []);
-      setUnreadSupportCount(result.unreadCount || 0);
-      setHabitRemindersEnabled(result.habitRemindersEnabled !== false);
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    if (!name || !["school", "teacher", "student"].includes(role || "")) return;
-    void loadSupportNotifications();
-    const timer = window.setInterval(() => void loadSupportNotifications(), 45_000);
-    return () => window.clearInterval(timer);
-  }, [name, role, loadSupportNotifications]);
-
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    const placePanel = () => {
-      const bounds = notificationButtonRef.current?.getBoundingClientRect();
-      if (!bounds) return;
-      const width = Math.min(352, window.innerWidth - 24);
-      const panelHeight = Math.min(window.innerHeight * .8, 608);
-      const maxTop = Math.max(12, window.innerHeight - panelHeight - 12);
-      setNotificationPosition({ top: Math.min(bounds.bottom + 8, maxTop), left: Math.max(12, Math.min(bounds.right - width, window.innerWidth - width - 12)), width });
-    };
-    placePanel();
-    window.addEventListener("resize", placePanel);
-    window.addEventListener("scroll", placePanel, true);
-    return () => { window.removeEventListener("resize", placePanel); window.removeEventListener("scroll", placePanel, true); };
-  }, [notificationsOpen]);
-
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!notificationPanelRef.current?.contains(target) && !notificationButtonRef.current?.contains(target)) setNotificationsOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setNotificationsOpen(false); };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [notificationsOpen]);
 
   const refreshInstitutionBrand = useCallback(async () => {
     if (!name || !["school", "teacher", "student"].includes(role || "")) {
@@ -121,27 +58,6 @@ export function AppShell({
     };
   }, [refreshInstitutionBrand]);
 
-  async function toggleNotifications() {
-    const opening = !notificationsOpen;
-    setNotificationsOpen(opening);
-    if (opening && unreadSupportCount) {
-      setUnreadSupportCount(0);
-      try { await api("/api/account/support-notifications", { method: "POST" }); }
-      catch { void loadSupportNotifications(); }
-    }
-  }
-
-  async function setHabitReminderPreference(enabled: boolean) {
-    setReminderPreferenceBusy(true);
-    try {
-      const result = await api<{ preferences: { dashboard_reminders: boolean } }>("/api/account/tools", { method: "POST", body: JSON.stringify({ action: "preferences", dashboard_reminders: enabled }) });
-      setHabitRemindersEnabled(result.preferences.dashboard_reminders);
-    } catch {
-      void loadSupportNotifications();
-    } finally {
-      setReminderPreferenceBusy(false);
-    }
-  }
 
   const institutionWorkspacePage = (role === "school" || role === "teacher") && (path === "/school/habits" || path === "/school/weekly-challenge");
   const institutionWorkspaceLinks = [
@@ -154,7 +70,8 @@ export function AppShell({
     const [hrefPath, query] = href.split("?");
     if (path !== hrefPath) return false;
     if (hrefPath !== "/school/dashboard") return true;
-    return (new URLSearchParams(query || "").get("section") || "overview") === schoolDashboardSection;
+    const currentSection = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("section") || "overview") : "overview";
+    return (new URLSearchParams(query || "").get("section") || "overview") === currentSection;
   };
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
   const whiteLabeledInstitution = Boolean(institutionBrand?.name && institutionBrand.name !== "Brainorax" && role === "student");
@@ -259,20 +176,6 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            {name && ["school", "teacher", "student"].includes(role || "") ? <div className="relative">
-              <button ref={notificationButtonRef} type="button" onClick={() => void toggleNotifications()} aria-label={`Support notifications${unreadSupportCount ? `, ${unreadSupportCount} unread` : ""}`} aria-expanded={notificationsOpen} className="relative flex h-9 w-9 items-center justify-center rounded-full border border-indigo-200 bg-white/70 text-slate-700 shadow-sm hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-                {unreadSupportCount > 0 ? <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[10px] font-black leading-4 text-white">{unreadSupportCount > 9 ? "9+" : unreadSupportCount}</span> : null}
-              </button>
-              {notificationsOpen && notificationPosition ? createPortal(<div ref={notificationPanelRef} style={{ top: notificationPosition.top, left: notificationPosition.left, width: notificationPosition.width, maxHeight: "min(80dvh, 38rem)" }} className="fixed z-[100] flex flex-col overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-950">
-                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800"><strong className="text-sm text-slate-900 dark:text-white">Notifications</strong><div className="flex items-center gap-3"><button type="button" onClick={() => void loadSupportNotifications()} className="text-xs font-bold text-indigo-600 dark:text-cyan-300">Refresh</button><button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Close notifications" className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">×</button></div></div>
-                <label className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200"><span>Daily Habit Tracker reminder<small className="mt-1 block font-normal text-slate-500 dark:text-slate-400">One in-app reminder after 24 hours if today is still unchecked.</small></span><input type="checkbox" checked={habitRemindersEnabled} disabled={reminderPreferenceBusy} onChange={(event) => void setHabitReminderPreference(event.target.checked)} className="h-4 w-4 accent-indigo-600" /></label>
-                <div className="min-h-0 flex-1 overflow-y-auto p-2">
-                  {supportNotifications.length ? supportNotifications.map((item) => <Link key={`${item.kind}-${item.id}`} href={item.href || "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (item.kind === "support") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block rounded-xl p-3 hover:bg-indigo-50 dark:hover:bg-slate-800"><div className="flex items-center justify-between gap-2"><strong className="text-xs text-slate-900 dark:text-white">{item.kind === "weekly_challenge" ? "🧠 " : item.kind === "habit_reminder" ? "✓ " : `${item.ticket_code} · `}{item.subject}</strong><span className="text-[10px] capitalize text-indigo-600 dark:text-cyan-300">{item.status.replaceAll("_", " ")}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{item.response}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.updated_at).toLocaleString()}</time></Link>) : <p className="p-4 text-xs text-slate-500">No new notifications.</p>}
-                </div>
-                <Link href={role === "school" ? "/school/dashboard" : "/dashboard#support"} onClick={() => { setNotificationsOpen(false); if (role !== "school") window.dispatchEvent(new Event("brainorax:support-refresh")); }} className="block border-t border-slate-100 px-4 py-3 text-center text-xs font-bold text-indigo-600 dark:border-slate-800 dark:text-cyan-300">{role === "school" ? "Open school workspace" : "View support tickets"}</Link>
-              </div>, document.body) : null}
-            </div> : null}
             <ThemeToggle />
             <button
               onClick={logout}
