@@ -5,11 +5,6 @@ import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral
 import { supabase } from "@/lib/supabase";
 import Razorpay from "razorpay";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
-
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
 
@@ -124,7 +119,14 @@ export async function POST(req: NextRequest) {
     [...db.assessments].reverse().find((assessment) => assessment.userId === user.id),
   );
 
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return NextResponse.json({ error: "Payments are temporarily unavailable." }, { status: 503 });
+  }
+
   try {
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.create({
       amount: amount * 100,
       currency: "INR",
@@ -149,7 +151,7 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       amount: amount * 100,
       currency: "INR",
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId,
       userName: user.name,
       userPhone: user.phone,
       kind,
