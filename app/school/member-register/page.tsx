@@ -43,11 +43,8 @@ function SchoolMemberRegisterForm() {
     api<InviteInfo>(invitationUrl)
       .then((result) => {
         if (!active) return;
-        if (result.invite.role === "student") {
-          setError("Students no longer register themselves. Your school creates your account after offline payment. Ask the school for your mobile number and receipt password.");
-          return;
-        }
-        setError("This page is no longer used for student registration. Ask your school for your sign-in details.");
+        if (result.invite.role === "student") setInfo(result);
+        else setError("This link is for a teacher. Ask your school for the correct student invitation link.");
       })
       .catch((cause) => {
         if (active) setError(cause instanceof Error ? cause.message : "This invitation could not be opened.");

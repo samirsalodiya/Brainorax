@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
   const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
+  if (invite.role === "student" && invite.payment_method !== "offline" && invite.payment_method !== "free") return NextResponse.json({ error: "Student links currently support offline school payment only." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools")
     .select("id,name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
     .eq("id", invite.school_id).maybeSingle();
@@ -65,8 +66,8 @@ export async function POST(request: NextRequest) {
   if (!token || token.length > 100 || !name || phone.length !== 10 || password.length < 8 || password.length > 128) return NextResponse.json({ error: "Enter your name, 10-digit mobile number and a password of at least 8 characters." }, { status: 400 });
   const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (inviteError || !invite) return NextResponse.json({ error: "This invitation link is invalid." }, { status: 404 });
-  if (invite.role === "student") return NextResponse.json({ error: "Student self-registration has ended. Ask your school to create your account and give you the receipt with your login password." }, { status: 410 });
   if (invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or is full." }, { status: 410 });
+  if (invite.role === "student" && invite.payment_method !== "offline" && invite.payment_method !== "free") return NextResponse.json({ error: "Student links currently support offline school payment only." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
   if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) || !categories.has(invite.default_category) || !(school.enabled_categories || []).includes(invite.default_category)) return NextResponse.json({ error: "This institution invitation is no longer available." }, { status: 410 });
   if (domainContext.school && (school.id !== domainContext.school.id || invite.role !== "student")) {

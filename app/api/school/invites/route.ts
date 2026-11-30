@@ -89,11 +89,12 @@ export async function GET(request: NextRequest) {
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
-  const [{ data, error }, { data: school }] = await Promise.all([
+  const [{ data, error }, { data: school }, { count: studentCount, error: studentCountError }] = await Promise.all([
     supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
-    supabase.from("schools").select("name,tenant_slug").eq("id", user.schoolId).maybeSingle(),
+    supabase.from("schools").select("name,tenant_slug,seat_limit,demo_only").eq("id", user.schoolId).maybeSingle(),
+    supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "student"),
   ]);
-  if (error) return NextResponse.json(migrationError(error), { status: 503 });
+  if (error || studentCountError) return NextResponse.json(migrationError(error || studentCountError), { status: 503 });
   const creatorIds = [...new Set((data || []).map((invite) => invite.created_by).filter((id): id is string => Boolean(id)))];
   const { data: creators } = creatorIds.length
     ? await supabase.from("users").select("id,name").in("id", creatorIds)
@@ -106,7 +107,12 @@ export async function GET(request: NextRequest) {
     const targetOrigin = studentOnlyDomain && invite.role !== "student" ? request.nextUrl.origin : origin;
     return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? inviteUrl(targetOrigin, joinPath, token, invite.role, studentOnlyDomain, school?.tenant_slug) : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
-  return NextResponse.json({ invites, domainStatus });
+  const now = Date.now();
+  const reservedStudentSeats = (data || []).filter((invite) => invite.role === "student" && !invite.revoked_at && new Date(invite.expires_at).getTime() > now)
+    .reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
+  const studentSeatLimit = school?.demo_only ? 3 : Number(school?.seat_limit || 0);
+  const studentSeatsRemaining = Math.max(0, studentSeatLimit - (studentCount || 0) - reservedStudentSeats);
+  return NextResponse.json({ invites, domainStatus, studentSeatLimit, studentCount: studentCount || 0, reservedStudentSeats, studentSeatsRemaining });
 }
 
 export async function POST(request: NextRequest) {
@@ -117,10 +123,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const role = String(body.role || "student");
   const category = String(body.category || "");
-  const requestedPaymentMethod = String(body.paymentMethod || "razorpay");
+  const requestedPaymentMethod = String(body.paymentMethod || "offline");
   const maxUses = Number(body.maxUses || 1);
   if (!categories.has(category) || !["teacher", "student"].includes(role) || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) return NextResponse.json({ error: "Choose an account type, enabled category and valid link limit." }, { status: 400 });
-  if (role === "student") return NextResponse.json({ error: "Student self-registration is disabled. The school creates the account after confirming offline payment." }, { status: 410 });
   if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
   if (role === "teacher" && maxUses !== 1) return NextResponse.json({ error: "Teacher invitation links are single-use." }, { status: 400 });
 
@@ -128,15 +133,14 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school) return NextResponse.json({ error: "Could not verify the institution." }, { status: 503 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
-  const paymentMethod: "free" | "razorpay" | "offline" = role === "student" && !school.demo_only ? requestedPaymentMethod as "razorpay" | "offline" : "free";
+  const paymentMethod: "free" | "razorpay" | "offline" = role === "student" && !school.demo_only ? "offline" : "free";
   let studentFeePaise = 0;
   if (role === "student" && !school.demo_only) {
-    if (!["razorpay", "offline"].includes(requestedPaymentMethod)) return NextResponse.json({ error: "Choose online or offline payment for this student link." }, { status: 400 });
+    if (requestedPaymentMethod !== "offline") return NextResponse.json({ error: "Student invitation links support offline school payment only." }, { status: 400 });
     const { data: billing, error: billingError } = await supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle();
     if (billingError) return NextResponse.json({ error: "School payment settings are unavailable." }, { status: 503 });
-    const enabled = billing?.student_payment_method === "both" || billing?.student_payment_method === requestedPaymentMethod;
+    const enabled = billing?.student_payment_method === "both" || billing?.student_payment_method === "offline";
     if (!billing || billing.student_access_mode !== "paid" || !enabled || Number(billing.student_fee_paise) <= 0) return NextResponse.json({ error: "Set a paid student fee and enable this payment method in School profile & payments first." }, { status: 409 });
-    if (requestedPaymentMethod === "razorpay" && (!billing.gateway_key_id || !billing.gateway_secret_encrypted)) return NextResponse.json({ error: "Configure the school's Razorpay gateway before creating an online-payment link." }, { status: 409 });
     studentFeePaise = Number(billing.student_fee_paise);
   }
   if (school.demo_only) {
@@ -154,7 +158,7 @@ export async function POST(request: NextRequest) {
     if (maxUses > available) return NextResponse.json({ error: available ? `Only ${available} ${role} trial slot(s) remain. Reduce the link limit or use/revoke an older invitation.` : `All ${roleLimit} ${role} trial slots are used or reserved. Revoke an unused invitation or activate a plan.` }, { status: 409 });
   } else if (role === "student") {
     const [{ count, error: rosterError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
-      supabase.from("school_students").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId),
+      supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "student"),
       supabase.from("school_invites").select("max_uses,used_count").eq("school_id", user.schoolId).eq("role", "student").is("revoked_at", null).gt("expires_at", new Date().toISOString()),
     ]);
     if (rosterError || inviteError) return NextResponse.json({ error: "Could not check institution seat availability." }, { status: 503 });
@@ -197,10 +201,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not save payment mode. Apply migration 202611270001_school_invite_payment_modes.sql and retry." }, { status: 503 });
   }
   created.payment_method = paymentMethod;
+  const activationCodes = paymentMethod === "offline" ? Array.from({ length: maxUses }, () => `SCH-${randomBytes(6).toString("hex").toUpperCase()}`) : [];
   if (paymentMethod === "offline") {
     const codeExpiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
-    const codeRows = Array.from({ length: maxUses }, () => {
-      const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
+    const codeRows = activationCodes.map((code) => {
       return { invite_id: created.id, school_id: user.schoolId, code_hash: crypto.createHash("sha256").update(code).digest("hex"), amount_paise: studentFeePaise, expires_at: codeExpiresAt };
     });
     const { error: codeError } = await supabase.from("school_invite_activation_codes").insert(codeRows);
@@ -217,7 +221,7 @@ export async function POST(request: NextRequest) {
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
   const targetOrigin = studentOnlyDomain && role !== "student" ? request.nextUrl.origin : origin;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), schoolName: school.name, domainStatus }, { status: 201 });
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), activationCodes, schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
