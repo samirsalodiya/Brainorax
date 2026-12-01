@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
 import { PartnerProgramPanel } from "@/components/admin-partner-panel";
@@ -450,7 +451,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col lg:flex-row antialiased font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="admin-dashboard min-h-screen bg-[#070b14] text-slate-100 flex flex-col lg:flex-row antialiased font-sans selection:bg-indigo-500 selection:text-white">
       {/* ============================================================== */}
       {/* LEFT SIDEBAR NAVIGATION (Exact Zodark SaaS Command Style) */}
       {/* ============================================================== */}
@@ -610,6 +611,7 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <button
               onClick={loadData}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer flex items-center gap-1.5"
