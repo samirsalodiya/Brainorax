@@ -14,7 +14,7 @@ type SafeSchool = { id: string; name: string; principalName: string; institution
 type Member = { id: string; name: string; phone: string; category: string; classSection?: string | null; assignedTeacherName?: string | null; role: "student" | "teacher"; createdAt: string; approvalStatus?: "pending" | "approved"; assessment: { top_career: string | null; completed_at?: string | null } | null };
 type MemberSummary = { studentCount: number; offlinePaidCount: number; onlinePaidCount: number; assessmentCompletedCount: number; assessmentPendingCount: number };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; school_wide?: boolean; assigned_sections?: string[]; payment_method?: "free" | "razorpay" | "offline"; approval_required?: boolean; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
-type FeeAccounts = { teachers: Array<{ teacherId: string; teacherName: string; pendingAmountPaise: number; paidAmountPaise: number; pendingStudents: number; paidStudents: number }>; settlements: Array<{ id: string; teacherId: string; principalName: string; amountPaise: number; paidAt: string }> };
+type FeeAccounts = { studentAccessMode: "free" | "paid"; studentFeePaise: number; teachers: Array<{ teacherId: string; teacherName: string; approvedStudents: number; pendingAmountPaise: number; paidAmountPaise: number; pendingStudents: number; paidStudents: number }>; settlements: Array<{ id: string; teacherId: string; principalName: string; amountPaise: number; paidAt: string }> };
 type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean; studentOnlyDomain?: boolean };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
@@ -34,6 +34,9 @@ export default function SchoolDash() {
   const [memberSummary, setMemberSummary] = useState<MemberSummary | null>(null);
   const [studentFeePaise, setStudentFeePaise] = useState(0);
   const [feeAccounts, setFeeAccounts] = useState<FeeAccounts | null>(null);
+  const [feeAccessMode, setFeeAccessMode] = useState<"free" | "paid">("free");
+  const [feeAmountInput, setFeeAmountInput] = useState("");
+  const [feeSettingsSaving, setFeeSettingsSaving] = useState(false);
   const [category, setCategory] = useState("");
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
   const [schoolWideStudentLink, setSchoolWideStudentLink] = useState(true);
@@ -68,7 +71,7 @@ export default function SchoolDash() {
         .then((result) => { if (active) { setMembers(result.members); setMemberSummary(result.summary || null); setStudentFeePaise(result.studentFeePaise || 0); } })
         .catch(() => undefined);
       void api<FeeAccounts>("/api/school/teacher-fees")
-        .then((result) => { if (active) setFeeAccounts(result); })
+        .then((result) => { if (active) { setFeeAccounts(result); setFeeAccessMode(result.studentAccessMode); setFeeAmountInput(result.studentFeePaise ? String(result.studentFeePaise / 100) : ""); } })
         .catch(() => undefined);
     };
     const onVisibility = () => { if (document.visibilityState === "visible") refreshMembers(); };
@@ -129,7 +132,7 @@ export default function SchoolDash() {
         setInviteDomainStatus(invitesResult.value.domainStatus || null);
         setStudentSeatsRemaining(invitesResult.value.studentSeatsRemaining ?? null);
       }
-      if (feesResult.status === "fulfilled") setFeeAccounts(feesResult.value);
+      if (feesResult.status === "fulfilled") { setFeeAccounts(feesResult.value); setFeeAccessMode(feesResult.value.studentAccessMode); setFeeAmountInput(feesResult.value.studentFeePaise ? String(feesResult.value.studentFeePaise / 100) : ""); }
       if (s.school?.demoOnly) {
         try {
           const results = await api<{ reports: TrialResult[] }>("/api/school/student-reports");
@@ -200,6 +203,8 @@ export default function SchoolDash() {
       setStudentFeePaise(result.studentFeePaise || 0);
       const fees = await api<FeeAccounts>("/api/school/teacher-fees");
       setFeeAccounts(fees);
+      setFeeAccessMode(fees.studentAccessMode);
+      setFeeAmountInput(fees.studentFeePaise ? String(fees.studentFeePaise / 100) : "");
       setMemberMessage("Student approved. Assessment access is now active.");
     } catch (cause) {
       setMemberMessage(cause instanceof Error ? cause.message : "Could not approve this student.");
@@ -212,11 +217,34 @@ export default function SchoolDash() {
     setMemberMessage("");
     try {
       await api("/api/school/teacher-fees", { method: "POST", body: JSON.stringify({ teacherId }) });
-      setFeeAccounts(await api<FeeAccounts>("/api/school/teacher-fees"));
+      const fees = await api<FeeAccounts>("/api/school/teacher-fees");
+      setFeeAccounts(fees);
+      setFeeAccessMode(fees.studentAccessMode);
+      setFeeAmountInput(fees.studentFeePaise ? String(fees.studentFeePaise / 100) : "");
       setMemberMessage(`${teacherName}'s current recorded amount is marked as settled.`);
     } catch (cause) {
       setMemberMessage(cause instanceof Error ? cause.message : "Could not settle the teacher's recorded fees.");
     }
+  }
+
+  async function saveSchoolStudentFee() {
+    const amount = Number(feeAmountInput);
+    if (feeAccessMode === "paid" && (!Number.isFinite(amount) || amount < 1 || amount > 1_000_000)) {
+      setMemberMessage("Enter the school fee per student (at least ₹1) before saving.");
+      return;
+    }
+    setFeeSettingsSaving(true);
+    setMemberMessage("");
+    try {
+      await api("/api/school/billing-settings", { method: "PUT", body: JSON.stringify({ studentAccessMode: feeAccessMode, studentFeeRupees: feeAccessMode === "paid" ? amount : 0 }) });
+      const fees = await api<FeeAccounts>("/api/school/teacher-fees");
+      setFeeAccounts(fees);
+      setFeeAccessMode(fees.studentAccessMode);
+      setFeeAmountInput(fees.studentFeePaise ? String(fees.studentFeePaise / 100) : "");
+      setMemberMessage(feeAccessMode === "paid" ? "Student fee saved. It will be recorded for future teacher approvals." : "Student access is free. No teacher fee will accrue while free access is selected.");
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : "Could not save student fee settings.");
+    } finally { setFeeSettingsSaving(false); }
   }
 
   if (!user || !stats) return <div className="p-10 text-center text-slate-700 dark:text-slate-200">Loading school…</div>;
@@ -269,7 +297,7 @@ export default function SchoolDash() {
   </form>;
   const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">{isPrincipal ? "Institution accounts" : "My assigned students"}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{isPrincipal ? "Students are routed to the teacher assigned to their category and class/section." : "Only students assigned to your categories and class/sections appear here."}</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} {isPrincipal ? "accounts" : "students"}</span></div>{memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}<div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}{member.classSection ? ` · ${member.classSection}` : ""}{isPrincipal && member.assignedTeacherName ? ` · ${member.assignedTeacherName}` : ""}</p>{member.role === "student" && member.approvalStatus === "pending" ? <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">School fee to collect: ₹{(studentFeePaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · teacher records it when allowing access</p> : null}</div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" onClick={() => void allowStudent(member.id)} className="btn-primary px-3 py-2 text-xs">Allow test</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">{isPrincipal ? "No linked teacher or student accounts yet." : "No students have registered for your assigned category/sections yet."}</p>}</div></section>;
 
-  const feeLedger = <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-950"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Teacher fee settlement</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Offline fees are recorded from each teacher&apos;s approved students using the school&apos;s configured student fee.</p></div>{feeAccounts?.teachers.length ? <div className="mt-4 space-y-3">{feeAccounts.teachers.map((teacher) => <article key={teacher.teacherId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"><div><p className="font-bold text-slate-900 dark:text-slate-100">{teacher.teacherName}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">To remit: ₹{(teacher.pendingAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.pendingStudents} student(s)</p><p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">Settled: ₹{(teacher.paidAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.paidStudents} student(s)</p></div>{isPrincipal ? <button type="button" disabled={!teacher.pendingAmountPaise} onClick={() => void markTeacherFeesSettled(teacher.teacherId)} className="btn-primary px-4 py-2 text-xs disabled:opacity-50">Confirm received by school</button> : null}</article>)}</div> : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">No recorded teacher fees yet. Fees appear after an assigned teacher approves a student on paid access.</p>}{feeAccounts?.settlements.length ? <div className="mt-5"><h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Settlement history</h3><div className="mt-2 space-y-2">{feeAccounts.settlements.slice(0, 12).map((settlement) => <p key={settlement.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300"><span>{settlement.principalName} marked paid · {feeAccounts.teachers.find((teacher) => teacher.teacherId === settlement.teacherId)?.teacherName || "Teacher"}</span><span>₹{(settlement.amountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {new Date(settlement.paidAt).toLocaleString()}</span></p>)}</div></div> : null}</section>;
+  const feeLedger = <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-950"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Teacher fee settlement</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Each teacher&apos;s approval count is shown separately from fees received and remitted.</p></div>{isPrincipal && hasActivePlan ? <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"><h3 className="text-sm font-bold">School offline fee per student</h3><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Set this before future teacher approvals. Already approved students are not backdated, because their actual cash collection cannot be verified.</p><div className="mt-3 flex flex-wrap items-end gap-3"><label className="min-w-48 flex-1 text-xs font-semibold">Access and fee<select value={feeAccessMode} onChange={(event) => setFeeAccessMode(event.target.value === "paid" ? "paid" : "free")} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="free">Free access · ₹0</option><option value="paid">Paid offline at school</option></select></label>{feeAccessMode === "paid" ? <label className="min-w-36 flex-1 text-xs font-semibold">Fee per student (₹)<input type="number" min="1" max="1000000" step="0.01" value={feeAmountInput} onChange={(event) => setFeeAmountInput(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="e.g. 100" /></label> : null}<button type="button" disabled={feeSettingsSaving} onClick={() => void saveSchoolStudentFee()} className="btn-primary px-4 py-2 text-xs disabled:opacity-50">{feeSettingsSaving ? "Saving…" : "Save fee setting"}</button></div></div> : null}{feeAccounts?.studentAccessMode === "free" ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">This school is set to Free access, so approving students creates no fee amount. Change to Paid offline at school and save a fee to record future approvals.</p> : <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">Configured fee: ₹{((feeAccounts?.studentFeePaise || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} per student. The amount is captured when a teacher allows a pending student.</p>}{feeAccounts?.teachers.length ? <div className="mt-4 space-y-3">{feeAccounts.teachers.map((teacher) => <article key={teacher.teacherId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"><div><p className="font-bold text-slate-900 dark:text-slate-100">{teacher.teacherName}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Allowed students: {teacher.approvedStudents}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">To remit: ₹{(teacher.pendingAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.pendingStudents} student(s)</p><p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">Settled: ₹{(teacher.paidAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.paidStudents} student(s)</p></div>{isPrincipal ? <button type="button" disabled={!teacher.pendingAmountPaise} onClick={() => void markTeacherFeesSettled(teacher.teacherId)} className="btn-primary px-4 py-2 text-xs disabled:opacity-50">Confirm received by school</button> : null}</article>)}</div> : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">No teachers on this workspace yet.</p>}{feeAccounts?.settlements.length ? <div className="mt-5"><h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Settlement history</h3><div className="mt-2 space-y-2">{feeAccounts.settlements.slice(0, 12).map((settlement) => <p key={settlement.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300"><span>{settlement.principalName} marked paid · {feeAccounts.teachers.find((teacher) => teacher.teacherId === settlement.teacherId)?.teacherName || "Teacher"}</span><span>₹{(settlement.amountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {new Date(settlement.paidAt).toLocaleString()}</span></p>)}</div></div> : null}</section>;
 
   return <AppShell name={user.name} role={user.role}>
     <div className="space-y-5 text-slate-900 dark:text-slate-100">

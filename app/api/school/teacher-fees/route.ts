@@ -5,6 +5,7 @@ import { getSchoolWorkspaceAccess } from "@/lib/school-access";
 
 type FeeEntry = { teacher_user_id: string; student_user_id: string; amount_paise: number; settlement_id: string | null; recorded_at: string };
 type Settlement = { id: string; teacher_user_id: string; principal_user_id: string; amount_paise: number; paid_at: string };
+type ApprovedEnrollment = { approved_by: string | null };
 
 async function authorizedStaff() {
   const user = await getSessionUser();
@@ -20,25 +21,33 @@ export async function GET() {
   const { response, user } = await authorizedStaff();
   if (response) return response;
   if (!user?.schoolId) return NextResponse.json({ error: "School workspace is not linked to this account." }, { status: 400 });
-  const { data: teachers, error: teacherError } = await supabase.from("users").select("id,name").eq("school_id", user.schoolId).eq("role", "teacher").order("name");
+  const [{ data: teachers, error: teacherError }, { data: billing, error: billingError }] = await Promise.all([
+    supabase.from("users").select("id,name").eq("school_id", user.schoolId).eq("role", "teacher").order("name"),
+    supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise").eq("school_id", user.schoolId).maybeSingle(),
+  ]);
+  if (billingError) return NextResponse.json({ error: "Could not load school student fee settings." }, { status: 503 });
   if (teacherError) return NextResponse.json({ error: "Could not load school teachers." }, { status: 503 });
   const visibleTeachers = user.role === "school" ? teachers || [] : (teachers || []).filter((teacher) => teacher.id === user.id);
   const ids = visibleTeachers.map((teacher) => teacher.id);
-  if (!ids.length) return NextResponse.json({ teachers: [], settlements: [] });
-  const [{ data: entries, error: entryError }, { data: settlements, error: settlementError }, { data: students, error: studentError }] = await Promise.all([
+  const base = { studentAccessMode: billing?.student_access_mode === "paid" ? "paid" : "free", studentFeePaise: Number(billing?.student_fee_paise || 0) };
+  if (!ids.length) return NextResponse.json({ ...base, teachers: [], settlements: [] });
+  const [{ data: entries, error: entryError }, { data: settlements, error: settlementError }, { data: students, error: studentError }, { data: approvals, error: approvalError }] = await Promise.all([
     supabase.from("school_teacher_fee_entries").select("teacher_user_id,student_user_id,amount_paise,settlement_id,recorded_at").eq("school_id", user.schoolId).in("teacher_user_id", ids),
     supabase.from("school_teacher_fee_settlements").select("id,teacher_user_id,principal_user_id,amount_paise,paid_at").eq("school_id", user.schoolId).in("teacher_user_id", ids).order("paid_at", { ascending: false }),
     supabase.from("users").select("id,name").eq("school_id", user.schoolId).eq("role", "school"),
+    supabase.from("school_student_enrollments").select("approved_by").eq("school_id", user.schoolId).eq("status", "approved").in("approved_by", ids),
   ]);
-  if (entryError || settlementError || studentError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." }, { status: 503 });
+  if (entryError || settlementError || studentError || approvalError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." }, { status: 503 });
   const rows = (entries || []) as FeeEntry[];
   const settlementRows = (settlements || []) as Settlement[];
+  const approvedRows = (approvals || []) as ApprovedEnrollment[];
   const principalName = new Map((students || []).map((row) => [row.id, row.name]));
   const balances = visibleTeachers.map((teacher) => {
     const ownEntries = rows.filter((entry) => entry.teacher_user_id === teacher.id);
     return {
       teacherId: teacher.id,
       teacherName: teacher.name,
+      approvedStudents: approvedRows.filter((row) => row.approved_by === teacher.id).length,
       pendingAmountPaise: ownEntries.filter((entry) => !entry.settlement_id).reduce((sum, entry) => sum + Number(entry.amount_paise), 0),
       paidAmountPaise: ownEntries.filter((entry) => entry.settlement_id).reduce((sum, entry) => sum + Number(entry.amount_paise), 0),
       pendingStudents: ownEntries.filter((entry) => !entry.settlement_id).length,
@@ -46,6 +55,7 @@ export async function GET() {
     };
   });
   return NextResponse.json({
+    ...base,
     teachers: balances,
     settlements: settlementRows.map((item) => ({ id: item.id, teacherId: item.teacher_user_id, principalName: principalName.get(item.principal_user_id) || "Principal", amountPaise: Number(item.amount_paise), paidAt: item.paid_at })),
   });
