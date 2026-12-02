@@ -29,6 +29,8 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
   const [name, setName] = useState("");
   const [classGrade, setClassGrade] = useState(() => classByQuery[requestedClass || ""] || "");
   const [phone, setPhone] = useState("");
+  const [needsPin, setNeedsPin] = useState(false);
+  const [pin, setPin] = useState("");
   const [dataUseConsent, setDataUseConsent] = useState(false);
   const requestedReferralCode = firstQueryValue(query.ref)?.trim().toUpperCase() || "";
   const [referralCode, setReferralCode] = useState(requestedReferralCode);
@@ -71,8 +73,8 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
   // Signup: name + category + phone + consent required
   const signupComplete = name.trim().length > 0 && classGrade.length > 0 && normalizedPhone.length === 10 && dataUseConsent;
-  // Login: just phone number required
-  const loginComplete = normalizedPhone.length === 10;
+  // Student login may be phone-only; staff/admin accounts ask for a password/PIN after phone lookup.
+  const loginComplete = normalizedPhone.length === 10 && (!needsPin || pin.trim().length > 0);
 
   const labelClass = "block text-sm font-semibold text-slate-700 dark:text-slate-200";
 
@@ -94,7 +96,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
         ...(mode === "signup" ? { dataUseConsent } : {}),
         referredByCode: mode === "signup" ? referralCode.trim().toUpperCase() : "",
         deviceId: deviceId(),
-        pin: "",           // no PIN — backend handles phone-only auth
+        pin: needsPin ? pin : "", // students can stay phone-only; staff/admin get a second credential prompt
         isSignup: mode === "signup",
       };
       setLastPayload(payload);
@@ -115,6 +117,13 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
       if (res.needs2fa) {
         setNeeds2fa(true);
         if (res.error) setTwoFaError(res.error);
+        setLoading(false);
+        return;
+      }
+
+      if (res.needPin) {
+        setNeedsPin(true);
+        setError("");
         setLoading(false);
         return;
       }
@@ -314,12 +323,32 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
               maxLength={10}
               minLength={10}
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => {
+                setPhone(e.target.value.replace(/\D/g, ""));
+                setNeedsPin(false);
+                setPin("");
+                setError("");
+              }}
               className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all"
               placeholder="10-digit WhatsApp number"
               required
             />
           </label>
+
+          {mode === "login" && needsPin ? (
+            <label className={labelClass}>
+              Account password or Security PIN
+              <input
+                type="password"
+                value={pin}
+                onChange={(event) => setPin(event.target.value.slice(0, 128))}
+                autoComplete="current-password"
+                className={inputClass}
+                placeholder="Enter the password you created"
+                required
+              />
+            </label>
+          ) : null}
 
           {mode === "signup" ? (
             <label className={labelClass}>
