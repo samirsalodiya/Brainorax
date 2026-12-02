@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const token = String(request.nextUrl.searchParams.get("token") || "").trim();
   const requestedSlug = String(request.nextUrl.searchParams.get("school") || "").trim().toLowerCase();
   if (!token || token.length > 100) return NextResponse.json({ error: "Invitation link is invalid." }, { status: 400 });
-  const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,approval_required,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  const { data: invite, error } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,approval_required,school_wide,assigned_sections,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not validate this invitation link." }, { status: 503 });
   if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or reached its registration limit." }, { status: 410 });
   if (invite.role === "student" && invite.payment_method !== "offline" && invite.payment_method !== "free") return NextResponse.json({ error: "Student links currently support offline school payment only." }, { status: 410 });
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     && ["paid", "complimentary"].includes(school.payment_status || "")
     && (!school.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
   return NextResponse.json({
-    invite: { role: invite.role, category: invite.default_category, paymentMethod: invite.payment_method || "free", approvalRequired: Boolean(invite.approval_required) },
+    invite: { role: invite.role, category: invite.school_wide ? null : invite.default_category, categories: invite.school_wide ? school.enabled_categories || [] : [invite.default_category], schoolWide: Boolean(invite.school_wide), assignedSections: invite.assigned_sections || [], paymentMethod: invite.payment_method || "free", approvalRequired: Boolean(invite.approval_required) },
     school: {
       name: paidBranding ? school.name : "Brainorax",
       logoUrl: paidBranding ? branding?.logo_url || null : "/brainorax-network-icon.webp",
@@ -63,18 +63,22 @@ export async function POST(request: NextRequest) {
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
   const activationCode = String(body.activationCode || "").trim().toUpperCase();
+  const requestedCategory = String(body.category || "");
+  const classSection = String(body.classSection || "").trim().slice(0, 40);
   if (!token || token.length > 100 || !name || phone.length !== 10) return NextResponse.json({ error: "Enter your name and a valid 10-digit mobile number." }, { status: 400 });
-  const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,approval_required,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
+  const { data: invite, error: inviteError } = await supabase.from("school_invites").select("id,school_id,role,default_category,payment_method,approval_required,school_wide,assigned_sections,max_uses,used_count,expires_at,revoked_at").eq("token_hash", tokenHash(token)).maybeSingle();
   if (inviteError || !invite) return NextResponse.json({ error: "This invitation link is invalid." }, { status: 404 });
   if (invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return NextResponse.json({ error: "This invitation link has expired or is full." }, { status: 410 });
   if (invite.role === "student" && invite.payment_method !== "offline" && invite.payment_method !== "free") return NextResponse.json({ error: "Student links currently support offline school payment only." }, { status: 410 });
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
-  if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) || !categories.has(invite.default_category) || !(school.enabled_categories || []).includes(invite.default_category)) return NextResponse.json({ error: "This institution invitation is no longer available." }, { status: 410 });
+  const category = invite.role === "student" && invite.school_wide ? requestedCategory : invite.default_category;
+  if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) || !categories.has(category) || !(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "Choose an enabled category for this school invitation." }, { status: 410 });
   if (domainContext.school && (school.id !== domainContext.school.id || invite.role !== "student")) {
     return NextResponse.json({ error: "This invitation is not for a student at this school portal." }, { status: 404 });
   }
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
+  if (role === "student" && (!classSection || !/^[\p{L}\p{N} -]{1,40}$/u.test(classSection))) return NextResponse.json({ error: "Enter your class or section, for example 9A or 11B." }, { status: 400 });
   if (role === "student" && invite.approval_required) {
     if (body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });
     const { data: existingPhone, error: phoneError } = await supabase.from("users").select("id").eq("phone", phone).maybeSingle();
@@ -85,7 +89,7 @@ export async function POST(request: NextRequest) {
     const studentSecret = hashSecret(password);
     const createdAt = new Date().toISOString();
     const userRow = {
-      id: userId, name, phone, whatsapp: phone, class_grade: invite.default_category, email: null,
+      id: userId, name, phone, whatsapp: phone, class_grade: category, email: null,
       marketing_consent: false, partner_sharing_consent: false, data_use_consent: true,
       data_use_consent_at: createdAt, data_use_consent_version: "school-enrollment-v2", school_name: school.name,
       role: "student", referral_code: null, referred_by_code: null, wallet_balance: 0, referral_count: 0,
@@ -94,7 +98,7 @@ export async function POST(request: NextRequest) {
       school_id: invite.school_id, school_payment_method: "offline", created_at: createdAt,
     };
     const { error: registrationError } = await supabase.rpc("register_school_pending_student", {
-      p_token_hash: tokenHash(token), p_requested_slug: requestedSlug || null, p_user: userRow,
+      p_token_hash: tokenHash(token), p_requested_slug: requestedSlug || null, p_user: userRow, p_category: category, p_class_section: classSection,
     });
     if (registrationError) {
       const code = registrationError.code || "SCHOOL_ENROLLMENT_FAILED";
@@ -102,7 +106,7 @@ export async function POST(request: NextRequest) {
       if (lower.includes("phone_already_registered")) return NextResponse.json({ error: "This mobile number already has a Brainorax account. Contact your teacher." }, { status: 409 });
       if (lower.includes("invite_expired_or_full") || lower.includes("school_seats_full") || lower.includes("demo_role_seats_full")) return NextResponse.json({ error: "This school registration link is full or expired. Ask your teacher for help." }, { status: 409 });
       const schemaError = ["PGRST202", "PGRST204", "PGRST205", "42P01", "42703", "42883"].includes(code);
-      return NextResponse.json({ error: schemaError ? "School approval setup is incomplete. The administrator must apply migration 202612020001_school_student_approval_flow.sql." : "Could not complete your registration. Please try again or contact your teacher.", code }, { status: schemaError ? 503 : 400 });
+      return NextResponse.json({ error: schemaError ? "School approval and teacher assignment setup is incomplete. The administrator must apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." : lower.includes("class_section_required") ? "Enter your class or section, for example 9A or 11B." : "Could not complete your registration. Please try again or contact your teacher.", code }, { status: schemaError ? 503 : 400 });
     }
     await setSession(userId);
     return NextResponse.json({ ok: true, role: "student", pendingApproval: true, redirect: "/dashboard" }, { status: 201 });
@@ -120,7 +124,7 @@ export async function POST(request: NextRequest) {
   const secret = hashSecret(password);
   const createdAt = new Date().toISOString();
   const userRow = {
-    id: userId, name, phone, whatsapp: phone, class_grade: invite.default_category, email: null,
+    id: userId, name, phone, whatsapp: phone, class_grade: category, email: null,
     marketing_consent: false, partner_sharing_consent: false, data_use_consent: role === "student",
     data_use_consent_at: role === "student" ? createdAt : null, data_use_consent_version: role === "student" ? "school-enrollment-v1" : null,
     // Institution members do not receive a personal referral code. Store NULL
