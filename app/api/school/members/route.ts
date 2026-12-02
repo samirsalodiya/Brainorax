@@ -16,7 +16,7 @@ export async function GET() {
   const [{ data: allMembers, error: membersError }, { data: roster, error: rosterError }, { data: enrollments, error: enrollmentError }, { data: billing, error: billingError }] = await Promise.all([
     supabase.from("users").select("id,name,phone,class_grade,role,created_at").eq("school_id", schoolId).in("role", ["student", "teacher"]).order("created_at", { ascending: false }),
     supabase.from("school_students").select("user_id,top_career,mindset_score,aptitude_score").eq("school_id", schoolId),
-    supabase.from("school_student_enrollments").select("student_user_id,status,approved_at,assigned_teacher_id,class_section").eq("school_id", schoolId),
+    supabase.from("school_student_enrollments").select("student_user_id,status,approved_at,approved_by,assigned_teacher_id,class_section").eq("school_id", schoolId),
     supabase.from("school_billing_settings").select("student_fee_paise").eq("school_id", schoolId).maybeSingle(),
   ]);
   const error = membersError || rosterError || enrollmentError || billingError;
@@ -70,6 +70,7 @@ export async function GET() {
     category: member.class_grade,
     classSection: accessByStudent.get(member.id)?.class_section || null,
     assignedTeacherName: accessByStudent.get(member.id)?.assigned_teacher_id ? teacherNames.get(accessByStudent.get(member.id)?.assigned_teacher_id || "") || null : null,
+    approvedByTeacherName: accessByStudent.get(member.id)?.approved_by ? teacherNames.get(accessByStudent.get(member.id)?.approved_by || "") || "School principal" : null,
     role: member.role,
     createdAt: member.created_at,
     assessment: completedByStudent.get(member.id) || (reports.has(member.id) ? reports.get(member.id) : null),
