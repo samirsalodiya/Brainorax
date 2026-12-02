@@ -26,8 +26,9 @@ export function AppShell({
 }) {
   const path = usePathname();
   const router = useRouter();
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; pendingApproval?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
+  const [approvalNoticeOpen, setApprovalNoticeOpen] = useState(false);
 
 
   const refreshInstitutionBrand = useCallback(async () => {
@@ -37,7 +38,7 @@ export function AppShell({
     }
     setInstitutionBrandLoaded(false);
     try {
-      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
+      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; pendingApproval?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
       setInstitutionBrand(result.institution);
       document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly));
     } catch {
@@ -100,7 +101,9 @@ export function AppShell({
               const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
               return (
                 <div key={link.href}>
-                  <Link
+                  {institutionBrand?.pendingApproval && link.href !== "/dashboard" ? <button type="button" onClick={() => setApprovalNoticeOpen(true)} className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/65 p-3 text-left text-sm font-bold text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-base text-indigo-700 dark:bg-slate-800 dark:text-cyan-300" aria-hidden="true">{studentIcons[link.label] || "•"}</span><span>{link.label}</span>
+                  </button> : <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
@@ -110,7 +113,7 @@ export function AppShell({
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${active ? "bg-indigo-600 text-white dark:bg-cyan-700" : "bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"}`} aria-hidden="true">{studentIcons[link.label] || "•"}</span>
                     <span>{link.label}</span>
                     {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
-                  </Link>
+                  </Link>}
                   {link.href === "/guide" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
                 </div>
               );
@@ -159,6 +162,7 @@ export function AppShell({
       <main className={fullHeight ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden" : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""}`}>{children}</main>
       </div>
       {role === "student" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} /> : null}
+      {approvalNoticeOpen ? <div className="fixed inset-0 z-[210] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setApprovalNoticeOpen(false)}><section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Contact your teacher</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your account is waiting for school approval. Ask your teacher to confirm payment and allow your test access.</p><button type="button" className="btn-primary mt-4 w-full py-2.5" onClick={() => setApprovalNoticeOpen(false)}>Got it</button></section></div> : null}
     </div>
   );
 }

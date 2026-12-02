@@ -13,13 +13,15 @@ export async function GET() {
     const access = await getSchoolWorkspaceAccess(schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   }
-  const [{ data: members, error: membersError }, { data: roster, error: rosterError }] = await Promise.all([
+  const [{ data: members, error: membersError }, { data: roster, error: rosterError }, { data: enrollments, error: enrollmentError }] = await Promise.all([
     supabase.from("users").select("id,name,phone,class_grade,role,created_at").eq("school_id", schoolId).in("role", ["student", "teacher"]).order("created_at", { ascending: false }),
     supabase.from("school_students").select("user_id,top_career,mindset_score,aptitude_score").eq("school_id", schoolId),
+    supabase.from("school_student_enrollments").select("student_user_id,status,approved_at").eq("school_id", schoolId),
   ]);
-  const error = membersError || rosterError;
+  const error = membersError || rosterError || enrollmentError;
   if (error) return NextResponse.json({ error: "Could not load institution members." }, { status: 503 });
   const reports = new Map((roster || []).filter((row) => row.user_id).map((row) => [row.user_id, row]));
+  const accessByStudent = new Map((enrollments || []).map((row) => [row.student_user_id, row]));
   const studentIds = (members || []).filter((member) => member.role === "student").map((member) => member.id);
   const completedByStudent = new Map<string, { top_career: string | null; completed_at: string | null }>();
   if (studentIds.length) {
@@ -53,6 +55,7 @@ export async function GET() {
     onlinePaidCount: onlinePaidStudents.size,
     assessmentCompletedCount: completedByStudent.size,
     assessmentPendingCount: Math.max(0, studentCount - completedByStudent.size),
+    pendingApprovalCount: (enrollments || []).filter((row) => row.status === "pending").length,
   };
   return NextResponse.json({ summary, members: (members || []).map((member) => ({
     id: member.id,
@@ -62,11 +65,21 @@ export async function GET() {
     role: member.role,
     createdAt: member.created_at,
     assessment: completedByStudent.get(member.id) || (reports.has(member.id) ? reports.get(member.id) : null),
+    approvalStatus: member.role === "student" ? accessByStudent.get(member.id)?.status || "approved" : null,
   })) });
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   const staff = await getSessionUser();
-  if (!staff || !["school", "teacher"].includes(staff.role)) return NextResponse.json({ error: "School staff login required" }, { status: 401 });
-  return NextResponse.json({ error: "Direct account creation has been replaced by secure, password-setting invitation links. Use the Invitations section in your school dashboard." }, { status: 410 });
+  if (!staff || !["school", "teacher"].includes(staff.role) || !staff.schoolId) return NextResponse.json({ error: "School staff login required" }, { status: 401 });
+  const workspaceAccess = await getSchoolWorkspaceAccess(staff.schoolId);
+  if (!workspaceAccess.allowed) return NextResponse.json({ error: workspaceAccess.error ? "Could not verify institution access." : "This institution workspace is inactive or expired." }, { status: workspaceAccess.error ? 503 : 403 });
+  const body = await request.json().catch(() => ({}));
+  if (body.action !== "allow" || typeof body.studentId !== "string") return NextResponse.json({ error: "Choose a pending student to allow." }, { status: 400 });
+  const { data: student, error } = await supabase.from("users").select("id,role,school_id").eq("id", body.studentId).maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not verify this student." }, { status: 503 });
+  if (!student || student.role !== "student" || student.school_id !== staff.schoolId) return NextResponse.json({ error: "This student is not in your school roster." }, { status: 404 });
+  const { error: approvalError } = await supabase.rpc("approve_school_student", { p_school_id: staff.schoolId, p_student_user_id: student.id, p_staff_id: staff.id });
+  if (approvalError) return NextResponse.json({ error: "Could not activate student access. Confirm the school approval migration has been applied." }, { status: 503 });
+  return NextResponse.json({ ok: true });
 }

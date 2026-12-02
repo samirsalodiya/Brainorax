@@ -10,6 +10,7 @@ export async function GET() {
   if (!workspace.allowed) return NextResponse.json({ error: "Your school trial or plan has expired. Contact your principal." }, { status: 403 });
   const assessmentAccess = await getInstitutionAssessmentAccess(user);
   if (assessmentAccess.error) return NextResponse.json({ error: "Could not check your school access." }, { status: 503 });
+  if (assessmentAccess.pendingApproval) return NextResponse.json({ required: false, paid: false, pendingApproval: true });
   if (assessmentAccess.allowed) return NextResponse.json({ required: false, paid: true, grace: Boolean(assessmentAccess.inRenewalGrace) });
   const { data: school } = await supabase.from("schools").select("demo_only").eq("id", user.schoolId).maybeSingle();
   if (school?.demo_only) return NextResponse.json({ required: false, paid: true, trial: true });
