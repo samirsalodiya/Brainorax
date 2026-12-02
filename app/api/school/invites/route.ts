@@ -62,7 +62,7 @@ function migrationError(error: { code?: string; message?: string } | null, demoO
   const code = error?.code || "INVITE_SETUP_FAILED";
   const message = String(error?.message || "").toLowerCase();
   if (["42P01", "PGRST205", "PGRST204", "42703"].includes(code)) {
-    return { error: "School invitation database setup is incomplete. Apply the latest school trial migration in Supabase, then retry.", code };
+    return { error: "School invitation setup is incomplete. Apply the latest school invitation migration in Supabase, including 202612020001_school_student_approval_flow.sql, then retry.", code };
   }
   if (["PGRST202", "42883"].includes(code)) {
     return { error: `The ${demoOnly ? "demo " : "school "}invitation function is missing. Apply migration 202611050008_school_trial_results_and_separate_demo_seats.sql in Supabase, then retry.`, code };
@@ -73,9 +73,9 @@ function migrationError(error: { code?: string; message?: string } | null, demoO
   return { error: "Could not create the invitation link. Ask the administrator to apply the latest school invitation migration.", code };
 }
 
-function inviteUrl(origin: string, joinPath: string, token: string, role: string, studentOnlyDomain: boolean, schoolSlug: string | null | undefined) {
+function inviteUrl(origin: string, joinPath: string, token: string, role: string, schoolSlug: string | null | undefined) {
   const encodedToken = encodeURIComponent(token);
-  if (studentOnlyDomain && role === "student") {
+  if (role === "student") {
     const registrationUrl = new URL("/school/member-register", origin);
     if (schoolSlug) registrationUrl.searchParams.set("school", schoolSlug);
     registrationUrl.searchParams.set("token", token);
@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
   const access = await getSchoolWorkspaceAccess(user.schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   const [{ data, error }, { data: school }, { count: studentCount, error: studentCountError }] = await Promise.all([
-    supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
+    supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,approval_required,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("school_id", user.schoolId).order("created_at", { ascending: false }),
     supabase.from("schools").select("name,tenant_slug,seat_limit,demo_only").eq("id", user.schoolId).maybeSingle(),
     supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "student"),
   ]);
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
   const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
     const targetOrigin = studentOnlyDomain && invite.role !== "student" ? request.nextUrl.origin : origin;
-    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? inviteUrl(targetOrigin, joinPath, token, invite.role, studentOnlyDomain, school?.tenant_slug) : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
+    return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? inviteUrl(targetOrigin, joinPath, token, invite.role, school?.tenant_slug) : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
   });
   const now = Date.now();
   const reservedStudentSeats = (data || []).filter((invite) => invite.role === "student" && !invite.revoked_at && new Date(invite.expires_at).getTime() > now)
@@ -123,7 +123,6 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const role = String(body.role || "student");
   const category = String(body.category || "");
-  const requestedPaymentMethod = String(body.paymentMethod || "offline");
   const maxUses = Number(body.maxUses || 1);
   if (!categories.has(category) || !["teacher", "student"].includes(role) || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) return NextResponse.json({ error: "Choose an account type, enabled category and valid link limit." }, { status: 400 });
   if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
@@ -133,16 +132,7 @@ export async function POST(request: NextRequest) {
   if (schoolError || !school) return NextResponse.json({ error: "Could not verify the institution." }, { status: 503 });
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   if (!(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
-  const paymentMethod: "free" | "razorpay" | "offline" = role === "student" && !school.demo_only ? "offline" : "free";
-  let studentFeePaise = 0;
-  if (role === "student" && !school.demo_only) {
-    if (requestedPaymentMethod !== "offline") return NextResponse.json({ error: "Student invitation links support offline school payment only." }, { status: 400 });
-    const { data: billing, error: billingError } = await supabase.from("school_billing_settings").select("student_access_mode,student_payment_method,student_fee_paise,gateway_key_id,gateway_secret_encrypted").eq("school_id", user.schoolId).maybeSingle();
-    if (billingError) return NextResponse.json({ error: "School payment settings are unavailable." }, { status: 503 });
-    const enabled = billing?.student_payment_method === "both" || billing?.student_payment_method === "offline";
-    if (!billing || billing.student_access_mode !== "paid" || !enabled || Number(billing.student_fee_paise) <= 0) return NextResponse.json({ error: "Set a paid student fee and enable this payment method in School profile & payments first." }, { status: 409 });
-    studentFeePaise = Number(billing.student_fee_paise);
-  }
+  const approvalRequired = role === "student";
   if (school.demo_only) {
     const [{ count: teacherCount, error: teacherError }, { count: studentCount, error: studentError }, { data: outstandingInvites, error: inviteError }] = await Promise.all([
       supabase.from("users").select("id", { count: "exact", head: true }).eq("school_id", user.schoolId).eq("role", "teacher"),
@@ -174,7 +164,15 @@ export async function POST(request: NextRequest) {
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   let created;
   let error;
-  if (school.demo_only) {
+  if (approvalRequired) {
+    const result = await supabase.rpc("create_school_approval_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
+    error = result.error;
+    if (!error && result.data) {
+      const fetched = await supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,approval_required,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
+      created = fetched.data;
+      error = fetched.error;
+    }
+  } else if (school.demo_only) {
     const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
@@ -193,25 +191,8 @@ export async function POST(request: NextRequest) {
   }
   if (error || !created) {
     console.error("School invite creation failed:", { code: error?.code, message: error?.message });
+    if (approvalRequired && ["PGRST202", "42883"].includes(error?.code || "")) return NextResponse.json({ error: "The school approval invitation function is missing. Apply migration 202612020001_school_student_approval_flow.sql in Supabase, then retry.", code: error?.code }, { status: 503 });
     return NextResponse.json(migrationError(error, Boolean(school.demo_only)), { status: String(error?.message || "").toLowerCase().includes("seats_full") ? 409 : 503 });
-  }
-  const { error: modeError } = await supabase.from("school_invites").update({ payment_method: paymentMethod }).eq("id", created.id).eq("school_id", user.schoolId);
-  if (modeError) {
-    await supabase.from("school_invites").update({ revoked_at: new Date().toISOString() }).eq("id", created.id).eq("school_id", user.schoolId);
-    return NextResponse.json({ error: "Could not save payment mode. Apply migration 202611270001_school_invite_payment_modes.sql and retry." }, { status: 503 });
-  }
-  created.payment_method = paymentMethod;
-  if (paymentMethod === "offline") {
-    const codeExpiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
-    const codeRows = Array.from({ length: maxUses }, () => {
-      const code = `SCH-${randomBytes(6).toString("hex").toUpperCase()}`;
-      return { invite_id: created.id, school_id: user.schoolId, code_hash: crypto.createHash("sha256").update(code).digest("hex"), amount_paise: studentFeePaise, expires_at: codeExpiresAt };
-    });
-    const { error: codeError } = await supabase.from("school_invite_activation_codes").insert(codeRows);
-    if (codeError) {
-      await supabase.from("school_invites").update({ revoked_at: new Date().toISOString() }).eq("id", created.id).eq("school_id", user.schoolId);
-      return NextResponse.json({ error: "Could not prepare receipt codes. Apply migration 202611270001_school_invite_payment_modes.sql and retry." }, { status: 503 });
-    }
   }
   const { origin, status: domainStatus, studentOnlyDomain } = await inviteOrigin(request, user.schoolId, true);
   const joinPath = school.tenant_slug
@@ -221,7 +202,7 @@ export async function POST(request: NextRequest) {
   delete safeInvite.token_encrypted;
   delete safeInvite.created_by;
   const targetOrigin = studentOnlyDomain && role !== "student" ? request.nextUrl.origin : origin;
-  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, studentOnlyDomain, school.tenant_slug), schoolName: school.name, domainStatus }, { status: 201 });
+  return NextResponse.json({ ok: true, invite: { ...safeInvite, createdByName: user.name }, inviteUrl: inviteUrl(targetOrigin, joinPath, token, role, school.tenant_slug), schoolName: school.name, domainStatus }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {

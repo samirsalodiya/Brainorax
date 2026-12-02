@@ -29,6 +29,7 @@ type Me = {
   unusedCredit?: boolean;
   track?: Track;
   hasCompletedAssessment?: boolean;
+  pendingApproval?: boolean;
 };
 
 export default function DashboardPage() {
@@ -37,6 +38,7 @@ export default function DashboardPage() {
   const launchOfferActive = isLaunchOfferActive();
   const [me, setMe] = useState<Me | null>(null);
   const [retestOpen, setRetestOpen] = useState(false);
+  const [approvalNoticeOpen, setApprovalNoticeOpen] = useState(false);
   const guidePrice = getGuidePrice(Boolean(me?.user?.schoolId));
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export default function DashboardPage() {
   const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
 
   function goAssess() {
+    if (me?.pendingApproval) { setApprovalNoticeOpen(true); return; }
     const credit = Boolean(me?.unusedCredit);
     if (done && !credit) {
       setRetestOpen(true);
@@ -85,8 +88,10 @@ export default function DashboardPage() {
 
         {u.schoolId ? <InstitutionSignInHelp /> : null}
 
-        <SavedRoadmaps userId={u.id} />
-        <MonthlyPersonalReports userId={u.id} />
+        {!me.pendingApproval ? <SavedRoadmaps userId={u.id} /> : null}
+        {!me.pendingApproval ? <MonthlyPersonalReports userId={u.id} /> : null}
+
+        {me.pendingApproval ? <section role="status" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"><strong>Waiting for teacher approval</strong><p className="mt-1 text-xs leading-5">Your school account is ready. Once your teacher confirms the offline fee and allows your account, the assessment will become available.</p></section> : null}
 
         <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-3"}`}>
           {/* Wallet Card */}
@@ -118,7 +123,7 @@ export default function DashboardPage() {
               onClick={goAssess}
               className="mt-5 self-start inline-flex rounded-full bg-white px-6 py-2.5 text-sm font-extrabold text-indigo-700 shadow-md hover:bg-cyan-50 transition-all cursor-pointer"
             >
-              {done ? t("dash_retest") : inProgress ? t("dash_continue_test") : t("dash_start_test")}
+                {me.pendingApproval ? "Contact your teacher" : done ? t("dash_retest") : inProgress ? t("dash_continue_test") : t("dash_start_test")}
             </button>
           </div>
         </div>
@@ -151,7 +156,7 @@ export default function DashboardPage() {
                 <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
               </li>
             </ul>
-            {done ? (
+            {me.pendingApproval ? <button type="button" onClick={() => setApprovalNoticeOpen(true)} className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline">Contact your teacher →</button> : done ? (
               <Link
                 href={u.schoolId || a?.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
@@ -266,6 +271,7 @@ export default function DashboardPage() {
           onBack={() => router.push("/dashboard")}
         />
       </div>
+      {approvalNoticeOpen ? <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setApprovalNoticeOpen(false)}><section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Contact your teacher</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your account is pending approval. Ask your school teacher to confirm payment and allow your test access.</p><button type="button" className="btn-primary mt-4 w-full py-2.5" onClick={() => setApprovalNoticeOpen(false)}>Got it</button></section></div> : null}
     </AppShell>
   );
 }

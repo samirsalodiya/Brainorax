@@ -90,6 +90,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       user: accountUser,
       assessment,
+      pendingApproval: Boolean(schoolAccess.pendingApproval),
       referrals: [],
       payments: [],
       payouts: [],

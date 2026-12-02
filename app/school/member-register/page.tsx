@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
 type InviteInfo = {
-  invite: { role: "teacher" | "student"; category: string; paymentMethod?: "free" | "razorpay" | "offline" };
+  invite: { role: "teacher" | "student"; category: string; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
   school: { name: string; logoUrl?: string | null };
 };
 
@@ -78,7 +78,7 @@ function SchoolMemberRegisterForm() {
         {info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : null}
         <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">School student access</p>
         <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Account ready" : "Your school creates your account"}</h1>
-        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your WhatsApp number and password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.category}. {info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and choose a password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
+        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your mobile number and six-digit password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.category}. {info.invite.approvalRequired ? "Create your account with your name, mobile number, and six-digit password. Your teacher will allow test access after confirming payment." : info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and choose a password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
 
         {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
         {checkingInvite ? <p role="status" className="mt-5 text-sm text-slate-500">Checking your school invitation…</p> : null}
@@ -91,20 +91,20 @@ function SchoolMemberRegisterForm() {
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">WhatsApp / mobile number
             <input required type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} autoComplete="tel-national" className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="10-digit mobile number" />
           </label>
-          {info.invite.paymentMethod === "offline" ? <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">One-time student activation code
+          {!info.invite.approvalRequired && info.invite.paymentMethod === "offline" ? <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">One-time student activation code
             <input required autoComplete="off" maxLength={16} value={activationCode} onChange={(event) => setActivationCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16))} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 uppercase tracking-widest text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="SCH-XXXXXXXXXXXX" />
             <span className="mt-1 block font-normal leading-5">Enter the one-time code printed on the receipt issued by your school. It can be used for this registration only.</span>
           </label> : null}
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Create your password
-            <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="At least 8 characters" />
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">{info.invite.approvalRequired ? "Create a 6-digit password" : "Create your password"}
+            <input required type="password" inputMode={info.invite.approvalRequired ? "numeric" : undefined} pattern={info.invite.approvalRequired ? "[0-9]{6}" : undefined} minLength={info.invite.approvalRequired ? 6 : 8} maxLength={info.invite.approvalRequired ? 6 : 128} autoComplete="new-password" value={password} onChange={(event) => setPassword(info.invite.approvalRequired ? event.target.value.replace(/\D/g, "").slice(0, 6) : event.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder={info.invite.approvalRequired ? "6 digits" : "At least 8 characters"} />
           </label>
           <label className="flex items-start gap-2 text-xs leading-5 text-slate-600 dark:text-slate-300"><input required type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" /><span>I understand my assessment answers will be used to prepare my report and related guidance, and may be visible to authorized school staff.</span></label>
-          <button disabled={busy || phone.length !== 10 || password.length < 8 || !consent || (info.invite.paymentMethod === "offline" && activationCode.length !== 16)} className="btn-primary w-full py-3 disabled:opacity-60">{busy ? "Creating your student account…" : "Register as a student"}</button>
-          <p className="text-center text-xs text-slate-500">After registration, sign in with this mobile number and password.</p>
+          <button disabled={busy || phone.length !== 10 || (info.invite.approvalRequired ? !/^\d{6}$/.test(password) : password.length < 8) || !consent || (!info.invite.approvalRequired && info.invite.paymentMethod === "offline" && activationCode.length !== 16)} className="btn-primary w-full py-3 disabled:opacity-60">{busy ? "Creating your student account…" : "Register as a student"}</button>
+          <p className="text-center text-xs text-slate-500">After registration, use your mobile number and password to sign in. Your teacher must allow your account before you can start the test.</p>
         </form> : null}
 
         {!info && !checkingInvite && !error ? <p className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-300">Open your school’s student invitation link to register.</p> : null}
-        {!registered ? <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">Have your receipt code? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug)}`} className="font-bold text-indigo-700 hover:underline dark:text-cyan-300">Student sign in</Link></p> : null}
+        {!registered ? <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">Already registered? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug)}`} className="font-bold text-indigo-700 hover:underline dark:text-cyan-300">Student sign in</Link></p> : null}
       </section>
     </main>
   );

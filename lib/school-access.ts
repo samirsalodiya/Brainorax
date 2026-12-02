@@ -37,6 +37,9 @@ export async function getSchoolWorkspaceAccess(schoolId: string) {
 
 export async function getInstitutionAssessmentAccess(user: User) {
   if (!user.schoolId || user.role !== "student") return { allowed: false, error: false, paymentRequired: false };
+  const { data: enrollment, error: enrollmentError } = await supabase.from("school_student_enrollments").select("status").eq("school_id", user.schoolId).eq("student_user_id", user.id).maybeSingle();
+  if (enrollmentError) return { allowed: false, error: true, paymentRequired: false };
+  if (enrollment?.status === "pending") return { allowed: false, error: false, paymentRequired: false, pendingApproval: true, approvalRequired: true };
   const { data: school, error } = await supabase.from("schools").select("status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at").eq("id", user.schoolId).maybeSingle();
   if (error || !school) return { allowed: false, error: true, paymentRequired: false };
   const demoExpired = Boolean(school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()));
@@ -53,7 +56,7 @@ export async function getInstitutionAssessmentAccess(user: User) {
   }
   const enabledCategories = Array.isArray(school.enabled_categories) ? school.enabled_categories : [];
   const categoryAllowed = enabledCategories.includes(user.classGrade);
-  if (school.demo_only) return { allowed: school.status === "active" && !demoExpired && categoryAllowed, error: false, demoOnly: true, expired, demoExpired, paymentRequired: false, categoryAllowed };
+  if (school.demo_only) return { allowed: school.status === "active" && !demoExpired && categoryAllowed, error: false, demoOnly: true, expired, demoExpired, paymentRequired: false, categoryAllowed, approvalRequired: Boolean(enrollment) };
   const [{ data: billing, error: billingError }, initialPayment] = await Promise.all([
     supabase.from("school_billing_settings").select("student_access_mode").eq("school_id", user.schoolId).maybeSingle(),
     supabase.from("school_student_access_payments").select("id,expires_at").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").limit(10),
@@ -74,7 +77,7 @@ export async function getInstitutionAssessmentAccess(user: User) {
   if (billingError || paymentError) return { allowed: false, error: true, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, paymentRequired: false };
   const paymentRequired = billing?.student_access_mode === "paid" && !payment;
   const allowed = school.status === "active" && !subscriptionExpired && categoryAllowed && !paymentRequired;
-  return { allowed, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, planEnded, inRenewalGrace: Boolean(planEnded && !subscriptionExpired), graceEndsAt: graceEndsAt ? new Date(graceEndsAt).toISOString() : null, freeMode: subscriptionExpired, paymentRequired };
+  return { allowed, error: false, demoOnly: false, expired: subscriptionExpired, subscriptionExpired, planEnded, inRenewalGrace: Boolean(planEnded && !subscriptionExpired), graceEndsAt: graceEndsAt ? new Date(graceEndsAt).toISOString() : null, freeMode: subscriptionExpired, paymentRequired, pendingApproval: false, approvalRequired: Boolean(enrollment) };
 }
 
 /** School-paid/demo learners receive the personalized guidebook with their
@@ -83,6 +86,10 @@ export async function getInstitutionAssessmentAccess(user: User) {
  * tied to a student's assessment-fee payment row. */
 export async function getInstitutionGuideAccess(user: User) {
   if (!user.schoolId || user.role !== "student") return { allowed: false, error: false };
+
+  const { data: enrollment, error: enrollmentError } = await supabase.from("school_student_enrollments").select("status").eq("school_id", user.schoolId).eq("student_user_id", user.id).maybeSingle();
+  if (enrollmentError) return { allowed: false, error: true };
+  if (enrollment?.status === "pending") return { allowed: false, error: false, pendingApproval: true };
 
   const { data: school, error } = await supabase.from("schools")
     .select("status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
@@ -105,5 +112,10 @@ export async function getInstitutionGuideAccess(user: User) {
   const categoryAllowed = Array.isArray(school.enabled_categories)
     && school.enabled_categories.includes(user.classGrade);
 
+  if (enrollment?.status === "approved") {
+    const { count, error: assessmentError } = await supabase.from("assessments").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "completed");
+    if (assessmentError) return { allowed: false, error: true };
+    return { allowed: categoryAllowed && workspaceActive && (count || 0) > 0, error: false, categoryAllowed, pendingAssessment: (count || 0) === 0 };
+  }
   return { allowed: categoryAllowed && workspaceActive, error: false, categoryAllowed };
 }

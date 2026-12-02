@@ -51,10 +51,14 @@ export async function GET() {
   // Do not advertise a custom URL until its certificate is ready. DNS verification
   // alone is not enough for student browsers or invite links to use it safely.
   const customDomain = await isHttpsReady(verifiedDomain) ? verifiedDomain : null;
+  const { data: studentEnrollment } = user.role === "student"
+    ? await supabase.from("school_student_enrollments").select("status").eq("school_id", user.schoolId).eq("student_user_id", user.id).maybeSingle()
+    : { data: null };
   return NextResponse.json({ institution: {
     name: paidAccess ? data.name : "Brainorax",
     logoUrl: paidAccess ? branding?.logo_url || null : "/brainorax-network-icon.webp",
     schoolStudent: user.role === "student",
+    pendingApproval: studentEnrollment?.status === "pending",
     slug: data.tenant_slug || null,
     customDomain,
     showSchoolLogo: paidAccess && Boolean(branding?.logo_url),

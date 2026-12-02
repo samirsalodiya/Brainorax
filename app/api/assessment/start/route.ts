@@ -35,6 +35,9 @@ export async function POST(req: NextRequest) {
   }
 
   const latest = latestResult.data;
+  if (institutionAccess.approvalRequired && latest?.status === "completed") {
+    return NextResponse.json({ alreadyDone: true, assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true } });
+  }
   // Demo school access includes one free assessment. A verified Brainorax
   // retest purchase can still unlock a new attempt for that same student.
   const paidSchoolRetest = user.schoolId && paymentResult.data?.kind === "retest"
@@ -50,7 +53,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  if (latest?.status === "in_progress" && (!forceNew || institutionAccess.demoOnly)) {
+  if (latest?.status === "in_progress" && (!forceNew || institutionAccess.demoOnly || institutionAccess.approvalRequired)) {
     assessment = mapAssessment(latest);
     if (unusedPay && !latest.payment_id) {
       const guideUnlocked = unusedPay.kind === "combo";
