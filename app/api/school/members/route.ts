@@ -13,13 +13,18 @@ export async function GET() {
     const access = await getSchoolWorkspaceAccess(schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   }
-  const [{ data: members, error: membersError }, { data: roster, error: rosterError }, { data: enrollments, error: enrollmentError }] = await Promise.all([
+  const [{ data: allMembers, error: membersError }, { data: roster, error: rosterError }, { data: enrollments, error: enrollmentError }, { data: billing, error: billingError }] = await Promise.all([
     supabase.from("users").select("id,name,phone,class_grade,role,created_at").eq("school_id", schoolId).in("role", ["student", "teacher"]).order("created_at", { ascending: false }),
     supabase.from("school_students").select("user_id,top_career,mindset_score,aptitude_score").eq("school_id", schoolId),
-    supabase.from("school_student_enrollments").select("student_user_id,status,approved_at").eq("school_id", schoolId),
+    supabase.from("school_student_enrollments").select("student_user_id,status,approved_at,assigned_teacher_id,class_section").eq("school_id", schoolId),
+    supabase.from("school_billing_settings").select("student_fee_paise").eq("school_id", schoolId).maybeSingle(),
   ]);
-  const error = membersError || rosterError || enrollmentError;
+  const error = membersError || rosterError || enrollmentError || billingError;
   if (error) return NextResponse.json({ error: "Could not load institution members." }, { status: 503 });
+  const members = user.role === "teacher"
+    ? (allMembers || []).filter((member) => member.role === "student" && (enrollments || []).some((enrollment) => enrollment.student_user_id === member.id && enrollment.assigned_teacher_id === user.id))
+    : allMembers || [];
+  const teacherNames = new Map((allMembers || []).filter((member) => member.role === "teacher").map((member) => [member.id, member.name]));
   const reports = new Map((roster || []).filter((row) => row.user_id).map((row) => [row.user_id, row]));
   const accessByStudent = new Map((enrollments || []).map((row) => [row.student_user_id, row]));
   const studentIds = (members || []).filter((member) => member.role === "student").map((member) => member.id);
@@ -46,8 +51,9 @@ export async function GET() {
     .eq("school_id", schoolId)
     .eq("status", "paid");
   if (paymentsError) return NextResponse.json({ error: "Could not load institution payment totals." }, { status: 503 });
-  const offlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "offline").map((payment) => payment.student_user_id));
-  const onlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "razorpay").map((payment) => payment.student_user_id));
+  const visibleStudentIdSet = new Set(studentIds);
+  const offlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "offline" && visibleStudentIdSet.has(payment.student_user_id)).map((payment) => payment.student_user_id));
+  const onlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "razorpay" && visibleStudentIdSet.has(payment.student_user_id)).map((payment) => payment.student_user_id));
   const studentCount = studentIds.length;
   const summary = {
     studentCount,
@@ -57,11 +63,13 @@ export async function GET() {
     assessmentPendingCount: Math.max(0, studentCount - completedByStudent.size),
     pendingApprovalCount: (enrollments || []).filter((row) => row.status === "pending").length,
   };
-  return NextResponse.json({ summary, members: (members || []).map((member) => ({
+  return NextResponse.json({ summary, studentFeePaise: Number(billing?.student_fee_paise || 0), members: (members || []).map((member) => ({
     id: member.id,
     name: member.name,
     phone: member.phone,
     category: member.class_grade,
+    classSection: accessByStudent.get(member.id)?.class_section || null,
+    assignedTeacherName: accessByStudent.get(member.id)?.assigned_teacher_id ? teacherNames.get(accessByStudent.get(member.id)?.assigned_teacher_id || "") || null : null,
     role: member.role,
     createdAt: member.created_at,
     assessment: completedByStudent.get(member.id) || (reports.has(member.id) ? reports.get(member.id) : null),

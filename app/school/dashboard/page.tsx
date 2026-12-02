@@ -11,9 +11,10 @@ import { SchoolCustomDomain } from "@/components/school-custom-domain";
 import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
-type Member = { id: string; name: string; phone: string; category: string; role: "student" | "teacher"; createdAt: string; approvalStatus?: "pending" | "approved"; assessment: { top_career: string | null; completed_at?: string | null } | null };
+type Member = { id: string; name: string; phone: string; category: string; classSection?: string | null; assignedTeacherName?: string | null; role: "student" | "teacher"; createdAt: string; approvalStatus?: "pending" | "approved"; assessment: { top_career: string | null; completed_at?: string | null } | null };
 type MemberSummary = { studentCount: number; offlinePaidCount: number; onlinePaidCount: number; assessmentCompletedCount: number; assessmentPendingCount: number };
-type Invite = { id: string; role: "student" | "teacher"; default_category: string; payment_method?: "free" | "razorpay" | "offline"; approval_required?: boolean; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
+type Invite = { id: string; role: "student" | "teacher"; default_category: string; school_wide?: boolean; assigned_sections?: string[]; payment_method?: "free" | "razorpay" | "offline"; approval_required?: boolean; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
+type FeeAccounts = { teachers: Array<{ teacherId: string; teacherName: string; pendingAmountPaise: number; paidAmountPaise: number; pendingStudents: number; paidStudents: number }>; settlements: Array<{ id: string; teacherId: string; principalName: string; amountPaise: number; paidAt: string }> };
 type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean; studentOnlyDomain?: boolean };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
@@ -31,8 +32,12 @@ export default function SchoolDash() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [memberSummary, setMemberSummary] = useState<MemberSummary | null>(null);
+  const [studentFeePaise, setStudentFeePaise] = useState(0);
+  const [feeAccounts, setFeeAccounts] = useState<FeeAccounts | null>(null);
   const [category, setCategory] = useState("");
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
+  const [schoolWideStudentLink, setSchoolWideStudentLink] = useState(true);
+  const [teacherSections, setTeacherSections] = useState("");
   const [maxUses, setMaxUses] = useState("1");
   const [studentSeatsRemaining, setStudentSeatsRemaining] = useState<number | null>(null);
   const [invites, setInvites] = useState<Invite[]>([]);
@@ -59,8 +64,11 @@ export default function SchoolDash() {
     if (!user || (user.role !== "school" && user.role !== "teacher")) return;
     let active = true;
     const refreshMembers = () => {
-      void api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members")
-        .then((result) => { if (active) { setMembers(result.members); setMemberSummary(result.summary || null); } })
+      void api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members")
+        .then((result) => { if (active) { setMembers(result.members); setMemberSummary(result.summary || null); setStudentFeePaise(result.studentFeePaise || 0); } })
+        .catch(() => undefined);
+      void api<FeeAccounts>("/api/school/teacher-fees")
+        .then((result) => { if (active) setFeeAccounts(result); })
         .catch(() => undefined);
     };
     const onVisibility = () => { if (document.visibilityState === "visible") refreshMembers(); };
@@ -92,10 +100,11 @@ export default function SchoolDash() {
         return;
       }
       setUser(me.user);
-      const [statsResult, membersResult, invitesResult] = await Promise.allSettled([
+      const [statsResult, membersResult, invitesResult, feesResult] = await Promise.allSettled([
         api<Stats>("/api/school/stats"),
-        api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members"),
+        api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members"),
         api<{ invites: Invite[]; domainStatus?: InviteDomainStatus; studentSeatsRemaining?: number }>("/api/school/invites"),
+        api<FeeAccounts>("/api/school/teacher-fees"),
       ]);
       if (!alive) return;
       if (statsResult.status === "rejected") {
@@ -113,12 +122,14 @@ export default function SchoolDash() {
       if (membersResult.status === "fulfilled") {
         setMembers(membersResult.value.members);
         setMemberSummary(membersResult.value.summary || null);
+        setStudentFeePaise(membersResult.value.studentFeePaise || 0);
       }
       if (invitesResult.status === "fulfilled") {
         setInvites(invitesResult.value.invites);
         setInviteDomainStatus(invitesResult.value.domainStatus || null);
         setStudentSeatsRemaining(invitesResult.value.studentSeatsRemaining ?? null);
       }
+      if (feesResult.status === "fulfilled") setFeeAccounts(feesResult.value);
       if (s.school?.demoOnly) {
         try {
           const results = await api<{ reports: TrialResult[] }>("/api/school/student-reports");
@@ -140,7 +151,7 @@ export default function SchoolDash() {
     try {
       const requestedUses = inviteRole === "teacher" ? 1 : Math.max(1, Number(maxUses) || 1);
       const result = await api<{ invite: Invite; inviteUrl: string; domainStatus?: InviteDomainStatus }>("/api/school/invites", {
-        method: "POST", body: JSON.stringify({ category, role: inviteRole, paymentMethod: "offline", maxUses: requestedUses }),
+        method: "POST", body: JSON.stringify({ category, role: inviteRole, schoolWide: isPrincipal && inviteRole === "student" && schoolWideStudentLink, classSections: teacherSections.split(/[\n,]/).map((section) => section.trim()).filter(Boolean), paymentMethod: "offline", maxUses: requestedUses }),
       });
       if (result.domainStatus) setInviteDomainStatus(result.domainStatus);
       const invite = { ...result.invite, inviteUrl: result.inviteUrl };
@@ -149,8 +160,8 @@ export default function SchoolDash() {
       setMemberMessage(result.domainStatus?.domain && result.domainStatus.dnsVerified && !result.domainStatus.httpsReady
         ? `Invitation created with the secure Brainorax link. ${result.domainStatus.domain} has DNS verified, but its HTTPS certificate is not ready yet.`
         : invite.role === "student"
-          ? `Reusable ${category} registration link created for up to ${requestedUses} students. Students set a six-digit password; a teacher must allow each account after collecting fees.`
-          : "Teacher invitation link created. Share it with the teacher.");
+          ? `Reusable ${schoolWideStudentLink && isPrincipal ? "school-wide" : category} registration link created for up to ${requestedUses} students. Students select category and class/section; their assigned teacher allows access after collecting fees.`
+          : `Teacher invitation created for ${category}${teacherSections.trim() ? ` · sections ${teacherSections}` : " · all sections"}. Share it with the teacher.`);
     } catch (err) {
       setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
     } finally { setMemberLoading(false); }
@@ -183,12 +194,28 @@ export default function SchoolDash() {
     setMemberMessage("");
     try {
       await api("/api/school/members", { method: "POST", body: JSON.stringify({ action: "allow", studentId }) });
-      const result = await api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members");
+      const result = await api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members");
       setMembers(result.members);
       setMemberSummary(result.summary || null);
+      setStudentFeePaise(result.studentFeePaise || 0);
+      const fees = await api<FeeAccounts>("/api/school/teacher-fees");
+      setFeeAccounts(fees);
       setMemberMessage("Student approved. Assessment access is now active.");
     } catch (cause) {
       setMemberMessage(cause instanceof Error ? cause.message : "Could not approve this student.");
+    }
+  }
+
+  async function markTeacherFeesSettled(teacherId: string) {
+    const teacherName = feeAccounts?.teachers.find((teacher) => teacher.teacherId === teacherId)?.teacherName || "this teacher";
+    if (!window.confirm(`Confirm that you received ${teacherName}'s recorded school fees? This will mark the current unpaid total as settled.`)) return;
+    setMemberMessage("");
+    try {
+      await api("/api/school/teacher-fees", { method: "POST", body: JSON.stringify({ teacherId }) });
+      setFeeAccounts(await api<FeeAccounts>("/api/school/teacher-fees"));
+      setMemberMessage(`${teacherName}'s current recorded amount is marked as settled.`);
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : "Could not settle the teacher's recorded fees.");
     }
   }
 
@@ -201,7 +228,7 @@ export default function SchoolDash() {
   const navigation = [
     { id: "overview", label: "Overview", icon: "▦", detail: "Workspace summary" },
     { id: "results", label: "Assessment results", icon: "▤", detail: "Progress and guidance" },
-    { id: "members", label: "Students & teachers", icon: "♙", detail: `${members.length} linked accounts` },
+    { id: "members", label: "Students & teachers", icon: "♙", detail: `${members.length} ${isPrincipal ? "school accounts" : "assigned students"}` },
     ...(isPrincipal ? [{ id: "school-settings", label: "School profile & payments", icon: "⚙", detail: hasActivePlan ? "Branding and student access" : "Plan features" }] : []),
   ];
   const trialRoleMemberCount = members.filter((member) => member.role === inviteRole).length;
@@ -224,21 +251,25 @@ export default function SchoolDash() {
     </p> : null}
     <p className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs leading-5 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100">{isPrincipal ? "Students register with name, mobile number, and six-digit password. School staff share one pending list and allow students after collecting fees." : "Create student links, review the shared school roster, and allow students after confirming payment."}</p>
     <label className="mt-4 block text-xs font-bold text-slate-800 dark:text-slate-200">Invite as<select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "student" | "teacher")} className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="teacher">Teacher</option><option value="student">Student</option></select></label>
-    <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+    {isPrincipal && inviteRole === "student" ? <label className="mt-3 flex items-start gap-2 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-indigo-950 dark:bg-indigo-950/40 dark:text-indigo-100"><input type="checkbox" checked={schoolWideStudentLink} onChange={(event) => setSchoolWideStudentLink(event.target.checked)} className="mt-1" /><span><strong>One school-wide link</strong><br />Students choose their category and class/section during registration.</span></label> : null}
+    {!(isPrincipal && inviteRole === "student" && schoolWideStudentLink) ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label> : null}
+    {isPrincipal && inviteRole === "teacher" ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assigned class sections (optional)<input value={teacherSections} onChange={(event) => setTeacherSections(event.target.value)} placeholder="For example, 9A, 9B" className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /><span className="mt-1 block font-normal text-slate-500">Leave blank to assign this teacher all sections in the selected category.</span></label> : null}
     {!enabledCategories.length ? <p role="note" className="mt-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">No assessment categories are enabled for this school yet, so an invitation cannot be created. Ask the school administrator to enable a category.</p> : null}
     {inviteRole === "student" ? <>
       <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Students allowed on this link<input type="number" min={1} max={studentSeatsRemaining ?? 0} value={maxUses} onChange={(event) => setMaxUses(event.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></label>
-      <p className="mt-2 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">{studentSeatsRemaining === null ? "Checking student seats…" : `${studentSeatsRemaining} student seat(s) available. This category link can be used by up to ${Math.min(Number(maxUses) || 1, studentSeatsRemaining)} students.`} Generate additional links for other categories or seat groups. Teachers approve each student after collecting the offline fee.</p>
+      <p className="mt-2 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">{studentSeatsRemaining === null ? "Checking student seats…" : `${studentSeatsRemaining} student seat(s) available. This link can be used by up to ${Math.min(Number(maxUses) || 1, studentSeatsRemaining)} students.`} {isPrincipal && schoolWideStudentLink ? "Students choose a category and class/section; the matching teacher gets the pending registration." : "Teachers approve assigned students after collecting the offline fee."}</p>
     </> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use. Trial limit: 2 teacher accounts total.</p>}
-    <button disabled={memberLoading || enabledCategories.length === 0 || !category || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
+    <button disabled={memberLoading || enabledCategories.length === 0 || (!(isPrincipal && inviteRole === "student" && schoolWideStudentLink) && !category) || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole} invitation link`}</button>
     {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-100 p-3 text-xs leading-5 text-slate-800 dark:bg-slate-900 dark:text-slate-200">{memberMessage}</p> : null}
     <p className="mt-3 text-[11px] leading-5 text-slate-600 dark:text-slate-400">{inviteRole === "student" ? `${studentSeatsRemaining ?? 0} student seat(s) remain after active invitations.` : `${trialRoleSlotsRemaining} teacher trial slot(s) remain. Teacher links allow one registration.`}</p>
     <div className="mt-5 space-y-2">{invites.filter((invite) => invite.role === inviteRole).slice(0, 8).map((invite) => {
       const inactive = Boolean(invite.revoked_at) || new Date(invite.expires_at).getTime() <= nowMs || invite.used_count >= invite.max_uses;
-      return <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"><div className="mb-2 flex items-center justify-between gap-2"><p className="truncate font-semibold text-indigo-700 dark:text-cyan-300">{stats.school?.name || "School workspace"}</p><p className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">Created by {invite.createdByName || "school staff"}</p></div><div className="flex justify-between gap-2 text-slate-800 dark:text-slate-200"><strong className="capitalize">{invite.role} · {invite.default_category}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>{invite.role === "student" ? <p className="mt-1 font-semibold text-slate-600 dark:text-slate-300">{invite.approval_required ? "Offline fee · teacher approval required" : invite.payment_method === "offline" ? "Offline · receipt code required" : invite.payment_method === "razorpay" ? "Online · gateway payment" : "Free access"}</p> : null}{invite.inviteUrl ? <div className="mt-2 flex items-center gap-2"><input readOnly aria-label={`${stats.school?.name || "School"} ${invite.role} invitation link`} value={invite.inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-2 text-indigo-700 dark:bg-slate-900 dark:text-cyan-300" /><button type="button" disabled={inactive} onClick={() => void copyInviteLink(invite)} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{inactive ? "Used / expired" : copiedInviteId === invite.id ? "Copied" : "Copy link"}</button></div> : <p className="mt-1 text-slate-600 dark:text-slate-400">This older link was created before secure link recovery. Create a new invitation to get a copyable link here.</p>}<div className="mt-2 flex items-center justify-between gap-2"><p className="text-[10px] text-slate-600 dark:text-slate-400">Expires {new Date(invite.expires_at).toLocaleDateString()}{invite.revoked_at ? " · revoked" : ""}</p>{isPrincipal && !invite.revoked_at && invite.used_count < invite.max_uses && new Date(invite.expires_at).getTime() > nowMs ? <button type="button" disabled={revokingInviteId === invite.id} onClick={() => void revokeInvite(invite)} className="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300">{revokingInviteId === invite.id ? "Revoking…" : "Revoke unused link"}</button> : null}</div></article>;
+      return <article key={invite.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800"><div className="mb-2 flex items-center justify-between gap-2"><p className="truncate font-semibold text-indigo-700 dark:text-cyan-300">{stats.school?.name || "School workspace"}</p><p className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">Created by {invite.createdByName || "school staff"}</p></div><div className="flex justify-between gap-2 text-slate-800 dark:text-slate-200"><strong className="capitalize">{invite.role} · {invite.role === "student" && invite.school_wide ? "All categories" : invite.default_category}{invite.role === "teacher" && invite.assigned_sections?.length ? ` · ${invite.assigned_sections.join(", ")}` : ""}</strong><span>{invite.used_count}/{invite.max_uses} used</span></div>{invite.role === "student" ? <p className="mt-1 font-semibold text-slate-600 dark:text-slate-300">{invite.approval_required ? "School payment · teacher approval required" : invite.payment_method === "offline" ? "Offline · receipt code required" : invite.payment_method === "razorpay" ? "Online · gateway payment" : "Free access"}</p> : null}{invite.inviteUrl ? <div className="mt-2 flex items-center gap-2"><input readOnly aria-label={`${stats.school?.name || "School"} ${invite.role} invitation link`} value={invite.inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-2 text-indigo-700 dark:bg-slate-900 dark:text-cyan-300" /><button type="button" disabled={inactive} onClick={() => void copyInviteLink(invite)} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{inactive ? "Used / expired" : copiedInviteId === invite.id ? "Copied" : "Copy link"}</button></div> : <p className="mt-1 text-slate-600 dark:text-slate-400">This older link was created before secure link recovery. Create a new invitation to get a copyable link here.</p>}<div className="mt-2 flex items-center justify-between gap-2"><p className="text-[10px] text-slate-600 dark:text-slate-400">Expires {new Date(invite.expires_at).toLocaleDateString()}{invite.revoked_at ? " · revoked" : ""}</p>{isPrincipal && !invite.revoked_at && invite.used_count < invite.max_uses && new Date(invite.expires_at).getTime() > nowMs ? <button type="button" disabled={revokingInviteId === invite.id} onClick={() => void revokeInvite(invite)} className="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300">{revokingInviteId === invite.id ? "Revoking…" : "Revoke unused link"}</button> : null}</div></article>;
     })}</div>
   </form>;
-  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Institution accounts</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">All authorized school teachers see the same roster and pending student approvals.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div>{memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}<div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}</p></div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" onClick={() => void allowStudent(member.id)} className="btn-primary px-3 py-2 text-xs">Allow test</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div></section>;
+  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">{isPrincipal ? "Institution accounts" : "My assigned students"}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{isPrincipal ? "Students are routed to the teacher assigned to their category and class/section." : "Only students assigned to your categories and class/sections appear here."}</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} {isPrincipal ? "accounts" : "students"}</span></div>{memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}<div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}{member.classSection ? ` · ${member.classSection}` : ""}{isPrincipal && member.assignedTeacherName ? ` · ${member.assignedTeacherName}` : ""}</p>{member.role === "student" && member.approvalStatus === "pending" ? <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">School fee to collect: ₹{(studentFeePaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · teacher records it when allowing access</p> : null}</div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" onClick={() => void allowStudent(member.id)} className="btn-primary px-3 py-2 text-xs">Allow test</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">{isPrincipal ? "No linked teacher or student accounts yet." : "No students have registered for your assigned category/sections yet."}</p>}</div></section>;
+
+  const feeLedger = <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-950"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Teacher fee settlement</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Offline fees are recorded from each teacher&apos;s approved students using the school&apos;s configured student fee.</p></div>{feeAccounts?.teachers.length ? <div className="mt-4 space-y-3">{feeAccounts.teachers.map((teacher) => <article key={teacher.teacherId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"><div><p className="font-bold text-slate-900 dark:text-slate-100">{teacher.teacherName}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">To remit: ₹{(teacher.pendingAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.pendingStudents} student(s)</p><p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">Settled: ₹{(teacher.paidAmountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {teacher.paidStudents} student(s)</p></div>{isPrincipal ? <button type="button" disabled={!teacher.pendingAmountPaise} onClick={() => void markTeacherFeesSettled(teacher.teacherId)} className="btn-primary px-4 py-2 text-xs disabled:opacity-50">Confirm received by school</button> : null}</article>)}</div> : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">No recorded teacher fees yet. Fees appear after an assigned teacher approves a student on paid access.</p>}{feeAccounts?.settlements.length ? <div className="mt-5"><h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Settlement history</h3><div className="mt-2 space-y-2">{feeAccounts.settlements.slice(0, 12).map((settlement) => <p key={settlement.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300"><span>{settlement.principalName} marked paid · {feeAccounts.teachers.find((teacher) => teacher.teacherId === settlement.teacherId)?.teacherName || "Teacher"}</span><span>₹{(settlement.amountPaise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })} · {new Date(settlement.paidAt).toLocaleString()}</span></p>)}</div></div> : null}</section>;
 
   return <AppShell name={user.name} role={user.role}>
     <div className="space-y-5 text-slate-900 dark:text-slate-100">
@@ -281,7 +312,7 @@ export default function SchoolDash() {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><h2 className="font-extrabold text-slate-900 dark:text-white">Top career clusters</h2>{Object.keys(stats.clusters).length ? <div className="mt-4 space-y-3">{Object.entries(stats.clusters).map(([key,value])=><div key={key}><div className="flex justify-between gap-3 text-sm text-slate-800 dark:text-slate-200"><span>{key}</span><span>{value}</span></div><div className="mt-1.5 h-2 rounded-full bg-violet-100 dark:bg-slate-800"><div className="h-full rounded-full bg-violet-600 dark:bg-cyan-500" style={{width:`${(value/maxCluster)*100}%`}}/></div></div>)}</div> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Career clusters appear after students complete assessments.</p>}</section>
           </> : null}
 
-          {activeSection === "members" ? <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2"><div className="min-w-0">{inviteForm}</div><div className="min-w-0">{accountList}</div></div> : null}
+          {activeSection === "members" ? <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2"><div className="min-w-0">{inviteForm}</div><div className="min-w-0 space-y-5">{accountList}{feeLedger}</div></div> : null}
 
           {activeSection === "help" ? <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div><p className="text-[10px] font-black uppercase tracking-[.16em] text-indigo-700 dark:text-cyan-300">School help center</p><h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">School walkthrough videos</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Watch the latest school setup and workspace guides.</p></div><SchoolVideoGallery /></section> : null}
 

@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
 type InviteInfo = {
-  invite: { role: "teacher" | "student"; category: string; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
+  invite: { role: "teacher" | "student"; category: string | null; categories: string[]; schoolWide: boolean; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
   school: { name: string; logoUrl?: string | null };
 };
 
@@ -24,6 +24,8 @@ function SchoolMemberRegisterForm() {
   const [registered, setRegistered] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [category, setCategory] = useState("");
+  const [classSection, setClassSection] = useState("");
   const [password, setPassword] = useState("");
   const [activationCode, setActivationCode] = useState("");
   const [consent, setConsent] = useState(false);
@@ -43,7 +45,7 @@ function SchoolMemberRegisterForm() {
     api<InviteInfo>(invitationUrl)
       .then((result) => {
         if (!active) return;
-        if (result.invite.role === "student") setInfo(result);
+        if (result.invite.role === "student") { setInfo(result); setCategory(result.invite.category || result.invite.categories[0] || ""); }
         else setError("This link is for a teacher. Ask your school for the correct student invitation link.");
       })
       .catch((cause) => {
@@ -63,7 +65,7 @@ function SchoolMemberRegisterForm() {
       if (!info || info.invite.role !== "student") return;
       const result = await api<{ redirect: string }>("/api/school/join", {
         method: "POST",
-        body: JSON.stringify({ token, name, phone, password, activationCode: activationCode.trim().toUpperCase(), dataUseConsent: consent, schoolSlug }),
+        body: JSON.stringify({ token, name, phone, password, category, classSection, activationCode: activationCode.trim().toUpperCase(), dataUseConsent: consent, schoolSlug }),
       });
       router.replace(result.redirect || "/dashboard");
     } catch (cause) {
@@ -78,13 +80,19 @@ function SchoolMemberRegisterForm() {
         {info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : null}
         <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">School student access</p>
         <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Account ready" : "Your school creates your account"}</h1>
-        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your mobile number and six-digit password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.category}. {info.invite.approvalRequired ? "Create your account with your name, mobile number, and six-digit password. Your teacher will allow test access after confirming payment." : info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and choose a password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
+        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your mobile number and six-digit password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.schoolWide ? "choose your category" : info.invite.category}. {info.invite.approvalRequired ? "Create your account with your name, mobile number, and six-digit password. Your assigned teacher will allow test access after confirming payment." : info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and choose a password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
 
         {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
         {checkingInvite ? <p role="status" className="mt-5 text-sm text-slate-500">Checking your school invitation…</p> : null}
 
         {registered ? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug || "")}`} className="btn-primary mt-6 block w-full py-3 text-center">Sign in</Link> : null}
         {info && !registered ? <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">
+          {info.invite.schoolWide ? <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Assessment category
+            <select required value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white">{info.invite.categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+          </label> : null}
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Class / section
+            <input required maxLength={40} value={classSection} onChange={(event) => setClassSection(event.target.value)} autoComplete="off" placeholder="For example, 9A or 11B" className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+          </label>
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Student full name
             <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Enter your name" />
           </label>
