@@ -15,7 +15,7 @@ type Member = { id: string; name: string; phone: string; category: string; class
 type MemberSummary = { studentCount: number; offlinePaidCount: number; onlinePaidCount: number; assessmentCompletedCount: number; assessmentPendingCount: number };
 type Invite = { id: string; role: "student" | "teacher"; default_category: string; school_wide?: boolean; assigned_sections?: string[]; payment_method?: "free" | "razorpay" | "offline"; approval_required?: boolean; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; createdByName?: string; inviteUrl?: string | null };
 type FeeAccounts = { studentAccessMode: "free" | "paid"; studentFeePaise: number; directSchoolAmountPaise: number; directSchoolStudents: number; teachers: Array<{ teacherId: string; teacherName: string; approvedStudents: number; pendingAmountPaise: number; paidAmountPaise: number; pendingStudents: number; paidStudents: number }>; settlements: Array<{ id: string; teacherId: string; principalName: string; amountPaise: number; paidAt: string }> };
-type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean; studentOnlyDomain?: boolean };
+type InviteDomainStatus = { domain: string | null; dnsVerified: boolean; httpsReady: boolean; usingCustomDomain: boolean };
 type TrialResult = { id: string; studentId: string; studentName: string; category: string; completedAt: string; report: { topCareers?: { title: string; cluster?: string }[]; strengths?: string[]; summary?: string; roadmap?: string[] } | null };
 
 type Stats = {
@@ -275,9 +275,7 @@ export default function SchoolDash() {
     <div><h2 className="font-extrabold text-slate-900 dark:text-white">Invite a teacher or student</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Create reusable student links by category, or single-use teacher links.</p></div>
     {inviteDomainStatus?.domain ? <p role="status" className={`mt-3 rounded-xl border p-3 text-xs leading-5 ${inviteDomainStatus.usingCustomDomain ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100" : "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"}`}>
       {inviteDomainStatus.usingCustomDomain
-        ? inviteDomainStatus.studentOnlyDomain
-          ? `Student invitation links use your secure school domain: ${inviteDomainStatus.domain}. Teacher links continue to use the Brainorax site.`
-          : `Student and teacher invitation links use your secure school domain: ${inviteDomainStatus.domain}.`
+        ? `Student and teacher invitation links use your secure school domain: ${inviteDomainStatus.domain}.`
         : inviteDomainStatus.dnsVerified
           ? `DNS for ${inviteDomainStatus.domain} is verified, but HTTPS is not ready (the browser may show an SSL error). New invitations will use the secure Brainorax link until your domain provider provisions a certificate and routes this hostname to the proxy.`
           : `Your custom domain ${inviteDomainStatus.domain} is not DNS-verified yet. Invitation links will use the secure Brainorax link until domain setup is complete.`}

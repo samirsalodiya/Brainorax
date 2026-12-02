@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
     .select("id,name,tenant_slug,status,enabled_categories,demo_only,demo_expires_at,payment_status,subscription_ends_at")
     .eq("id", invite.school_id).maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify this institution workspace. Please retry shortly." }, { status: 503 });
-  if (domainContext.school && (school?.id !== domainContext.school.id || invite.role !== "student")) {
-    return NextResponse.json({ error: "This invitation is not for a student at this school portal." }, { status: 404 });
+  if (domainContext.school && school?.id !== domainContext.school.id) {
+    return NextResponse.json({ error: "This invitation is not for this school portal." }, { status: 404 });
   }
   if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", invite.school_id).maybeSingle();
   const category = invite.role === "student" && invite.school_wide ? requestedCategory : invite.default_category;
   if (schoolError || !school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now())) || !categories.has(category) || !(school.enabled_categories || []).includes(category)) return NextResponse.json({ error: "Choose an enabled category for this school invitation." }, { status: 410 });
-  if (domainContext.school && (school.id !== domainContext.school.id || invite.role !== "student")) {
-    return NextResponse.json({ error: "This invitation is not for a student at this school portal." }, { status: 404 });
+  if (domainContext.school && school.id !== domainContext.school.id) {
+    return NextResponse.json({ error: "This invitation is not for this school portal." }, { status: 404 });
   }
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
@@ -169,5 +169,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `${baseMessage} Reference: ${code}.`, code }, { status: schemaError ? 503 : 400 });
   }
   await setSession(userId);
-  return NextResponse.json({ ok: true, role, redirect: role === "student" ? "/dashboard" : "/school/dashboard" }, { status: 201 });
+  const redirect = role === "student"
+    ? "/dashboard"
+    : domainContext.school
+      ? `https://brainorax.com/school/member-login?school=${encodeURIComponent(String(school.tenant_slug || ""))}`
+      : "/school/dashboard";
+  return NextResponse.json({ ok: true, role, redirect }, { status: 201 });
 }
