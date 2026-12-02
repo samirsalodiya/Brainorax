@@ -85,6 +85,11 @@ export async function POST(request: Request) {
   if (!workspaceAccess.allowed) return NextResponse.json({ error: workspaceAccess.error ? "Could not verify institution access." : "This institution workspace is inactive or expired." }, { status: workspaceAccess.error ? 503 : 403 });
   const body = await request.json().catch(() => ({}));
   if (body.action !== "allow" || typeof body.studentId !== "string") return NextResponse.json({ error: "Choose a pending student to allow." }, { status: 400 });
+  const { data: billing, error: billingError } = await supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise").eq("school_id", staff.schoolId).maybeSingle();
+  if (billingError) return NextResponse.json({ error: "Could not verify the school fee setting." }, { status: 503 });
+  if (billing?.student_access_mode === "paid" && Number(billing.student_fee_paise || 0) > 0 && body.paymentReceived !== true) {
+    return NextResponse.json({ error: "Confirm that you personally received the configured student fee before allowing the test." }, { status: 400 });
+  }
   const { data: student, error } = await supabase.from("users").select("id,role,school_id").eq("id", body.studentId).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not verify this student." }, { status: 503 });
   if (!student || student.role !== "student" || student.school_id !== staff.schoolId) return NextResponse.json({ error: "This student is not in your school roster." }, { status: 404 });
