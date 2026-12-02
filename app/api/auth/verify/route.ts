@@ -7,10 +7,11 @@ import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { supabase } from "@/lib/supabase";
 import { validateTotpCode, matchBackupCode } from "@/lib/totp";
 import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function POST(req: NextRequest) {
+export const POST = withRouteTiming("auth.verify", async (req: NextRequest, timer) => {
   try {
-    const domainContext = await getSchoolCustomDomainContext(req);
+    const domainContext = await timer.measure("custom_domain", () => getSchoolCustomDomainContext(req));
     if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain. Please retry." }, { status: 503 });
     if (domainContext.school && !domainContext.school.domain_verified) {
       return NextResponse.json({ error: "This school portal is not active yet." }, { status: 403 });
@@ -194,14 +195,14 @@ export async function POST(req: NextRequest) {
 
     let result;
     try {
-      result = await retryReferralCodeCollision(verifyAccount);
+      result = await timer.measure("account_transaction", () => retryReferralCodeCollision(verifyAccount));
     } catch (error) {
       if (!isReferralCodeUniqueConflict(error)) throw error;
       // Referral codes are optional to account creation. If repeated code
       // collisions persist, create the account without a code; it can receive
       // one later after assessment completion.
       assignReferralCode = false;
-      result = await verifyAccount();
+      result = await timer.measure("account_transaction_retry", verifyAccount);
     }
 
     if ("needPin" in result && result.needPin) {
@@ -264,14 +265,15 @@ export async function POST(req: NextRequest) {
     }
     // ── End 2FA ────────────────────────────────────────────────────────────
 
-    await setSession(result.user.id);
-    if (result.user.referredByCode) {
+    await timer.measure("session_write", () => setSession(result.user.id));
+    const referralCode = result.user.referredByCode;
+    if (referralCode) {
       try {
-        await recordReferralReward({
+        await timer.measure("referral_reward", () => recordReferralReward({
           referredUserId: result.user.id,
-          referralCode: result.user.referredByCode,
+          referralCode,
           source: "registration",
-        });
+        }));
       } catch (error) {
         // Referral credit is retryable and must never block signup or login.
         console.error("Registration referral reward pending:", error);
@@ -292,4 +294,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

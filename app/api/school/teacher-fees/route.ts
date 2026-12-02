@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { withRouteTiming } from "@/lib/route-timing";
 
 type FeeEntry = { teacher_user_id: string; student_user_id: string; amount_paise: number; settlement_id: string | null; recorded_at: string };
 type Settlement = { id: string; teacher_user_id: string; principal_user_id: string; amount_paise: number; paid_at: string };
@@ -17,7 +18,7 @@ async function authorizedStaff() {
   return { response: null, user };
 }
 
-export async function GET() {
+export const GET = withRouteTiming("school.teacher_fees", async () => {
   const { response, user } = await authorizedStaff();
   if (response) return response;
   if (!user?.schoolId) return NextResponse.json({ error: "School workspace is not linked to this account." }, { status: 400 });
@@ -70,7 +71,7 @@ export async function GET() {
     teachers: balances,
     settlements: settlementRows.map((item) => ({ id: item.id, teacherId: item.teacher_user_id, principalName: principalName.get(item.principal_user_id) || "Principal", amountPaise: Number(item.amount_paise), paidAt: item.paid_at })),
   });
-}
+});
 
 export async function POST(request: Request) {
   const { response, user } = await authorizedStaff();

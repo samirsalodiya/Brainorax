@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
 import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
 import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
+import { withRouteTiming } from "@/lib/route-timing";
 
 const categories = new Set(["Class 9–10", "Class 11–12", "After Graduate"]);
 
@@ -81,7 +82,7 @@ function inviteUrl(origin: string, joinPath: string, token: string, role: string
   return `${origin}${joinPath}?token=${encodedToken}`;
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withRouteTiming("school.invites", async (request: NextRequest) => {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
@@ -109,7 +110,7 @@ export async function GET(request: NextRequest) {
   const studentSeatLimit = school?.demo_only ? 3 : Number(school?.seat_limit || 0);
   const studentSeatsRemaining = Math.max(0, studentSeatLimit - (studentCount || 0) - reservedStudentSeats);
   return NextResponse.json({ invites, domainStatus, studentSeatLimit, studentCount: studentCount || 0, reservedStudentSeats, studentSeatsRemaining });
-}
+});
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();

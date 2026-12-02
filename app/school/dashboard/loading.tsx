@@ -1,0 +1,3 @@
+export default function LoadingSchoolDashboard() {
+  return <main aria-busy="true" aria-label="Loading school dashboard" className="min-h-screen bg-slate-50 p-4 dark:bg-slate-950"><div className="mx-auto max-w-7xl animate-pulse space-y-5"><div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="grid gap-4 lg:grid-cols-[220px_1fr]"><div className="h-72 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="space-y-4"><div className="h-28 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800"/></div></div></div></main>;
+}
