@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET() {
+export const GET = withRouteTiming("school.stats", async () => {
   const user = await getSessionUser();
   if (!user || !["school", "teacher", "admin"].includes(user.role)) {
     return NextResponse.json({ error: "School login required" }, { status: 401 });
@@ -90,4 +91,4 @@ export async function GET() {
     subscriptionEndsAt: school.subscription_ends_at || null,
   };
   return NextResponse.json({ school: safeSchool, students, byClass, clusters });
-}
+});

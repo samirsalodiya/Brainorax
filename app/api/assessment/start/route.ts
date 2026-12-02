@@ -5,7 +5,10 @@ import { supabase } from "@/lib/supabase";
 import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { ALL_QUESTIONS } from "@/lib/questions";
 import { trackFromClass } from "@/lib/referral";
+import { withRouteTiming } from "@/lib/route-timing";
 import type { Assessment } from "@/lib/types";
+
+const QUESTIONS_PER_CHUNK = 3;
 
 function shuffle<T>(arr: T[]) {
   const a = [...arr];
@@ -16,27 +19,28 @@ function shuffle<T>(arr: T[]) {
   return a;
 }
 
-export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+export const POST = withRouteTiming("assessment.start", async (req: NextRequest, timer) => {
+  const user = await timer.measure("session", getSessionUser);
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
-  if (user.role !== "student") return NextResponse.json({ error: "Assessment access is available to student accounts only." }, { status: 403 });
-  const institutionAccess = await getInstitutionAssessmentAccess(user);
-  if (institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
-  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
+  const clientUser = { id: user.id, name: user.name, classGrade: user.classGrade, role: user.role, schoolId: user.schoolId, schoolName: user.schoolName };
+  if (user.role !== "student") return NextResponse.json({ user: clientUser, error: "Assessment access is available to student accounts only." }, { status: 403 });
+  const institutionAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
+  if (institutionAccess.error) return NextResponse.json({ user: clientUser, error: "Could not verify your institution assessment access." }, { status: 503 });
+  if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ user: clientUser, error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const forceNew = Boolean(body.forceNew);
-  const [latestResult, paymentResult] = await Promise.all([
+  const [latestResult, paymentResult] = await timer.measure("assessment_lookup", () => Promise.all([
     supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("payments").select("*").eq("user_id", user.id).eq("status", "success").eq("consumed", false).in("kind", ["assessment", "retest", "combo"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-  ]);
+  ]));
 
   if (latestResult.error || paymentResult.error) {
-    return NextResponse.json({ error: "Could not load your assessment. Please try again." }, { status: 503 });
+    return NextResponse.json({ user: clientUser, error: "Could not load your assessment. Please try again." }, { status: 503 });
   }
 
   const latest = latestResult.data;
   if (institutionAccess.approvalRequired && latest?.status === "completed") {
-    return NextResponse.json({ alreadyDone: true, assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true } });
+    return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true } });
   }
   // Demo school access includes one free assessment. A verified Brainorax
   // retest purchase can still unlock a new attempt for that same student.
@@ -48,6 +52,7 @@ export async function POST(req: NextRequest) {
 
   if (institutionAccess.demoOnly && latest?.status === "completed" && !unusedPay) {
     return NextResponse.json({
+      user: clientUser,
       alreadyDone: true,
       assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true },
     });
@@ -64,7 +69,7 @@ export async function POST(req: NextRequest) {
       assessment = mapAssessment(data);
     }
   } else if (latest?.status === "completed" && !forceNew && !unusedPay) {
-    return NextResponse.json({ alreadyDone: true, assessment: mapAssessment(latest) });
+    return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: mapAssessment(latest) });
   } else {
     const track = trackFromClass(user.classGrade);
     const allTrackQuestions = ALL_QUESTIONS.filter((question) => question.track === track).map((question) => question.id);
@@ -103,13 +108,17 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const questionOffset = Math.floor(assessment.currentIndex / QUESTIONS_PER_CHUNK) * QUESTIONS_PER_CHUNK;
   const questionMap = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
-  const questions = assessment.questionIds.map((questionId) => questionMap.get(questionId)).filter(Boolean);
+  const questions = assessment.questionIds
+    .slice(questionOffset, questionOffset + QUESTIONS_PER_CHUNK)
+    .map((questionId) => questionMap.get(questionId))
+    .filter(Boolean);
   const responseAssessment = institutionAccess.allowed
     ? { ...assessment, paymentId: "institution", guideUnlocked: true }
     : assessment;
-  return NextResponse.json({ assessment: responseAssessment, questions });
-}
+  return NextResponse.json({ user: clientUser, assessment: responseAssessment, questionOffset, questions });
+});
 
 function mapAssessment(row: Record<string, unknown>): Assessment {
   return {

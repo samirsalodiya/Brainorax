@@ -25,11 +25,14 @@ type Stats = {
   clusters: Record<string, number>;
 };
 
+const EMPTY_STATS: Stats = { students: [], byClass: {}, clusters: {} };
+
 export default function SchoolDash() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [nowMs, setNowMs] = useState(0);
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [members, setMembers] = useState<Member[]>([]);
   const [memberSummary, setMemberSummary] = useState<MemberSummary | null>(null);
   const [studentFeePaise, setStudentFeePaise] = useState(0);
@@ -104,12 +107,29 @@ export default function SchoolDash() {
       }
       setUser(me.user);
       const [statsResult, membersResult, invitesResult, feesResult] = await Promise.allSettled([
-        api<Stats>("/api/school/stats"),
-        api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members"),
-        api<{ invites: Invite[]; domainStatus?: InviteDomainStatus; studentSeatsRemaining?: number }>("/api/school/invites"),
-        api<FeeAccounts>("/api/school/teacher-fees"),
+        api<Stats>("/api/school/stats").then((value) => {
+          if (alive) {
+            setStats(value);
+            setStatsLoading(false);
+            if (value.school?.demoOnly) setMaxUses("1");
+          }
+          return value;
+        }),
+        api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members").then((value) => {
+          if (alive) { setMembers(value.members); setMemberSummary(value.summary || null); setStudentFeePaise(value.studentFeePaise || 0); }
+          return value;
+        }),
+        api<{ invites: Invite[]; domainStatus?: InviteDomainStatus; studentSeatsRemaining?: number }>("/api/school/invites").then((value) => {
+          if (alive) { setInvites(value.invites); setInviteDomainStatus(value.domainStatus || null); setStudentSeatsRemaining(value.studentSeatsRemaining ?? null); }
+          return value;
+        }),
+        api<FeeAccounts>("/api/school/teacher-fees").then((value) => {
+          if (alive) { setFeeAccounts(value); setFeeAccessMode(value.studentAccessMode); setFeeAmountInput(value.studentFeePaise ? String(value.studentFeePaise / 100) : ""); }
+          return value;
+        }),
       ]);
       if (!alive) return;
+      setStatsLoading(false);
       if (statsResult.status === "rejected") {
         const cause = statsResult.reason;
         if (cause instanceof Error && cause.message.toLowerCase().includes("expired")) {
@@ -117,22 +137,13 @@ export default function SchoolDash() {
           else setMemberMessage("This institution access period has ended. Please contact your principal to renew the workspace.");
           return;
         }
-        throw cause;
+        setMemberMessage(cause instanceof Error ? cause.message : "Could not load the school dashboard. Please retry.");
+        return;
       }
       const s = statsResult.value;
-      setStats(s);
-      if (s.school?.demoOnly) setMaxUses("1");
-      if (membersResult.status === "fulfilled") {
-        setMembers(membersResult.value.members);
-        setMemberSummary(membersResult.value.summary || null);
-        setStudentFeePaise(membersResult.value.studentFeePaise || 0);
+      if (membersResult.status === "rejected" || invitesResult.status === "rejected" || feesResult.status === "rejected") {
+        setMemberMessage("Some school details are still loading. Refresh the page if they do not appear shortly.");
       }
-      if (invitesResult.status === "fulfilled") {
-        setInvites(invitesResult.value.invites);
-        setInviteDomainStatus(invitesResult.value.domainStatus || null);
-        setStudentSeatsRemaining(invitesResult.value.studentSeatsRemaining ?? null);
-      }
-      if (feesResult.status === "fulfilled") { setFeeAccounts(feesResult.value); setFeeAccessMode(feesResult.value.studentAccessMode); setFeeAmountInput(feesResult.value.studentFeePaise ? String(feesResult.value.studentFeePaise / 100) : ""); }
       if (s.school?.demoOnly) {
         try {
           const results = await api<{ reports: TrialResult[] }>("/api/school/student-reports");
@@ -252,7 +263,7 @@ export default function SchoolDash() {
     } finally { setFeeSettingsSaving(false); }
   }
 
-  if (!user || !stats) return <div className="p-10 text-center text-slate-700 dark:text-slate-200">Loading school…</div>;
+  if (!user) return <div className="min-h-screen bg-slate-50 p-4 dark:bg-slate-950"><div className="mx-auto max-w-7xl animate-pulse space-y-5"><div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="grid gap-4 lg:grid-cols-[220px_1fr]"><div className="h-72 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="space-y-4"><div className="h-28 rounded-2xl bg-slate-200 dark:bg-slate-800"/><div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800"/></div></div></div></div>;
   const maxCluster = Math.max(1, ...Object.values(stats.clusters));
   const enabledCategories = stats.school?.enabledCategories || [];
   const isPrincipal = user.role === "school";
@@ -337,7 +348,7 @@ export default function SchoolDash() {
           {activeSection === "overview" ? <>
             {isTrial ? <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold text-amber-950 dark:text-amber-100">48-hour full-product trial</p><p className="mt-1 text-xs leading-5 text-amber-950/80 dark:text-amber-100/80">Ends {stats.school?.demoExpiresAt ? new Date(stats.school.demoExpiresAt).toLocaleString() : "48 hours after registration"}. Includes this principal account, up to 2 teachers and 3 students. Each student can complete one full assessment; staff can review results and career guidance. Trial logo branding and student fee collection are disabled.</p><Link href="/school/upgrade" className="btn-primary mt-3 inline-flex px-4 py-2 text-xs font-bold">Choose a six-month plan and keep this workspace →</Link></section> : null}
             {isPrincipal && renewalDaysLeft !== null && ((renewalDaysLeft >= 0 && renewalDaysLeft <= 30) || (renewalDaysLeft < 0 && renewalDaysLeft >= -7)) ? <section role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"><p className="font-extrabold text-amber-950 dark:text-amber-100">{renewalDaysLeft < 0 ? `Renewal grace period · ${Math.max(0, 7 + renewalDaysLeft)} day${7 + renewalDaysLeft === 1 ? "" : "s"} remaining` : renewalDaysLeft === 0 ? "Your institution plan expires today" : renewalDaysLeft <= 1 ? "1-day renewal reminder" : renewalDaysLeft <= 7 ? `7-day renewal reminder · ${renewalDaysLeft} days left` : `30-day renewal reminder · ${renewalDaysLeft} days left`}</p><p className="mt-1 text-xs leading-5 text-amber-950/80 dark:text-amber-100/80">{renewalDaysLeft < 0 ? "Renew within the 7-day grace period to keep school assessment, reports, and student access active. After the grace period, school services pause; student accounts and saved data remain." : `Your current access ends ${subscriptionEndsAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. Please plan the school's six-month renewal.`}</p><Link href="/school/upgrade" className="mt-3 inline-flex rounded-lg bg-amber-900 px-3 py-2 text-xs font-bold text-white dark:bg-amber-200 dark:text-amber-950">Review renewal plan →</Link></section> : null}
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[{label:"Students",value:stats.students.length,icon:"♙"},...Object.entries(stats.byClass).map(([key,value])=>({label:key.startsWith("Class")?key:`Class ${key}`,value,icon:"▤"})),{label:"Linked accounts",value:members.length,icon:"◎"}].map((card)=><article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">{card.label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-lg text-indigo-700 dark:bg-indigo-500/10 dark:text-cyan-300">{card.icon}</span></div><p className="mt-3 text-3xl font-extrabold text-slate-950 dark:text-white">{card.value}</p></article>)}</section>
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[{label:"Students",value:statsLoading?"…":stats.students.length,icon:"♙"},...Object.entries(stats.byClass).map(([key,value])=>({label:key.startsWith("Class")?key:`Class ${key}`,value,icon:"▤"})),{label:"Linked accounts",value:members.length,icon:"◎"}].map((card)=><article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">{card.label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-lg text-indigo-700 dark:bg-indigo-500/10 dark:text-cyan-300">{card.icon}</span></div><p className="mt-3 text-3xl font-extrabold text-slate-950 dark:text-white">{card.value}</p></article>)}</section>
             <section className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"><div className="mb-3"><h2 className="font-extrabold text-slate-900 dark:text-white">Offline payments & assessment progress</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Student payment status is recorded by the school when it creates each account.</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[{label:"Offline payments",value:memberSummary?.offlinePaidCount ?? 0,detail:"students paid offline"},{label:"Assessments completed",value:memberSummary?.assessmentCompletedCount ?? 0,detail:`of ${memberSummary?.studentCount ?? stats.students.length} students`},{label:"Assessments remaining",value:memberSummary?.assessmentPendingCount ?? stats.students.length,detail:"students not completed"}].map((card)=><article key={card.label} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">{card.label}</p><p className="mt-2 text-3xl font-extrabold text-slate-950 dark:text-white">{card.value}</p><p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{card.detail}</p></article>)}</div></section>
             <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5 dark:border-cyan-900 dark:bg-cyan-950/30"><h2 className="font-extrabold text-slate-900 dark:text-white">Enabled assessment categories</h2><div className="mt-3 flex flex-wrap gap-2">{enabledCategories.map((item) => <span key={item} className="rounded-full border border-cyan-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-cyan-800 dark:bg-slate-900 dark:text-slate-100">{item}</span>)}</div><p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-300">Teachers and students sign in at brainorax.com/school/member-login using the phone and password they set from their invitation.</p></section>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><h2 className="font-extrabold text-slate-900 dark:text-white">Top career clusters</h2>{Object.keys(stats.clusters).length ? <div className="mt-4 space-y-3">{Object.entries(stats.clusters).map(([key,value])=><div key={key}><div className="flex justify-between gap-3 text-sm text-slate-800 dark:text-slate-200"><span>{key}</span><span>{value}</span></div><div className="mt-1.5 h-2 rounded-full bg-violet-100 dark:bg-slate-800"><div className="h-full rounded-full bg-violet-600 dark:bg-cyan-500" style={{width:`${(value/maxCluster)*100}%`}}/></div></div>)}</div> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Career clusters appear after students complete assessments.</p>}</section>

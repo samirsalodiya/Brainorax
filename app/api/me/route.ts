@@ -12,12 +12,13 @@ import {
 import { recordReferralReward } from "@/lib/referral-rewards";
 import { getInstitutionGuideAccess, getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET(request: NextRequest) {
-  const domainContext = await getSchoolCustomDomainContext(request);
+export const GET = withRouteTiming("account.me", async (request: NextRequest, timer) => {
+  const domainContext = await timer.measure("custom_domain", () => getSchoolCustomDomainContext(request));
   if (domainContext.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
 
-  const user = await getSessionUser();
+  const user = await timer.measure("session", getSessionUser);
 
   if (domainContext.school && (!domainContext.school.domain_verified
     || user?.role !== "student"
@@ -36,6 +37,47 @@ export async function GET(request: NextRequest) {
 
   if (request.nextUrl.searchParams.get("view") === "identity") {
     return NextResponse.json({ user: accountUser });
+  }
+
+  if (request.nextUrl.searchParams.get("view") === "dashboard") {
+    const columns = "id,user_id,track,status,question_ids,answers,scores_json,current_index,payment_id,guide_unlocked,created_at,completed_at";
+    if (schoolStudent) {
+      const schoolAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
+      if (schoolAccess.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
+      const assessmentResult = schoolAccess.allowed
+        ? await timer.measure("assessment_snapshot", () => supabase.from("assessments").select(columns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle())
+        : { data: null, error: null };
+      if (assessmentResult.error) return NextResponse.json({ error: "Could not load your assessment status." }, { status: 503 });
+      const assessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
+      if (assessment && schoolAccess.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
+      return NextResponse.json({
+        user: accountUser,
+        assessment,
+        pendingApproval: Boolean(schoolAccess.pendingApproval),
+        hasCompletedAssessment: assessment?.status === "completed",
+        unusedCredit: false,
+        track: trackFromClass(user.classGrade),
+        referrals: [],
+        referralSummary: { signups: 0, testsCompleted: 0, booksPurchased: 0, rewardsCredited: 0 },
+      });
+    }
+
+    const [assessmentResult, paymentResult] = await timer.measure("dashboard_snapshot", () => Promise.all([
+      supabase.from("assessments").select(columns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("payments").select("id").eq("user_id", user.id).eq("status", "success").eq("consumed", false).in("kind", ["assessment", "retest", "combo"]).limit(1).maybeSingle(),
+    ]));
+    if (assessmentResult.error || paymentResult.error) return NextResponse.json({ error: "Could not load your dashboard status." }, { status: 503 });
+    const assessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
+    return NextResponse.json({
+      user: accountUser,
+      assessment,
+      hasCompletedAssessment: assessment?.status === "completed",
+      unusedCredit: Boolean(paymentResult.data),
+      track: trackFromClass(user.classGrade),
+      referrals: [],
+      referralSummary: { signups: 0, testsCompleted: 0, booksPurchased: 0, rewardsCredited: 0 },
+      canWithdraw: user.referralCount >= WITHDRAW_MIN_REFERRALS && user.walletBalance >= WITHDRAW_MIN_WALLET,
+    });
   }
 
   // The guide page needs only the signed-in profile and latest result. Avoid
@@ -67,13 +109,13 @@ export async function GET(request: NextRequest) {
   // history. Avoid fetching those tables on every dashboard refresh. Resolve
   // their assessment and school entitlements concurrently instead of in series.
   if (schoolStudent) {
-    const dashboardAssessmentColumns = "id,user_id,track,status,report,created_at,completed_at,payment_id,guide_unlocked";
-    const [assessmentResult, completedResult, schoolAccess, guideAccess] = await Promise.all([
+    const dashboardAssessmentColumns = "id,user_id,track,status,created_at,completed_at,payment_id,guide_unlocked,current_index,question_ids,answers";
+    const [assessmentResult, completedResult, schoolAccess, guideAccess] = await timer.measure("school_dashboard_data", () => Promise.all([
       supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
       getInstitutionAssessmentAccess(user),
       getInstitutionGuideAccess(user),
-    ]);
+    ]));
     if (assessmentResult.error || completedResult.error) return NextResponse.json({ error: "Could not load your account. Please try again." }, { status: 503 });
     if (guideAccess.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
     const latestAssessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
@@ -105,13 +147,13 @@ export async function GET(request: NextRequest) {
 
   // Keep this endpoint scoped to the current account. The old withDb path read
   // every table (including every student's assessment answers) for each visit.
-  const [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult] = await Promise.all([
+  const [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult] = await timer.measure("personal_dashboard_data", () => Promise.all([
     supabase.from("users").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("payments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("referrals").select("*").eq("referrer_user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("payouts").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-  ]);
+  ]));
 
   const firstError = [userResult, assessmentsResult, paymentsResult, referralsResult, payoutsResult].find((result) => result.error)?.error;
   if (firstError) return NextResponse.json({ error: "Could not load your account. Please try again." }, { status: 503 });
@@ -257,7 +299,7 @@ export async function GET(request: NextRequest) {
     referrerName: referrerResult.data?.name, unusedCredit, hasCompletedAssessment,
     track: trackFromClass(dbUser.classGrade), canWithdraw, referralSummary,
   });
-}
+});
 
 function mapAssessment(item: Record<string, unknown>): Assessment {
   return {

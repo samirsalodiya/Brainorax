@@ -42,15 +42,31 @@ export default function DashboardPage() {
   const guidePrice = getGuidePrice(Boolean(me?.user?.schoolId));
 
   useEffect(() => {
-    api<Me>("/api/me").then((d) => {
-      if (!d.user) router.push("/login");
-      else if (d.user.role === "admin") router.push("/admin");
-      else if (d.user.role === "school" || d.user.role === "teacher") router.push("/school/dashboard");
-      else setMe(d);
+    let active = true;
+    let hydrateTimer = 0;
+    const routeUser = (d: Me) => {
+      if (!d.user) { router.push("/login"); return false; }
+      if (d.user.role === "admin") { router.push("/admin"); return false; }
+      if (d.user.role === "school" || d.user.role === "teacher") { router.push("/school/dashboard"); return false; }
+      return true;
+    };
+    void api<Me>("/api/me?view=dashboard").then((snapshot) => {
+      if (!active || !routeUser(snapshot)) return;
+      setMe(snapshot);
+      // Load referral, wallet, and extended report data after the core dashboard
+      // is visible instead of holding the first screen for noncritical details.
+      hydrateTimer = window.setTimeout(() => {
+        void api<Me>("/api/me").then((details) => {
+          if (active && details.user?.id === snapshot.user?.id) setMe(details);
+        }).catch(() => undefined);
+      }, 700);
+    }).catch(() => {
+      if (active) router.push("/login");
     });
+    return () => { active = false; window.clearTimeout(hydrateTimer); };
   }, [router]);
 
-  if (!me?.user) return <div className="p-10 text-center font-bold text-indigo-600">Loading dashboard…</div>;
+  if (!me?.user) return <main aria-busy="true" aria-label="Loading student dashboard" className="min-h-screen aptora-grid p-4 sm:p-6"><div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-[220px_1fr]"><aside className="hidden space-y-3 md:block"><div className="h-20 animate-pulse rounded-2xl bg-white/70 dark:bg-slate-900/70"/><div className="h-64 animate-pulse rounded-2xl bg-white/70 dark:bg-slate-900/70"/></aside><section className="space-y-5"><div className="h-14 animate-pulse rounded-xl bg-white/70 dark:bg-slate-900/70"/><div className="h-44 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/><div className="grid gap-4 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/><div className="h-36 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/></div></section></div></main>;
   const u = me.user;
   const a = me.assessment;
   const done = a?.status === "completed";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { AssessmentQuestionVisual } from "@/components/junior-question-visual";
@@ -10,9 +10,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api, deviceId } from "@/lib/auth-client";
-import { GRADUATE_QUESTION_COPY } from "@/lib/graduate-question-copy";
-import { SENIOR_QUESTION_COPY, SENIOR_SECTION_COPY } from "@/lib/senior-question-copy";
-import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { type LanguageCode } from "@/lib/languages";
 import { getAssessmentPrice, getComboPrice, getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import Link from "next/link";
 import {
@@ -22,6 +20,9 @@ import {
   PARENTS_MODULE_META,
 } from "@/lib/assessment-ui-meta";
 import type { Assessment, Question, User } from "@/lib/types";
+
+type ReviewedQuestionCopy = Record<string, { en?: readonly string[]; hi?: readonly string[]; hinglish?: readonly string[] }>;
+type ReviewedSectionCopy = Record<string, { en?: string; hi?: string; hinglish?: string }>;
 
 const MILESTONE_DATA: Record<
   number,
@@ -99,6 +100,13 @@ function AssessmentInner() {
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [graduateQuestionCopy, setGraduateQuestionCopy] = useState<ReviewedQuestionCopy | null>(null);
+  const [seniorQuestionCopy, setSeniorQuestionCopy] = useState<ReviewedQuestionCopy | null>(null);
+  const [seniorSectionCopy, setSeniorSectionCopy] = useState<ReviewedSectionCopy | null>(null);
+  const questionChunkLoads = useRef(new Map<number, Promise<void>>());
+  const questionChunksLoaded = useRef(new Set<number>());
+  const [questionLoading, setQuestionLoading] = useState(false);
+  const [questionLoadError, setQuestionLoadError] = useState("");
   const [idx, setIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [saving, setSaving] = useState(false);
@@ -115,6 +123,46 @@ function AssessmentInner() {
   const [freeCodeError, setFreeCodeError] = useState("");
   const [freeCodeLoading, setFreeCodeLoading] = useState(false);
 
+  const loadQuestionChunk = useCallback(async (offset: number, isCurrentQuestion = false) => {
+    const chunkOffset = Math.floor(offset / 3) * 3;
+    if (!assessment || questionChunksLoaded.current.has(chunkOffset)) return;
+    if (isCurrentQuestion) {
+      setQuestionLoading(true);
+      setQuestionLoadError("");
+    }
+    let chunkLoad = questionChunkLoads.current.get(chunkOffset);
+    if (!chunkLoad) {
+      chunkLoad = (async () => {
+        try {
+          const response = await fetch(`/api/assessment/questions?assessmentId=${encodeURIComponent(assessment.id)}&offset=${chunkOffset}`, { cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not load the next questions.");
+          const returnedOffset = Number(data.offset);
+          const incoming = Array.isArray(data.questions) ? data.questions as Question[] : [];
+          setQuestions((current) => {
+            const next = current.length === assessment.questionIds.length ? [...current] : Array<Question>(assessment.questionIds.length);
+            incoming.forEach((question, index) => { next[returnedOffset + index] = question; });
+            return next;
+          });
+          questionChunksLoaded.current.add(chunkOffset);
+        } catch (cause) {
+          if (isCurrentQuestion) setQuestionLoadError(cause instanceof Error ? cause.message : "Could not load the next questions.");
+          else throw cause;
+        } finally {
+          questionChunkLoads.current.delete(chunkOffset);
+        }
+      })();
+      questionChunkLoads.current.set(chunkOffset, chunkLoad);
+    }
+    try {
+      await chunkLoad;
+    } catch (cause) {
+      if (isCurrentQuestion) setQuestionLoadError(cause instanceof Error ? cause.message : "Could not load the next questions.");
+    } finally {
+      if (isCurrentQuestion) setQuestionLoading(false);
+    }
+  }, [assessment]);
+
   // Authentication & Quick Start Onboarding State - Default false; loading guard shows spinner first
   const [needAuth, setNeedAuth] = useState(true);
   const [authMode, setAuthMode] = useState<"register" | "login">("register");
@@ -124,7 +172,7 @@ function AssessmentInner() {
   const [regPin, setRegPin] = useState("");
   const [regShowPin, setRegShowPin] = useState(false);
   const [regDataUseConsent, setRegDataUseConsent] = useState(false);
-  const [regRef, setRegRef] = useState(params.get("ref")?.toUpperCase() || "");
+  const [regRef] = useState(params.get("ref")?.toUpperCase() || "");
   const [authError, setAuthError] = useState("");
   const [module4ConsentError, setModule4ConsentError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -157,9 +205,12 @@ function AssessmentInner() {
     setLang(code);
   }
 
-  async function startAssessmentFlow() {
+  const startAssessmentFlow = useCallback(async () => {
     setLoading(true);
     setAccessError("");
+    questionChunkLoads.current.clear();
+    questionChunksLoaded.current.clear();
+    setQuestionLoadError("");
     try {
       const res = await fetch("/api/assessment/start", {
         method: "POST",
@@ -168,7 +219,19 @@ function AssessmentInner() {
       });
       const data = await res.json();
 
+      if (data.user) {
+        setUser(data.user as User);
+        if (data.user.role === "school" || data.user.role === "teacher") {
+          router.replace("/school/dashboard");
+          return;
+        }
+      }
+
       if (!res.ok) {
+        if (res.status === 401) {
+          setNeedAuth(true);
+          return;
+        }
         setAccessError(data.error || "We could not open your assessment. Please contact your institution administrator.");
         setNeedAuth(false);
         return;
@@ -188,7 +251,11 @@ function AssessmentInner() {
       }
 
       setAssessment(data.assessment);
-      setQuestions((data.questions || []) as Question[]);
+      const questionList = Array<Question>(data.assessment.questionIds.length);
+      const questionOffset = Number(data.questionOffset || 0);
+      (data.questions || []).forEach((question: Question, index: number) => { questionList[questionOffset + index] = question; });
+      setQuestions(questionList);
+      questionChunksLoaded.current.add(questionOffset);
       const initialIdx = data.assessment?.currentIndex || 0;
       setIdx(initialIdx);
       if (data.assessment?.questionIds?.[initialIdx] && data.assessment?.answers) {
@@ -202,31 +269,29 @@ function AssessmentInner() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [forceNew, router]);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const me = await api<{ user: User | null }>("/api/me?view=identity");
-        if (!me.user) {
-          setNeedAuth(true);
-          setLoading(false);
-          return;
-        }
-        setUser(me.user);
-        if (me.user.role === "school" || me.user.role === "teacher") {
-          router.replace("/school/dashboard");
-          setLoading(false);
-          return;
-        }
-        setNeedAuth(false);
-        await startAssessmentFlow();
-      } catch {
-        setNeedAuth(true);
-        setLoading(false);
+    void startAssessmentFlow();
+  }, [startAssessmentFlow]);
+
+  useEffect(() => {
+    if (!assessment) return;
+    const currentChunkStart = Math.floor(idx / 3) * 3;
+    if (!questions[idx]) {
+      if (idx >= 10 && !assessment.paymentId) {
+        setPaywallDismissed(false);
+        setPayModalOpen(true);
+        return;
       }
-    })();
-  }, [forceNew]);
+      void loadQuestionChunk(currentChunkStart, true);
+      return;
+    }
+    const nextChunkStart = currentChunkStart + 3;
+    if (nextChunkStart < assessment.questionIds.length && idx >= nextChunkStart - 2 && !questions[nextChunkStart]) {
+      void loadQuestionChunk(nextChunkStart);
+    }
+  }, [assessment, idx, questions, loadQuestionChunk]);
 
   async function handleQuickRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -289,6 +354,25 @@ function AssessmentInner() {
   }
 
   const q = questions[idx];
+  useEffect(() => {
+    if (q?.track !== "graduate" || graduateQuestionCopy) return;
+    let current = true;
+    void import("@/lib/graduate-question-copy").then((module) => {
+      if (current) setGraduateQuestionCopy(module.GRADUATE_QUESTION_COPY as ReviewedQuestionCopy);
+    });
+    return () => { current = false; };
+  }, [q?.track, graduateQuestionCopy]);
+  useEffect(() => {
+    if (q?.track !== "senior" || seniorQuestionCopy) return;
+    let current = true;
+    void import("@/lib/senior-question-copy").then((module) => {
+      if (current) {
+        setSeniorQuestionCopy(module.SENIOR_QUESTION_COPY as ReviewedQuestionCopy);
+        setSeniorSectionCopy(module.SENIOR_SECTION_COPY as ReviewedSectionCopy);
+      }
+    });
+    return () => { current = false; };
+  }, [q?.track, seniorQuestionCopy]);
   const answered = assessment ? assessment.questionIds.filter((id) => Object.hasOwn(assessment.answers, id)).length : 0;
   const section = q ? SECTION_META[q.category] : null;
   const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
@@ -643,10 +727,10 @@ function AssessmentInner() {
 
   const graduateLanguage: "en" | "hi" | "hinglish" = lang === "en" || lang === "hi" ? lang : "hinglish";
   const graduateLanguageCopy = q?.track === "graduate"
-    ? GRADUATE_QUESTION_COPY[q.id as keyof typeof GRADUATE_QUESTION_COPY]?.[graduateLanguage]
+    ? graduateQuestionCopy?.[q.id]?.[graduateLanguage]
     : undefined;
   const seniorLanguageCopy = q?.track === "senior"
-    ? SENIOR_QUESTION_COPY[q.id as keyof typeof SENIOR_QUESTION_COPY]?.[graduateLanguage]
+    ? seniorQuestionCopy?.[q.id]?.[graduateLanguage]
     : undefined;
   const displayQuestionText =
     seniorLanguageCopy?.[0] ||
@@ -667,7 +751,7 @@ function AssessmentInner() {
       : (q?.questionTextHinglish || q?.questionText));
 
   const sectionTitle = q?.track === "senior"
-    ? (q.categoryGroup ? SENIOR_SECTION_COPY[q.categoryGroup]?.[graduateLanguage] || q.categoryGroup : "")
+    ? (q.categoryGroup ? seniorSectionCopy?.[q.categoryGroup]?.[graduateLanguage] || q.categoryGroup : "")
     : q?.track === "jobseeker"
     ? (lang === "hi" ? q.categoryGroupHi || q.categoryGroup : lang === "hinglish" ? q.categoryGroupHinglish || q.categoryGroup : q.categoryGroup)
     : q?.track === "graduate" || q?.track === "parents"
@@ -686,6 +770,15 @@ function AssessmentInner() {
         </div>
       </div>
     );
+  }
+
+  if (questionLoading && !q) {
+    return <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 aptora-grid"><div className="text-center space-y-4"><div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" /><p className="text-sm font-bold text-slate-600 dark:text-slate-300">Loading next questions…</p></div></div>;
+  }
+
+  if (questionLoadError && !q && assessment) {
+    const offset = Math.floor(idx / 3) * 3;
+    return <AppShell name={user?.name} role={user?.role} schoolMember={Boolean(user?.schoolId)}><section className="mx-auto max-w-xl rounded-3xl border border-amber-200 bg-white p-6 shadow-lg dark:border-amber-900/60 dark:bg-slate-950"><h1 className="text-xl font-black text-slate-900 dark:text-white">Could not load these questions</h1><p role="alert" className="mt-3 text-sm text-amber-800 dark:text-amber-200">{questionLoadError}</p><button type="button" onClick={() => void loadQuestionChunk(offset, true)} className="btn-primary mt-5 px-5 py-3 text-sm font-bold">Try again</button></section></AppShell>;
   }
 
   if (accessError && user) {

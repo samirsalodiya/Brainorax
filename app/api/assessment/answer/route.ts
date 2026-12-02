@@ -6,6 +6,7 @@ import { computeReport } from "@/lib/report";
 import { generateReferralCode, getAssessmentPrice, getComboPrice, retryReferralCodeCollision } from "@/lib/referral";
 import { getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { supabase } from "@/lib/supabase";
+import { withRouteTiming } from "@/lib/route-timing";
 import type { Assessment, CareerReport } from "@/lib/types";
 
 function mapAssessmentRow(row: Record<string, unknown>): Assessment {
@@ -47,8 +48,8 @@ function scoresFromReport(report: CareerReport): Record<string, number> {
   return { mindset: report.mindsetScore, aptitude: report.aptitudeScore, ...report.interestScores };
 }
 
-export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+export const POST = withRouteTiming("assessment.answer", async (req: NextRequest, timer) => {
+  const user = await timer.measure("session", getSessionUser);
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const body = await req.json();
   const { assessmentId, questionId, optionId } = body as {
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     questionId: string;
     optionId: string;
   };
-  const institutionAccess = await getInstitutionAssessmentAccess(user);
+  const institutionAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
   if (user.schoolId && institutionAccess.error) return NextResponse.json({ error: "Could not verify your institution assessment access." }, { status: 503 });
   if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "Your institution assessment category is not active. Contact your school coordinator." }, { status: 403 });
 
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
   // a single assessment-scoped query instead of loading every account and table
   // through the legacy withDb adapter on every question.
   if (user.schoolId && institutionAccess.allowed) {
-    const { data: row, error: readError } = await supabase.from("assessments").select("*").eq("id", assessmentId).eq("user_id", user.id).maybeSingle();
+    const { data: row, error: readError } = await timer.measure("assessment_read", () => supabase.from("assessments").select("*").eq("id", assessmentId).eq("user_id", user.id).maybeSingle());
     if (readError) return NextResponse.json({ error: "Could not load this assessment answer. Please retry." }, { status: 503 });
     if (!row) return NextResponse.json({ error: "Assessment not found for this student." }, { status: 404 });
     const current = mapAssessmentRow(row);
@@ -95,11 +96,11 @@ export async function POST(req: NextRequest) {
       report = computeReport(completed, ALL_QUESTIONS);
       scoresJson = scoresFromReport(report);
     }
-    const { data: saved, error: saveError } = await supabase.from("assessments").update({
+    const { data: saved, error: saveError } = await timer.measure("answer_save", () => supabase.from("assessments").update({
       answers,
       current_index: currentIndex,
       ...(completedAt ? { status: "completed", completed_at: completedAt, report, scores_json: scoresJson } : {}),
-    }).eq("id", assessmentId).eq("user_id", user.id).eq("status", "in_progress").select("*").maybeSingle();
+    }).eq("id", assessmentId).eq("user_id", user.id).eq("status", "in_progress").select("*").maybeSingle());
     if (saveError) return NextResponse.json({ error: "Your answer could not be saved. Please retry this question." }, { status: 503 });
     if (!saved) {
       const { data: latest } = await supabase.from("assessments").select("*").eq("id", assessmentId).eq("user_id", user.id).maybeSingle();
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ assessment: { ...mapAssessmentRow(saved), paymentId: "institution", guideUnlocked: true } });
   }
 
-  const result = await retryReferralCodeCollision(() => withDb((db) => {
+  const result = await timer.measure("legacy_answer_transaction", () => retryReferralCodeCollision(() => withDb((db) => {
     const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);
     if (!a) return { error: "Not found", status: 404 };
     if (a.status !== "in_progress") return { assessment: a };
@@ -190,7 +191,7 @@ export async function POST(req: NextRequest) {
       }
     }
     return { assessment: a };
-  }));
+  })));
 
   if ("error" in result) {
     return NextResponse.json({ error: result.error, needPay: result.needPay }, { status: result.status || 400 });
@@ -203,4 +204,4 @@ export async function POST(req: NextRequest) {
     ? { ...result.assessment, paymentId: "institution", guideUnlocked: true }
     : result.assessment;
   return NextResponse.json({ assessment });
-}
+});

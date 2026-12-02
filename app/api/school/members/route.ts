@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { getSchoolWorkspaceAccess } from "@/lib/school-access";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET() {
+export const GET = withRouteTiming("school.members", async () => {
   const user = await getSessionUser();
   if (!user || !["school", "teacher", "admin"].includes(user.role)) return NextResponse.json({ error: "School staff login required" }, { status: 401 });
   if (user.role !== "admin" && !user.schoolId) return NextResponse.json({ error: "Institution is not linked to this account." }, { status: 400 });
@@ -76,7 +77,7 @@ export async function GET() {
     assessment: completedByStudent.get(member.id) || (reports.has(member.id) ? reports.get(member.id) : null),
     approvalStatus: member.role === "student" ? accessByStudent.get(member.id)?.status || "approved" : null,
   })) });
-}
+});
 
 export async function POST(request: Request) {
   const staff = await getSessionUser();
