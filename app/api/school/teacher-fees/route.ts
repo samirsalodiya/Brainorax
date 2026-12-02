@@ -30,17 +30,26 @@ export async function GET() {
   const visibleTeachers = user.role === "school" ? teachers || [] : (teachers || []).filter((teacher) => teacher.id === user.id);
   const ids = visibleTeachers.map((teacher) => teacher.id);
   const base = { studentAccessMode: billing?.student_access_mode === "paid" ? "paid" : "free", studentFeePaise: Number(billing?.student_fee_paise || 0) };
-  if (!ids.length) return NextResponse.json({ ...base, teachers: [], settlements: [] });
-  const [{ data: entries, error: entryError }, { data: settlements, error: settlementError }, { data: students, error: studentError }, { data: approvals, error: approvalError }] = await Promise.all([
+  if (!ids.length) {
+    if (user.role !== "school") return NextResponse.json({ ...base, directSchoolAmountPaise: 0, directSchoolStudents: 0, teachers: [], settlements: [] });
+    const { data: directPayments, error } = await supabase.from("school_student_access_payments").select("amount_paise").eq("school_id", user.schoolId).eq("status", "paid").eq("payment_reference", "principal-collected");
+    if (error) return NextResponse.json({ error: "Could not load principal-collected fees." }, { status: 503 });
+    return NextResponse.json({ ...base, directSchoolAmountPaise: (directPayments || []).reduce((sum, row) => sum + Number(row.amount_paise), 0), directSchoolStudents: (directPayments || []).length, teachers: [], settlements: [] });
+  }
+  const [{ data: entries, error: entryError }, { data: settlements, error: settlementError }, { data: students, error: studentError }, { data: approvals, error: approvalError }, { data: directPayments, error: directPaymentError }] = await Promise.all([
     supabase.from("school_teacher_fee_entries").select("teacher_user_id,student_user_id,amount_paise,settlement_id,recorded_at").eq("school_id", user.schoolId).in("teacher_user_id", ids),
     supabase.from("school_teacher_fee_settlements").select("id,teacher_user_id,principal_user_id,amount_paise,paid_at").eq("school_id", user.schoolId).in("teacher_user_id", ids).order("paid_at", { ascending: false }),
     supabase.from("users").select("id,name").eq("school_id", user.schoolId).eq("role", "school"),
     supabase.from("school_student_enrollments").select("approved_by").eq("school_id", user.schoolId).eq("status", "approved").in("approved_by", ids),
+    user.role === "school"
+      ? supabase.from("school_student_access_payments").select("student_user_id,amount_paise").eq("school_id", user.schoolId).eq("status", "paid").eq("payment_reference", "principal-collected")
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  if (entryError || settlementError || studentError || approvalError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." }, { status: 503 });
+  if (entryError || settlementError || studentError || approvalError || directPaymentError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." }, { status: 503 });
   const rows = (entries || []) as FeeEntry[];
   const settlementRows = (settlements || []) as Settlement[];
   const approvedRows = (approvals || []) as ApprovedEnrollment[];
+  const directRows = directPayments || [];
   const principalName = new Map((students || []).map((row) => [row.id, row.name]));
   const balances = visibleTeachers.map((teacher) => {
     const ownEntries = rows.filter((entry) => entry.teacher_user_id === teacher.id);
@@ -56,6 +65,8 @@ export async function GET() {
   });
   return NextResponse.json({
     ...base,
+    directSchoolAmountPaise: user.role === "school" ? directRows.reduce((sum, row) => sum + Number(row.amount_paise), 0) : 0,
+    directSchoolStudents: user.role === "school" ? directRows.length : 0,
     teachers: balances,
     settlements: settlementRows.map((item) => ({ id: item.id, teacherId: item.teacher_user_id, principalName: principalName.get(item.principal_user_id) || "Principal", amountPaise: Number(item.amount_paise), paidAt: item.paid_at })),
   });
