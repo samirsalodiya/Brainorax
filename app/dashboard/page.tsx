@@ -86,14 +86,14 @@ export default function DashboardPage() {
           {t("dash_sub")}
         </p>
 
-        {u.schoolId ? <InstitutionSignInHelp /> : null}
+        {u.schoolId ? <InstitutionSignInHelp installOnly /> : null}
 
         {!me.pendingApproval ? <SavedRoadmaps userId={u.id} /> : null}
         {!me.pendingApproval ? <MonthlyPersonalReports userId={u.id} /> : null}
 
         {me.pendingApproval ? <section role="status" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"><strong>Waiting for teacher approval</strong><p className="mt-1 text-xs leading-5">Your school account is ready. Once your teacher confirms the offline fee and allows your account, the assessment will become available.</p></section> : null}
 
-        <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-3"}`}>
+        {!u.schoolId ? <div className="mt-6 grid gap-5 md:grid-cols-3">
           {/* Wallet Card */}
           {!u.schoolId ? <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">{t("dash_wallet")}</p>
@@ -126,7 +126,7 @@ export default function DashboardPage() {
                 {me.pendingApproval ? "Contact your teacher" : done ? t("dash_retest") : inProgress ? t("dash_continue_test") : t("dash_start_test")}
             </button>
           </div>
-        </div>
+        </div> : null}
 
         <div className={`mt-6 grid gap-5 ${u.schoolId ? "md:grid-cols-1" : "md:grid-cols-2"}`}>
           {!u.schoolId ? <ShareBar code={u.referralCode} /> : null}
