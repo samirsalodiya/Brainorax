@@ -27,7 +27,7 @@ export function parsePartnerSchoolInput(body: Record<string, unknown>): PartnerS
   if (!input.name || !input.principalName || !/^\S+@\S+\.\S+$/.test(input.email) || input.phone.length !== 10 || input.password.length < 8 || input.password.length > 128) {
     return "Please fill in all required details (institution name, principal, email, 10-digit phone, password of at least 8 characters).";
   }
-  if (!["school", "college", "university"].includes(input.institutionType!)) return "Invalid institution type.";
+  if (!["school", "college", "university", "institute"].includes(input.institutionType!)) return "Invalid institution type.";
   return input;
 }
 

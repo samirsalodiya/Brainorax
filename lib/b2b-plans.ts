@@ -24,10 +24,10 @@ export function getSchoolPlan(code: string) {
   return SCHOOL_PLANS.find((plan) => plan.code === code);
 }
 
-export type InstitutionType = "school" | "college" | "university";
+export type InstitutionType = "school" | "college" | "university" | "institute";
 
 export function isInstitutionType(value: string): value is InstitutionType {
-  return value === "school" || value === "college" || value === "university";
+  return value === "school" || value === "college" || value === "university" || value === "institute";
 }
 
 export function getInstitutionPlanAmount(code: string, institutionType: string) {
