@@ -253,6 +253,7 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
                 <option value="school">School</option>
                 <option value="college">College</option>
                 <option value="university">University</option>
+                <option value="institute">Institute</option>
               </select>
             </div>
           </div>

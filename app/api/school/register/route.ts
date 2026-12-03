@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   const couponCode = String(body.couponCode || "");
   const note = String(body.message || "").trim().slice(0, 1000);
 
-  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university"].includes(institutionType)) {
+  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university", "institute"].includes(institutionType)) {
     return NextResponse.json({ error: "Enter the institution, contact name, valid work email, institution type and 10-digit phone." }, { status: 400 });
   }
   const planAmount = getInstitutionPlanAmount(String(body.planCode || ""), institutionType);

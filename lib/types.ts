@@ -221,7 +221,7 @@ export interface School {
   password: string;
   passwordHash?: string;
   passwordSalt?: string;
-  institutionType?: "school" | "college" | "university";
+  institutionType?: "school" | "college" | "university" | "institute";
   enabledCategories?: string[];
   seatLimit?: number;
   status?: "active" | "paused";
