@@ -21,7 +21,8 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
   const user = await timer.measure("session", getSessionUser);
 
   if (domainContext.school && (!domainContext.school.domain_verified
-    || user?.role !== "student"
+    || !user
+    || !["student", "school", "teacher"].includes(user.role)
     || user.schoolId !== domainContext.school.id)) {
     return NextResponse.json({ user: null });
   }
