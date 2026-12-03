@@ -56,6 +56,20 @@ const studentApis = new Set([
   "/api/school/offline-payment-codes",
 ]);
 
+// School staff can use the school workspace from its verified custom domain.
+// Each endpoint still performs its own staff/principal authorization; this
+// set only lets the custom-domain proxy pass requests for that workspace UI.
+const schoolStaffApis = new Set([
+  "/api/school/billing-settings",
+  "/api/school/invites",
+  "/api/school/members",
+  "/api/school/stats",
+  "/api/school/student-reports",
+  "/api/school/teacher-fees",
+]);
+
+const schoolStaffPages = new Set(["/school/dashboard"]);
+
 function isStaticAsset(pathname: string) {
   if (pathname.startsWith("/api/")) return false;
   return pathname.startsWith("/_next/")
@@ -151,11 +165,12 @@ export async function proxy(request: NextRequest) {
     }
 
     if (pathname.startsWith("/api/")) {
-      if (!isStudentApi(pathname)) {
+      if (!isStudentApi(pathname) && !schoolStaffApis.has(pathname)) {
         return NextResponse.json({ error: "This endpoint is not available on the student portal." }, { status: 404 });
       }
     } else {
       const allowedPage = studentPages.has(pathname)
+        || schoolStaffPages.has(pathname)
         || schoolJoinPath(pathname, tenantSlug)
         || Boolean(tenantSlug && /^\/monthly-report\/[^/]+$/.test(pathname));
 
@@ -210,9 +225,13 @@ export async function proxy(request: NextRequest) {
       if (memberError) {
         return new NextResponse("Could not verify this student session. Retry shortly.", { status: 503 });
       }
-      if (member?.role !== "student" || member.school_id !== school.id) {
+      const staffRequest = schoolStaffPages.has(pathname) || schoolStaffApis.has(pathname);
+      const validMember = staffRequest
+        ? ["school", "teacher"].includes(member?.role || "")
+        : member?.role === "student";
+      if (!validMember || member?.school_id !== school.id) {
         if (pathname.startsWith("/api/")) {
-          return NextResponse.json({ error: "A student account for this school is required." }, { status: 403 });
+          return NextResponse.json({ error: staffRequest ? "School staff for this institution are required." : "A student account for this school is required." }, { status: 403 });
         }
         return NextResponse.redirect(portalLoginUrl(request, tenantSlug));
       }

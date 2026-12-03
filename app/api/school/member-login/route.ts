@@ -34,8 +34,8 @@ export async function POST(request: NextRequest) {
     .eq("phone", phone)
     .maybeSingle();
   if (userError) return NextResponse.json({ error: "Could not check your school account. Please try again." }, { status: 503 });
-  if (domainContext.school && (user?.role !== "student" || user.school_id !== domainContext.school.id)) {
-    return NextResponse.json({ error: "This custom portal is for student accounts from this school only." }, { status: 403 });
+  if (domainContext.school && (!user || !["student", "teacher"].includes(user.role) || user.school_id !== domainContext.school.id)) {
+    return NextResponse.json({ error: "This school portal only accepts student or teacher accounts from this institution." }, { status: 403 });
   }
   if (!user || !["teacher", "student"].includes(user.role) || !user.school_id || !verifySecret(password, user.login_password_hash, user.login_password_salt)) {
     await supabase.rpc("school_login_attempt", { p_key_hash: loginRateKey, p_action: "failure" });
