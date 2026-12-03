@@ -172,8 +172,6 @@ export const POST = withRouteTiming("school.join.register", async (request: Next
   await setSession(userId);
   const redirect = role === "student"
     ? "/dashboard"
-    : domainContext.school
-      ? `https://brainorax.com/school/member-login?school=${encodeURIComponent(String(school.tenant_slug || ""))}`
-      : "/school/dashboard";
+    : "/school/dashboard";
   return NextResponse.json({ ok: true, role, redirect }, { status: 201 });
 });
