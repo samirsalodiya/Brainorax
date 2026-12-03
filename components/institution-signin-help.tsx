@@ -15,30 +15,31 @@ function InstallAppButton() {
 
 export function InstitutionSignInHelp({ principal = false, installOnly = false }: Props) {
   const [copied, setCopied] = useState(false);
+  const [memberCopied, setMemberCopied] = useState(false);
   const [signInUrl, setSignInUrl] = useState("");
+  const [memberSignInUrl, setMemberSignInUrl] = useState("");
   const path = principal ? "/school" : "/school/member-login";
-  const label = principal ? "Institution sign-in" : "Institution member sign-in";
+  const label = principal ? "Principal sign-in" : "Institution member sign-in";
 
   useEffect(() => {
     if (installOnly) return;
     let active = true;
     const defaultUrl = new URL(path, "https://brainorax.com");
-    if (!principal) {
-      api<InstitutionInfo>("/api/account/institution", { cache: "no-store" })
-        .then(({ institution }) => {
-          if (!active) return;
-          if (institution?.schoolStudent && institution.customDomain && institution.slug) {
-            const schoolUrl = new URL(path, `https://${institution.customDomain}`);
-            schoolUrl.searchParams.set("school", institution.slug);
-            setSignInUrl(schoolUrl.toString());
-          } else {
-            setSignInUrl(defaultUrl.toString());
-          }
-        })
-        .catch(() => { if (active) setSignInUrl(defaultUrl.toString()); });
-    } else {
-      setSignInUrl(defaultUrl.toString());
-    }
+    if (principal) setSignInUrl(defaultUrl.toString());
+    api<InstitutionInfo>("/api/account/institution", { cache: "no-store" })
+      .then(({ institution }) => {
+        if (!active) return;
+        const memberUrl = new URL("/school/member-login", institution?.customDomain ? `https://${institution.customDomain}` : "https://brainorax.com");
+        if (institution?.slug) memberUrl.searchParams.set("school", institution.slug);
+        setMemberSignInUrl(memberUrl.toString());
+        if (!principal) setSignInUrl(memberUrl.toString());
+      })
+      .catch(() => {
+        if (!active) return;
+        const memberUrl = new URL("/school/member-login", "https://brainorax.com");
+        setMemberSignInUrl(memberUrl.toString());
+        if (!principal) setSignInUrl(memberUrl.toString());
+      });
     return () => { active = false; };
   }, [path, principal, installOnly]);
 
@@ -55,15 +56,29 @@ export function InstitutionSignInHelp({ principal = false, installOnly = false }
     }
   }
 
+  async function copyMemberLink() {
+    if (!memberSignInUrl) return;
+    try {
+      await navigator.clipboard.writeText(memberSignInUrl);
+      setMemberCopied(true);
+      window.setTimeout(() => setMemberCopied(false), 2000);
+    } catch {
+      setMemberCopied(false);
+    }
+  }
+
   // Keep the student-facing text concise, while the anchor and Copy button
   // retain the full school-specific URL including its ?school=... binding.
   const displayUrl = signInUrl ? `${new URL(signInUrl).host}${new URL(signInUrl).pathname}` : "Loading sign-in link…";
 
-  return <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+  const memberDisplayUrl = memberSignInUrl ? `${new URL(memberSignInUrl).host}${new URL(memberSignInUrl).pathname}` : "Loading school sign-in link…";
+
+  return <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
     <span className="font-bold text-slate-700 dark:text-slate-300">{label}:</span>
     <a href={signInUrl || undefined} className="max-w-full truncate font-semibold text-indigo-700 underline underline-offset-2 dark:text-cyan-300">{displayUrl}</a>
     <button type="button" disabled={!signInUrl} onClick={() => void copyLink()} className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-cyan-300 dark:hover:bg-slate-800">{copied ? "Copied" : "Copy link"}</button>
+    {principal ? <><span className="mx-1 hidden h-5 border-l border-slate-200 sm:block dark:border-slate-700" aria-hidden="true" /><span className="font-bold text-slate-700 dark:text-slate-300">Teacher &amp; student sign-in:</span><a href={memberSignInUrl || undefined} className="max-w-full truncate font-semibold text-indigo-700 underline underline-offset-2 dark:text-cyan-300">{memberDisplayUrl}</a><button type="button" disabled={!memberSignInUrl} onClick={() => void copyMemberLink()} className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-cyan-300 dark:hover:bg-slate-800">{memberCopied ? "Copied" : "Copy link"}</button></> : null}
     <InstallAppButton />
-    {copied ? <span role="status" aria-live="polite" className="sr-only">Sign-in link copied.</span> : null}
+    {copied || memberCopied ? <span role="status" aria-live="polite" className="sr-only">Sign-in link copied.</span> : null}
   </div>;
 }
