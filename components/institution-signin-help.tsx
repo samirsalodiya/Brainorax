@@ -19,24 +19,34 @@ export function InstitutionSignInHelp({ principal = false, installOnly = false }
   const [signInUrl, setSignInUrl] = useState("");
   const [memberSignInUrl, setMemberSignInUrl] = useState("");
   const path = principal ? "/school" : "/school/member-login";
-  const label = principal ? "Principal sign-in" : "Institution member sign-in";
+  const label = principal ? "Principal sign-in" : "Teacher sign-in";
 
   useEffect(() => {
     if (installOnly) return;
     let active = true;
     const defaultUrl = new URL(path, "https://brainorax.com");
+    const currentHost = window.location.hostname.toLowerCase();
+    const currentHostIsSchoolDomain = currentHost !== "brainorax.com"
+      && !currentHost.endsWith(".brainorax.com")
+      && !currentHost.endsWith(".vercel.app")
+      && currentHost !== "localhost"
+      && currentHost !== "127.0.0.1";
+    const currentSchoolOrigin = currentHostIsSchoolDomain ? window.location.origin : null;
     if (principal) setSignInUrl(defaultUrl.toString());
     api<InstitutionInfo>("/api/account/institution", { cache: "no-store" })
       .then(({ institution }) => {
         if (!active) return;
-        const memberUrl = new URL("/school/member-login", institution?.customDomain ? `https://${institution.customDomain}` : "https://brainorax.com");
+        const memberOrigin = institution?.customDomain
+          ? `https://${institution.customDomain}`
+          : currentSchoolOrigin || "https://brainorax.com";
+        const memberUrl = new URL("/school/member-login", memberOrigin);
         if (institution?.slug) memberUrl.searchParams.set("school", institution.slug);
         setMemberSignInUrl(memberUrl.toString());
         if (!principal) setSignInUrl(memberUrl.toString());
       })
       .catch(() => {
         if (!active) return;
-        const memberUrl = new URL("/school/member-login", "https://brainorax.com");
+        const memberUrl = new URL("/school/member-login", currentSchoolOrigin || "https://brainorax.com");
         setMemberSignInUrl(memberUrl.toString());
         if (!principal) setSignInUrl(memberUrl.toString());
       });
