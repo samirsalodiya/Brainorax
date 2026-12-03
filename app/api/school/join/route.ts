@@ -33,6 +33,28 @@ export const GET = withRouteTiming("school.join.validate", async (request: NextR
   }
   if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is not active." }, { status: 410 });
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
+  const categoriesForInvite: string[] = invite.school_wide ? school.enabled_categories || [] : [invite.default_category];
+  let sectionsByCategory: Record<string, string[]> = {};
+  if (invite.role === "student") {
+    const { data: assignments, error: assignmentError } = await timer.measure("teacher_sections_lookup", () => supabase
+      .from("school_teacher_assignments")
+      .select("category,class_sections")
+      .eq("school_id", invite.school_id)
+      .in("category", categoriesForInvite));
+    if (assignmentError) return NextResponse.json({ error: "Could not load this school's assigned class sections. Please retry or contact the school." }, { status: 503 });
+    sectionsByCategory = Object.fromEntries(categoriesForInvite.map((item) => [item, []]));
+    for (const assignment of assignments || []) {
+      const current = sectionsByCategory[assignment.category] || [];
+      const seen = new Set(current.map((section) => section.toLocaleLowerCase()));
+      for (const rawSection of assignment.class_sections || []) {
+        const section = String(rawSection).trim();
+        if (!section || seen.has(section.toLocaleLowerCase())) continue;
+        seen.add(section.toLocaleLowerCase());
+        current.push(section);
+      }
+      sectionsByCategory[assignment.category] = current;
+    }
+  }
   // Branding is optional and may not exist on older school schemas. Keep it
   // independent from the required workspace lookup so a missing logo column
   // never makes a valid student/teacher invitation appear inactive.
@@ -42,7 +64,7 @@ export const GET = withRouteTiming("school.join.validate", async (request: NextR
     && ["paid", "complimentary"].includes(school.payment_status || "")
     && (!school.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
   return NextResponse.json({
-    invite: { role: invite.role, category: invite.school_wide ? null : invite.default_category, categories: invite.school_wide ? school.enabled_categories || [] : [invite.default_category], schoolWide: Boolean(invite.school_wide), assignedSections: invite.assigned_sections || [], paymentMethod: invite.payment_method || "free", approvalRequired: Boolean(invite.approval_required) },
+    invite: { role: invite.role, category: invite.school_wide ? null : invite.default_category, categories: categoriesForInvite, sectionsByCategory, schoolWide: Boolean(invite.school_wide), assignedSections: invite.assigned_sections || [], paymentMethod: invite.payment_method || "free", approvalRequired: Boolean(invite.approval_required) },
     school: {
       name: paidBranding ? school.name : "Brainorax",
       logoUrl: paidBranding ? branding?.logo_url || null : "/brainorax-network-icon.webp",
@@ -81,6 +103,16 @@ export const POST = withRouteTiming("school.join.register", async (request: Next
   const role = invite.role as "teacher" | "student";
   if (role === "student" && (!classSection || !/^[\p{L}\p{N} -]{1,40}$/u.test(classSection))) return NextResponse.json({ error: "Enter your class or section, for example 9A or 11B." }, { status: 400 });
   if (role === "student" && invite.approval_required) {
+    const { data: assignments, error: assignmentError } = await timer.measure("teacher_sections_validate", () => supabase
+      .from("school_teacher_assignments")
+      .select("class_sections")
+      .eq("school_id", invite.school_id)
+      .eq("category", category));
+    if (assignmentError) return NextResponse.json({ error: "Could not verify the school's class sections. Please retry." }, { status: 503 });
+    const allowedSections = (assignments || []).flatMap((assignment) => (assignment.class_sections || []) as string[]);
+    if (!allowedSections.some((section) => section.trim().toLocaleLowerCase() === classSection.toLocaleLowerCase())) {
+      return NextResponse.json({ error: "Choose a class or section assigned by your school for this category." }, { status: 400 });
+    }
     if (body.dataUseConsent !== true) return NextResponse.json({ error: "Please confirm the student data-use notice before joining." }, { status: 400 });
     const { data: existingPhone, error: phoneError } = await timer.measure("phone_lookup", () => supabase.from("users").select("id").eq("phone", phone).maybeSingle());
     if (phoneError) return NextResponse.json({ error: "Could not check this mobile number. Please retry." }, { status: 503 });

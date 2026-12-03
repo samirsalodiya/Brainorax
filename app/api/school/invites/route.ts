@@ -100,10 +100,10 @@ export const GET = withRouteTiming("school.invites", async (request: NextRequest
   const creatorNames = new Map((creators || []).map((creator) => [creator.id, creator.name]));
   const [{ origin, status: domainStatus }, inheritance] = await Promise.all([inviteOrigin(request, user.schoolId), getPartnerSchoolInheritance(user.schoolId)]);
   const joinPath = school?.tenant_slug ? `/school/${encodeURIComponent(school.tenant_slug)}/join` : "/school/join";
-  const invites = (data || []).map(({ token_encrypted, created_by, ...invite }) => {
+  const invites = user.role === "school" ? (data || []).map(({ token_encrypted, created_by, ...invite }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
     return { ...invite, createdByName: created_by ? creatorNames.get(created_by) || "Former staff account" : "School staff", inviteUrl: token ? inviteUrl(origin, joinPath, token, invite.role, school?.tenant_slug) : null, partnerDomain: inheritance?.domainVerified ? inheritance.customDomain : null };
-  });
+  }) : [];
   const now = Date.now();
   const reservedStudentSeats = (data || []).filter((invite) => invite.role === "student" && !invite.revoked_at && new Date(invite.expires_at).getTime() > now)
     .reduce((sum, invite) => sum + Math.max(0, Number(invite.max_uses) - Number(invite.used_count)), 0);
@@ -114,19 +114,19 @@ export const GET = withRouteTiming("school.invites", async (request: NextRequest
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
-  if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Institution staff login required." }, { status: 401 });
+  if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Only the school principal can create invitation links." }, { status: user ? 403 : 401 });
   const access = await getSchoolWorkspaceAccess(user.schoolId);
     if (!access.allowed) return NextResponse.json({ error: access.error ? "Could not verify institution access." : access.expired ? "The 2-day institution demo has expired. Activate a six-month plan to continue." : "This institution workspace is deactivated." }, { status: access.error ? 503 : 403 });
   const body = await request.json().catch(() => ({}));
   const role = String(body.role || "student");
-  const schoolWide = role === "student" && body.schoolWide === true && user.role === "school";
+  const schoolWide = role === "student";
   const category = String(body.category || "");
   const maxUses = Number(body.maxUses || 1);
   const rawSections: string[] = role === "teacher" && Array.isArray(body.classSections) ? (body.classSections as unknown[]).map((section) => String(section).trim()) : [];
   const sections: string[] = [...new Set<string>(rawSections)].slice(0, 40);
   if (rawSections.length > 40 || sections.some((section) => !/^[\p{L}\p{N} -]{1,24}$/u.test(section))) return NextResponse.json({ error: "Enter up to 40 valid class/section names, for example 9A, 9B." }, { status: 400 });
   if ((!schoolWide && !categories.has(category)) || !["teacher", "student"].includes(role) || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) return NextResponse.json({ error: "Choose an account type, enabled category and valid link limit." }, { status: 400 });
-  if (user.role === "teacher" && role !== "student") return NextResponse.json({ error: "Teachers can create student invitation links only." }, { status: 403 });
+  if (role === "teacher" && sections.length === 0) return NextResponse.json({ error: "Assign at least one class/section to this teacher, for example 9A, 9B." }, { status: 400 });
   if (role === "teacher" && maxUses !== 1) return NextResponse.json({ error: "Teacher invitation links are single-use." }, { status: 400 });
 
   const { data: school, error: schoolError } = await supabase.from("schools").select("name,tenant_slug,enabled_categories,status,seat_limit,demo_only,demo_expires_at").eq("id", user.schoolId).maybeSingle();
@@ -134,6 +134,11 @@ export async function POST(request: NextRequest) {
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   const inviteCategory = schoolWide ? String((school.enabled_categories || [])[0] || "") : category;
   if (!categories.has(inviteCategory) || !(school.enabled_categories || []).includes(inviteCategory)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
+  if (schoolWide) {
+    const { data: availableLink, error: availableLinkError } = await supabase.from("school_invites").select("id,max_uses,used_count").eq("school_id", user.schoolId).eq("role", "student").eq("school_wide", true).is("revoked_at", null).gt("expires_at", new Date().toISOString());
+    if (availableLinkError) return NextResponse.json({ error: "Could not check the current school registration link." }, { status: 503 });
+    if ((availableLink || []).some((link) => Number(link.used_count) < Number(link.max_uses))) return NextResponse.json({ error: "A school-wide student link is already active. Reuse the existing link shown below, or revoke it before creating a replacement." }, { status: 409 });
+  }
   if (role === "teacher") {
     const [{ data: assignments, error: assignmentError }, { data: pendingTeacherInvites, error: pendingError }] = await Promise.all([
       supabase.from("school_teacher_assignments").select("class_sections").eq("school_id", user.schoolId).eq("category", inviteCategory),
@@ -148,10 +153,6 @@ export async function POST(request: NextRequest) {
       return !existing.length || !sections.length || existing.some((section) => sections.some((candidate: string) => candidate.toLocaleLowerCase() === section.toLocaleLowerCase()));
     });
     if (overlaps) return NextResponse.json({ error: "A teacher is already assigned to this category/section. Choose only sections that do not overlap." }, { status: 409 });
-  }
-  if (user.role === "teacher" && role === "student") {
-    const { data: assignment, error: assignmentError } = await supabase.from("school_teacher_assignments").select("class_sections").eq("school_id", user.schoolId).eq("teacher_user_id", user.id).eq("category", inviteCategory).maybeSingle();
-    if (assignmentError || !assignment) return NextResponse.json({ error: "You can invite students only for your assigned category." }, { status: assignmentError ? 503 : 403 });
   }
   const approvalRequired = role === "student";
   if (school.demo_only) {

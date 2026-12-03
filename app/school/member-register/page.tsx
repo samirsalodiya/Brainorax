@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
 type InviteInfo = {
-  invite: { role: "teacher" | "student"; category: string | null; categories: string[]; schoolWide: boolean; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
+  invite: { role: "teacher" | "student"; category: string | null; categories: string[]; sectionsByCategory?: Record<string, string[]>; schoolWide: boolean; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
   school: { name: string; logoUrl?: string | null };
 };
 
@@ -88,10 +88,14 @@ function SchoolMemberRegisterForm() {
         {registered ? <Link href={`/school/member-login?school=${encodeURIComponent(schoolSlug || "")}`} className="btn-primary mt-6 block w-full py-3 text-center">Sign in</Link> : null}
         {info && !registered ? <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">
           {info.invite.schoolWide ? <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Assessment category
-            <select required value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white">{info.invite.categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+            <select required value={category} onChange={(event) => { setCategory(event.target.value); setClassSection(""); }} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white">{info.invite.categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>
           </label> : null}
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Class / section
-            <input required maxLength={40} value={classSection} onChange={(event) => setClassSection(event.target.value)} autoComplete="off" placeholder="For example, 9A or 11B" className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+            <select required value={classSection} onChange={(event) => setClassSection(event.target.value)} disabled={!(info.invite.sectionsByCategory?.[category] || []).length} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:disabled:bg-slate-800">
+              <option value="">{(info.invite.sectionsByCategory?.[category] || []).length ? "Choose your class / section" : "No assigned classes for this category"}</option>
+              {(info.invite.sectionsByCategory?.[category] || []).map((section) => <option key={section} value={section}>{section}</option>)}
+            </select>
+            {!(info.invite.sectionsByCategory?.[category] || []).length ? <span className="mt-1 block font-normal leading-5 text-amber-700 dark:text-amber-300">Your school has not assigned a teacher to a class/section in this category yet. Please contact the school.</span> : null}
           </label>
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Student full name
             <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Enter your name" />
@@ -107,7 +111,7 @@ function SchoolMemberRegisterForm() {
             <input required type="password" inputMode={info.invite.approvalRequired ? "numeric" : undefined} pattern={info.invite.approvalRequired ? "[0-9]{6}" : undefined} minLength={info.invite.approvalRequired ? 6 : 8} maxLength={info.invite.approvalRequired ? 6 : 128} autoComplete="new-password" value={password} onChange={(event) => setPassword(info.invite.approvalRequired ? event.target.value.replace(/\D/g, "").slice(0, 6) : event.target.value)} className="mt-1.5 w-full rounded-2xl border border-violet-100 bg-white px-4 py-3 text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder={info.invite.approvalRequired ? "6 digits" : "At least 8 characters"} />
           </label>
           <label className="flex items-start gap-2 text-xs leading-5 text-slate-600 dark:text-slate-300"><input required type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" /><span>I understand my assessment answers will be used to prepare my report and related guidance, and may be visible to authorized school staff.</span></label>
-          <button disabled={busy || phone.length !== 10 || (info.invite.approvalRequired ? !/^\d{6}$/.test(password) : password.length < 8) || !consent || (!info.invite.approvalRequired && info.invite.paymentMethod === "offline" && activationCode.length !== 16)} className="btn-primary w-full py-3 disabled:opacity-60">{busy ? "Creating your student account…" : "Register as a student"}</button>
+          <button disabled={busy || phone.length !== 10 || !classSection || (info.invite.approvalRequired ? !/^\d{6}$/.test(password) : password.length < 8) || !consent || (!info.invite.approvalRequired && info.invite.paymentMethod === "offline" && activationCode.length !== 16)} className="btn-primary w-full py-3 disabled:opacity-60">{busy ? "Creating your student account…" : "Register as a student"}</button>
           <p className="text-center text-xs text-slate-500">After registration, use your mobile number and password to sign in. Your teacher must allow your account before you can start the test.</p>
         </form> : null}
 
