@@ -1,9 +1,9 @@
 export const INSTITUTION_GST_RATE_PERCENT = 18;
 
 export const SCHOOL_PLANS = [
-  { code: "students_100", name: "100 students", seats: 100, amount: 3999, schoolAmount: 3999, higherEducationAmount: 9999, description: "Annual institution access for up to 100 enrolled learners." },
-  { code: "students_300", name: "300 students", seats: 300, amount: 9999, schoolAmount: 9999, higherEducationAmount: 29999, description: "Annual institution access for up to 300 enrolled learners." },
-  { code: "students_500", name: "500 students", seats: 500, amount: 19999, schoolAmount: 19999, higherEducationAmount: 49999, description: "Annual institution access for up to 500 enrolled learners." },
+  { code: "students_100", name: "100 students", seats: 100, amount: 3999, schoolAmount: 3999, description: "Annual institution access for up to 100 enrolled learners." },
+  { code: "students_300", name: "300 students", seats: 300, amount: 9999, schoolAmount: 9999, description: "Annual institution access for up to 300 enrolled learners." },
+  { code: "students_500", name: "500 students", seats: 500, amount: 19999, schoolAmount: 19999, description: "Annual institution access for up to 500 enrolled learners." },
   { code: "custom", name: "600+ · Custom", seats: null, amount: null, description: "Custom annual capacity and quote for 600+ learners or multiple campuses." },
 ] as const;
 
@@ -33,16 +33,13 @@ export function isInstitutionType(value: string): value is InstitutionType {
 export function getInstitutionPlanAmount(code: string, institutionType: string) {
   const plan = getSchoolPlan(code);
   if (!plan || plan.code === "custom" || !isInstitutionType(institutionType) || !("schoolAmount" in plan)) return null;
-  if (institutionType === "school") return plan.schoolAmount;
-  const baseAmount = getInstitutionPlanBaseAmount(code, institutionType);
-  if (baseAmount === null) return null;
-  return baseAmount + getInstitutionPlanTaxAmount(baseAmount);
+  return plan.schoolAmount;
 }
 
 export function getInstitutionPlanBaseAmount(code: string, institutionType: string) {
   const plan = getSchoolPlan(code);
   if (!plan || plan.code === "custom" || !isInstitutionType(institutionType) || !("schoolAmount" in plan)) return null;
-  return institutionType === "school" ? Math.round(plan.schoolAmount / (1 + INSTITUTION_GST_RATE_PERCENT / 100)) : plan.higherEducationAmount;
+  return Math.round(plan.schoolAmount / (1 + INSTITUTION_GST_RATE_PERCENT / 100));
 }
 
 export function getInstitutionPlanTaxAmount(baseAmount: number) {
