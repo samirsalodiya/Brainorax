@@ -34,7 +34,6 @@ export default function SchoolUpgradePage() {
   const [info, setInfo] = useState<UpgradeInfo["school"] | null>(null);
   const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
   const [loading, setLoading] = useState(false);
-  const [checkingPayment, setCheckingPayment] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [complimentaryCode, setComplimentaryCode] = useState("");
@@ -96,26 +95,6 @@ export default function SchoolUpgradePage() {
 
   const payableAmount = getInstitutionPlanAmount(planCode, info?.institutionType || "school");
 
-  async function checkPaymentStatus() {
-    setCheckingPayment(true); setError(""); setNotice("");
-    try {
-      const result = await api<{ active: boolean; state: string }>("/api/school/payment/status", { method: "POST" });
-      if (result.active) {
-        router.replace("/school/dashboard");
-        return;
-      }
-      setNotice(result.state === "no_pending_order"
-        ? "No pending school payment was found. Select a plan and continue checkout."
-        : result.state === "expired"
-          ? "The previous annual term has ended. Choose a plan and renew this workspace to restore access."
-        : "Payment is not confirmed yet. Wait briefly, then check again—please do not pay twice while it is processing.");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not confirm payment status right now.");
-    } finally {
-      setCheckingPayment(false);
-    }
-  }
-
   return <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white"><SiteNav /><main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-10"><section className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
     <Link href="/school/dashboard" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← Back to school dashboard</Link>
     <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Continue your institution workspace</p>
@@ -129,6 +108,6 @@ export default function SchoolUpgradePage() {
     <div className="mt-4 rounded-2xl border border-emerald-300 bg-emerald-50/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/20"><p className="text-sm font-black text-emerald-900 dark:text-emerald-100">Have a complimentary school access pass?</p><p className="mt-1 text-xs leading-5 text-emerald-800 dark:text-emerald-200">SCHFREE passes activate the selected eligible plan at no charge. </p><label className="mt-3 block text-xs font-bold">School complimentary pass<input value={complimentaryCode} onChange={(event) => setComplimentaryCode(event.target.value.toUpperCase())} maxLength={19} autoCapitalize="characters" autoComplete="off" className="mt-2 w-full rounded-xl border border-emerald-300 bg-white px-3 py-3 text-sm uppercase tracking-wider dark:border-emerald-800 dark:bg-slate-950 sm:max-w-sm" placeholder="SCHFREE + 12 characters" /></label><button type="button" disabled={complimentaryBusy || !info || !complimentaryCode.trim()} onClick={() => void applyComplimentaryPass()} className="mt-3 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white disabled:cursor-wait disabled:opacity-50">{complimentaryBusy ? "Activating pass…" : "Apply complimentary pass · no payment"}</button></div>
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
-    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} including GST & activate workspace`}</button><button type="button" disabled={checkingPayment || !info} onClick={() => void checkPaymentStatus()} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold disabled:opacity-50 dark:border-slate-700">{checkingPayment ? "Checking payment…" : "I’ve paid · Check status"}</button><Link href="/school/register/apply" className="text-center text-sm font-bold text-indigo-700 dark:text-cyan-300">Register a different institution</Link></div>
+    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} including GST & activate workspace`}</button></div>
   </section></main><SiteFooter /></div>;
 }
