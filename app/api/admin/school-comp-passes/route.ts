@@ -57,6 +57,21 @@ export async function PATCH(request: Request) {
   if (!user || user.role !== "admin") return NextResponse.json({ error: "Admin only" }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const id = String(body.id || "");
+  if (id && typeof body.code === "string") {
+    const code = normalize(body.code);
+    if (!/^SCHFREE[A-F0-9]{12}$/.test(code)) return NextResponse.json({ error: "Enter the complete SCHFREE code with its 12-character suffix." }, { status: 400 });
+    const codeHash = createHash("sha256").update(code).digest("hex");
+    const { data: pass, error: passError } = await supabase.from("school_plan_comp_passes").select("code_hash,code_encrypted").eq("id", id).maybeSingle();
+    if (passError || !pass) return NextResponse.json({ error: "Could not find this complimentary pass." }, { status: 404 });
+    if (pass.code_hash !== codeHash) return NextResponse.json({ error: "That code does not match this complimentary pass." }, { status: 400 });
+    let codeEncrypted: string;
+    try { codeEncrypted = encryptSchoolGatewaySecret(code); }
+    catch { return NextResponse.json({ error: "Complimentary pass encryption is unavailable. Check the configured school encryption key." }, { status: 503 }); }
+    const { error } = await supabase.from("school_plan_comp_passes").update({ code_encrypted: codeEncrypted }).eq("id", id);
+    if (error) return NextResponse.json({ error: "Could not save the recoverable pass code. Apply migration 202612050001_persist_school_comp_pass_codes.sql first." }, { status: 503 });
+    await recordSchoolAdminAction({ actorUserId: user.id, actorEmail: user.email, action: "institution_complimentary_pass_code_recovered", details: { passId: id } });
+    return NextResponse.json({ ok: true, id, code });
+  }
   if (!id || typeof body.isActive !== "boolean") return NextResponse.json({ error: "Choose a pass and its active state." }, { status: 400 });
   const { data, error } = await supabase.from("school_plan_comp_passes").update({ is_active: body.isActive })
     .eq("id", id).select("id,is_active").maybeSingle();
