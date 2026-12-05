@@ -101,6 +101,7 @@ export const POST = withRouteTiming("school.join.register", async (request: Next
   }
   if (requestedSlug && requestedSlug !== String(school.tenant_slug || "").toLowerCase()) return NextResponse.json({ error: "This school invitation link does not match the institution." }, { status: 404 });
   const role = invite.role as "teacher" | "student";
+  if (!/^\d{8}$/.test(password)) return NextResponse.json({ error: "Create an exactly 8-digit numeric password." }, { status: 400 });
   if (role === "student" && (!classSection || !/^[\p{L}\p{N} -]{1,40}$/u.test(classSection))) return NextResponse.json({ error: "Enter your class or section, for example 9A or 11B." }, { status: 400 });
   if (role === "student" && invite.approval_required) {
     const { data: assignments, error: assignmentError } = await timer.measure("teacher_sections_validate", () => supabase
@@ -118,7 +119,6 @@ export const POST = withRouteTiming("school.join.register", async (request: Next
     if (phoneError) return NextResponse.json({ error: "Could not check this mobile number. Please retry." }, { status: 503 });
     if (existingPhone) return NextResponse.json({ error: "This mobile number already has a Brainorax account. Contact your teacher for account recovery." }, { status: 409 });
     const userId = randomUUID();
-    if (!/^\d{6}$/.test(password)) return NextResponse.json({ error: "Create a six-digit numeric password." }, { status: 400 });
     const studentSecret = hashSecret(password);
     const createdAt = new Date().toISOString();
     const userRow = {
@@ -144,7 +144,6 @@ export const POST = withRouteTiming("school.join.register", async (request: Next
     await setSession(userId);
     return NextResponse.json({ ok: true, role: "student", pendingApproval: true, redirect: "/dashboard" }, { status: 201 });
   }
-  if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "Enter a password of at least 8 characters." }, { status: 400 });
   const paymentMethod = role === "student" ? (invite.payment_method || "free") as "free" | "razorpay" | "offline" : "free";
   if (role === "student" && paymentMethod === "offline" && !/^SCH-[A-F0-9]{12}$/.test(activationCode)) return NextResponse.json({ error: "Enter the 12-character one-time activation code printed on your school payment receipt." }, { status: 400 });
   if (paymentMethod !== "offline" && activationCode) return NextResponse.json({ error: "This invitation does not use an offline receipt code." }, { status: 400 });
