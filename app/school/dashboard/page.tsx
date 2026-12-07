@@ -26,6 +26,18 @@ type Stats = {
 };
 
 const EMPTY_STATS: Stats = { students: [], byClass: {}, clusters: {} };
+const TEACHER_GRADES = ["9", "10", "11", "12", "After Graduate"] as const;
+const TEACHER_SECTIONS = ["A", "B", "C", "D", "E", "F", "G"] as const;
+
+function assessmentCategoryForGrade(grade: string) {
+  if (grade === "9" || grade === "10") return "Class 9–10";
+  if (grade === "11" || grade === "12") return "Class 11–12";
+  return grade === "After Graduate" ? "After Graduate" : "";
+}
+
+function teacherClassSection(grade: string, section: string) {
+  return grade === "After Graduate" ? `After Graduate ${section}` : `${grade}${section}`;
+}
 
 export default function SchoolDash() {
   const router = useRouter();
@@ -43,7 +55,9 @@ export default function SchoolDash() {
   const [feeSettingsMessage, setFeeSettingsMessage] = useState("");
   const [category, setCategory] = useState("");
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
-  const [teacherSections, setTeacherSections] = useState("");
+  const [teacherGrade, setTeacherGrade] = useState("9");
+  const [teacherSectionToAdd, setTeacherSectionToAdd] = useState("");
+  const [teacherSections, setTeacherSections] = useState<string[]>([]);
   const [maxUses, setMaxUses] = useState("1");
   const [studentSeatsRemaining, setStudentSeatsRemaining] = useState<number | null>(null);
   const [invites, setInvites] = useState<Invite[]>([]);
@@ -164,8 +178,10 @@ export default function SchoolDash() {
     setMemberMessage("");
     try {
       const requestedUses = inviteRole === "teacher" ? 1 : Math.max(1, Number(maxUses) || 1);
+      const inviteCategory = inviteRole === "teacher" ? assessmentCategoryForGrade(teacherGrade) : category;
+      const assignedSections = inviteRole === "teacher" ? teacherSections.map((section) => teacherClassSection(teacherGrade, section)) : [];
       const result = await api<{ invite: Invite; inviteUrl: string; domainStatus?: InviteDomainStatus }>("/api/school/invites", {
-        method: "POST", body: JSON.stringify({ category, role: inviteRole, schoolWide: inviteRole === "student", classSections: teacherSections.split(/[\n,]/).map((section) => section.trim()).filter(Boolean), paymentMethod: "offline", maxUses: requestedUses }),
+        method: "POST", body: JSON.stringify({ category: inviteCategory, role: inviteRole, schoolWide: inviteRole === "student", classSections: assignedSections, paymentMethod: "offline", maxUses: requestedUses }),
       });
       if (result.domainStatus) setInviteDomainStatus(result.domainStatus);
       const invite = { ...result.invite, inviteUrl: result.inviteUrl };
@@ -175,7 +191,7 @@ export default function SchoolDash() {
         ? `Invitation created with the secure Brainorax link. ${result.domainStatus.domain} has DNS verified, but its HTTPS certificate is not ready yet.`
         : invite.role === "student"
           ? `Reusable school-wide registration link created for up to ${requestedUses} students. Students select category and an assigned class/section; their teacher allows access after collecting fees.`
-          : `Teacher invitation created for ${category}${teacherSections.trim() ? ` · sections ${teacherSections}` : " · all sections"}. Share it with the teacher.`);
+          : `Teacher invitation created for ${teacherGrade} · sections ${assignedSections.join(", ")}. Share it with the teacher.`);
     } catch (err) {
       setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
     } finally { setMemberLoading(false); }
@@ -292,14 +308,14 @@ export default function SchoolDash() {
     </p> : null}
     {isPrincipal && hasActivePlan ? <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/20"><h3 className="text-sm font-bold text-slate-900 dark:text-white">Student access and fee</h3><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose whether future student approvals require an offline school fee. This setting applies to all teachers in this school.</p><div className="mt-3 flex flex-wrap items-end gap-3"><label className="min-w-48 flex-1 text-xs font-semibold text-slate-800 dark:text-slate-200">Access and fee<select value={feeAccessMode} onChange={(event) => setFeeAccessMode(event.target.value === "paid" ? "paid" : "free")} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="free">Free access · ₹0</option><option value="paid">Paid offline at school</option></select></label>{feeAccessMode === "paid" ? <label className="min-w-36 flex-1 text-xs font-semibold text-slate-800 dark:text-slate-200">Fee per student (₹)<input type="number" min="1" max="1000000" step="0.01" value={feeAmountInput} onChange={(event) => setFeeAmountInput(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="e.g. 100" /></label> : null}<button type="button" disabled={feeSettingsSaving} onClick={() => void saveSchoolStudentFee()} className="btn-primary px-4 py-2 text-xs disabled:opacity-50">{feeSettingsSaving ? "Saving…" : "Save fee setting"}</button></div>{feeSettingsMessage ? <p role="status" className="mt-3 rounded-lg bg-white/80 p-2 text-xs leading-5 text-slate-700 dark:bg-slate-900 dark:text-slate-200">{feeSettingsMessage}</p> : null}</div> : null}
     <label className="mt-4 block text-xs font-bold text-slate-800 dark:text-slate-200">Invite as<select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "student" | "teacher")} className="mt-1.5 w-full rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="student">School-wide student link</option><option value="teacher">Teacher</option></select></label>
-    {inviteRole === "teacher" ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{enabledCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label> : null}
-    {isPrincipal && inviteRole === "teacher" ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assigned class / sections<input required value={teacherSections} onChange={(event) => setTeacherSections(event.target.value)} placeholder="For example, 9A, 9B" className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /><span className="mt-1 block font-normal text-slate-500">Enter the class/sections this teacher will manage. Students can choose only from these assignments.</span></label> : null}
+     {inviteRole === "teacher" ? <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Assessment category<select required value={teacherGrade} onChange={(event) => { setTeacherGrade(event.target.value); setTeacherSections([]); setTeacherSectionToAdd(""); }} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose enabled category</option>{TEACHER_GRADES.map((grade) => { const mappedCategory = assessmentCategoryForGrade(grade); const isEnabled = enabledCategories.includes(mappedCategory); return <option key={grade} value={grade} disabled={!isEnabled}>{grade === "After Graduate" ? grade : `Class ${grade}`}{isEnabled ? "" : " · not enabled"}</option>; })}</select></label> : null}
+     {isPrincipal && inviteRole === "teacher" ? <div className="mt-3 text-xs font-bold text-slate-800 dark:text-slate-200"><label htmlFor="teacher-section-picker">Assigned class / sections</label><div className="mt-1.5 flex flex-wrap gap-2"><select id="teacher-section-picker" value={teacherSectionToAdd} onChange={(event) => { const section = event.target.value; setTeacherSectionToAdd(""); if (section && !teacherSections.includes(section)) setTeacherSections((current) => [...current, section]); }} className="min-w-48 flex-1 rounded-xl border border-violet-100 bg-white px-3 py-3 font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose section A–G</option>{TEACHER_SECTIONS.map((section) => <option key={section} value={section} disabled={teacherSections.includes(section)}>{section}</option>)}</select></div>{teacherSections.length ? <div className="mt-2 flex flex-wrap gap-2">{teacherSections.map((section) => <button key={section} type="button" onClick={() => setTeacherSections((current) => current.filter((item) => item !== section))} aria-label={`Remove section ${teacherClassSection(teacherGrade, section)}`} className="rounded-full bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{teacherClassSection(teacherGrade, section)} ×</button>)}</div> : <span className="mt-1 block font-normal text-slate-500">Choose one or more sections. Students can select only classes assigned to a teacher.</span>}</div> : null}
     {!enabledCategories.length ? <p role="note" className="mt-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">No assessment categories are enabled for this school yet, so an invitation cannot be created. Ask the school administrator to enable a category.</p> : null}
     {inviteRole === "student" ? <>
       <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Students allowed on this link<input type="number" min={1} max={studentSeatsRemaining ?? 0} value={maxUses} onChange={(event) => setMaxUses(event.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></label>
       {activeSchoolStudentLink ? <p role="status" className="mt-2 rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">An active school-wide link already exists below. Reuse it for registrations; revoke it only if you need to replace it.</p> : null}
     </> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use. Trial limit: 2 teacher accounts total.</p>}
-    <button disabled={memberLoading || enabledCategories.length === 0 || (inviteRole === "teacher" && (!category || !teacherSections.trim())) || (inviteRole === "student" && activeSchoolStudentLink) || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole === "student" ? "school-wide student" : "teacher"} invitation link`}</button>
+     <button disabled={memberLoading || enabledCategories.length === 0 || (inviteRole === "teacher" && (!enabledCategories.includes(assessmentCategoryForGrade(teacherGrade)) || teacherSections.length === 0)) || (inviteRole === "student" && activeSchoolStudentLink) || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole === "student" ? "school-wide student" : "teacher"} invitation link`}</button>
     {memberMessage ? <p role="status" className="mt-3 rounded-xl bg-slate-100 p-3 text-xs leading-5 text-slate-800 dark:bg-slate-900 dark:text-slate-200">{memberMessage}</p> : null}
     <p className="mt-3 text-[11px] leading-5 text-slate-600 dark:text-slate-400">{inviteRole === "student" ? `${studentSeatsRemaining ?? 0} student seat(s) remain after active invitations.` : `${trialRoleSlotsRemaining} teacher trial slot(s) remain. Teacher links allow one registration.`}</p>
     <div className="mt-5 space-y-2">{invites.filter((invite) => invite.role === inviteRole).slice(0, 8).map((invite) => {
