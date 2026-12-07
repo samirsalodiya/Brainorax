@@ -73,8 +73,8 @@ export default function InstitutionRegistrationPage() {
     });
   }
 
-  return <><SiteNav /><main className="mx-auto min-h-[70vh] max-w-5xl px-4 py-8 sm:py-12">
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
+  return <><SiteNav /><main className="mx-auto flex min-h-[70vh] justify-center px-4 py-8 sm:py-12">
+    <section className="w-full rounded-3xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9 lg:w-[40vw]">
       <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/school/register" className="text-xs font-bold text-indigo-600">← School plans</Link><Link href="/school" className="text-xs font-bold text-indigo-600">Already registered? School sign in →</Link></div>
       <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-cyan-700 dark:text-cyan-300">Institution onboarding</p>
       <h1 className="mt-2 text-3xl font-black">Create your school, college, university, or institute workspace</h1>
