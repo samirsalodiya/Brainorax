@@ -216,7 +216,7 @@ function AssessmentInner() {
       const res = await fetch("/api/assessment/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceNew, ...(requestedTrack === "parents" ? { track: "parents" } : {}) }),
+        body: JSON.stringify({ forceNew, ...(requestedTrack === "parents" || requestedTrack === "student" ? { track: requestedTrack } : {}) }),
       });
       const data = await res.json();
 
