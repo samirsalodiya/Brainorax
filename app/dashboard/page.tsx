@@ -181,7 +181,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-300">{t("dash_assessment")}</p>
               <p className="mt-2 text-3xl font-black font-heading">
-                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" || me.track === "jobseeker" || me.track === "parents" ? 120 : 100)}` : t("dash_start_test")}
+                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "parents" ? 60 : me.track === "graduate" || me.track === "jobseeker" ? 120 : 100)}` : t("dash_start_test")}
               </p>
             </div>
             <button

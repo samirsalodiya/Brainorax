@@ -81,6 +81,15 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
 
   if (latest?.status === "in_progress" && (!forceNew || institutionAccess.demoOnly || institutionAccess.approvalRequired)) {
     assessment = mapAssessment(latest);
+    if (track === "parents" && assessment.questionIds.length !== 60) {
+      const questionIds = ALL_QUESTIONS.filter((question) => question.track === "parents").map((question) => question.id);
+      const answers = Object.fromEntries(Object.entries(assessment.answers).filter(([questionId]) => questionIds.includes(questionId)));
+      let currentIndex = 0;
+      while (currentIndex < questionIds.length && Object.hasOwn(answers, questionIds[currentIndex])) currentIndex += 1;
+      const { data, error } = await supabase.from("assessments").update({ question_ids: questionIds, answers, current_index: currentIndex }).eq("id", assessment.id).eq("user_id", user.id).select("*").single();
+      if (error || !data) return NextResponse.json({ error: "Could not update your parent assessment. Please retry." }, { status: 503 });
+      assessment = mapAssessment(data);
+    }
     if (unusedPay && !latest.payment_id) {
       const guideUnlocked = unusedPay.kind === "combo";
       const { data, error } = await supabase.from("assessments").update({ payment_id: unusedPay.id, guide_unlocked: guideUnlocked }).eq("id", latest.id).eq("user_id", user.id).select("*").single();
@@ -99,11 +108,12 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
     // module boundary intact. Persist this per-assessment order so refreshes and
     // resumes keep the same questions in the same positions. Preserve the
     // existing randomized order for the remaining school-track questions.
+    const firstModuleSize = track === "parents" ? 10 : 20;
     const questionIds = [
-      ...shuffle(allTrackQuestions.slice(0, 20)),
+      ...shuffle(allTrackQuestions.slice(0, firstModuleSize)),
       ...(track === "junior" || track === "senior"
-        ? shuffle(allTrackQuestions.slice(20))
-        : allTrackQuestions.slice(20)),
+        ? shuffle(allTrackQuestions.slice(firstModuleSize))
+        : allTrackQuestions.slice(firstModuleSize)),
     ];
     const assessmentId = id();
     const row = {

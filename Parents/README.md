@@ -1,6 +1,6 @@
 # Brainorax Parents Question Bank
 
-Six modules, 20 questions each (120 total). Each module folder contains canonical JSON and CSV, answer storage rules, descriptive theme mapping, and one reflection record per A–E selection.
+The live assessment uses the first 10 canonical questions from each of six modules (60 total). The source JSON and CSV retain the full 20-question bank per module; unused questions remain archived in those files and are not served by the live assessment. Each module folder contains answer storage rules, descriptive theme mapping, and one reflection record per A–E selection.
 
 1. Everyday Parenting Interaction & Emotional Connection — present-day interactions.
 2. Mobile, Social Media, Online Fame & Child Safety — digital boundaries and safety.

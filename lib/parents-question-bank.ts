@@ -139,7 +139,9 @@ export const PARENTS_MODULE_META = sources.map((source, index) => ({
 
 export const PARENTS_QUESTIONS: Question[] = sources.flatMap((source, moduleIndex) => {
   const optionMap = new Map(mappings[moduleIndex].mappings.map((mapping) => [`${mapping.question_id}:${mapping.option_id}`, mapping]));
-  return source.questions.map((question) => ({
+  // Use the first ten canonical questions from each of the six modules.
+  // Together these form the 60-question parent assessment and its report input.
+  return source.questions.slice(0, 10).map((question) => ({
     id: question.question_id,
     track: "parents",
     questionText: question.prompt,
