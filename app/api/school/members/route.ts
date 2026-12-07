@@ -34,6 +34,7 @@ export const GET = withRouteTiming("school.members", async () => {
     const { data: completedAssessments, error: assessmentsError } = await supabase.from("assessments")
       .select("user_id,report,completed_at,created_at")
       .in("user_id", studentIds)
+      .neq("track", "parents")
       .eq("status", "completed")
       .order("created_at", { ascending: false });
     if (assessmentsError) return NextResponse.json({ error: "Could not load institution assessment progress." }, { status: 503 });

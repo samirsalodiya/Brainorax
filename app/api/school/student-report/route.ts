@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     supabase.from("schools").select("name,demo_only,status,payment_status,subscription_ends_at,logo_url").eq("id", staff.schoolId).maybeSingle(),
   ]);
   if (!student) return NextResponse.json({ error: "Student not found in this school." }, { status: 404 });
-  const { data: assessment, error } = await supabase.from("assessments").select("id,track,status,report,created_at,completed_at").eq("user_id", student.id).eq("status", "completed").order("completed_at", { ascending: false }).limit(1).maybeSingle();
+  const { data: assessment, error } = await supabase.from("assessments").select("id,track,status,report,created_at,completed_at").eq("user_id", student.id).neq("track", "parents").eq("status", "completed").order("completed_at", { ascending: false }).limit(1).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load the completed result." }, { status: 503 });
   if (!assessment?.report) return NextResponse.json({ error: "This student has not completed an assessment yet." }, { status: 404 });
   const graceEnd = schoolPlanGraceEndsAt(school?.subscription_ends_at);

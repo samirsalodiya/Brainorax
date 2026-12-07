@@ -82,7 +82,7 @@ export default function DashboardPage() {
       setRetestOpen(true);
       return;
     }
-    router.push("/assessment");
+    router.push(u.schoolId ? "/assessment/select" : "/assessment");
   }
 
   function startSchoolAssessment() {
@@ -91,10 +91,10 @@ export default function DashboardPage() {
       return;
     }
     if (done) {
-      router.push("/report");
+      router.push("/assessment/select");
       return;
     }
-    router.push("/assessment");
+    router.push("/assessment/select");
   }
 
   return (
@@ -136,15 +136,15 @@ export default function DashboardPage() {
             </section>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link href={done ? "/report" : "/assessment"} onClick={(event) => { if (me.pendingApproval) { event.preventDefault(); setApprovalNoticeOpen(true); } }} className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
+              <Link href="/assessment/select" onClick={(event) => { if (me.pendingApproval) { event.preventDefault(); setApprovalNoticeOpen(true); } }} className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">Assessment</h3>
-                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{done ? "Your test is complete. Open My Report to view the result." : `Take or continue your school test. ${me.pendingApproval ? "Teacher approval is needed first." : "Use Quick test start to begin."}`}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{done ? "Choose your student or parent result, or review either test." : `Choose your student assessment. The parent test unlocks after the student test is complete. ${me.pendingApproval ? "Teacher approval is needed first." : ""}`}</p>
               </Link>
-              <Link href="/report" className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
+              <Link href="/assessment/select" className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">My Report</h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">After you submit the test, your generated result appears here. {done ? "Your result is ready." : "It will be ready after the assessment."}</p>
               </Link>
-              <Link href="/guide" className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
+              <Link href="/assessment/select?view=guides" className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">Career Guidebook</h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Open your personalized career guidance after your assessment result is ready.</p>
               </Link>

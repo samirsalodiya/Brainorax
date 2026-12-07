@@ -24,13 +24,31 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const clientUser = { id: user.id, name: user.name, classGrade: user.classGrade, role: user.role, schoolId: user.schoolId, schoolName: user.schoolName };
   if (user.role !== "student") return NextResponse.json({ user: clientUser, error: "Assessment access is available to student accounts only." }, { status: 403 });
+  const body = await req.json().catch(() => ({}));
+  const forceNew = Boolean(body.forceNew);
+  if (body.track && body.track !== "parents" && body.track !== "student") return NextResponse.json({ error: "Choose a valid assessment." }, { status: 400 });
+  if (user.schoolId && !body.track) return NextResponse.json({ user: clientUser, chooseAssessment: true });
   const institutionAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
   if (institutionAccess.error) return NextResponse.json({ user: clientUser, error: "Could not verify your institution assessment access." }, { status: 503 });
   if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ user: clientUser, error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
-  const body = await req.json().catch(() => ({}));
-  const forceNew = Boolean(body.forceNew);
+  const parentAssessmentRequested = body.track === "parents" && Boolean(user.schoolId);
+  if (body.track === "parents" && !user.schoolId) return NextResponse.json({ error: "Parent test selection is only available through your school dashboard." }, { status: 403 });
+  const track = parentAssessmentRequested ? "parents" : trackFromClass(user.classGrade);
+  if (parentAssessmentRequested) {
+    const studentTrack = trackFromClass(user.classGrade);
+    const { data: completedStudentAssessment, error: prerequisiteError } = await timer.measure("student_assessment_prerequisite", () => supabase
+      .from("assessments")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("track", studentTrack)
+      .eq("status", "completed")
+      .limit(1)
+      .maybeSingle());
+    if (prerequisiteError) return NextResponse.json({ error: "Could not verify your student assessment status." }, { status: 503 });
+    if (!completedStudentAssessment) return NextResponse.json({ error: "Complete your student assessment before starting the parent assessment." }, { status: 403 });
+  }
   const [latestResult, paymentResult] = await timer.measure("assessment_lookup", () => Promise.all([
-    supabase.from("assessments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("assessments").select("*").eq("user_id", user.id).eq("track", track).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("payments").select("*").eq("user_id", user.id).eq("status", "success").eq("consumed", false).in("kind", ["assessment", "retest", "combo"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]));
 
@@ -39,6 +57,9 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
   }
 
   const latest = latestResult.data;
+  if (parentAssessmentRequested && latest?.status === "completed") {
+    return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true } });
+  }
   if (institutionAccess.approvalRequired && latest?.status === "completed") {
     return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: { ...mapAssessment(latest), paymentId: "institution", guideUnlocked: true } });
   }
@@ -47,7 +68,7 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
   const paidSchoolRetest = user.schoolId && paymentResult.data?.kind === "retest"
     ? paymentResult.data
     : null;
-  const unusedPay = institutionAccess.demoOnly ? paidSchoolRetest : paymentResult.data;
+  const unusedPay = parentAssessmentRequested ? null : institutionAccess.demoOnly ? paidSchoolRetest : paymentResult.data;
   let assessment: Assessment;
 
   if (institutionAccess.demoOnly && latest?.status === "completed" && !unusedPay) {
@@ -69,9 +90,10 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
       assessment = mapAssessment(data);
     }
   } else if (latest?.status === "completed" && !forceNew && !unusedPay) {
-    return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: mapAssessment(latest) });
+    const completedAssessment = mapAssessment(latest);
+    if (parentAssessmentRequested && institutionAccess.allowed) { completedAssessment.paymentId = "institution"; completedAssessment.guideUnlocked = true; }
+    return NextResponse.json({ user: clientUser, alreadyDone: true, assessment: completedAssessment });
   } else {
-    const track = trackFromClass(user.classGrade);
     const allTrackQuestions = ALL_QUESTIONS.filter((question) => question.track === track).map((question) => question.id);
     // Shuffle question order within Module 1 for every track while keeping the
     // module boundary intact. Persist this per-assessment order so refreshes and

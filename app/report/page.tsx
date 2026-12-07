@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { waitForPdfImages } from "@/lib/pdf-assets";
@@ -349,6 +349,8 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User
 
 function ReportInner() {
   const router = useRouter();
+  const params = useSearchParams();
+  const assessmentId = params.get("assessmentId")?.trim() || "";
   const { lang } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
@@ -359,7 +361,8 @@ function ReportInner() {
   const launchOfferActive = isLaunchOfferActive();
 
   useEffect(() => {
-    api<{ user: User | null; assessment?: Assessment }>("/api/me").then((d) => {
+    const endpoint = assessmentId ? `/api/me?assessmentId=${encodeURIComponent(assessmentId)}` : "/api/me";
+    api<{ user: User | null; assessment?: Assessment }>(endpoint).then((d) => {
       if (!d.user) return router.push("/login");
       setUser(d.user);
       if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
@@ -368,7 +371,7 @@ function ReportInner() {
       }
       setAssessment(d.assessment);
     });
-  }, [router]);
+  }, [assessmentId, router]);
 
   useEffect(() => {
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
