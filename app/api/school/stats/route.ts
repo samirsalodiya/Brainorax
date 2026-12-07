@@ -53,7 +53,8 @@ export const GET = withRouteTiming("school.stats", async () => {
   const studentIds = [...new Set(students.map((student) => student.userId).filter((id): id is string => Boolean(id)))];
   if (studentIds.length) {
     const { data: assessments, error } = await supabase.from("assessments")
-      .select("user_id,report,completed_at,created_at")
+      .select("user_id,track,report,completed_at,created_at")
+      .neq("track", "parents")
       .in("user_id", studentIds).eq("status", "completed").order("created_at", { ascending: false });
     if (error) return NextResponse.json({ error: "Could not load student assessment results." }, { status: 503 });
     const latestByStudent = new Map<string, (typeof assessments)[number]>();

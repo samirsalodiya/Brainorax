@@ -61,14 +61,15 @@ export function AppShell({
 
 
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
+  const schoolLearner = Boolean(schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand);
   const whiteLabeledInstitution = Boolean(institutionBrand?.name && institutionBrand.name !== "Brainorax" && role === "student");
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
-    { href: "/assessment", label: "Assessment" },
-    { href: "/report", label: "My Report" },
-    { href: "/guide", label: "Career Guidebook" },
+    { href: schoolLearner ? "/assessment/select" : "/assessment", label: "Assessment" },
+    { href: schoolLearner ? "/assessment/select?view=results" : "/report", label: "My Report" },
+    { href: schoolLearner ? "/assessment/select?view=guides" : "/guide", label: "Career Guidebook" },
     { href: "/wallet", label: "Wallet" },
-  ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
+  ].filter((link) => !(schoolLearner && link.label === "Wallet"));
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
@@ -98,7 +99,8 @@ export function AppShell({
           <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
           <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
-              const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
+              const linkPath = link.href.split("?")[0];
+              const active = path === linkPath || (linkPath !== "/dashboard" && path.startsWith(`${linkPath}/`));
               return (
                 <div key={link.href}>
                   {institutionBrand?.pendingApproval && link.href !== "/dashboard" ? <button type="button" onClick={() => setApprovalNoticeOpen(true)} className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/65 p-3 text-left text-sm font-bold text-slate-500 dark:border-slate-800 dark:bg-slate-900/55 dark:text-slate-400">

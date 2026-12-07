@@ -95,6 +95,7 @@ function AssessmentInner() {
   const router = useRouter();
   const params = useSearchParams();
   const forceNew = params.get("new") === "1";
+  const requestedTrack = params.get("track");
   const { t } = useLanguage();
   const [lang, setLang] = useState<LanguageCode>("en");
   const [user, setUser] = useState<User | null>(null);
@@ -215,7 +216,7 @@ function AssessmentInner() {
       const res = await fetch("/api/assessment/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceNew }),
+        body: JSON.stringify({ forceNew, ...(requestedTrack === "parents" ? { track: "parents" } : {}) }),
       });
       const data = await res.json();
 
@@ -225,6 +226,11 @@ function AssessmentInner() {
           router.replace("/school/dashboard");
           return;
         }
+      }
+
+      if (data.chooseAssessment) {
+        router.replace("/assessment/select");
+        return;
       }
 
       if (!res.ok) {
@@ -238,6 +244,10 @@ function AssessmentInner() {
       }
 
       if (data.alreadyDone || data.assessment?.status === "completed") {
+        if (requestedTrack === "parents" && data.assessment?.id) {
+          router.replace(`/report?assessmentId=${encodeURIComponent(data.assessment.id)}`);
+          return;
+        }
         setRetestOpen(true);
         setNeedAuth(false);
         setLoading(false);
@@ -269,7 +279,7 @@ function AssessmentInner() {
     } finally {
       setLoading(false);
     }
-  }, [forceNew, router]);
+  }, [forceNew, requestedTrack, router]);
 
   useEffect(() => {
     void startAssessmentFlow();

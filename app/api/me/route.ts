@@ -46,16 +46,20 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
       const schoolAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
       if (schoolAccess.error) return NextResponse.json({ error: "Could not verify your school access." }, { status: 503 });
       const assessmentResult = schoolAccess.allowed
-        ? await timer.measure("assessment_snapshot", () => supabase.from("assessments").select(columns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle())
+        ? await timer.measure("assessment_snapshot", () => supabase.from("assessments").select(columns).eq("user_id", user.id).in("track", [trackFromClass(user.classGrade), "parents"]).order("created_at", { ascending: false }))
         : { data: null, error: null };
       if (assessmentResult.error) return NextResponse.json({ error: "Could not load your assessment status." }, { status: 503 });
-      const assessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
-      if (assessment && schoolAccess.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
+      const schoolAssessments = (assessmentResult.data || []).map(mapAssessment);
+      const studentAssessment = schoolAssessments.find((item) => item.track === trackFromClass(user.classGrade));
+      const parentAssessment = schoolAssessments.find((item) => item.track === "parents");
+      for (const assessment of [studentAssessment, parentAssessment]) if (assessment && schoolAccess.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
       return NextResponse.json({
         user: accountUser,
-        assessment,
+        assessment: studentAssessment,
+        studentAssessment,
+        parentAssessment,
         pendingApproval: Boolean(schoolAccess.pendingApproval),
-        hasCompletedAssessment: assessment?.status === "completed",
+        hasCompletedAssessment: studentAssessment?.status === "completed",
         unusedCredit: false,
         track: trackFromClass(user.classGrade),
         referrals: [],
@@ -96,7 +100,8 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
       });
     }
     const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
-    const assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
+    let assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
+    if (schoolStudent && !requestedAssessmentId) assessmentQuery = assessmentQuery.eq("track", trackFromClass(user.classGrade));
     const { data, error } = requestedAssessmentId
       ? await assessmentQuery.eq("id", requestedAssessmentId).maybeSingle()
       : await assessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -111,9 +116,12 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
   // their assessment and school entitlements concurrently instead of in series.
   if (schoolStudent) {
     const dashboardAssessmentColumns = "id,user_id,track,status,created_at,completed_at,payment_id,guide_unlocked,current_index,question_ids,answers";
+    const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
+    let dashboardAssessmentQuery = supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id);
+    if (requestedAssessmentId) dashboardAssessmentQuery = dashboardAssessmentQuery.eq("id", requestedAssessmentId);
     const [assessmentResult, completedResult, schoolAccess, guideAccess] = await timer.measure("school_dashboard_data", () => Promise.all([
-      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+      dashboardAssessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("track", trackFromClass(user.classGrade)).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
       getInstitutionAssessmentAccess(user),
       getInstitutionGuideAccess(user),
     ]));
@@ -122,7 +130,7 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
     const latestAssessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
     const completedAssessment = completedResult.data ? mapAssessment(completedResult.data) : undefined;
     let assessment: Assessment | undefined = schoolAccess.allowed && !schoolAccess.error ? latestAssessment : undefined;
-    if (guideAccess.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
+    if (!requestedAssessmentId && guideAccess.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
       assessment = completedAssessment;
     }
     if (assessment && (schoolAccess.allowed || guideAccess.allowed)) {
@@ -198,12 +206,15 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
     id: item.id, userId: item.user_id, amount: Number(item.amount), upiId: item.upi_id,
     status: item.status, requestAt: item.request_at ?? item.created_at, payBeforeAt: item.pay_before_at ?? item.created_at,
   }));
-  let assessment = assessments[0];
+  const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
+  let assessment = requestedAssessmentId
+    ? assessments.find((item) => item.id === requestedAssessmentId)
+    : schoolStudent ? assessments.find((item) => item.track === trackFromClass(user.classGrade)) || assessments[0] : assessments[0];
   const schoolGuideAccess = schoolStudent ? await getInstitutionGuideAccess(user) : null;
   if (schoolGuideAccess?.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
-  if (schoolStudent && schoolGuideAccess?.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
+  if (!requestedAssessmentId && schoolStudent && schoolGuideAccess?.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
     const { data: completedGuide, error: guideError } = await supabase.from("assessments").select("*")
-      .eq("user_id", user.id).eq("status", "completed").not("report", "is", null)
+      .eq("user_id", user.id).eq("track", trackFromClass(user.classGrade)).eq("status", "completed").not("report", "is", null)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (guideError) return NextResponse.json({ error: "Could not load your completed school guidebook." }, { status: 503 });
     if (completedGuide) assessment = mapAssessment(completedGuide);
