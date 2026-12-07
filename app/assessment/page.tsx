@@ -186,7 +186,6 @@ function AssessmentInner() {
 
   // 20-Question Milestone Popup State
   const [milestone, setMilestone] = useState<number | null>(null);
-  const [milestoneAdCountdown, setMilestoneAdCountdown] = useState(10);
 
   // Completion celebration; Graduate has a 10-second reserved ad interval.
   const [completionCelebration, setCompletionCelebration] = useState(false);
@@ -537,28 +536,14 @@ function AssessmentInner() {
     return () => clearTimeout(timer);
   }, [completionCelebration, completionCountdown, router]);
 
-  useEffect(() => {
-    if (milestone === null) return;
-    const completedModule = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
-    const durationSeconds = assessment?.track === "jobseeker"
-      ? JOB_SEEKER_MODULE_META[completedModule]?.durationSeconds || 10
-      : 10;
-    setMilestoneAdCountdown(durationSeconds);
-    let remaining = durationSeconds;
-    const timer = window.setInterval(() => {
-      remaining -= 1;
-      setMilestoneAdCountdown(Math.max(remaining, 0));
-      if (remaining <= 0) {
-        window.clearInterval(timer);
-        setMilestone(null);
-        if (milestone === 120) {
-          setCompletionCountdown(10);
-          setCompletionCelebration(true);
-        }
-      }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [milestone, assessment?.track]);
+  function closeMilestone() {
+    const assessmentCompleted = milestone === 120;
+    setMilestone(null);
+    if (assessmentCompleted) {
+      setCompletionCountdown(10);
+      setCompletionCelebration(true);
+    }
+  }
   async function handleNext() {
     if (!assessment || !q || !selectedOption || saving || translationStatus === "loading") return;
 
@@ -1009,6 +994,7 @@ function AssessmentInner() {
       {milestone !== null && milestoneData && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-in fade-in overflow-y-auto">
           <div className="w-full max-w-lg rounded-[32px] glass bg-white dark:bg-slate-900 p-6 md:p-8 shadow-2xl border-2 border-indigo-500/40 text-center relative overflow-hidden my-4 space-y-4">
+            <button type="button" onClick={closeMilestone} aria-label="Close break popup" title="Close" className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-2xl font-bold leading-none text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">×</button>
             {/* Glowing radial accents */}
             <div className="absolute top-0 right-0 w-36 h-36 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-36 h-36 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
@@ -1041,14 +1027,8 @@ function AssessmentInner() {
               >
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Sponsored message</p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Ad slot reserved · ad-provider connection is pending.</p>
-                <p className="mt-2 text-xs font-bold text-indigo-700 dark:text-cyan-300">Continue in {milestoneAdCountdown}s</p>
               </div>
             )}
-            {!(assessment?.track === "graduate" || assessment?.track === "jobseeker" || assessment?.track === "parents") ? (
-              <p className="text-xs font-bold text-indigo-700 dark:text-cyan-300" aria-live="polite">
-                Aage badhne se pehle {milestoneAdCountdown} second ka break.
-              </p>
-            ) : null}
 
             {/* 1-Minute Water Break Alert */}
             <div className="rounded-2xl p-3.5 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/60 dark:to-blue-950/60 border border-cyan-300 dark:border-cyan-700/60 text-xs md:text-sm font-bold text-cyan-800 dark:text-cyan-300 flex items-center justify-center gap-2 shadow-inner">
@@ -1066,14 +1046,6 @@ function AssessmentInner() {
               </p>
             </div>
 
-            {/* Continue Button */}
-            <button
-              onClick={() => { if (milestoneAdCountdown === 0) { setMilestone(null); if (milestone === 120) { setCompletionCountdown(10); setCompletionCelebration(true); } } }}
-              disabled={milestoneAdCountdown > 0}
-              className="btn-primary w-full py-3.5 text-xs md:text-sm font-black shadow-xl hover:scale-[1.01] transition-all cursor-pointer disabled:cursor-wait disabled:opacity-60"
-            >
-              {milestoneAdCountdown > 0 ? `Aage badhenge ${milestoneAdCountdown}s mein…` : milestoneData.btn}
-            </button>
           </div>
         </div>
       )}
