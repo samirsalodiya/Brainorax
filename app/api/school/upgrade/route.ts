@@ -7,14 +7,14 @@ import { lookupSchoolCoupon, reserveSchoolCoupon } from "@/lib/school-coupons";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
+  if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
   const { data: school, error } = await supabase.from("schools").select("id,name,email,institution_type,status,plan_code,plan_amount,seat_limit,demo_only,demo_expires_at,payment_status,subscription_ends_at").eq("id", user.schoolId).maybeSingle();
   if (error || !school) return NextResponse.json({ error: "Could not load this institution workspace." }, { status: 503 });
   const demoExpired = Boolean(school.demo_only && (school.status !== "active" || !school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()));
   const subscriptionEnd = school.subscription_ends_at ? new Date(school.subscription_ends_at).getTime() : null;
   const termExpired = Boolean(!school.demo_only && ["paid", "pending", "complimentary"].includes(school.payment_status) && subscriptionEnd !== null && subscriptionEnd <= Date.now());
   if (!school.demo_only && !termExpired) return NextResponse.json({ error: "This institution workspace does not currently need an upgrade or renewal." }, { status: 409 });
-  return NextResponse.json({ school: { id: school.id, name: school.name, email: school.email, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only } });
+  return NextResponse.json({ school: { name: school.name, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only, canManagePlan: user.role === "school" } });
 }
 
 export async function POST(request: NextRequest) {
