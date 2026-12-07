@@ -197,7 +197,7 @@ export async function POST(request: NextRequest) {
       error = fetched.error;
     }
   } else if (school.demo_only) {
-    const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
+    const result = await supabase.rpc("create_school_demo_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: inviteCategory, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
       const fetched = await supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,approval_required,school_wide,assigned_sections,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
       error = fetched.error;
     }
   } else {
-    const result = await supabase.rpc("create_school_paid_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: category, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
+    const result = await supabase.rpc("create_school_paid_invite", { p_school_id: user.schoolId, p_created_by: user.id, p_role: role, p_category: inviteCategory, p_token_hash: tokenHash, p_token_encrypted: tokenEncrypted, p_max_uses: maxUses, p_expires_at: expiresAt });
     error = result.error;
     if (!error && result.data) {
       const fetched = await supabase.from("school_invites").select("id,created_by,role,default_category,payment_method,approval_required,school_wide,assigned_sections,max_uses,used_count,expires_at,created_at,token_encrypted").eq("id", result.data).single();
