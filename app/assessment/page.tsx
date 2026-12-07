@@ -394,10 +394,10 @@ function AssessmentInner() {
   const isAssessmentLocked = idx >= 10 && !assessment?.paymentId;
   const milestoneData = assessment?.track === "parents" && milestone !== null
     ? (() => {
-        const moduleNumber = Math.max(0, Math.min(Math.floor(milestone / 20) - 1, 5));
+        const moduleNumber = Math.max(0, Math.min(Math.ceil(milestone / 10) - 1, 5));
         const moduleMeta = PARENTS_MODULE_META[moduleNumber];
         const nextModule = PARENTS_MODULE_META[moduleNumber + 1];
-        return { step: `Module ${moduleNumber + 1} complete · ${milestone}/120`, emoji: "💬", title: moduleMeta.completionTitle, appreciation: `${moduleMeta.completionMessage} This is a family-support reflection, not a rating or diagnosis.`, drinkWater: "Pause and continue when you are ready.", nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete", nextTopic: nextModule ? `The next module explores ${nextModule.title.toLowerCase()}.` : "Your complete family reflection report is ready.", btn: nextModule ? "Continue to next module →" : "View completion summary →" };
+        return { step: `Module ${moduleNumber + 1} complete · ${milestone}/60`, emoji: "💬", title: moduleMeta.completionTitle, appreciation: `${moduleMeta.completionMessage} This is a family-support reflection, not a rating or diagnosis.`, drinkWater: "Pause and continue when you are ready.", nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete", nextTopic: nextModule ? `The next module explores ${nextModule.title.toLowerCase()}.` : "Your complete family reflection report is ready.", btn: nextModule ? "Continue to next module →" : "View completion summary →" };
       })()
     : assessment?.track === "jobseeker" && milestone !== null
     ? (() => {
@@ -537,7 +537,7 @@ function AssessmentInner() {
   }, [completionCelebration, completionCountdown, router]);
 
   function closeMilestone() {
-    const assessmentCompleted = milestone === 120;
+    const assessmentCompleted = milestone === (assessment?.track === "parents" ? 60 : 120);
     setMilestone(null);
     if (assessmentCompleted) {
       setCompletionCountdown(10);
@@ -578,7 +578,7 @@ function AssessmentInner() {
         setAssessment(data.assessment);
         if (data.assessment.status === "completed") {
           if (["graduate", "jobseeker", "parents"].includes(data.assessment.track)) {
-            setMilestone(120);
+            setMilestone(data.assessment.track === "parents" ? 60 : 120);
             return;
           }
           setCompletionCelebration(true);
@@ -587,8 +587,8 @@ function AssessmentInner() {
         const nextIdx = Math.min(idx + 1, questions.length - 1);
         if (nextIdx >= 10 && !data.assessment.paymentId) setPaywallDismissed(false);
         setIdx(nextIdx);
-        // Graduate milestones pause at the end of each completed 20-question module.
-        if (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker" || assessment.track === "parents") && nextIdx === 100)) {
+        // Parent milestones align with their 10-question modules; other tracks keep 20-question milestones.
+        if ((assessment.track === "parents" && [10, 20, 30, 40, 50].includes(nextIdx)) || (assessment.track !== "parents" && (nextIdx === 20 || nextIdx === 40 || nextIdx === 60 || nextIdx === 80 || ((assessment.track === "graduate" || assessment.track === "jobseeker") && nextIdx === 100)))) {
           setMilestone(nextIdx);
         }
       } else {
