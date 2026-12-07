@@ -111,6 +111,14 @@ export default function SchoolDash() {
   }, []);
 
   useEffect(() => {
+    if (!studentSeatsRemaining || studentSeatsRemaining < 1) return;
+    setMaxUses((current) => {
+      const requested = Number(current);
+      return requested > studentSeatsRemaining ? String(studentSeatsRemaining) : current;
+    });
+  }, [studentSeatsRemaining]);
+
+  useEffect(() => {
     let alive = true;
     (async () => {
       const me = await api<{ user: User | null }>("/api/me");
@@ -312,7 +320,7 @@ export default function SchoolDash() {
      {isPrincipal && inviteRole === "teacher" ? <div className="mt-3 text-xs font-bold text-slate-800 dark:text-slate-200"><label htmlFor="teacher-section-picker">Assigned class / sections</label><div className="mt-1.5 flex flex-wrap gap-2"><select id="teacher-section-picker" value={teacherSectionToAdd} onChange={(event) => { const section = event.target.value; setTeacherSectionToAdd(""); if (section && !teacherSections.includes(section)) setTeacherSections((current) => [...current, section]); }} className="min-w-48 flex-1 rounded-xl border border-violet-100 bg-white px-3 py-3 font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="">Choose section A–G</option>{TEACHER_SECTIONS.map((section) => <option key={section} value={section} disabled={teacherSections.includes(section)}>{section}</option>)}</select></div>{teacherSections.length ? <div className="mt-2 flex flex-wrap gap-2">{teacherSections.map((section) => <button key={section} type="button" onClick={() => setTeacherSections((current) => current.filter((item) => item !== section))} aria-label={`Remove section ${teacherClassSection(teacherGrade, section)}`} className="rounded-full bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{teacherClassSection(teacherGrade, section)} ×</button>)}</div> : <span className="mt-1 block font-normal text-slate-500">Choose one or more sections. Students can select only classes assigned to a teacher.</span>}</div> : null}
     {!enabledCategories.length ? <p role="note" className="mt-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">No assessment categories are enabled for this school yet, so an invitation cannot be created. Ask the school administrator to enable a category.</p> : null}
     {inviteRole === "student" ? <>
-      <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Students allowed on this link<input type="number" min={1} max={studentSeatsRemaining ?? 0} value={maxUses} onChange={(event) => setMaxUses(event.target.value)} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></label>
+      <label className="mt-3 block text-xs font-bold text-slate-800 dark:text-slate-200">Students allowed on this link<input type="number" min={1} max={studentSeatsRemaining ?? 0} value={maxUses} onChange={(event) => { const value = event.target.value; const requested = Number(value); setMaxUses(studentSeatsRemaining && requested > studentSeatsRemaining ? String(studentSeatsRemaining) : value); }} className="mt-1.5 w-full rounded-xl border border-violet-100 bg-white px-3 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></label>
       {activeSchoolStudentLink ? <p role="status" className="mt-2 rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">Your existing links remain active. You can create another link for the remaining seats shown below.</p> : null}
     </> : <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">Teacher links are single-use. Trial limit: 2 teacher accounts total.</p>}
      <button disabled={memberLoading || enabledCategories.length === 0 || (inviteRole === "teacher" && (!enabledCategories.includes(assessmentCategoryForGrade(teacherGrade)) || teacherSections.length === 0)) || Boolean(isTrial && inviteRole === "teacher" && trialRoleSlotsRemaining === 0) || Boolean(inviteRole === "student" && (!studentSeatsRemaining || Number(maxUses) < 1 || Number(maxUses) > studentSeatsRemaining))} className="btn-primary mt-4 w-full py-3 text-sm font-bold disabled:opacity-50">{memberLoading ? "Creating invitation…" : `Create ${inviteRole === "student" ? "school-wide student" : "teacher"} invitation link`}</button>
