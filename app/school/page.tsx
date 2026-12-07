@@ -17,12 +17,15 @@ export default function SchoolLoginPage() {
 
   useEffect(() => {
     let active = true;
-    const existingEmail = new URLSearchParams(window.location.search).get("email");
+    const search = new URLSearchParams(window.location.search);
+    const existingEmail = search.get("email");
+    const requestedUpgrade = search.get("next") === "/school/upgrade";
     if (existingEmail) setEmail(existingEmail);
     api<{ user: { role?: string; schoolId?: string } | null }>("/api/me?view=identity")
       .then(({ user }) => {
         if (!active || !user) return;
-        if (user.role === "school" || user.role === "teacher") router.replace("/school/dashboard");
+        if (user.role === "school") router.replace(requestedUpgrade ? "/school/upgrade" : "/school/dashboard");
+        else if (user.role === "teacher") router.replace("/school/dashboard");
         else if (user.role === "student" && user.schoolId) router.replace("/dashboard");
       })
       .catch(() => {});
@@ -35,7 +38,8 @@ export default function SchoolLoginPage() {
     setError("");
     try {
       const result = await api<{ redirect?: string }>("/api/school/login", { method: "POST", body: JSON.stringify({ email, password }) });
-      router.push(result.redirect || "/school/dashboard");
+      const requestedUpgrade = new URLSearchParams(window.location.search).get("next") === "/school/upgrade";
+      router.replace(requestedUpgrade ? "/school/upgrade" : result.redirect || "/school/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed");
     } finally {

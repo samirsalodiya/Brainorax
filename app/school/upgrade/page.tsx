@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteNav } from "@/components/site-nav";
 import { api } from "@/lib/auth-client";
 import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 
@@ -32,6 +30,7 @@ function loadRazorpay() {
 export default function SchoolUpgradePage() {
   const router = useRouter();
   const [info, setInfo] = useState<UpgradeInfo["school"] | null>(null);
+  const [checkingAccess, setCheckingAccess] = useState(true);
   const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -40,10 +39,22 @@ export default function SchoolUpgradePage() {
   const [complimentaryBusy, setComplimentaryBusy] = useState(false);
 
   useEffect(() => {
-    api<UpgradeInfo>("/api/school/upgrade").then((result) => setInfo(result.school)).catch((cause) => {
+    let active = true;
+    api<UpgradeInfo>("/api/school/upgrade").then((result) => {
+      if (!active) return;
+      setInfo(result.school);
+      setCheckingAccess(false);
+    }).catch((cause) => {
+      if (!active) return;
+      if (cause instanceof Error && cause.message === "Principal login required.") {
+        router.replace(`/school?next=${encodeURIComponent("/school/upgrade")}`);
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "Could not load the institution workspace.");
+      setCheckingAccess(false);
     });
-  }, []);
+    return () => { active = false; };
+  }, [router]);
 
   async function pay() {
     setLoading(true); setError(""); setNotice("");
@@ -95,7 +106,9 @@ export default function SchoolUpgradePage() {
 
   const payableAmount = getInstitutionPlanAmount(planCode, info?.institutionType || "school");
 
-  return <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-[#070b14] dark:text-white"><SiteNav /><main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-10"><section className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
+  if (checkingAccess) return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-sm text-slate-600 dark:bg-[#070b14] dark:text-slate-300">Checking principal sign-in…</main>;
+
+  return <main className="flex min-h-screen items-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white"><section className="mx-auto w-full max-w-5xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950 sm:p-9">
     <Link href="/school/dashboard" className="text-xs font-bold text-indigo-700 dark:text-cyan-300">← Back to school dashboard</Link>
     <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Continue your institution workspace</p>
     <h1 className="mt-2 text-3xl font-black">{info?.demoExpired ? "Your 48-hour demo has ended" : info?.renewal ? "Renew your institution plan" : "Choose an annual plan"}</h1>
@@ -109,5 +122,5 @@ export default function SchoolUpgradePage() {
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} including GST & activate workspace`}</button></div>
-  </section></main><SiteFooter /></div>;
+  </section></main>;
 }
