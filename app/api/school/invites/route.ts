@@ -134,11 +134,6 @@ export async function POST(request: NextRequest) {
   if (school.status !== "active") return NextResponse.json({ error: "This institution workspace is not active." }, { status: 403 });
   const inviteCategory = schoolWide ? String((school.enabled_categories || [])[0] || "") : category;
   if (!categories.has(inviteCategory) || !(school.enabled_categories || []).includes(inviteCategory)) return NextResponse.json({ error: "This category is not enabled for your institution." }, { status: 403 });
-  if (schoolWide) {
-    const { data: availableLink, error: availableLinkError } = await supabase.from("school_invites").select("id,max_uses,used_count").eq("school_id", user.schoolId).eq("role", "student").eq("school_wide", true).is("revoked_at", null).gt("expires_at", new Date().toISOString());
-    if (availableLinkError) return NextResponse.json({ error: "Could not check the current school registration link." }, { status: 503 });
-    if ((availableLink || []).some((link) => Number(link.used_count) < Number(link.max_uses))) return NextResponse.json({ error: "A school-wide student link is already active. Reuse the existing link shown below, or revoke it before creating a replacement." }, { status: 409 });
-  }
   if (role === "teacher") {
     const [{ data: assignments, error: assignmentError }, { data: pendingTeacherInvites, error: pendingError }] = await Promise.all([
       supabase.from("school_teacher_assignments").select("class_sections").eq("school_id", user.schoolId).eq("category", inviteCategory),
