@@ -27,11 +27,12 @@ export async function POST(request: NextRequest) {
     const message = `${error.message} ${error.details || ""}`;
     if (message.includes("SCHOOL_COMP_PASS_INVALID")) return NextResponse.json({ error: "This complimentary pass is inactive, expired, or invalid." }, { status: 400 });
     if (message.includes("SCHOOL_COMP_PASS_PLAN")) return NextResponse.json({ error: "This pass does not include the selected plan size. Choose an eligible plan." }, { status: 400 });
-    if (message.includes("SCHOOL_COMP_PASS_USED")) return NextResponse.json({ error: "This complimentary pass has reached its redemption limit or was already applied to this workspace." }, { status: 409 });
+    if (message.includes("SCHOOL_COMP_PASS_USED")) return NextResponse.json({ error: "This pass has no uses remaining, or this school has already redeemed it. Each school can use a pass once; remaining uses are for other school accounts." }, { status: 409 });
     if (message.includes("SCHOOL_COMP_WORKSPACE_ACTIVE")) return NextResponse.json({ error: "This workspace already has active paid or complimentary access." }, { status: 409 });
     if (message.includes("SCHOOL_COMP_WORKSPACE_INVALID")) return NextResponse.json({ error: "Could not find the principal’s institution workspace." }, { status: 404 });
     console.error("Existing school complimentary pass application failed:", error.message);
-    return NextResponse.json({ error: "Complimentary pass activation is not ready. Apply migration 202611200001_apply_school_complimentary_pass_to_existing_workspace.sql in Supabase, then retry." }, { status: 503 });
+    if (["PGRST202", "42883", "42P01", "42703"].includes(error.code || "")) return NextResponse.json({ error: "Complimentary activation is not ready. Apply migration 202612070002_fix_existing_workspace_complimentary_pass_activation.sql in Supabase, then retry." }, { status: 503 });
+    return NextResponse.json({ error: "Could not activate this pass. Check that the workspace is eligible and the code includes remaining uses, then retry." }, { status: 503 });
   }
   return NextResponse.json({ ok: true, redirect: "/school/dashboard", subscriptionEndsAt: data?.subscription_ends_at, planCode: data?.plan_code, seatLimit: data?.seat_limit }, { status: 200 });
 }
