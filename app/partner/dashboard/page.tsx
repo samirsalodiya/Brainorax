@@ -545,6 +545,8 @@ export default function PartnerDashboard() {
               </span>
             </button>
           ))}
+          <Link href="/contact" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"><span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-100 dark:bg-slate-800">?</span><span className="text-sm font-bold">Help</span></Link>
+          <Link href="/upcoming-tests?from=partner" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"><span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-100 dark:bg-slate-800">◷</span><span className="text-sm font-bold">Upcoming Tests</span></Link>
         </nav>
         <div className="p-4 border-t border-slate-100 dark:border-slate-800">
           <button id="partner-logout" onClick={logout} className="w-full px-3 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors">⎋ Logout</button>
@@ -571,6 +573,8 @@ export default function PartnerDashboard() {
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon} {t}</button>
           ))}
+          <Link href="/contact" className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">? Help</Link>
+          <Link href="/upcoming-tests?from=partner" className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">◷ Upcoming Tests</Link>
         </nav>
       </header>
 
