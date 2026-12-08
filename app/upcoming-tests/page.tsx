@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { upcomingTests } from "@/data/upcoming-tests";
 
@@ -59,7 +58,7 @@ export default function UpcomingTestsPage() {
   return <main className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-cyan-50 px-3 py-5 text-slate-900 dark:from-[#070b14] dark:via-[#10172a] dark:to-[#15112b] dark:text-slate-100 sm:px-6 sm:py-8">
     <div className="mx-auto max-w-6xl">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-white/85 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="flex items-center gap-3"><Logo size="sm" href={dashboardHref} /><Link href={dashboardHref} className="text-xs font-bold text-indigo-700 hover:underline dark:text-cyan-300">← {t.dashboard}</Link></div>
+        <Link href={dashboardHref} className="text-xs font-bold text-indigo-700 hover:underline dark:text-cyan-300">← {t.dashboard}</Link>
         <ThemeToggle />
       </header>
 
