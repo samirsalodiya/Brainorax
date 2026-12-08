@@ -13,6 +13,23 @@ import { recordReferralReward } from "@/lib/referral-rewards";
 import { getInstitutionGuideAccess, getInstitutionAssessmentAccess } from "@/lib/school-access";
 import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
 import { withRouteTiming } from "@/lib/route-timing";
+import { ALL_QUESTIONS } from "@/lib/questions";
+import { computeReport } from "@/lib/report";
+
+async function ensureCompletedAssessmentReport(assessment?: Assessment): Promise<Assessment | undefined> {
+  if (!assessment || assessment.status !== "completed" || assessment.report) return assessment;
+  try {
+    const report = computeReport(assessment, ALL_QUESTIONS);
+    const { data, error } = await supabase.from("assessments").update({ report })
+      .eq("id", assessment.id).eq("user_id", assessment.userId).eq("status", "completed")
+      .select("*").maybeSingle();
+    if (error) console.error("Could not persist recovered assessment report:", error.message);
+    return data ? mapAssessment(data) : { ...assessment, report };
+  } catch (error) {
+    console.error("Could not recover completed assessment report:", error);
+    return assessment;
+  }
+}
 
 export const GET = withRouteTiming("account.me", async (request: NextRequest, timer) => {
   const domainContext = await timer.measure("custom_domain", () => getSchoolCustomDomainContext(request));
@@ -100,13 +117,13 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
       });
     }
     const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
-    let assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed").not("report", "is", null);
+    let assessmentQuery = supabase.from("assessments").select("*").eq("user_id", user.id).eq("status", "completed");
     if (schoolStudent && !requestedAssessmentId) assessmentQuery = assessmentQuery.eq("track", trackFromClass(user.classGrade));
     const { data, error } = requestedAssessmentId
       ? await assessmentQuery.eq("id", requestedAssessmentId).maybeSingle()
       : await assessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load your guide. Please try again." }, { status: 503 });
-    const assessment = data ? mapAssessment(data) : undefined;
+    const assessment = await ensureCompletedAssessmentReport(data ? mapAssessment(data) : undefined);
     if (assessment && guideAccess?.allowed) { assessment.paymentId = "institution"; assessment.guideUnlocked = true; }
     return NextResponse.json({ user: accountUser, assessment });
   }
@@ -115,13 +132,13 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
   // history. Avoid fetching those tables on every dashboard refresh. Resolve
   // their assessment and school entitlements concurrently instead of in series.
   if (schoolStudent) {
-    const dashboardAssessmentColumns = "id,user_id,track,status,created_at,completed_at,payment_id,guide_unlocked,current_index,question_ids,answers";
+    const dashboardAssessmentColumns = "id,user_id,track,status,created_at,completed_at,payment_id,guide_unlocked,current_index,question_ids,answers,report";
     const requestedAssessmentId = request.nextUrl.searchParams.get("assessmentId")?.trim() || "";
     let dashboardAssessmentQuery = supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id);
     if (requestedAssessmentId) dashboardAssessmentQuery = dashboardAssessmentQuery.eq("id", requestedAssessmentId);
     const [assessmentResult, completedResult, schoolAccess, guideAccess] = await timer.measure("school_dashboard_data", () => Promise.all([
       dashboardAssessmentQuery.order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("track", trackFromClass(user.classGrade)).eq("status", "completed").not("report", "is", null).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("assessments").select(dashboardAssessmentColumns).eq("user_id", user.id).eq("track", trackFromClass(user.classGrade)).eq("status", "completed").order("completed_at", { ascending: false }).limit(1).maybeSingle(),
       getInstitutionAssessmentAccess(user),
       getInstitutionGuideAccess(user),
     ]));
@@ -129,10 +146,11 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
     if (guideAccess.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
     const latestAssessment = assessmentResult.data ? mapAssessment(assessmentResult.data) : undefined;
     const completedAssessment = completedResult.data ? mapAssessment(completedResult.data) : undefined;
-    let assessment: Assessment | undefined = schoolAccess.allowed && !schoolAccess.error ? latestAssessment : undefined;
+    let assessment: Assessment | undefined = (schoolAccess.allowed || guideAccess.allowed) && !schoolAccess.error && !guideAccess.error ? latestAssessment : undefined;
     if (!requestedAssessmentId && guideAccess.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {
       assessment = completedAssessment;
     }
+    assessment = await ensureCompletedAssessmentReport(assessment);
     if (assessment && (schoolAccess.allowed || guideAccess.allowed)) {
       assessment.paymentId = "institution";
       assessment.guideUnlocked = true;
@@ -210,6 +228,7 @@ export const GET = withRouteTiming("account.me", async (request: NextRequest, ti
   let assessment = requestedAssessmentId
     ? assessments.find((item) => item.id === requestedAssessmentId)
     : schoolStudent ? assessments.find((item) => item.track === trackFromClass(user.classGrade)) || assessments[0] : assessments[0];
+  assessment = await ensureCompletedAssessmentReport(assessment);
   const schoolGuideAccess = schoolStudent ? await getInstitutionGuideAccess(user) : null;
   if (schoolGuideAccess?.error) return NextResponse.json({ error: "Could not verify your institution guidebook access." }, { status: 503 });
   if (!requestedAssessmentId && schoolStudent && schoolGuideAccess?.allowed && (!assessment || assessment.status !== "completed" || !assessment.report)) {

@@ -358,6 +358,7 @@ function ReportInner() {
   const [trialDemo, setTrialDemo] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [noReport, setNoReport] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const guidePrice = getGuidePrice(Boolean(user?.schoolId));
   const launchOfferActive = isLaunchOfferActive();
 
@@ -366,12 +367,16 @@ function ReportInner() {
     api<{ user: User | null; assessment?: Assessment }>(endpoint).then((d) => {
       if (!d.user) return router.push("/login");
       setUser(d.user);
-      if (!d.assessment || d.assessment.status !== "completed" || !d.assessment.report) {
+      if (!d.assessment || d.assessment.status !== "completed") {
         setNoReport(true);
         return;
       }
+      if (!d.assessment.report) {
+        setLoadError("Your assessment is complete, but its report could not be prepared. Please refresh or contact your school administrator.");
+        return;
+      }
       setAssessment(d.assessment);
-    });
+    }).catch((cause) => setLoadError(cause instanceof Error ? cause.message : "Could not load your report. Please try again."));
   }, [assessmentId, router]);
 
   useEffect(() => {
@@ -453,6 +458,10 @@ function ReportInner() {
       setPdfLoading(false);
     }
   }, [user, lang]);
+
+  if (loadError) {
+    return <AppShell name={user?.name} role={user?.role}><main className="mx-auto max-w-2xl px-4 py-12"><section role="alert" className="rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-xl dark:border-rose-900 dark:bg-slate-900"><h1 className="text-2xl font-black text-slate-950 dark:text-white">Report could not load</h1><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{loadError}</p><button type="button" onClick={() => window.location.reload()} className="btn-primary mt-6 px-5 py-3 text-sm font-bold">Try again</button></section></main></AppShell>;
+  }
 
   // Show guide screen when test not completed yet
   if (noReport) {
