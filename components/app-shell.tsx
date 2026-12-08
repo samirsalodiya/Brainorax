@@ -142,7 +142,7 @@ export function AppShell({
                     <span>{link.label}</span>
                     {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
                   </Link>}
-                  {link.href === "/guide" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
+                  {link.label === "Career Guidebook" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
                 </div>
               );
             })}
