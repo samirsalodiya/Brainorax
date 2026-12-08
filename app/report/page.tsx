@@ -317,9 +317,11 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
+    const completedAt = assessment.completedAt || assessment.createdAt;
+    const dateStamp = new Date(completedAt).toISOString().slice(0, 10);
+    document.title = `${user.name} - Skill Test - ${dateStamp}`;
     return () => { document.title = previousTitle; };
-  }, [user.name]);
+  }, [user.name, assessment.completedAt, assessment.createdAt]);
   const sendReportData = useCallback(() => {
     const payload = {
       type: "brainorax-premium-report-data",
@@ -387,10 +389,15 @@ function ReportInner() {
   }, []);
 
   const handlePdfDownload = useCallback(async () => {
-    if (!user) return;
+    if (!user || !assessment) return;
     setPdfLoading(true);
     const safeName = user.name.replace(/\s+/g, "_");
-    const filename = `BrainOrax_Result_${safeName}_${lang}.pdf`;
+    const testLabel = assessment.track === "parents" ? "Parent_Test"
+      : assessment.track === "jobseeker" ? "Career_Test"
+        : assessment.track === "graduate" ? "Graduate_Test" : "Skill_Test";
+    const completedAt = assessment.completedAt || assessment.createdAt;
+    const dateStamp = new Date(completedAt).toISOString().slice(0, 10);
+    const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${lang}.pdf`;
 
     try {
       // Capture the translated report that the student is currently viewing.
@@ -457,7 +464,7 @@ function ReportInner() {
     } finally {
       setPdfLoading(false);
     }
-  }, [user, lang]);
+  }, [user, assessment, lang]);
 
   if (loadError) {
     return <AppShell name={user?.name} role={user?.role}><main className="mx-auto max-w-2xl px-4 py-12"><section role="alert" className="rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-xl dark:border-rose-900 dark:bg-slate-900"><h1 className="text-2xl font-black text-slate-950 dark:text-white">Report could not load</h1><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{loadError}</p><button type="button" onClick={() => window.location.reload()} className="btn-primary mt-6 px-5 py-3 text-sm font-bold">Try again</button></section></main></AppShell>;
