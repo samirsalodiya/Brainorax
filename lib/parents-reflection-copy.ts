@@ -5,3 +5,7 @@ export function parentThemePrompt(themeTitle: string) {
 export function parentAnswerPrompt(themeTitle: string, response: string) {
   return `You selected “${response}” for ${themeTitle}. In what situation does this approach help, and what might you adjust to fit your child’s needs?`;
 }
+
+export function parentThemePromptHinglish(themeTitle: string) {
+  return `Family mein “${themeTitle}” ke baare mein sochiye. Aapke bachche ko support feel karne mein kya help karta hai? Aap dono milkar ek chhoti si kaunsi cheez try kar sakte hain?`;
+}
