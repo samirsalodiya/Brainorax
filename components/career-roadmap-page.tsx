@@ -42,8 +42,8 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
       : assessment.track === "graduate" ? graduateCareerCategories : [];
   // Let learners choose a stream first. Automatically opening Science hid the
   // other school guidebooks and made the page look like it only had one guide.
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const activeCategory = guideCategories.find(({ name }) => name === selectedCategory);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(guideCategories[0]?.name || null);
+  const activeCategory = guideCategories.find(({ name }) => name === selectedCategory) || guideCategories[0];
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
