@@ -474,6 +474,20 @@ h1, h2, h3, h4, .font-heading {
 .premium-soft { background: var(--parent-soft); }
 .premium-aqua { background: var(--parent-mint); color: #087b78; }
 .dark .premium-aqua { color: #a5f3e5; }
+.parents-report-page,
+.parents-premium-page .pdf-page {
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 210 / 297;
+  min-height: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.parents-premium-page .pdf-page { margin-bottom: 0 !important; }
+.parents-report-page { display: flex; flex-direction: column; }
+.parents-report-page > section { flex: 1; }
+.parents-report-page > section:first-of-type { flex: 1.4; }
+.parents-report-page > section:last-of-type { flex: .8; }
 @media print {
   body:has(.trial-full-access) { display: none !important; }
 }
