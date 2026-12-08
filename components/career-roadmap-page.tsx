@@ -75,6 +75,10 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     try {
       const document = frame.contentDocument;
       if (!document) return;
+      // Chromium's Print / Save as PDF dialog uses the frame document title
+      // as the suggested filename. Keep the learner's complete name here so
+      // it is carried into the downloaded guide PDF.
+      document.title = user.name.trim() || activeCategory?.title || "Career Guide";
       if (!document.getElementById("brainorax-mobile-roadmap-layout")) {
         const style = document.createElement("style");
         style.id = "brainorax-mobile-roadmap-layout";
