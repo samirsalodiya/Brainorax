@@ -18,7 +18,9 @@ import { romanizeHindi } from "@/lib/hindi-romanization";
 import type { Assessment, GraduateProfile, JobSeekerProfile, ParentsProfile, User } from "@/lib/types";
 import { getJobSeekerFocusAreas } from "@/lib/jobseeker-focus";
 import { SchoolReportView } from "@/components/school-report-view";
-import { parentAnswerPrompt, parentThemePrompt } from "@/lib/parents-reflection-copy";
+import { PARENTS_QUESTIONS } from "@/lib/parents-question-bank";
+import { parentAnswerPrompt, parentAnswerPromptHinglish, parentThemePrompt, parentThemePromptHinglish } from "@/lib/parents-reflection-copy";
+import { parentGuideHinglish } from "@/lib/parents-guidebook-language";
 
 function TrialDemoNotice({ active, lang }: { active: boolean; lang: string }) {
   if (!active) return null;
@@ -34,26 +36,41 @@ function TrialDemoNotice({ active, lang }: { active: boolean; lang: string }) {
 
 function ParentsReportView({ user, assessment, profile, lang, pdfLoading, onDownload }: { user: User; assessment: Assessment; profile: ParentsProfile; lang: string; pdfLoading: boolean; onDownload: () => void }) {
   const questionsPerModule = Math.max(1, Math.round(assessment.questionIds.length / profile.modules.length));
+  const useHinglish = lang === "hinglish";
+  const questionsById = new Map(PARENTS_QUESTIONS.map((question) => [question.id, question]));
   const monthPlan = [
     ["Week 1 · Listen", "Choose one theme and have a short, pressure-free conversation. Ask whether your child wants listening, ideas, or help."],
     ["Week 2 · Support", "Agree on one manageable support step around learning, wellbeing, or a family routine."],
     ["Week 3 · Explore", "Let your child choose one interest or question to explore together using a reliable source or small activity."],
     ["Week 4 · Review", "Ask what felt helpful, what should change, and what small next step your child would like."],
   ];
-  const strings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, parentThemePrompt(theme.label)]), ...module.observations.flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, parentAnswerPrompt(item.themeLabel, item.selectedResponse)])]), ...profile.nextActions, "A supportive 30-day plan", "Choose a small step each week, then adjust it with your child.", ...monthPlan.flat(), "Use this plan flexibly. It is a conversation aid, not a measure of parenting quality or a diagnosis.", "Open family guidebook"];
-  const guideCtaIndex = strings.length - 1;
+  const strings = [
+    parentGuideHinglish("Parents Family Reflection Report"), parentGuideHinglish("Your family-support reflections"), parentGuideHinglish(profile.disclaimer),
+    parentGuideHinglish("Module reflections"), parentGuideHinglish("Answered"), parentGuideHinglish("Selected responses"), parentGuideHinglish("Family conversation starters"),
+    parentGuideHinglish("These are gentle suggestions. Choose what fits your family; no answer is a parenting grade."), "Brainorax · Parents",
+    ...profile.modules.flatMap((module) => [parentGuideHinglish(module.title), ...module.themes.flatMap((theme) => [parentGuideHinglish(theme.label), parentThemePromptHinglish(theme.label)]), ...module.observations.flatMap((item) => {
+      const question = questionsById.get(item.questionId);
+      const answer = question?.options.find((option) => option.text === item.selectedResponse)?.textHinglish || item.selectedResponse;
+      return [question?.questionTextHinglish || item.prompt, `Aapka answer: ${answer}`, parentAnswerPromptHinglish(item.themeLabel, answer)];
+    })]),
+    ...profile.nextActions.map(parentGuideHinglish), parentGuideHinglish("A supportive 30-day plan"), parentGuideHinglish("Choose a small step each week, then adjust it with your child."),
+    ...monthPlan.flat().map(parentGuideHinglish), parentGuideHinglish("Use this plan flexibly. It is a conversation aid, not a measure of parenting quality or a diagnosis."), parentGuideHinglish("Open family guidebook"),
+  ];
+  const englishStrings = ["Parents Family Reflection Report", "Your family-support reflections", profile.disclaimer, "Module reflections", "Answered", "Selected responses", "Family conversation starters", "These are gentle suggestions. Choose what fits your family; no answer is a parenting grade.", "Brainorax · Parents", ...profile.modules.flatMap((module) => [module.title, ...module.themes.flatMap((theme) => [theme.label, parentThemePrompt(theme.label)]), ...module.observations.flatMap((item) => [item.prompt, `You selected: ${item.selectedResponse}`, parentAnswerPrompt(item.themeLabel, item.selectedResponse)])]), ...profile.nextActions, "A supportive 30-day plan", "Choose a small step each week, then adjust it with your child.", ...monthPlan.flat(), "Use this plan flexibly. It is a conversation aid, not a measure of parenting quality or a diagnosis.", "Open family guidebook"];
+  const reportStrings = useHinglish ? strings : englishStrings;
+  const guideCtaIndex = reportStrings.length - 1;
   const [translations, setTranslations] = useState<string[]>([]);
-  const [ready, setReady] = useState(lang === "en");
+  const [ready, setReady] = useState(lang === "en" || useHinglish);
   useEffect(() => {
     let active = true;
-    if (lang === "en") { setTranslations([]); setReady(true); return; }
+    if (lang === "en" || useHinglish) { setTranslations([]); setReady(true); return; }
     setReady(false);
-    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: strings, target: lang }) }).then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === strings.length); } }).catch(() => { if (active) setReady(true); });
+    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: reportStrings, target: lang }) }).then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === reportStrings.length); } }).catch(() => { if (active) setReady(true); });
     return () => { active = false; };
   // Completed report content is stable for this assessment.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessment.id, lang]);
-  const t = (index: number) => translations[index] || strings[index];
+  const t = (index: number) => translations[index] || reportStrings[index];
   let cursor = 9;
   const modules = profile.modules.map((module) => { const title = cursor++; const themes = module.themes.map((theme) => { const label = cursor++; const prompt = cursor++; return { theme, label, prompt }; }); const observations = module.observations.map((item) => { const prompt = cursor++; const response = cursor++; const reflection = cursor++; return { item, prompt, response, reflection }; }); return { module, title, themes, observations }; });
   const actionsStart = cursor;
