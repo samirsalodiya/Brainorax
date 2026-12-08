@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
-import { CareerRoadmapExplorer } from "@/components/career-roadmap-explorer";
 import type { Assessment, CareerReport, User } from "@/lib/types";
 
 const juniorRoadmaps: Record<string, { title: string; src: string }> = {
@@ -41,8 +40,10 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     : assessment.track === "senior"
       ? Object.entries(seniorRoadmaps).map(([name, roadmap]) => ({ name, ...roadmap }))
       : assessment.track === "graduate" ? graduateCareerCategories : [];
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(guideCategories[0]?.name || null);
-  const activeCategory = guideCategories.find(({ name }) => name === selectedCategory) || guideCategories[0];
+  // Let learners choose a stream first. Automatically opening Science hid the
+  // other school guidebooks and made the page look like it only had one guide.
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const activeCategory = guideCategories.find(({ name }) => name === selectedCategory);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -197,15 +198,31 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
   </button>) : undefined;
 
   return <AppShell name={user.name} role={user.role} fullHeight guideNavigation={renderGuideNavigation}>
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4">
+      <section aria-labelledby="guide-category-heading" className="shrink-0 rounded-2xl border border-indigo-100 bg-white/90 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/90">
+        <div className="mb-3">
+          <h1 id="guide-category-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Choose a career guide</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Select a category to open its subjects and career pathways.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {guideCategories.map(({ name, scope }) => <button
+            key={name}
+            type="button"
+            title={scope}
+            aria-pressed={activeCategory?.name === name}
+            onClick={() => setSelectedCategory(name)}
+            className={`min-h-14 rounded-xl border px-3 py-3 text-left text-sm font-bold transition-colors ${activeCategory?.name === name ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-indigo-100 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"}`}
+          >{name}</button>)}
+        </div>
+      </section>
       {activeCategory ? <iframe
         ref={roadmapFrame}
         key={activeCategory.name}
         title={activeCategory.title || `${activeCategory.name} career guide`}
         src={activeCategory.src}
         onLoad={(event) => handleRoadmapLoad(event.currentTarget)}
-        className="career-roadmap-frame block min-h-0 w-full rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
-      /> : <CareerRoadmapExplorer user={user} assessment={assessment} report={report} institution={institution} institutionReady={institutionReady} graduateProfile={report.graduateProfile} />}
+        className="career-roadmap-frame block min-h-[60vh] w-full shrink-0 rounded-2xl border border-slate-200 bg-white dark:border-slate-700"
+      /> : null}
     </div>
   </AppShell>;
 }
