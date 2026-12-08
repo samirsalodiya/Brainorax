@@ -46,6 +46,8 @@
     const language = document.getElementById("lang").value;
     const hindi = language === "hi";
     const date = assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { year: "numeric", month: "long", day: "numeric" }) : "—";
+    const dateStamp = assessment.completedAt ? new Date(assessment.completedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    document.title = `${user.name} - Skill Test - ${dateStamp}`;
     const responseTotal = Array.isArray(assessment.questionIds) ? assessment.questionIds.length : answerCount;
     const interests = Object.entries(report.interestScores || {}).map(([key, value]) => [
       ({ realistic: "Practical & hands-on", investigative: "Science & discovery", artistic: "Creative expression", social: "People & society", enterprising: "Enterprise & initiative", conventional: "Structure & organisation" })[key] || key,
@@ -134,7 +136,6 @@
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),
       section(dailyTools.title, dailyTools.description, "<div class=\"grid\">" + dailyToolCard(dailyTools.guideTitle, dailyTools.guideText, dailyTools.guideDetail) + dailyToolCard(dailyTools.challengeTitle, dailyTools.challengeText, dailyTools.challengeDetail) + "</div><p class=\"callout\">" + escapeHtml(dailyTools.routine) + "</p>"),
     ];
-    document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
     const standardValue = user.classGrade || (assessment.track === "junior" ? "9–10" : "11–12");
     const standard = /^class\s/i.test(standardValue) ? standardValue : `Class ${standardValue}`;
     const identityHeader = document.getElementById("identity-header");
