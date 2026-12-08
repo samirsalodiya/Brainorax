@@ -192,7 +192,11 @@ export function MobileBottomNav() {
       icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m-6-12 6-6 6 6M6 15l6 6 6-6" /></svg>,
     },
     {
-      id: "more", label: "More", isActive: ["/guide", "/reviews", "/wallet", "/report"].some((root) => pathname === root || pathname?.startsWith(`${root}/`)),
+      id: "help", label: "Help", href: "/contact", isActive: pathname === "/contact",
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><circle cx="12" cy="12" r="9"/><path strokeLinecap="round" strokeLinejoin="round" d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></svg>,
+    },
+    {
+      id: "more", label: "More", isActive: ["/guide", "/reviews", "/report"].some((root) => pathname === root || pathname?.startsWith(`${root}/`)),
       icon: () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>,
     },
   ];
@@ -204,7 +208,6 @@ export function MobileBottomNav() {
   const moreItems = [
     { label: "Booklet", href: "/guide", icon: "▤", detail: `₹${getGuidePrice()}` },
     { label: "Reviews", href: "/reviews", icon: "☆" },
-    { label: "Wallet", href: "/wallet", icon: "₹" },
     { label: "My Report", href: "/report", icon: "▥" },
     { label: "Career Guide", href: "/guide", icon: "➜" },
   ];
@@ -243,18 +246,18 @@ export function MobileBottomNav() {
                 <span className="ml-auto text-sm" aria-hidden="true">→</span>
               </Link>}
               {pathname === "/guide" && guideCategoriesOpen ? <div id="mobile-guide-categories" className="mt-2 grid grid-cols-2 gap-2" aria-label="Career guide categories">
-                {guideCategories.map((category) => <button key={category} type="button" aria-pressed={selectedGuideCategory === category || (!selectedGuideCategory && category === guideCategories[0])} onClick={() => {
+                {guideCategories.map((category) => <button key={category} type="button" aria-pressed={selectedGuideCategory === category} onClick={() => {
                   setSelectedGuideCategory(category);
                   window.dispatchEvent(new CustomEvent("brainorax:select-guide-category", { detail: { name: category } }));
                   setGuideCategoriesOpen(false);
                   setMoreOpen(false);
-                }} className={`min-h-11 min-w-0 rounded-xl border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition ${selectedGuideCategory === category || (!selectedGuideCategory && category === guideCategories[0]) ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}>{category}</button>)}
+                }} className={`min-h-11 min-w-0 rounded-xl border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition ${selectedGuideCategory === category ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}>{category}</button>)}
               </div> : null}
             </div>;
           })}
         </div>
       ) : null}
-      <div className={`grid ${staffRole ? "grid-cols-3" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
+      <div className={`grid ${accountRole === "student" ? "grid-cols-4" : staffRole ? "grid-cols-3" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
           if (tab.id === "more") {
