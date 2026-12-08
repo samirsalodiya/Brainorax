@@ -416,6 +416,32 @@ h1, h2, h3, h4, .font-heading {
   text-align: center;
   pointer-events: none;
 }
+
+/* Parent guide follows the account theme while retaining the shared page layout. */
+.dark .parents-guide-page {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+.dark .parents-guide-page .bg-indigo-50 {
+  background-color: #1e293b;
+}
+
+.dark .parents-guide-page .bg-white,
+.dark .parents-guide-page .bg-slate-50 {
+  background-color: #1e293b;
+}
+
+.dark .parents-guide-page .text-slate-600,
+.dark .parents-guide-page .text-slate-500 {
+  color: #cbd5e1;
+}
+
+.dark .parents-guide-page .border-slate-200,
+.dark .parents-guide-page .border-cyan-200 {
+  border-color: #475569;
+}
 @media print {
   body:has(.trial-full-access) { display: none !important; }
 }
