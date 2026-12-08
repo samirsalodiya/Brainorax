@@ -40,10 +40,18 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
     : assessment.track === "senior"
       ? Object.entries(seniorRoadmaps).map(([name, roadmap]) => ({ name, ...roadmap }))
       : assessment.track === "graduate" ? graduateCareerCategories : [];
+  const completedAt = assessment.completedAt || assessment.createdAt;
+  const completionDate = completedAt ? new Date(completedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const guidePdfTitle = `${user.name.trim()} - Career Guide - ${completionDate}`;
   // Let learners choose a stream first. Automatically opening Science hid the
   // other school guidebooks and made the page look like it only had one guide.
   const [selectedCategory, setSelectedCategory] = useState<string | null>(guideCategories[0]?.name || null);
   const activeCategory = guideCategories.find(({ name }) => name === selectedCategory) || guideCategories[0];
+  useEffect(() => {
+    const previousTitle = window.document.title;
+    window.document.title = guidePdfTitle;
+    return () => { window.document.title = previousTitle; };
+  }, [guidePdfTitle]);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {
@@ -78,7 +86,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
       // Chromium's Print / Save as PDF dialog uses the frame document title
       // as the suggested filename. Keep the learner's complete name here so
       // it is carried into the downloaded guide PDF.
-      document.title = user.name.trim() || activeCategory?.title || "Career Guide";
+      document.title = guidePdfTitle;
       if (!document.getElementById("brainorax-mobile-roadmap-layout")) {
         const style = document.createElement("style");
         style.id = "brainorax-mobile-roadmap-layout";
@@ -143,6 +151,8 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
           // Re-send the current learner identity immediately before printing.
           // Each standalone roadmap applies this message inside its selected
           // pathway panel, which is the part retained by its print stylesheet.
+          window.document.title = guidePdfTitle;
+          roadmapWindow.document.title = guidePdfTitle;
           roadmapWindow.postMessage(guideIdentity, window.location.origin);
           await new Promise<void>((resolve) => window.setTimeout(resolve, 80));
 
