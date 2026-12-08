@@ -157,8 +157,9 @@ function safePdfFilenamePart(value: string, fallback: string) {
 async function downloadGuidePdf(lang: string, userName: string, track?: Assessment["track"]) {
   const safeName = safePdfFilenamePart(userName, "Student");
   const guideTitle = track === "parents" ? "Parent_Guidebook" : track === "jobseeker" ? "Job_Seeker_Guide" : "Career_Guide";
+  const languageCode = ["en", "hi", "hinglish"].includes(lang) ? lang : "en";
   const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename = `BrainOrax_${guideTitle}_${safeName}_${dateStamp}_${lang}.pdf`;
+  const filename = `BrainOrax_${guideTitle}_${safeName}_${dateStamp}_${languageCode}.pdf`;
   const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page, .parents-guide-page"));
 
   try {
