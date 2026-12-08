@@ -313,7 +313,7 @@ function GraduateReportView({
   );
 }
 
-function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean }) {
+function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, onDownload }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean; pdfLoading: boolean; onDownload: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const previousTitle = document.title;
@@ -344,8 +344,17 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo }: { user: User
   useEffect(() => { sendReportData(); }, [sendReportData]);
 
   return <AppShell name={user.name} role={user.role}>
+    <div className="no-print mb-4 flex justify-end">
+      <button onClick={onDownload} disabled={pdfLoading} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">
+        {pdfLoading ? "Generating…" : "Download Test Result (PDF)"}
+      </button>
+    </div>
     <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
-      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={sendReportData} className="block h-[calc(100dvh-5rem)] min-h-[760px] w-full border-0 bg-[#f3f5fb]" />
+      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={() => {
+        sendReportData();
+        const printButton = frameRef.current?.contentDocument?.querySelector<HTMLButtonElement>(".tools .hot");
+        if (printButton) printButton.hidden = true;
+      }} className="block h-[calc(100dvh-5rem)] min-h-[760px] w-full border-0 bg-[#f3f5fb]" />
     </div>
   </AppShell>;
 }
@@ -391,7 +400,7 @@ function ReportInner() {
   const handlePdfDownload = useCallback(async () => {
     if (!user || !assessment) return;
     setPdfLoading(true);
-    const safeName = user.name.replace(/\s+/g, "_");
+    const safeName = user.name.trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "Student";
     const testLabel = assessment.track === "parents" ? "Parent_Test"
       : assessment.track === "jobseeker" ? "Career_Test"
         : assessment.track === "graduate" ? "Graduate_Test" : "Skill_Test";
@@ -403,9 +412,12 @@ function ReportInner() {
       // Capture the translated report that the student is currently viewing.
       // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
-      if (!report) throw new Error("Report content is unavailable");
-      await waitForTranslationIdle(lang, [report]);
-      await waitForPdfImages(report);
+      const premiumReport = document.querySelector<HTMLIFrameElement>('iframe[title="Personalized Class 9–12 human potential report"]')
+        ?.contentDocument?.querySelector<HTMLElement>(".wrap");
+      const reportContent = report || premiumReport;
+      if (!reportContent) throw new Error("Report content is unavailable");
+      if (report) await waitForTranslationIdle(lang, [report]);
+      await waitForPdfImages(reportContent);
 
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas-pro"),
@@ -415,7 +427,7 @@ function ReportInner() {
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const resultPages = Array.from(report.querySelectorAll<HTMLElement>("[data-result-page]"));
+      const resultPages = Array.from(reportContent.querySelectorAll<HTMLElement>("[data-result-page]"));
       if (resultPages.length) {
         for (const [index, pageElement] of resultPages.entries()) {
           const canvas = await html2canvas(pageElement, {
@@ -434,12 +446,12 @@ function ReportInner() {
           canvas.width = canvas.height = 0;
         }
       } else {
-        const canvas = await html2canvas(report, {
+        const canvas = await html2canvas(reportContent, {
           scale: isMobile ? 1.3 : 2,
           useCORS: true,
           backgroundColor: "#ffffff",
           logging: false,
-          windowWidth: Math.max(900, report.scrollWidth),
+          windowWidth: Math.max(900, reportContent.scrollWidth),
         });
         const imageH = (canvas.height * pageW) / canvas.width;
         const image = canvas.toDataURL("image/jpeg", 0.88);
@@ -459,8 +471,7 @@ function ReportInner() {
       window.setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
     } catch (error) {
       console.error("Translated report PDF generation failed:", error);
-      // Print preview uses the same translated report DOM as the visible page.
-      window.print();
+      window.alert("The PDF could not be generated. Please try again.");
     } finally {
       setPdfLoading(false);
     }
@@ -586,7 +597,7 @@ function ReportInner() {
   }
 
   if (user.role === "student" && (assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
-    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} />;
+    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
   }
 
   if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
