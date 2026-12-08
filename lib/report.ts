@@ -10,6 +10,7 @@ import type {
 import { GRADUATE_MODULE_META } from "./graduate-question-bank";
 import { JOB_SEEKER_MODULE_META } from "./jobseeker-question-bank";
 import { PARENTS_MODULE_META } from "./parents-question-bank";
+import { parentAnswerPrompt, parentThemePrompt } from "./parents-reflection-copy";
 
 const CAREERS: Array<{
   title: string;
@@ -255,9 +256,10 @@ export function computeReport(
         const themeId = selected.mappedThemes?.[0] || "reflection";
         counts.set(themeId, (counts.get(themeId) || 0) + 1);
         const theme = module.themes.find((item) => item.theme_id === themeId);
-        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themeId, themeLabel: theme?.title || themeId, reflectionPrompt: selected.reflectionPrompt || theme?.reflection_prompt || "What would you like to notice or try in your family context?" });
+        const themeTitle = theme?.title || themeId;
+        observations.push({ questionId: question.id, prompt: question.questionText, selectedResponse: selected.text, themeId, themeLabel: themeTitle, reflectionPrompt: parentAnswerPrompt(themeTitle, selected.text) });
       }
-      const themes = module.themes.map((theme) => ({ id: theme.theme_id, label: theme.title, reflectionPrompt: theme.reflection_prompt, answered: counts.get(theme.theme_id) || 0 })).filter((theme) => theme.answered > 0);
+      const themes = module.themes.map((theme) => ({ id: theme.theme_id, label: theme.title, reflectionPrompt: parentThemePrompt(theme.title), answered: counts.get(theme.theme_id) || 0 })).filter((theme) => theme.answered > 0);
       return { id: module.id, title: module.title, answered: observations.length, themes, observations };
     });
     const nextActions = [

@@ -150,10 +150,15 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-async function downloadGuidePdf(lang: string, userName: string) {
-  const safeName = (userName || "Student").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "Student";
+function safePdfFilenamePart(value: string, fallback: string) {
+  return (value || fallback).normalize("NFKC").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || fallback;
+}
+
+async function downloadGuidePdf(lang: string, userName: string, track?: Assessment["track"]) {
+  const safeName = safePdfFilenamePart(userName, "Student");
+  const guideTitle = track === "parents" ? "Parent_Guidebook" : track === "jobseeker" ? "Job_Seeker_Guide" : "Career_Guide";
   const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename = `BrainOrax_Career_Guide_${safeName}_${dateStamp}_${lang}.pdf`;
+  const filename = `BrainOrax_${guideTitle}_${safeName}_${dateStamp}_${lang}.pdf`;
   const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page, .parents-guide-page"));
 
   try {
@@ -244,9 +249,7 @@ export default function GuidePage() {
     if (downloading) return;
     setDownloading(true);
     try {
-      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student");
-    } catch {
-      window.alert("The PDF could not be generated. Please try again.");
+      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student", assessment?.track);
     } finally {
       setDownloading(false);
     }
