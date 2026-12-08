@@ -118,10 +118,8 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
         document.head.appendChild(printStyle);
       }
 
-      // Several legacy 9–12 roadmaps hide the entire document in print mode
-      // until a `printing-career` class is set. Their top/bottom PDF buttons
-      // called window.print() directly, which produced blank PDFs. Route all
-      // roadmap PDF buttons through the document's print-aware helpers.
+      // Legacy roadmaps send their PDF buttons to the browser print dialog.
+      // Capture the selected guide content and download it directly instead.
       document.addEventListener("click", (event) => {
         const target = event.target;
         if (!target || typeof (target as Element).closest !== "function") return;
@@ -130,12 +128,7 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        const roadmapWindow = frame.contentWindow as (Window & {
-          downloadCurrentCareer?: () => void;
-          downloadCareer?: () => void;
-          downloadFraudGuide?: () => void;
-        }) | null;
-        if (!roadmapWindow) return;
+        const roadmapWindow = frame.contentWindow;
 
         const printAfterAssetsLoad = async () => {
           try { await document.fonts?.ready; } catch { /* Keep PDF available if a font fails. */ }
@@ -148,21 +141,60 @@ export function CareerRoadmapPage({ user, assessment, report }: { user: User; as
             new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
           ]);
 
-          // Re-send the current learner identity immediately before printing.
-          // Each standalone roadmap applies this message inside its selected
-          // pathway panel, which is the part retained by its print stylesheet.
           window.document.title = guidePdfTitle;
-          roadmapWindow.document.title = guidePdfTitle;
-          roadmapWindow.postMessage(guideIdentity, window.location.origin);
+          roadmapWindow?.postMessage(guideIdentity, window.location.origin);
           await new Promise<void>((resolve) => window.setTimeout(resolve, 80));
 
-          const activePage = document.querySelector<HTMLElement>(".guide-page.active")?.id;
-          if (activePage === "page-fraud" && roadmapWindow.downloadFraudGuide) roadmapWindow.downloadFraudGuide();
-          else if (roadmapWindow.downloadCurrentCareer) roadmapWindow.downloadCurrentCareer();
-          else if (roadmapWindow.downloadCareer) roadmapWindow.downloadCareer();
-          else roadmapWindow.print();
+          const activePage = document.querySelector<HTMLElement>(".guide-page.active");
+          const captureTarget = document.querySelector<HTMLElement>("#content")
+            || activePage?.querySelector<HTMLElement>(".content")
+            || activePage
+            || document.querySelector<HTMLElement>(".wrap");
+          if (!captureTarget) throw new Error("Career guide content is unavailable");
+
+          const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+            import("html2canvas-pro"),
+            import("jspdf"),
+          ]);
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          const canvas = await html2canvas(captureTarget, {
+            scale: isMobile ? 1.3 : 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            windowWidth: Math.max(900, captureTarget.scrollWidth),
+          });
+          const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 8;
+          const imageW = pageW - margin * 2;
+          const imageH = (canvas.height * imageW) / canvas.width;
+          const pageContentH = pageH - margin * 2;
+          const image = canvas.toDataURL("image/jpeg", 0.9);
+          for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageContentH, page++) {
+            if (page > 0) pdf.addPage();
+            pdf.addImage(image, "JPEG", margin, margin - offset, imageW, imageH);
+          }
+          canvas.width = canvas.height = 0;
+
+          const safeName = (user.name || "Student").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "Student";
+          const dateStamp = new Date().toISOString().slice(0, 10);
+          const categoryName = (activeCategory?.name || "Career").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "");
+          const blobUrl = URL.createObjectURL(pdf.output("blob"));
+          const link = window.document.createElement("a");
+          link.href = blobUrl;
+          link.download = `BrainOrax_${categoryName}_Guide_${safeName}_${dateStamp}.pdf`;
+          link.rel = "noopener";
+          window.document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
         };
-        void printAfterAssetsLoad();
+        void printAfterAssetsLoad().catch((error: unknown) => {
+          console.error("Career guide PDF download failed:", error);
+          window.alert("The PDF could not be generated. Please try again.");
+        });
       }, true);
     } catch {
       // A cross-origin roadmap can still render normally; only same-origin

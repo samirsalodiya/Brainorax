@@ -151,8 +151,9 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 }
 
 async function downloadGuidePdf(lang: string, userName: string) {
-  const safeName = (userName || "Student").replace(/\s+/g, "_");
-  const filename = `BrainOrax_Career_Guide_${safeName}_${lang}.pdf`;
+  const safeName = (userName || "Student").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "Student";
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const filename = `BrainOrax_Career_Guide_${safeName}_${dateStamp}_${lang}.pdf`;
   const pages = Array.from(document.querySelectorAll<HTMLElement>(".booklet-container .pdf-page, .graduate-guide-page, .parents-guide-page"));
 
   try {
@@ -198,10 +199,8 @@ async function downloadGuidePdf(lang: string, userName: string) {
     return;
   } catch (err) {
     console.error("Client PDF failed, falling back to server PDF", err);
+    throw err;
   }
-
-  // Print preview uses the same translated booklet DOM as the visible page.
-  window.print();
 }
 
 function GuidebookUnlockPrompt({ name, role, category, description, schoolAccount = false }: { name: string; role: User["role"]; category: string; description: string; schoolAccount?: boolean }) {
@@ -246,6 +245,8 @@ export default function GuidePage() {
     setDownloading(true);
     try {
       await downloadGuidePdf(outputLanguage, dbUser?.name || "Student");
+    } catch {
+      window.alert("The PDF could not be generated. Please try again.");
     } finally {
       setDownloading(false);
     }
