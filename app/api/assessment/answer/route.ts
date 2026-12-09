@@ -69,18 +69,13 @@ export const POST = withRouteTiming("assessment.answer", async (req: NextRequest
     if (readError) return NextResponse.json({ error: "Could not load this assessment answer. Please retry." }, { status: 503 });
     if (!row) return NextResponse.json({ error: "Assessment not found for this student." }, { status: 404 });
     const current = mapAssessmentRow(row);
+    if (current.track === "parents" || current.track === "jobseeker") return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
     if (current.status !== "in_progress") {
       return NextResponse.json({ assessment: { ...current, paymentId: "institution", guideUnlocked: true } });
     }
     const question = ALL_QUESTIONS.find((item) => item.id === questionId && item.track === current.track);
     if (!question || !question.options.some((option) => option.id === optionId)) {
       return NextResponse.json({ error: "This question or answer option is no longer valid. Refresh the assessment and retry." }, { status: 400 });
-    }
-    if (current.track === "jobseeker" && question.id.startsWith("JSM4") && current.answers.__jobseeker_module4_consent !== "accepted") {
-      return NextResponse.json({ error: "Please confirm consent before answering Module 4." }, { status: 403 });
-    }
-    if (current.track === "jobseeker" && optionId === "SKIP" && !question.id.startsWith("JSM4")) {
-      return NextResponse.json({ error: "Only optional Module 4 questions can be skipped." }, { status: 400 });
     }
     const questionIndex = current.questionIds.indexOf(questionId);
     if (questionIndex < 0) return NextResponse.json({ error: "This question is not part of the current assessment." }, { status: 400 });
@@ -113,17 +108,12 @@ export const POST = withRouteTiming("assessment.answer", async (req: NextRequest
   const result = await timer.measure("legacy_answer_transaction", () => retryReferralCodeCollision(() => withDb((db) => {
     const a = db.assessments.find((x) => x.id === assessmentId && x.userId === user.id);
     if (!a) return { error: "Not found", status: 404 };
+    if (a.track === "parents" || a.track === "jobseeker") return { error: "This assessment is no longer available.", status: 410 };
     if (a.status !== "in_progress") return { assessment: a };
 
     const question = ALL_QUESTIONS.find((item) => item.id === questionId && item.track === a.track);
     const optionExists = question?.options.some((option) => option.id === optionId);
     if (!question || !optionExists) return { error: "Invalid question or answer option", status: 400 };
-    if (a.track === "jobseeker" && question.id.startsWith("JSM4") && a.answers.__jobseeker_module4_consent !== "accepted") {
-      return { error: "Please confirm consent before answering Module 4", status: 403 };
-    }
-    if (a.track === "jobseeker" && optionId === "SKIP" && !question.id.startsWith("JSM4")) {
-      return { error: "Only optional Module 4 questions can be skipped", status: 400 };
-    }
 
     const idx = a.questionIds.indexOf(questionId);
     if (idx < 0) return { error: "Question is not part of this assessment", status: 400 };

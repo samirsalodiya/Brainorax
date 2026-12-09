@@ -83,6 +83,7 @@ function PayInner() {
     }
     api<Me>("/api/me").then((d) => {
       if (!d.user) return router.push("/login");
+      if (d.track === "parents" || d.track === "jobseeker") return router.replace("/dashboard");
       if (requestedKind !== "guide" && requestedKind !== "retest" && d.unusedCredit)
         return router.push("/assessment");
       setMe(d);

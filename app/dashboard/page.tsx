@@ -72,10 +72,12 @@ export default function DashboardPage() {
   const done = a?.status === "completed";
   const guideIncluded = Boolean(a?.guideUnlocked);
   const inProgress = a?.status === "in_progress";
+  const retiredTrack = me.track === "parents" || me.track === "jobseeker";
   const progress = a ? a.questionIds.filter((id) => Object.hasOwn(a.answers, id)).length : 0;
-  const trackLabel = me.track === "parents" ? "Parents Family Guidance" : me.track === "graduate" ? "After Graduate Career Lab" : me.track === "jobseeker" ? "Job Seeker Career Discovery" : me.track === "senior" ? "Class 11-12 Career Lab" : "Class 9-10 Stream Lab";
+  const trackLabel = me.track === "graduate" ? "After Graduate Career Lab" : me.track === "senior" ? "Class 11-12 Career Lab" : me.track === "junior" ? "Class 9-10 Stream Lab" : "Student account";
 
   function goAssess() {
+    if (retiredTrack) return;
     if (me?.pendingApproval) { setApprovalNoticeOpen(true); return; }
     const credit = Boolean(me?.unusedCredit);
     if (done && !credit) {
@@ -86,6 +88,7 @@ export default function DashboardPage() {
   }
 
   function startSchoolAssessment() {
+    if (retiredTrack) return;
     if (me?.pendingApproval) {
       setApprovalNoticeOpen(true);
       return;
@@ -138,7 +141,7 @@ export default function DashboardPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <Link href="/assessment/select" onClick={(event) => { if (me.pendingApproval) { event.preventDefault(); setApprovalNoticeOpen(true); } }} className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">Assessment</h3>
-                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{done ? "Choose your student or parent result, or review either test." : `Choose your student assessment. The parent test unlocks after the student test is complete. ${me.pendingApproval ? "Teacher approval is needed first." : ""}`}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{done ? "Review your completed assessment and result." : `Open your student assessment. ${me.pendingApproval ? "Teacher approval is needed first." : ""}`}</p>
               </Link>
               <Link href="/assessment/select" className="glass rounded-2xl border border-indigo-100 p-4 transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">My Report</h3>
@@ -176,12 +179,12 @@ export default function DashboardPage() {
           </div> : null}
 
           {/* Assessment Card */}
-          <div className="rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden flex flex-col justify-between">
+          {!retiredTrack ? <div className="rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden flex flex-col justify-between">
             <div className="absolute top-0 right-0 w-28 h-28 bg-cyan-400/20 rounded-full blur-2xl"></div>
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-300">{t("dash_assessment")}</p>
               <p className="mt-2 text-3xl font-black font-heading">
-                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "parents" ? 60 : me.track === "graduate" || me.track === "jobseeker" ? 120 : 100)}` : t("dash_start_test")}
+                {done ? t("dash_report_ready") : inProgress ? `${progress}/${a?.questionIds.length || (me.track === "graduate" ? 120 : 100)}` : t("dash_start_test")}
               </p>
             </div>
             <button
@@ -190,7 +193,7 @@ export default function DashboardPage() {
             >
                 {me.pendingApproval ? "Contact your teacher" : done ? t("dash_retest") : inProgress ? t("dash_continue_test") : t("dash_start_test")}
             </button>
-          </div>
+          </div> : null}
         </div> : null}
 
         {!u.schoolId ? <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -198,17 +201,10 @@ export default function DashboardPage() {
           <div className="glass rounded-3xl p-6 shadow-xl border border-indigo-100 dark:border-indigo-900/50">
             <p className="font-bold text-slate-900 dark:text-white text-base font-heading">Kya next?</p>
             <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {me.track === "parents" ? (
-                <><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Reflect on everyday connection, digital safety, learning support, wellbeing, career exploration and family follow-through across six modules.</span></li><li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report preserves selected answers and gentle conversation prompts. It does not grade parenting or diagnose a child.</span></li></>
-              ) : me.track === "graduate" ? (
+              {me.track === "graduate" ? (
                 <>
                   <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>After Graduate: explore role directions, practical skills, work evidence, and next steps.</span></li>
                   <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your result summarizes selected response themes; it is not an employability score or job prediction.</span></li>
-                </>
-              ) : me.track === "jobseeker" ? (
-                <>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">1.</span><span>Explore your role preferences, self-reported skills, job-search preparation and work-style choices across six modules.</span></li>
-                  <li className="flex items-start gap-2"><span className="text-indigo-500 font-bold">2.</span><span>Your report reflects the answers you selected. It is not a score, diagnosis, employability rating or hiring prediction.</span></li>
                 </>
               ) : (
                 <>
@@ -218,7 +214,7 @@ export default function DashboardPage() {
               )}
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 font-bold">3.</span>
-                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "parents" ? `Parents family reflection result free. Guidebook: family conversation prompts and a four-week support plan · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : me.track === "jobseeker" ? `Job-search reflection result free. Job Seeker Guidebook: role research, skill practice, truthful resume evidence, vacancy checks and interview planning · ₹${guidePrice}${launchOfferActive ? ` launch offer; regular ₹${GUIDE_REGULAR_PRICE}` : ""}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
+                <span>{u.schoolId ? "Your school plan includes the personalized career guidebook. Open it after completing your assessment." : guideIncluded ? "Your one-time ₹129 payment includes the full assessment, result, and Career Guidebook." : me.track === "graduate" ? `Career reflection result free. Graduate guidebook: role research, skills, project evidence, applications and action planning · ₹${guidePrice}.` : `Exploratory roadmap result free. Career guidebook ₹${guidePrice}${launchOfferActive ? ` (launch offer; regular ₹${GUIDE_REGULAR_PRICE})` : ""}.`}</span>
               </li>
             </ul>
             {me.pendingApproval ? <button type="button" onClick={() => setApprovalNoticeOpen(true)} className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline">Contact your teacher →</button> : done ? (
@@ -226,7 +222,7 @@ export default function DashboardPage() {
                 href={u.schoolId || a?.guideUnlocked ? "/guide" : "/pay?kind=guide"}
                 className="mt-5 inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 hover:underline"
               >
-                {me.track === "parents" ? "Open Parents Guidebook" : me.track === "jobseeker" ? "Open Job Seeker Guidebook" : "Open Career Guidebook"}{u.schoolId || guideIncluded ? " →" : ` · ₹${guidePrice} →`}
+                Open Career Guidebook{u.schoolId || guideIncluded ? " →" : ` · ₹${guidePrice} →`}
               </Link>
             ) : (
               !u.schoolId ? <Link

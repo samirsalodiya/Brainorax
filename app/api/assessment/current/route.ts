@@ -11,6 +11,7 @@ export async function GET() {
     [...db.assessments].reverse().find((a) => a.userId === user.id)
   );
   if (!assessment) return NextResponse.json({ assessment: null, questions: [] });
+  if (assessment.track === "parents" || assessment.track === "jobseeker") return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
   const questions = assessment.questionIds
     .map((qid) => ALL_QUESTIONS.find((q) => q.id === qid))
     .filter(Boolean);

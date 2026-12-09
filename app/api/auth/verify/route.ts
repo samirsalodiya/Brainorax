@@ -65,6 +65,9 @@ export const POST = withRouteTiming("auth.verify", async (req: NextRequest, time
         if (!name || !classGrade) {
           return { error: "Name and category are required for signup", needSignup: true };
         }
+        if (!["9", "10", "11", "12", "After Graduate"].includes(classGrade)) {
+          return { error: "Choose a currently available student category." };
+        }
 
         if (referredByCode) {
           const referrer = db.users.find((u) => u.referralCode === referredByCode);

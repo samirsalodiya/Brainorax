@@ -42,7 +42,7 @@ const faqs = [
   { q: "What does the full assessment cost?", a: "For direct students, one ₹129 payment includes the full category assessment, personalized result, and Career Guidebook. School account pricing is separate." },
   { q: "How much is the Career Guidebook?", a: "The Career Guidebook is included with the full assessment and result in the one-time ₹129 direct-student bundle." },
   { q: "Are these recurring prices?", a: "No. Each selected product is a one-time Razorpay payment. School account pricing is separate." },
-  { q: "Which categories can use Brainorax?", a: "Brainorax currently has experiences for Class 9–10, Class 11–12, graduates, job seekers, working professionals, business owners and parents." },
+  { q: "Which categories can use Brainorax?", a: "Brainorax currently has assessments for Class 9–10, Class 11–12 and graduates." },
   { q: "How do I start the full assessment?", a: "Create an account, choose your category and complete the one-time Razorpay checkout. Once payment is verified, you can continue with the full assessment." },
   { q: "Can I choose English or Hinglish?", a: "Yes. The Test Demo provides English and Hinglish choices. Select the language that feels comfortable before answering." },
   { q: "How long does the assessment take?", a: "It depends on your pace and category. You can take time to read each question and answer thoughtfully; there is no need to rush." },
@@ -85,7 +85,7 @@ export default function DemoPage() {
               <Link href="#test-demo" className="inline-flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 px-7 text-sm font-black text-white shadow-lg shadow-indigo-600/20">Try the 10-question Test Demo ↓</Link>
               <Link href={signupForBundle} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 px-7 text-sm font-extrabold text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white">Full test + guidebook · ₹{bundlePrice}</Link>
             </div>
-            <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">Classes 9–12 · Graduates · Job seekers · Working professionals · Business owners · Parents</p>
+            <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">Classes 9–12 · Graduates</p>
           </div>
         </section>
 

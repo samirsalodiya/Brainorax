@@ -19,11 +19,12 @@ export const GET = withRouteTiming("assessment.questions", async (request: NextR
 
   const { data: assessment, error } = await timer.measure("assessment_lookup", () => supabase
     .from("assessments")
-    .select("id,user_id,question_ids,status,payment_id")
+    .select("id,user_id,track,question_ids,status,payment_id")
     .eq("id", assessmentId)
     .eq("user_id", user.id)
     .maybeSingle());
   if (error) return NextResponse.json({ error: "Could not load assessment questions." }, { status: 503 });
+  if (assessment && ["parents", "jobseeker"].includes(String(assessment.track))) return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
   if (!assessment || assessment.status !== "in_progress") return NextResponse.json({ error: "This assessment is no longer in progress." }, { status: 404 });
 
   const offset = Math.floor(requestedOffset / QUESTIONS_PER_CHUNK) * QUESTIONS_PER_CHUNK;

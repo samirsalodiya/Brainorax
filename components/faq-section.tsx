@@ -17,7 +17,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: "Assessment complete karne me kitna samay lagta hai?",
-    a: "Class 9–12 assessment mein 100 questions hain. After Graduate aur Job Seeker Career Discovery mein 120 questions, 6 modules mein hain. Samay aapki pace ke hisaab se alag ho sakta hai; aap apni suvidha se jawab dein.",
+    a: "Class 9–12 assessment mein 100 questions aur After Graduate assessment mein 120 questions hain. Samay aapki pace ke hisaab se alag ho sakta hai; aap apni suvidha se jawab dein.",
     tag: "Duration",
   },
   {

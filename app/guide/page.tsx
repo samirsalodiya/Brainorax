@@ -229,6 +229,10 @@ export default function GuidePage() {
     const guideEndpoint = requestedAssessmentId ? `/api/me?view=guide&assessmentId=${encodeURIComponent(requestedAssessmentId)}` : "/api/me?view=guide";
     api<{ user: User | null; assessment?: Assessment; accessNotice?: string }>(guideEndpoint)
       .then((d) => {
+        if (d.assessment?.track === "parents" || d.assessment?.track === "jobseeker") {
+          router.replace("/dashboard");
+          return;
+        }
         if (d.user) {
           setDbUser(d.user);
           setGuideAccessNotice(d.accessNotice || "");

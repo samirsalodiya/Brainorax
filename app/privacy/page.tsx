@@ -49,10 +49,10 @@ export default function PrivacyPage() {
             <p>We only collect information strictly necessary to provide personalized guidance:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Profile &amp; Identity Details:</strong> Name, mobile phone number, selected category (school class, After Graduate, or Job Seeker Career Discovery), school/college/organization name where provided, and city/state.
+                <strong>Profile &amp; Identity Details:</strong> Name, mobile phone number, selected category (school class or After Graduate), school/college/organization name where provided, and city/state.
               </li>
               <li>
-                <strong>Assessment Responses:</strong> Answers to the 100-question Class 9–12 assessments or 120-question After Graduate and Job Seeker assessments. Job Seeker Module 4 is optional; before it starts, we store the consent choice and time, and skipped items are kept as skips rather than interpreted as low scores.
+                <strong>Assessment Responses:</strong> Answers to the 100-question Class 9–12 assessments or 120-question After Graduate assessment. Historical response records from retired assessment categories may remain subject to our retention and deletion processes; no new responses are accepted for those categories.
               </li>
               <li>
                 <strong>Guidebook planning worksheets:</strong> Notes, comparison details, due dates, and progress that you choose to save. They are tied to your account and assessment, and are not shown to school staff through the school workspace.
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
               3. How We Use Your Information
             </h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Generating category-specific guidance: exploratory student insights or a descriptive Job Seeker reflection based on selected answers.</li>
+              <li>Generating exploratory student and graduate guidance based on selected answers.</li>
               <li>Computing stream fitness (Science PCM/PCB, Commerce, Arts/Humanities, Technical Diploma) and top 3 career tracks.</li>
               <li>Generating an English result report PDF and saving optional guidebook worksheet entries to your account so you can continue on another signed-in device.</li>
               <li>Tracking referral credits and executing UPI payouts upon reaching the 10-referral threshold.</li>
