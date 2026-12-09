@@ -26,7 +26,7 @@ export function SiteFooter() {
               </a>
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              Explore stream choices for Classes 9–10, career directions for Classes 11–12 and graduates, and practical job-search guidance for job seekers.
+              Explore stream choices for Classes 9–10 and career directions for Classes 11–12 and graduates.
             </p>
 
           </div>

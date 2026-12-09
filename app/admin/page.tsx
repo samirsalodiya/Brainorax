@@ -70,8 +70,6 @@ const STUDENT_CATEGORIES = [
   { value: "11", label: "Class 11" },
   { value: "12", label: "Class 12" },
   { value: "After Graduate", label: "After Graduate" },
-  { value: "Job Seeker Career Discovery", label: "Job Seeker" },
-  { value: "Parents", label: "Parent" },
 ] as const;
 
 function categoryLabel(classGrade: string) {
@@ -83,8 +81,6 @@ function categoryForTrack(track: Track) {
     junior: "Class 9–10",
     senior: "Class 11–12",
     graduate: "After Graduate",
-    jobseeker: "Job Seeker",
-    parents: "Parent",
   };
   return trackLabels[track] || track;
 }

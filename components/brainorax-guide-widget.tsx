@@ -12,10 +12,8 @@ const categories = [
   { label: "Class 11", value: "11" },
   { label: "Class 12", value: "12" },
   { label: "After Graduate", value: "graduate" },
-  { label: "Job Seeker", value: "jobseeker" },
   { label: "Working Professional", value: "workingprofessional" },
   { label: "Business Owner", value: "businessowner" },
-  { label: "Parents", value: "parents" },
 ];
 
 const topics = {
@@ -54,8 +52,8 @@ function answerFor(text: string, language: Language) {
   }
   if (/category|class|graduate|job|professional|business|parent|कक्षा|श्रेणी/.test(value)) {
     return language === "en"
-      ? "Brainorax has tracks for Classes 9–12, After Graduate, Job Seekers, Working Professionals, Business Owners and Parents. Choose the one that best describes who the assessment is for."
-      : "Brainorax mein Classes 9–12, After Graduate, Job Seekers, Working Professionals, Business Owners aur Parents ke tracks hain. Jo assessment dene wale ke liye sahi ho, woh chunein.";
+      ? "Brainorax has tracks for Classes 9–12, After Graduate, Working Professionals and Business Owners. Choose the one that best describes who the assessment is for."
+      : "Brainorax mein Classes 9–12, After Graduate, Working Professionals aur Business Owners ke tracks hain. Jo category sahi ho, woh chunein.";
   }
   if (/test|question|assessment|result|परीक्षा|सवाल/.test(value)) {
     return language === "en"

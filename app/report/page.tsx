@@ -411,6 +411,10 @@ function ReportInner() {
         setNoReport(true);
         return;
       }
+      if (d.assessment.track === "parents" || d.assessment.track === "jobseeker") {
+        router.replace("/dashboard");
+        return;
+      }
       if (!d.assessment.report) {
         setLoadError("Your assessment is complete, but its report could not be prepared. Please refresh or contact your school administrator.");
         return;

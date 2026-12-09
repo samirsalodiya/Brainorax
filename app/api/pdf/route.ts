@@ -121,6 +121,9 @@ export async function GET(request: Request) {
   if (!data.user || !data.assessment?.report) {
     return new NextResponse("No report found", { status: 404 });
   }
+  if (data.assessment.track === "parents" || data.assessment.track === "jobseeker") {
+    return new NextResponse("This report is no longer available", { status: 404 });
+  }
 
   const user = data.user;
   const r = data.assessment.report;

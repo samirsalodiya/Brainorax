@@ -15,7 +15,7 @@ export async function GET() {
   if (studentsError) return NextResponse.json({ error: "Could not load student reports." }, { status: 503 });
   const studentIds = (students || []).map((student) => student.id);
   if (!studentIds.length) return NextResponse.json({ reports: [], trial: Boolean(school?.demo_only) });
-  const { data: assessments, error: assessmentsError } = await supabase.from("assessments").select("id,user_id,track,status,report,created_at,completed_at").in("user_id", studentIds).neq("track", "parents").eq("status", "completed").order("completed_at", { ascending: false });
+  const { data: assessments, error: assessmentsError } = await supabase.from("assessments").select("id,user_id,track,status,report,created_at,completed_at").in("user_id", studentIds).neq("track", "parents").neq("track", "jobseeker").eq("status", "completed").order("completed_at", { ascending: false });
   if (assessmentsError) return NextResponse.json({ error: "Could not load student reports." }, { status: 503 });
   const roster = new Map((students || []).map((student) => [student.id, student]));
   const reports = (assessments || []).filter((item) => roster.has(item.user_id)).map((item) => ({

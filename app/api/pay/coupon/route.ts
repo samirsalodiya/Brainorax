@@ -6,6 +6,9 @@ import { getAssessmentPrice, getComboPrice, getGuidePrice } from "@/lib/referral
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  if (["parents", "parent", "jobseeker", "job seeker career discovery"].includes(user.classGrade.trim().toLowerCase())) {
+    return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
+  }
   const body = await req.json().catch(() => ({}));
   const code = String(body.code || "").trim().toUpperCase();
   const kind = String(body.kind || "combo");

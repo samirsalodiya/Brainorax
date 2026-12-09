@@ -18,8 +18,7 @@ function firstQueryValue(value: string | string[] | undefined) {
 
 const classByQuery: Record<string, string> = {
   "9": "9", "10": "10", "11": "11", "12": "12",
-  graduate: "After Graduate", jobseeker: "Job Seeker Career Discovery",
-  parents: "Parents",
+  graduate: "After Graduate",
 };
 
 export function AuthForm({ mode, query = {}, embedded = false, redirectAuthenticated = true }: { mode: "signup" | "login"; query?: AuthQuery; embedded?: boolean; redirectAuthenticated?: boolean }) {
@@ -298,9 +297,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                   className={inputClass + " cursor-pointer px-3 py-2.5"}
                 >
                   <option value="" disabled>Choose your category</option>
-                  {["9", "10", "11", "12", "After Graduate", "Job Seeker Career Discovery", "Parents"].map((c) => (
+                  {["9", "10", "11", "12", "After Graduate"].map((c) => (
                     <option key={c} value={c} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      {["After Graduate", "Job Seeker Career Discovery", "Parents"].includes(c) ? c : `Class ${c}`}
+                      {c === "After Graduate" ? c : `Class ${c}`}
                     </option>
                   ))}
                 </select>

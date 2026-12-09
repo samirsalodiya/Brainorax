@@ -36,7 +36,7 @@ const slides = [
     position: "70% 25%",
   },
   {
-    label: "Graduates & job seekers",
+    label: "Graduates",
     title: "Turn your experience into a practical next step.",
     image: "/images/carousel/job-seekers.webp",
     mobileImage: "/images/carousel/job-seekers-mobile.png",
@@ -53,8 +53,6 @@ const quickLinks = [
   { label: "Class 9–10", href: "/signup?class=9", icon: "✦", hint: "Register for Class 9–10", tone: "from-violet-500 to-indigo-500" },
   { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Register for Class 11–12", tone: "from-cyan-500 to-blue-600" },
   { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Register after graduation", tone: "from-amber-500 to-orange-500" },
-  { label: "Job Seeker", href: "/signup?class=jobseeker", icon: "⌕", hint: "Register as a job seeker", tone: "from-violet-500 to-indigo-500" },
-  { label: "Parents", href: "/signup?class=parents", icon: "♡", hint: "Register as a parent", tone: "from-rose-500 to-pink-600" },
 ];
 
 export function CategoryCarouselSection() {

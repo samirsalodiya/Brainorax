@@ -14,6 +14,9 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
+  if (["parents", "parent", "jobseeker", "job seeker career discovery"].includes(user.classGrade.trim().toLowerCase())) {
+    return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
+  }
 
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;

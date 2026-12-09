@@ -88,14 +88,14 @@ export function SiteNav({
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates</span></span>
           </div>
           <div className="flex items-center gap-8 px-6" aria-hidden="true">
             <span className="flex items-center gap-1.5 text-amber-300 font-bold tracking-wide"><span>✦</span><span>Test + Result + Guidebook · ₹{getComboPrice()}</span></span>
             <span className="text-cyan-400/50">•</span>
             <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide"><span>Career guide included</span></span>
             <span className="text-cyan-400/50">•</span>
-            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates · Job Seekers</span></span>
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold tracking-wide"><span>For Classes 9–12 · Graduates</span></span>
             <span className="text-cyan-400/50">•</span>
           </div>
         </div>

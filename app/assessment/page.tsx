@@ -205,6 +205,10 @@ function AssessmentInner() {
   }
 
   const startAssessmentFlow = useCallback(async () => {
+    if (requestedTrack === "parents") {
+      router.replace("/dashboard");
+      return;
+    }
     setLoading(true);
     setAccessError("");
     questionChunkLoads.current.clear();
@@ -222,6 +226,10 @@ function AssessmentInner() {
         setUser(data.user as User);
         if (data.user.role === "school" || data.user.role === "teacher") {
           router.replace("/school/dashboard");
+          return;
+        }
+        if (["parents", "job seeker career discovery"].includes(String(data.user.classGrade || "").trim().toLowerCase())) {
+          router.replace("/dashboard");
           return;
         }
       }
@@ -854,8 +862,6 @@ function AssessmentInner() {
                         <option value="11">Class 11 (Career Lab)</option>
                         <option value="12">Class 12 (Career Lab)</option>
                         <option value="After Graduate">After Graduate (Career Lab)</option>
-                        <option value="Job Seeker Career Discovery">Job Seeker Career Discovery</option>
-                        <option value="Parents">Parents</option>
                       </select>
                   </div>
                 </div>

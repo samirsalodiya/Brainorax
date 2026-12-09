@@ -166,7 +166,7 @@ export default function Home() {
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
                     <b>Category Assessment:</b> 100 questions for Class 9–12, or
-                    120 questions for After Graduate and Job Seeker Career Discovery
+                    120 questions for After Graduate
                   </span>
                 </p>
 
@@ -174,7 +174,7 @@ export default function Home() {
                   <span className="font-black text-emerald-500">✓</span>
                   <span>
                     <b>Personalized Result:</b> Exploratory career guidance for
-                    student labs; selected-answer reflections for adult tracks
+                    students and graduates
                   </span>
                 </p>
 

@@ -18,10 +18,10 @@ export default function AboutPage() {
             <span>✨</span> Who We Are
           </div>
           <h1 className="text-3xl md:text-5xl font-black font-heading tracking-tight text-slate-900 dark:text-white">
-            Career Discovery for Students, Graduates and Job Seekers
+            Career Discovery for Students and Graduates
           </h1>
           <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Brainorax offers stream exploration for Classes 9–10, career exploration for Classes 11–12 and graduates, and practical job-search reflection for job seekers.
+            Brainorax offers stream exploration for Classes 9–10 and career exploration for Classes 11–12 and graduates.
           </p>
         </section>
 
@@ -86,7 +86,7 @@ export default function AboutPage() {
               How Brainorax Helps
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Brainorax provides 100-question assessments for students in Classes 9–12 and 120-question assessments for After Graduate and Job Seeker Career Discovery participants. Results are exploratory or descriptive guidance, not a validated psychological diagnosis or employment prediction.
+              Brainorax provides 100-question assessments for students in Classes 9–12 and a 120-question assessment for After Graduate participants. Results are exploratory guidance, not a validated psychological diagnosis or employment prediction.
             </p>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {`The full assessment, personalized result, and category guidebook are together for ₹${comboPrice} one time.`}
@@ -117,12 +117,6 @@ export default function AboutPage() {
               <h3 className="text-xl font-black text-slate-900 dark:text-white font-heading">Degree-to-Career Discovery</h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Six modules reflect on transferable skills, practical learning, projects, career directions and next-step planning.</p>
             </div>
-            <div className="glass rounded-3xl p-6 md:p-8 border border-indigo-100 dark:border-slate-800 space-y-3">
-              <span className="text-xs font-black uppercase tracking-widest text-amber-600 dark:text-amber-400 font-heading">JOB SEEKER CAREER DISCOVERY</span>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white font-heading">Job Search Reflection Lab</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Six modules connect selected answers to practical worksheets for role research, skill practice, resume evidence, vacancy checks and interview preparation.</p>
-            </div>
-
             <div className="glass rounded-3xl p-6 md:p-8 border border-indigo-100 dark:border-slate-800 space-y-3">
               <span className="text-xs font-black uppercase tracking-widest text-purple-600 dark:text-purple-400 font-heading">
                 LAB 02 · CAREER MAPPING

@@ -369,7 +369,6 @@ export default function ReviewsPage() {
                         <option value="Class 9–10 Student">Class 9–10 Student</option>
                         <option value="Class 11–12 Student">Class 11–12 Student</option>
                         <option value="After Graduate">After Graduate</option>
-                        <option value="Job Seeker">Job Seeker</option>
                         <option value="Working Professional">Working Professional</option>
                         <option value="Business Owner">Business Owner</option>
                         <option value="Parent">Parent</option>
