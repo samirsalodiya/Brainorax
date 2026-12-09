@@ -73,6 +73,7 @@ const schoolStaffApis = new Set([
 ]);
 
 const schoolStaffPages = new Set(["/school/dashboard"]);
+const schoolMemberPages = new Set(["/upcoming-tests"]);
 
 function isStaticAsset(pathname: string) {
   if (pathname.startsWith("/api/")) return false;
@@ -198,8 +199,8 @@ export async function proxy(request: NextRequest) {
       }
     }
 
-    // All non-public student pages and APIs require a student session for this
-    // exact school. Invite registration and student login are intentionally open.
+    // All non-public portal pages require a session for this exact school.
+    // Upcoming Tests is informational and available to every school account role.
     const openPortalRoutes = new Set([
       "/school/access",
       "/school/member-login",
@@ -235,7 +236,9 @@ export async function proxy(request: NextRequest) {
       const staffRequest = schoolStaffPages.has(pathname) || schoolStaffApis.has(pathname);
       const validMember = staffRequest
         ? ["school", "teacher"].includes(member?.role || "")
-        : member?.role === "student";
+        : schoolMemberPages.has(pathname)
+          ? ["school", "teacher", "student"].includes(member?.role || "")
+          : member?.role === "student";
       if (!validMember || member?.school_id !== school.id) {
         if (pathname.startsWith("/api/")) {
           return NextResponse.json({ error: staffRequest ? "School staff for this institution are required." : "A student account for this school is required." }, { status: 403 });
