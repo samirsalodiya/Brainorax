@@ -29,7 +29,6 @@ export function AppShell({
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; pendingApproval?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
   const [approvalNoticeOpen, setApprovalNoticeOpen] = useState(false);
-  const [schoolMenuView, setSchoolMenuView] = useState<"tests" | "results" | "guides">("tests");
 
 
   const refreshInstitutionBrand = useCallback(async () => {
@@ -60,33 +59,14 @@ export function AppShell({
     };
   }, [refreshInstitutionBrand]);
 
-  useEffect(() => {
-    const syncSchoolMenuView = () => {
-      const requestedView = new URLSearchParams(window.location.search).get("view");
-      setSchoolMenuView(requestedView === "results" || requestedView === "guides" ? requestedView : "tests");
-    };
-    const handleSchoolMenuViewChange = (event: Event) => {
-      const requestedView = (event as CustomEvent).detail;
-      if (requestedView === "tests" || requestedView === "results" || requestedView === "guides") setSchoolMenuView(requestedView);
-    };
-    syncSchoolMenuView();
-    window.addEventListener("popstate", syncSchoolMenuView);
-    window.addEventListener("school-assessment-view-changed", handleSchoolMenuViewChange);
-    return () => {
-      window.removeEventListener("popstate", syncSchoolMenuView);
-      window.removeEventListener("school-assessment-view-changed", handleSchoolMenuViewChange);
-    };
-  }, [path]);
-
-
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
   const schoolLearner = Boolean(schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand);
   const whiteLabeledInstitution = Boolean(institutionBrand?.name && institutionBrand.name !== "Brainorax" && role === "student");
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
-    { href: schoolLearner ? "/assessment/select" : "/assessment", label: "Assessment" },
-    { href: schoolLearner ? "/assessment/select?view=results" : "/report", label: "My Report" },
-    { href: schoolLearner ? "/assessment/select?view=guides" : "/guide", label: "Career Guidebook" },
+    { href: schoolLearner ? "/assessment?track=student" : "/assessment", label: "Assessment" },
+    { href: "/report", label: "My Report" },
+    { href: "/guide", label: "Career Guidebook" },
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !(schoolLearner && link.label === "Wallet"));
 
@@ -119,9 +99,7 @@ export function AppShell({
           <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
               const linkPath = link.href.split("?")[0];
-              const active = schoolLearner && path === "/assessment/select"
-                ? link.label === "Assessment" ? schoolMenuView === "tests" : link.label === "My Report" ? schoolMenuView === "results" : link.label === "Career Guidebook" ? schoolMenuView === "guides" : false
-                : schoolLearner && link.label === "My Report" && path.startsWith("/report")
+              const active = schoolLearner && link.label === "My Report" && path.startsWith("/report")
                   ? true
                   : schoolLearner && link.label === "Career Guidebook" && path.startsWith("/guide")
                     ? true
@@ -132,7 +110,6 @@ export function AppShell({
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-base text-indigo-700 dark:bg-slate-800 dark:text-cyan-300" aria-hidden="true">{studentIcons[link.label] || "•"}</span><span>{link.label}</span>
                   </button> : <Link
                     href={link.href}
-                    onClick={schoolLearner && linkPath === "/assessment/select" ? () => setSchoolMenuView(link.label === "My Report" ? "results" : link.label === "Career Guidebook" ? "guides" : "tests") : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
                       ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200"
