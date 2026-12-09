@@ -23,6 +23,7 @@ const studentPages = new Set([
   "/life365/Brainorax_After_Graduation_January_Same_Design.html",
   "/guide",
   "/pay",
+  "/upcoming-tests",
 ]);
 
 const studentApis = new Set([
