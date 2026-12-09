@@ -223,7 +223,6 @@ export function MobileBottomNav() {
   ];
 
   const moreItems = [
-    { label: "Booklet", href: "/guide", icon: "▤", detail: `₹${getGuidePrice()}` },
     { label: "Reviews", href: "/reviews", icon: "☆" },
     { label: "My Report", href: "/report", icon: "▥" },
     { label: "Career Guide", href: "/guide", icon: "➜" },
@@ -249,7 +248,6 @@ export function MobileBottomNav() {
             if (item.label !== "Career Guide") return <Link key={item.label} href={item.href} onClick={() => setMoreOpen(false)} className={itemClass}>
               <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>
               <span>{item.label}</span>
-              {item.detail ? <span className="ml-auto text-[9px] text-slate-500 dark:text-slate-400">{item.detail}</span> : null}
             </Link>;
 
             return <div key={item.label} className="col-span-2">
