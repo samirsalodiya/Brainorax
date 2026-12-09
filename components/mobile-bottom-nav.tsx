@@ -41,6 +41,7 @@ export function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [guideCategoriesOpen, setGuideCategoriesOpen] = useState(false);
   const [selectedGuideCategory, setSelectedGuideCategory] = useState<string | null>(null);
+  const [schoolSection, setSchoolSection] = useState("overview");
 
   useEffect(() => {
     let active = true;
@@ -56,6 +57,13 @@ export function MobileBottomNav() {
     if (shouldOpenGuideCategories) window.sessionStorage.removeItem("brainorax-open-guide-categories");
     setMoreOpen(shouldOpenGuideCategories);
     setGuideCategoriesOpen(shouldOpenGuideCategories);
+  }, [pathname]);
+
+  useEffect(() => {
+    const readSection = () => setSchoolSection(new URLSearchParams(window.location.search).get("section") || "overview");
+    readSection();
+    window.addEventListener("popstate", readSection);
+    return () => window.removeEventListener("popstate", readSection);
   }, [pathname]);
 
   // Don't show bottom dock in admin panel
@@ -201,8 +209,17 @@ export function MobileBottomNav() {
     },
   ];
 
+  const openSchoolSection = (section: string) => {
+    setSchoolSection(section);
+    window.dispatchEvent(new CustomEvent("brainorax:school-dashboard-section", { detail: { section } }));
+    setMoreOpen(false);
+  };
   const staffTabs: MobileTab[] = [
-    { id: "workspace", label: accountRole === "teacher" ? "Staff" : "School", href: "/school/dashboard", isActive: pathname?.startsWith("/school/dashboard"), icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg> },
+    { id: "school-home", label: "Dashboard", href: "/school/dashboard", isActive: pathname === "/school/dashboard" && schoolSection === "overview", icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg> },
+    { id: "school-results", label: "Results", href: "/school/dashboard?section=results", isActive: pathname === "/school/dashboard" && schoolSection === "results", icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2ZM8 7h8M8 11h8" /></svg> },
+    { id: "school-members", label: "Students", href: "/school/dashboard?section=members", isActive: pathname === "/school/dashboard" && schoolSection === "members", icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7.87a4 4 0 0 1 0 7.75" /></svg> },
+    { id: "school-help", label: "Help", href: "/school/dashboard?section=help", isActive: pathname === "/school/dashboard" && schoolSection === "help", icon: (active) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><circle cx="12" cy="12" r="9"/><path strokeLinecap="round" strokeLinejoin="round" d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></svg> },
+    { id: "more", label: "More", isActive: pathname?.startsWith("/school/") && schoolSection === "school-settings", icon: () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg> },
   ];
 
   const moreItems = [
@@ -224,9 +241,18 @@ export function MobileBottomNav() {
       aria-label="Mobile Bottom App Navigation"
       className="mobile-bottom-dock fixed bottom-0 inset-x-0 z-[9999] md:hidden bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-indigo-950 shadow-[0_-8px_25px_rgba(0,0,0,0.12)] px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))]"
     >
-      {accountRole === "student" && moreOpen ? (
+      {(accountRole === "student" || staffRole) && moreOpen ? (
         <div id="mobile-more-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto grid max-h-[70dvh] max-w-md grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
-          {moreItems.map((item) => {
+          {staffRole ? <>
+            {[
+              ...(accountRole === "school" ? [{ label: "School profile & payments", section: "school-settings", icon: "⚙" }] : []),
+              { label: "Habit Tracker", href: "/school/habits", icon: "✓" },
+              { label: "Weekly Challenge", href: "/school/weekly-challenge", icon: "✦" },
+            ].map((item) => {
+              const itemClass = "flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900";
+              return "section" in item ? <button key={item.label} type="button" onClick={() => openSchoolSection(item.section!)} className={itemClass}><span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>{item.label}</button> : <Link key={item.label} href={item.href!} onClick={() => setMoreOpen(false)} className={itemClass}><span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-700 dark:bg-slate-800 dark:text-cyan-300">{item.icon}</span>{item.label}</Link>;
+            })}
+          </> : moreItems.map((item) => {
             const itemActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
             const itemClass = `flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${itemActive ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200" : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900"}`;
             if (item.label !== "Career Guide") return <Link key={item.label} href={item.href} onClick={() => setMoreOpen(false)} className={itemClass}>
@@ -257,7 +283,7 @@ export function MobileBottomNav() {
           })}
         </div>
       ) : null}
-      <div className={`grid ${accountRole === "student" ? "grid-cols-4" : staffRole ? "grid-cols-3" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
+      <div className={`grid ${accountRole === "student" ? "grid-cols-4" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
           if (tab.id === "more") {
@@ -271,7 +297,7 @@ export function MobileBottomNav() {
           }
           if (accountRole === "student" || staffRole) {
             return (
-              <Link key={tab.id} href={tab.href!} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex flex-col items-center justify-center rounded-xl py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
+              <Link key={tab.id} href={tab.href!} onClick={tab.id.startsWith("school-") ? () => openSchoolSection(tab.id === "school-home" ? "overview" : tab.id.replace("school-", "")) : undefined} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex flex-col items-center justify-center rounded-xl py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
                 <span className={`p-1.5 rounded-xl transition-all ${active ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>
                 <span className="mt-0.5 max-w-full text-center text-[8px] font-bold leading-[10px]">{tab.label}</span>
                 {active ? <span className="absolute bottom-0 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400" aria-hidden="true" /> : null}
