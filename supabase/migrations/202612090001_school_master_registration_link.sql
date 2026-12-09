@@ -46,7 +46,7 @@ begin
   if not found or v_link.revoked_at is not null or v_link.expires_at<=v_now then raise exception using errcode='P0001',message='MASTER_LINK_EXPIRED'; end if;
   select * into v_school from public.schools where id=v_link.school_id for update;
   if not found or v_school.status<>'active' or (v_school.demo_only and (v_school.demo_expires_at is null or v_school.demo_expires_at<=v_now)) or (not v_school.demo_only and v_school.payment_status in ('paid','pending','complimentary') and v_school.subscription_ends_at is not null and v_school.subscription_ends_at+interval '7 days'<=v_now) then raise exception using errcode='P0001',message='SCHOOL_INACTIVE'; end if;
-  if v_link.access_mode is distinct from case when v_school.demo_only then 'demo' else 'paid' end then raise exception using errcode='P0001',message='MASTER_LINK_MODE_MISMATCH'; end if;
+  if v_link.access_mode is distinct from (case when v_school.demo_only then 'demo' else 'paid' end) then raise exception using errcode='P0001',message='MASTER_LINK_MODE_MISMATCH'; end if;
   if coalesce(p_requested_slug,'')<>'' and lower(p_requested_slug)<>lower(coalesce(v_school.tenant_slug,'')) then raise exception using errcode='P0001',message='INVITE_SCHOOL_MISMATCH'; end if;
   if p_category not in ('Class 9–10','Class 11–12','After Graduate') or not (p_category=any(coalesce(v_school.enabled_categories,array[]::text[]))) then raise exception using errcode='P0001',message='INVITE_CATEGORY_DISABLED'; end if;
   v_user:=jsonb_populate_record(null::public.users,p_user);
