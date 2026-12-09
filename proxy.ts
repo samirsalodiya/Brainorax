@@ -5,6 +5,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY!;
 
 const studentPages = new Set([
+  "/school/access",
   "/school/member-login",
   "/school/member-register",
   "/school/join",
@@ -27,6 +28,8 @@ const studentPages = new Set([
 const studentApis = new Set([
   "/api/school/join",
   "/api/school/domain-register",
+  "/api/school/master-link",
+  "/api/school/master-register",
   "/api/school/member-login",
   "/api/auth/logout",
   "/api/auth/verify",
@@ -197,11 +200,14 @@ export async function proxy(request: NextRequest) {
     // All non-public student pages and APIs require a student session for this
     // exact school. Invite registration and student login are intentionally open.
     const openPortalRoutes = new Set([
+      "/school/access",
       "/school/member-login",
       "/school/member-register",
       "/school/join",
       "/api/school/join",
       "/api/school/domain-register",
+      "/api/school/master-link",
+      "/api/school/master-register",
       "/api/school/member-login",
       "/api/me",
       "/api/auth/logout",
