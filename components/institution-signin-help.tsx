@@ -5,7 +5,6 @@ import { api } from "@/lib/auth-client";
 
 type Props = { principal?: boolean; installOnly?: boolean };
 type InstitutionInfo = { institution: { slug?: string | null; customDomain?: string | null; schoolStudent?: boolean } | null };
-type SchoolMasterLink = { link?: string | null };
 
 function InstallAppButton() {
   return <button type="button" onClick={() => window.dispatchEvent(new Event("brainorax:install-app"))} title="Install Brainorax for quicker access; installation is optional." className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 py-1.5 font-bold text-white hover:bg-indigo-700 dark:bg-cyan-700 dark:hover:bg-cyan-600">
@@ -21,15 +20,8 @@ export function InstitutionSignInHelp({ principal = false, installOnly = false }
   const label = principal ? "School access link" : "Teacher sign-in";
 
   useEffect(() => {
-    if (installOnly) return;
+    if (installOnly || principal) return;
     let active = true;
-    if (principal) {
-      api<SchoolMasterLink>("/api/school/master-link", { cache: "no-store" })
-        .then(async (value) => value.link ? value : api<SchoolMasterLink>("/api/school/master-link", { method: "POST", body: "{}" }))
-        .then((value) => { if (active && value.link) setSignInUrl(value.link); })
-        .catch(() => undefined);
-      return () => { active = false; };
-    }
     const currentHost = window.location.hostname.toLowerCase();
     const currentHostIsSchoolDomain = currentHost !== "brainorax.com"
       && !currentHost.endsWith(".brainorax.com")
@@ -56,6 +48,7 @@ export function InstitutionSignInHelp({ principal = false, installOnly = false }
   }, [path, principal, installOnly]);
 
   if (installOnly) return <div className="mt-3"><InstallAppButton /></div>;
+  if (principal) return <div className="mt-3"><InstallAppButton /></div>;
 
   async function copyLink() {
     if (!signInUrl) return;
