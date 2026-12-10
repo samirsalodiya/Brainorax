@@ -6,28 +6,6 @@ import { useLanguage } from "@/components/language-context";
 
 const slides = [
   {
-    label: "After Graduation – Career Exploration",
-    title: "Graduated. Now What?",
-    tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
-    image: "/images/carousel/after_graduate.webp",
-    mobileImage: "/images/carousel/after_graduate_mobile.webp",
-    alt: "Graduate exploring career paths after completing a degree",
-    href: "/signup?class=graduate",
-    cta: "Explore Your Options",
-    position: "70% 25%",
-  },
-  {
-    label: "After Graduation – Career Confusion",
-    title: "Degree Complete. Career Confused?",
-    tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
-    image: "/images/carousel/after_graduate_confusion.webp",
-    mobileImage: "/images/carousel/after_graduate_confusion_mobile.webp",
-    alt: "Graduate thinking about jobs, higher studies and the next career step",
-    href: "/signup?class=graduate",
-    cta: "Find Your Next Move",
-    position: "70% 25%",
-  },
-  {
     label: "Class 9–10 – Early Career Discovery",
     title: "Big Dreams Start With Self-Discovery!",
     tagline: "Discover What You Love. Explore What You Can Become.",
@@ -47,6 +25,28 @@ const slides = [
     alt: "Class 11–12 student considering streams, subjects and careers",
     href: "/signup?class=11",
     cta: "Explore Class 11–12",
+    position: "70% 25%",
+  },
+  {
+    label: "After Graduation – Career Exploration",
+    title: "Graduated. Now What?",
+    tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
+    image: "/images/carousel/after_graduate.webp",
+    mobileImage: "/images/carousel/after_graduate_mobile.webp",
+    alt: "Graduate exploring career paths after completing a degree",
+    href: "/signup?class=graduate",
+    cta: "Explore Your Options",
+    position: "70% 25%",
+  },
+  {
+    label: "After Graduation – Career Confusion",
+    title: "Degree Complete. Career Confused?",
+    tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
+    image: "/images/carousel/after_graduate_confusion.webp",
+    mobileImage: "/images/carousel/after_graduate_confusion_mobile.webp",
+    alt: "Graduate thinking about jobs, higher studies and the next career step",
+    href: "/signup?class=graduate",
+    cta: "Find Your Next Move",
     position: "70% 25%",
   },
 ];
@@ -148,24 +148,22 @@ export function CategoryCarouselSection() {
           {slides.map((slide, index) => (
             <div
               key={slide.label}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${current === index ? "z-0 opacity-100" : "z-[-1] opacity-0"}`}
+              className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${current === index ? "opacity-100" : "opacity-0"}`}
               aria-hidden={current !== index}
             >
-              {current === index && (
-                <picture className="absolute inset-0 block h-full w-full">
-                  <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slide.image}
-                    alt={localized(index, 3, slide.alt)}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    style={{ objectPosition: slide.position }}
-                    loading="eager"
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    decoding="async"
-                  />
-                </picture>
-              )}
+              <picture className="absolute inset-0 block h-full w-full">
+                <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.image}
+                  alt={localized(index, 3, slide.alt)}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: slide.position }}
+                  loading={index === current ? "eager" : "lazy"}
+                  fetchPriority={index === current ? "high" : "auto"}
+                  decoding="async"
+                />
+              </picture>
             </div>
           ))}
 
@@ -175,7 +173,7 @@ export function CategoryCarouselSection() {
           {slides.map((slide, index) => (
             <div
               key={`${slide.label}-copy`}
-              className={`absolute inset-0 z-[2] flex items-center px-6 transition-opacity duration-700 ease-in-out sm:px-14 md:px-20 lg:px-[9vw] ${current === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              className={`absolute inset-0 z-[2] flex items-center px-6 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none sm:px-14 md:px-20 lg:px-[9vw] ${current === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
               aria-hidden={current !== index}
             >
               <div className="max-w-[min(620px,82vw)] pb-3 text-white sm:pb-5">
@@ -191,7 +189,7 @@ export function CategoryCarouselSection() {
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
-                  className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-orange-300 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-orange-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
+                  className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-[#FF4D00] px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
                   {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
