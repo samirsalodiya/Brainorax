@@ -233,7 +233,7 @@ export function CategoryCarouselSection() {
               className={`absolute inset-0 z-[2] flex items-center px-6 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none sm:px-14 md:px-20 lg:px-[9vw] ${current === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
               aria-hidden={current !== index}
             >
-              <div className="max-w-[min(620px,82vw)] pb-3 text-white sm:pb-5">
+              <div className="w-full pb-3 text-white sm:pb-5">
                 <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-100 sm:mb-3 sm:text-sm">
                   {localized(index, 0, slide.label)}
                 </p>
@@ -256,7 +256,7 @@ export function CategoryCarouselSection() {
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
-                  className="absolute bottom-12 left-4 mt-0 inline-flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-3 py-2 text-[11px] font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-12 sm:left-6 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
+                  className="mx-auto mt-4 flex w-fit min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-3 py-2 text-[11px] font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-5 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
                   {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
