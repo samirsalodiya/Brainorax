@@ -244,7 +244,7 @@ export function CategoryCarouselSection() {
                     );
                   })()}
                 </h1>
-                <p className="mt-2 max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:text-lg">
+                <p className="mt-2 hidden max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:block sm:text-lg">
                   {index === current ? typedTagline : localized(index, 2, slide.tagline)}
                 </p>
                 <Link
