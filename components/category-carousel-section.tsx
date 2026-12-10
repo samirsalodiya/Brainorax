@@ -9,8 +9,9 @@ const slides = [
     label: "Class 9–10 – Early Career Discovery",
     title: "Big Dreams Start With Self-Discovery!",
     mobileTitleLines: ["Big Dreams Start With", "Self-Discovery!"],
-    desktopTitleLines: ["Big Dreams Start", "With Self-Discovery!"],
+    desktopTitleLines: ["Big Dreams Start With", "Self-Discovery!"],
     tagline: "Discover What You Love. Explore What You Can Become.",
+    taglineLines: ["Discover What You Love.", "Explore What You Can Become."],
     image: "/images/carousel/students-class-9-10.webp",
     mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
     alt: "Class 9–10 student discovering interests, strengths and talents",
@@ -22,8 +23,9 @@ const slides = [
     label: "Class 11–12 – Stream & Career Decisions",
     title: "Your Future. Your Stream. Your Choice.",
     mobileTitleLines: ["Your Future.", "Your Stream.", "Your Choice."],
-    desktopTitleLines: undefined,
+    desktopTitleLines: ["Your Future.", "Your Stream.", "Your Choice."],
     tagline: "Make Smarter Subject Choices. Discover Careers That Match You.",
+    taglineLines: ["Make Smarter Subject Choices.", "Discover Careers That Match You."],
     image: "/images/carousel/students-class-11-12-career.webp",
     mobileImage: "/images/carousel/students-class-11-12-career-mobile.webp",
     alt: "Class 11–12 student considering streams, subjects and careers",
@@ -35,8 +37,9 @@ const slides = [
     label: "After Graduation – Career Exploration",
     title: "Graduated. Now What?",
     mobileTitleLines: ["Graduated.", "Now What?"],
-    desktopTitleLines: undefined,
+    desktopTitleLines: ["Graduated.", "Now What?"],
     tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
+    taglineLines: ["Explore Your Options. Discover Your", "Direction. Build Your Future."],
     image: "/images/carousel/after_graduate.webp",
     mobileImage: "/images/carousel/after_graduate_mobile.webp",
     alt: "Graduate exploring career paths after completing a degree",
@@ -48,8 +51,9 @@ const slides = [
     label: "After Graduation – Career Confusion",
     title: "Degree Complete. Career Confused?",
     mobileTitleLines: ["Degree Complete.", "Career Confused?"],
-    desktopTitleLines: undefined,
+    desktopTitleLines: ["Degree Complete.", "Career Confused?"],
     tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
+    taglineLines: ["Find Your Strengths. Discover Your", "Potential. Choose Your Next Move."],
     image: "/images/carousel/after_graduate_confusion.webp",
     mobileImage: "/images/carousel/after_graduate_confusion_mobile.webp",
     alt: "Graduate thinking about jobs, higher studies and the next career step",
@@ -251,18 +255,20 @@ export function CategoryCarouselSection() {
                   })()}
                 </h1>
                 <p className="mt-2 hidden max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:block sm:text-lg">
-                  {index === current ? typedTagline : localized(index, 2, slide.tagline)}
+                  {lang === "en" && slide.taglineLines
+                    ? renderHeadlineLines(index === current ? typedTagline : localized(index, 2, slide.tagline), slide.taglineLines)
+                    : index === current ? typedTagline : localized(index, 2, slide.tagline)}
                 </p>
-                <Link
-                  href={slide.href}
-                  tabIndex={current === index ? 0 : -1}
-                  className="mx-auto mt-4 flex w-fit min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-3 py-2 text-[11px] font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-5 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
-                >
-                  {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
-                </Link>
               </div>
             </div>
           ))}
+
+          <Link
+            href={slides[current].href}
+            className="absolute bottom-[52px] left-1/2 z-10 flex min-h-10 min-w-0 -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-4 py-2 text-xs font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-16 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
+          >
+            {localized(current, 4, slides[current].cta)} <span aria-hidden="true" className="ml-2">→</span>
+          </Link>
 
           <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 sm:bottom-7" aria-label="Choose a slide">
             {slides.map((slide, index) => (
