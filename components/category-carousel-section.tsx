@@ -6,43 +6,51 @@ import { useLanguage } from "@/components/language-context";
 
 const slides = [
   {
-    label: "Class 9–10",
-    title: "Find a direction that fits your strengths.",
+    label: "After Graduation – Career Exploration",
+    title: "Graduated. Now What?",
+    tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
+    description: "For graduates exploring career paths and opportunities.",
+    image: "/images/carousel/after_graduate.webp",
+    mobileImage: "/images/carousel/after_graduate_mobile.webp",
+    alt: "Graduate exploring career paths after completing a degree",
+    href: "/signup?class=graduate",
+    cta: "Explore Your Options",
+    position: "70% 25%",
+  },
+  {
+    label: "After Graduation – Career Confusion",
+    title: "Degree Complete. Career Confused?",
+    tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
+    description: "For graduates unsure about jobs, higher studies or their next step.",
+    image: "/images/carousel/after_graduate.webp",
+    mobileImage: "/images/carousel/after_graduate_mobile.webp",
+    alt: "Graduate thinking about jobs, higher studies and the next career step",
+    href: "/signup?class=graduate",
+    cta: "Find Your Next Move",
+    position: "70% 25%",
+  },
+  {
+    label: "Class 9–10 – Early Career Discovery",
+    title: "Big Dreams Start With Self-Discovery!",
+    tagline: "Discover What You Love. Explore What You Can Become.",
+    description: "For students beginning to discover their interests, strengths and talents.",
     image: "/images/carousel/students-class-9-10.webp",
     mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
-    alt: "Student exploring school subjects and future options",
+    alt: "Class 9–10 student discovering interests, strengths and talents",
     href: "/signup?class=9",
     cta: "Explore Class 9–10",
     position: "70% 25%",
   },
   {
-    label: "Class 11–12",
-    title: "Explore courses and careers with more clarity.",
-    image: "/images/carousel/students-class-11-12.webp",
-    mobileImage: "/images/carousel/students-class-11-12-mobile.webp",
-    alt: "Class 11 and 12 student planning a future career",
+    label: "Class 11–12 – Stream & Career Decisions",
+    title: "Your Future. Your Stream. Your Choice.",
+    tagline: "Make Smarter Subject Choices. Discover Careers That Match You.",
+    description: "For students deciding their stream, subjects, courses and future career.",
+    image: "/images/carousel/students-class-11-12-career.webp",
+    mobileImage: "/images/carousel/students-class-11-12-career-mobile.webp",
+    alt: "Class 11–12 student considering streams, subjects and careers",
     href: "/signup?class=11",
     cta: "Explore Class 11–12",
-    position: "70% 25%",
-  },
-  {
-    label: "Parents & families",
-    title: "Make the next step a conversation, not a guess.",
-    image: "/images/carousel/parents-family.webp",
-    mobileImage: "/images/carousel/parents-family-mobile.webp",
-    alt: "Family discussing a student's education and career plans",
-    href: "/signup?class=9",
-    cta: "Explore student guidance",
-    position: "70% 25%",
-  },
-  {
-    label: "Graduates",
-    title: "Turn your experience into a practical next step.",
-    image: "/images/carousel/job-seekers.webp",
-    mobileImage: "/images/carousel/job-seekers-mobile.png",
-    alt: "Graduate reviewing career options on a laptop",
-    href: "/signup?class=graduate",
-    cta: "Explore your next step",
     position: "70% 25%",
   },
 ];
@@ -70,7 +78,7 @@ export function CategoryCarouselSection() {
     }
 
     let active = true;
-    const source = slides.flatMap((slide) => [slide.label, slide.title, slide.alt, slide.cta]);
+    const source = slides.flatMap((slide) => [slide.label, slide.title, slide.tagline, slide.description, slide.alt, slide.cta]);
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -94,7 +102,7 @@ export function CategoryCarouselSection() {
   }, [paused]);
 
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
-    translatedSlides[slideIndex * 4 + fieldIndex] || fallback;
+    translatedSlides[slideIndex * 6 + fieldIndex] || fallback;
   const activeHeadline = localized(current, 1, slides[current].title);
 
   useEffect(() => {
@@ -153,7 +161,7 @@ export function CategoryCarouselSection() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={slide.image}
-                    alt={localized(index, 2, slide.alt)}
+                    alt={localized(index, 4, slide.alt)}
                     className="absolute inset-0 h-full w-full object-cover"
                     style={{ objectPosition: slide.position }}
                     loading="eager"
@@ -175,18 +183,24 @@ export function CategoryCarouselSection() {
               aria-hidden={current !== index}
             >
               <div className="max-w-[min(620px,82vw)] pb-3 text-white sm:pb-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-100 sm:mb-4 sm:text-base">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-100 sm:mb-3 sm:text-sm">
                   {localized(index, 0, slide.label)}
                 </p>
-                <h1 className="max-w-[60ch] font-heading text-[clamp(25px,5vw,42px)] font-semibold leading-tight tracking-tight drop-shadow-lg">
+                <h1 className="max-w-[60ch] font-heading text-[clamp(24px,4.6vw,40px)] font-semibold leading-tight tracking-tight drop-shadow-lg">
                   {index === current ? typedHeadline : localized(index, 1, slide.title)}
                 </h1>
+                <p className="mt-2 max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:text-lg">
+                  {localized(index, 2, slide.tagline)}
+                </p>
+                <p className="mt-1 max-w-[54ch] text-xs leading-relaxed text-white/90 drop-shadow sm:mt-2 sm:text-sm">
+                  {localized(index, 3, slide.description)}
+                </p>
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
-                  className="mt-3 inline-flex min-h-10 min-w-24 items-center justify-center rounded-full bg-amber-100 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-5 sm:min-h-11 sm:px-6 sm:text-sm"
+                  className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-orange-200 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-orange-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
-                  {localized(index, 3, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
+                  {localized(index, 5, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
               </div>
             </div>
