@@ -105,7 +105,7 @@ export function SiteNav({
       <nav
         className={`transition-[background-color,border-color,border-radius,box-shadow,backdrop-filter,width,max-width,margin] duration-100 ease-out motion-reduce:transition-none ${
           overlay
-            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-white/50 bg-white/80 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/75"
+            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border-0 bg-transparent shadow-none backdrop-blur-none"
             : "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
         }`}
       >
