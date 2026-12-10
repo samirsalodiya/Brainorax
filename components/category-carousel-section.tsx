@@ -191,7 +191,7 @@ export function CategoryCarouselSection() {
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
-                  className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-orange-200 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-orange-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
+                  className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-orange-300 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-orange-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
                   {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
