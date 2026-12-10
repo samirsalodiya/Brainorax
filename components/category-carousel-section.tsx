@@ -9,6 +9,7 @@ const slides = [
     label: "Class 9–10 – Early Career Discovery",
     title: "Big Dreams Start With Self-Discovery!",
     mobileTitleLines: ["Big Dreams Start With", "Self-Discovery!"],
+    desktopTitleLines: ["Big Dreams Start", "With Self-Discovery!"],
     tagline: "Discover What You Love. Explore What You Can Become.",
     image: "/images/carousel/students-class-9-10.webp",
     mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
@@ -21,6 +22,7 @@ const slides = [
     label: "Class 11–12 – Stream & Career Decisions",
     title: "Your Future. Your Stream. Your Choice.",
     mobileTitleLines: ["Your Future.", "Your Stream.", "Your Choice."],
+    desktopTitleLines: undefined,
     tagline: "Make Smarter Subject Choices. Discover Careers That Match You.",
     image: "/images/carousel/students-class-11-12-career.webp",
     mobileImage: "/images/carousel/students-class-11-12-career-mobile.webp",
@@ -33,6 +35,7 @@ const slides = [
     label: "After Graduation – Career Exploration",
     title: "Graduated. Now What?",
     mobileTitleLines: ["Graduated.", "Now What?"],
+    desktopTitleLines: undefined,
     tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
     image: "/images/carousel/after_graduate.webp",
     mobileImage: "/images/carousel/after_graduate_mobile.webp",
@@ -45,6 +48,7 @@ const slides = [
     label: "After Graduation – Career Confusion",
     title: "Degree Complete. Career Confused?",
     mobileTitleLines: ["Degree Complete.", "Career Confused?"],
+    desktopTitleLines: undefined,
     tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
     image: "/images/carousel/after_graduate_confusion.webp",
     mobileImage: "/images/carousel/after_graduate_confusion_mobile.webp",
@@ -62,6 +66,13 @@ const quickLinks = [
   { label: "Class 11–12", href: "/signup?class=11", icon: "↗", hint: "Register for Class 11–12", tone: "from-cyan-500 to-blue-600" },
   { label: "After Graduate", href: "/signup?class=graduate", icon: "◎", hint: "Register after graduation", tone: "from-amber-500 to-orange-500" },
 ];
+
+function renderHeadlineLines(headline: string, lines: string[]) {
+  return lines.map((line, lineIndex) => {
+    const start = lines.slice(0, lineIndex).reduce((length, previousLine) => length + previousLine.length, lineIndex);
+    return <Fragment key={line}>{headline.slice(start, start + line.length)}{lineIndex < lines.length - 1 ? <br /> : null}</Fragment>;
+  });
+}
 
 export function CategoryCarouselSection() {
   const [current, setCurrent] = useState(0);
@@ -233,13 +244,8 @@ export function CategoryCarouselSection() {
 
                     return (
                       <>
-                        <span className="sm:hidden">
-                          {slide.mobileTitleLines.map((line, lineIndex) => {
-                            const start = slide.mobileTitleLines!.slice(0, lineIndex).reduce((length, previousLine) => length + previousLine.length, lineIndex);
-                            return <Fragment key={line}>{headline.slice(start, start + line.length)}{lineIndex < slide.mobileTitleLines!.length - 1 ? <br /> : null}</Fragment>;
-                          })}
-                        </span>
-                        <span className="hidden sm:inline">{headline}</span>
+                        <span className="sm:hidden">{renderHeadlineLines(headline, slide.mobileTitleLines)}</span>
+                        <span className="hidden sm:inline">{slide.desktopTitleLines ? renderHeadlineLines(headline, slide.desktopTitleLines) : headline}</span>
                       </>
                     );
                   })()}
@@ -250,7 +256,7 @@ export function CategoryCarouselSection() {
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
-                  className="absolute bottom-12 left-4 mt-0 inline-flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-3 py-2 text-[11px] font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:static sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
+                  className="absolute bottom-12 left-4 mt-0 inline-flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FF4D00] px-3 py-2 text-[11px] font-extrabold text-white shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-12 sm:left-6 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
                   {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
