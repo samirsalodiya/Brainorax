@@ -9,7 +9,6 @@ const slides = [
     label: "After Graduation – Career Exploration",
     title: "Graduated. Now What?",
     tagline: "Explore Your Options. Discover Your Direction. Build Your Future.",
-    description: "For graduates exploring career paths and opportunities.",
     image: "/images/carousel/after_graduate.webp",
     mobileImage: "/images/carousel/after_graduate_mobile.webp",
     alt: "Graduate exploring career paths after completing a degree",
@@ -21,7 +20,6 @@ const slides = [
     label: "After Graduation – Career Confusion",
     title: "Degree Complete. Career Confused?",
     tagline: "Find Your Strengths. Discover Your Potential. Choose Your Next Move.",
-    description: "For graduates unsure about jobs, higher studies or their next step.",
     image: "/images/carousel/after_graduate_confusion.webp",
     mobileImage: "/images/carousel/after_graduate_confusion_mobile.webp",
     alt: "Graduate thinking about jobs, higher studies and the next career step",
@@ -33,7 +31,6 @@ const slides = [
     label: "Class 9–10 – Early Career Discovery",
     title: "Big Dreams Start With Self-Discovery!",
     tagline: "Discover What You Love. Explore What You Can Become.",
-    description: "For students beginning to discover their interests, strengths and talents.",
     image: "/images/carousel/students-class-9-10.webp",
     mobileImage: "/images/carousel/students-class-9-10-mobile.webp",
     alt: "Class 9–10 student discovering interests, strengths and talents",
@@ -45,7 +42,6 @@ const slides = [
     label: "Class 11–12 – Stream & Career Decisions",
     title: "Your Future. Your Stream. Your Choice.",
     tagline: "Make Smarter Subject Choices. Discover Careers That Match You.",
-    description: "For students deciding their stream, subjects, courses and future career.",
     image: "/images/carousel/students-class-11-12-career.webp",
     mobileImage: "/images/carousel/students-class-11-12-career-mobile.webp",
     alt: "Class 11–12 student considering streams, subjects and careers",
@@ -78,7 +74,7 @@ export function CategoryCarouselSection() {
     }
 
     let active = true;
-    const source = slides.flatMap((slide) => [slide.label, slide.title, slide.tagline, slide.description, slide.alt, slide.cta]);
+    const source = slides.flatMap((slide) => [slide.label, slide.title, slide.tagline, slide.alt, slide.cta]);
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -102,7 +98,7 @@ export function CategoryCarouselSection() {
   }, [paused]);
 
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
-    translatedSlides[slideIndex * 6 + fieldIndex] || fallback;
+    translatedSlides[slideIndex * 5 + fieldIndex] || fallback;
   const activeHeadline = localized(current, 1, slides[current].title);
 
   useEffect(() => {
@@ -161,7 +157,7 @@ export function CategoryCarouselSection() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={slide.image}
-                    alt={localized(index, 4, slide.alt)}
+                    alt={localized(index, 3, slide.alt)}
                     className="absolute inset-0 h-full w-full object-cover"
                     style={{ objectPosition: slide.position }}
                     loading="eager"
@@ -192,15 +188,12 @@ export function CategoryCarouselSection() {
                 <p className="mt-2 max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:text-lg">
                   {localized(index, 2, slide.tagline)}
                 </p>
-                <p className="mt-1 max-w-[54ch] text-xs leading-relaxed text-white/90 drop-shadow sm:mt-2 sm:text-sm">
-                  {localized(index, 3, slide.description)}
-                </p>
                 <Link
                   href={slide.href}
                   tabIndex={current === index ? 0 : -1}
                   className="mt-3 inline-flex min-h-12 min-w-[7.2rem] items-center justify-center rounded-full bg-orange-200 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-[0_5px_15px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:bg-orange-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-4 sm:min-h-[54px] sm:min-w-[7.2rem] sm:px-7 sm:text-base"
                 >
-                  {localized(index, 5, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
+                  {localized(index, 4, slide.cta)} <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
               </div>
             </div>
