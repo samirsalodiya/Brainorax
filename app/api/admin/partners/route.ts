@@ -54,6 +54,18 @@ export async function POST(request: NextRequest) {
     const planCode = String(body.planCode || "");
     const seats = Number(body.seats) || 0;
     const maxSchools = Number(body.maxSchools) || 0;
+    if (planCode === "commission_50") {
+      const start = new Date();
+      const expiry = new Date(start);
+      const day = expiry.getDate();
+      expiry.setDate(1);
+      expiry.setMonth(expiry.getMonth() + 1);
+      const lastDay = new Date(expiry.getFullYear(), expiry.getMonth() + 1, 0).getDate();
+      expiry.setDate(Math.min(day, lastDay));
+      const { error } = await supabase.from("partners").update({ plan_code: planCode, seats_total: 2147483647, max_schools: 2147483647, plan_started_at: start.toISOString(), plan_expires_at: expiry.toISOString(), status: "active" }).eq("id", partnerId);
+      if (error) return NextResponse.json({ error: "Could not grant the monthly commission plan." }, { status: 503 });
+      return NextResponse.json({ ok: true });
+    }
     if (!["starter", "growth", "pro"].includes(planCode) || seats <= 0 || maxSchools <= 0) {
       return NextResponse.json({ error: "Provide a valid plan code, seats, and max schools." }, { status: 400 });
     }

@@ -14,26 +14,32 @@ export async function POST(request: NextRequest) {
   const orderId = String(body.razorpay_order_id || "");
   const paymentId = String(body.razorpay_payment_id || "");
   const signature = String(body.razorpay_signature || "");
-  if (!orderId || !paymentId || !signature || !partner.gatewayKeyId) return NextResponse.json({ error: "Payment confirmation details are incomplete." }, { status: 400 });
+  if (!orderId || !paymentId || !signature) return NextResponse.json({ error: "Payment confirmation details are incomplete." }, { status: 400 });
 
   const [{ data: sale, error: saleError }, { data: gateway, error: gatewayError }] = await Promise.all([
-    supabase.from("partner_school_orders").select("order_id,partner_id,school_id,seats,amount_paise,status,expires_at").eq("order_id", orderId).eq("partner_id", partner.id).maybeSingle(),
-    supabase.from("partners").select("gateway_secret_encrypted").eq("id", partner.id).maybeSingle(),
+    supabase.from("partner_school_orders").select("order_id,partner_id,school_id,seats,amount_paise,status,expires_at,gateway_mode,commission_rate_percent").eq("order_id", orderId).eq("partner_id", partner.id).maybeSingle(),
+    supabase.from("partners").select("gateway_key_id,gateway_secret_encrypted").eq("id", partner.id).maybeSingle(),
   ]);
   if (saleError || gatewayError) return NextResponse.json({ error: "Could not load the school payment record." }, { status: 503 });
   if (!sale) return NextResponse.json({ error: "School payment order not found." }, { status: 404 });
   if (sale.status === "paid") return NextResponse.json({ ok: true, already: true });
   if (sale.status !== "pending" || (sale.expires_at && Date.parse(sale.expires_at) <= Date.now())) return NextResponse.json({ error: "This school checkout expired. Start a new checkout from the partner dashboard." }, { status: 410 });
-  if (!gateway?.gateway_secret_encrypted) return NextResponse.json({ error: "Partner payment gateway is no longer configured." }, { status: 409 });
+
+  const isBrainoraxGateway = sale.gateway_mode === "brainorax";
+  const keyId = isBrainoraxGateway ? process.env.RAZORPAY_KEY_ID : gateway?.gateway_key_id;
+  const secret = isBrainoraxGateway
+    ? process.env.RAZORPAY_KEY_SECRET
+    : gateway?.gateway_secret_encrypted ? decryptSchoolGatewaySecret(gateway.gateway_secret_encrypted) : null;
+  if (!keyId || !secret) return NextResponse.json({ error: isBrainoraxGateway ? "Brainorax payment gateway is not configured." : "Partner payment gateway is no longer configured." }, { status: 409 });
 
   try {
-    const secret = decryptSchoolGatewaySecret(gateway.gateway_secret_encrypted);
     const expected = crypto.createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest();
     const supplied = Buffer.from(signature, "hex");
     if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) return NextResponse.json({ error: "Payment signature verification failed." }, { status: 400 });
-    const razorpay = new Razorpay({ key_id: partner.gatewayKeyId, key_secret: secret });
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: secret });
     const [order, payment] = await Promise.all([razorpay.orders.fetch(orderId), razorpay.payments.fetch(paymentId)]);
-    if (order.notes?.product !== "partner_school_plan" || order.notes?.partnerId !== partner.id || order.notes?.schoolId !== sale.school_id || Number(order.notes?.seats) !== sale.seats || payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== sale.amount_paise || order.amount !== sale.amount_paise || order.currency !== "INR") {
+    const expectedProduct = isBrainoraxGateway ? "brainorax_partner_school_plan" : "partner_school_plan";
+    if (order.notes?.product !== expectedProduct || order.notes?.gatewayMode !== sale.gateway_mode || order.notes?.partnerId !== partner.id || order.notes?.schoolId !== sale.school_id || Number(order.notes?.seats) !== sale.seats || Number(sale.commission_rate_percent) !== (isBrainoraxGateway ? 50 : 0) || payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== sale.amount_paise || order.amount !== sale.amount_paise || order.currency !== "INR") {
       return NextResponse.json({ error: "Razorpay could not confirm the expected school plan payment." }, { status: 400 });
     }
     const { data: result, error } = await supabase.rpc("partner_apply_school_payment", { p_order_id: orderId, p_payment_id: paymentId });
@@ -44,9 +50,9 @@ export async function POST(request: NextRequest) {
       console.error("Partner school payment activation failed:", message);
       return NextResponse.json({ error: "Payment is captured, but activation needs support. Your sale record is saved." }, { status: 503 });
     }
-    return NextResponse.json({ ok: true, result, receipt: { orderId, paymentId, schoolId: sale.school_id, seats: sale.seats, amountPaise: sale.amount_paise } });
+    return NextResponse.json({ ok: true, result, receipt: { orderId, paymentId, schoolId: sale.school_id, seats: sale.seats, amountPaise: sale.amount_paise, commissionAmountPaise: result?.commissionAmountPaise ?? 0 } });
   } catch (cause) {
     console.error("Partner school payment verification failed:", cause);
-    return NextResponse.json({ error: "Could not verify this payment with the partner's Razorpay account." }, { status: 502 });
+      return NextResponse.json({ error: "Could not verify the school payment with the configured checkout." }, { status: 502 });
   }
 }

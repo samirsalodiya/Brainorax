@@ -28,7 +28,7 @@ export function PartnerProgramPanel() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [grantId, setGrantId] = useState<string | null>(null);
-  const [grantForm, setGrantForm] = useState<GrantForm>({ planCode: "starter", seats: "100", maxSchools: "5" });
+  const [grantForm, setGrantForm] = useState<GrantForm>({ planCode: "commission_50", seats: "100", maxSchools: "2147483647" });
 
   async function load() {
     setLoading(true);
@@ -90,6 +90,7 @@ export function PartnerProgramPanel() {
         <button onClick={load} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">🔄 Refresh</button>
       </div>
 
+      <PartnerCommissionPayouts />
       {msg && <div className={`rounded-xl px-4 py-2 text-xs font-bold border ${msg.includes("✅") ? "bg-emerald-900/30 border-emerald-700 text-emerald-300" : "bg-red-900/30 border-red-700 text-red-300"}`}>{msg}</div>}
 
       {loading ? (
@@ -170,21 +171,10 @@ export function PartnerProgramPanel() {
                           <div>
                             <label className="text-[10px] font-black uppercase text-indigo-300 block mb-1">Plan</label>
                             <select value={grantForm.planCode} onChange={e => setGrantForm(f => ({ ...f, planCode: e.target.value }))} className="rounded-lg border border-indigo-700 bg-slate-900 px-2 py-1.5 text-xs text-white">
-                              <option value="starter">Starter</option>
-                              <option value="growth">Growth</option>
-                              <option value="pro">Pro</option>
                             </select>
                           </div>
-                          <div>
-                            <label className="text-[10px] font-black uppercase text-indigo-300 block mb-1">Total Seats</label>
-                            <input type="number" value={grantForm.seats} onChange={e => setGrantForm(f => ({ ...f, seats: e.target.value }))} className="rounded-lg border border-indigo-700 bg-slate-900 px-2 py-1.5 text-xs text-white w-20" min={1} />
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-black uppercase text-indigo-300 block mb-1">Max Schools</label>
-                            <input type="number" value={grantForm.maxSchools} onChange={e => setGrantForm(f => ({ ...f, maxSchools: e.target.value }))} className="rounded-lg border border-indigo-700 bg-slate-900 px-2 py-1.5 text-xs text-white w-20" min={1} />
-                          </div>
                           <button disabled={!!actionLoading} onClick={() => grantPlan(p.id)} className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-black hover:bg-indigo-500 disabled:opacity-50">
-                            {actionLoading === p.id + "grant" ? "Saving…" : "✓ Grant 1-Year Plan"}
+                            {actionLoading === p.id + "grant" ? "Saving…" : "✓ Grant 1-Month Commission Plan"}
                           </button>
                         </div>
                         <p className="text-[10px] text-indigo-400 mt-2">Plan will be active for 1 year from today. Partner will get immediate access to paid features including custom domain.</p>
@@ -199,4 +189,15 @@ export function PartnerProgramPanel() {
       )}
     </div>
   );
+}
+
+function PartnerCommissionPayouts() {
+  const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
+  const [references, setReferences] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState("");
+  const load = async () => { const response = await fetch("/api/admin/partner-commissions"); const body = await response.json(); if (response.ok) setRows(body.commissions || []); };
+  useEffect(() => { load().catch(() => setMessage("Could not load commission payouts.")); }, []);
+  async function markPaid(id: string) { setBusy(id); setMessage(""); try { const response = await fetch("/api/admin/partner-commissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, reference: references[id] }) }); const body = await response.json(); if (!response.ok) { setMessage(body.error || "Payout update failed."); return; } setMessage("Payout marked as paid."); await load(); } catch { setMessage("Network error while saving payout."); } finally { setBusy(""); } }
+  return <section className="rounded-2xl bg-slate-900 border border-emerald-700/40 p-4 space-y-3"><div><h5 className="font-black text-white">Partner commission payouts</h5><p className="text-[11px] text-slate-400">Due after four working days. Send payment to the saved UPI/bank details, then record the transaction reference.</p></div>{message && <p className="text-xs text-amber-300">{message}</p>}<div className="space-y-2 max-h-96 overflow-auto">{rows.map(row => {const id=String(row.id);const due=Boolean(row.isDue);const paid=row.status==="paid";const payout=row.payoutDetails as Record<string,string>|null;const partner=row.partners as Record<string,unknown>|null;const school=row.schools as Record<string,unknown>|null;return <div key={id} className="grid gap-2 md:grid-cols-[1fr_auto] rounded-xl border border-slate-700 p-3 text-xs"><div><p className="font-bold text-white">{String(partner?.company||"Partner")} · {String(school?.name||"School")}</p><p className="text-slate-400">Commission ₹{(Number(row.commission_amount_paise)/100).toFixed(2)} · due {new Date(String(row.payout_due_at)).toLocaleString("en-IN")}</p><p className="text-cyan-200">{payout?.method==="upi"?`UPI: ${payout.upiId}`:payout?`Bank: ${payout.accountName} · A/C ${payout.accountNumber} · IFSC ${payout.ifsc}`:"Payout details not saved"}</p><p className={paid?"text-emerald-300":"text-amber-300"}>{paid?`Paid · ${String(row.payment_reference||"")}`:due?"Due for payout":"Not due yet"}</p></div>{!paid&&due&&<div className="flex gap-2"><input value={references[id]||""} onChange={e=>setReferences(current=>({...current,[id]:e.target.value}))} placeholder="Bank / UPI reference" className="min-w-0 rounded-lg bg-slate-800 border border-slate-700 px-2 text-white"/><button onClick={()=>markPaid(id)} disabled={busy===id||!payout} className="rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white disabled:opacity-50">{busy===id?"Saving…":"Mark paid"}</button></div>}</div>;})}</div></section>;
 }

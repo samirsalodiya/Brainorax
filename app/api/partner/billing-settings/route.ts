@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
   if (partner.planCode === "demo") {
     return NextResponse.json({ error: "Your own logo and payment gateway are available after purchasing a partner plan. Demo accounts use Brainorax branding." }, { status: 403 });
   }
+  if (partner.planCode === "commission_50") return NextResponse.json({ error: "Standard commission partners use Brainorax gateway and fixed school prices. Apply for a custom partnership to connect your own gateway." }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const keyId = String(body.keyId || "").trim();
