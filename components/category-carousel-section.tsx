@@ -63,6 +63,9 @@ export function CategoryCarouselSection() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [typedHeadline, setTypedHeadline] = useState("");
+  const [typedTagline, setTypedTagline] = useState("");
+  const [headlineComplete, setHeadlineComplete] = useState(false);
+  const [taglineComplete, setTaglineComplete] = useState(false);
   const { lang } = useLanguage();
   const [translatedSlides, setTranslatedSlides] = useState<string[]>([]);
   const touchStartX = useRef<number | null>(null);
@@ -91,33 +94,72 @@ export function CategoryCarouselSection() {
     return () => { active = false; };
   }, [lang]);
 
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => setCurrent((index) => (index + 1) % slides.length), 4000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
   const localized = (slideIndex: number, fieldIndex: number, fallback: string) =>
     translatedSlides[slideIndex * 5 + fieldIndex] || fallback;
   const activeHeadline = localized(current, 1, slides[current].title);
+  const activeTagline = localized(current, 2, slides[current].tagline);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTypedHeadline("");
+    setTypedTagline("");
+    setHeadlineComplete(false);
+    setTaglineComplete(false);
+
     if (reduceMotion) {
       setTypedHeadline(activeHeadline);
+      setHeadlineComplete(true);
       return;
     }
 
-    setTypedHeadline("");
     let position = 0;
     const timer = window.setInterval(() => {
       position += 1;
       setTypedHeadline(activeHeadline.slice(0, position));
-      if (position >= activeHeadline.length) window.clearInterval(timer);
+      if (position >= activeHeadline.length) {
+        window.clearInterval(timer);
+        setHeadlineComplete(true);
+      }
     }, 32);
 
     return () => window.clearInterval(timer);
   }, [activeHeadline]);
+
+  useEffect(() => {
+    if (!headlineComplete) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedTagline(activeTagline);
+      setTaglineComplete(true);
+      return;
+    }
+
+    setTypedTagline("");
+    setTaglineComplete(false);
+    let typingTimer: number | undefined;
+    const startTimer = window.setTimeout(() => {
+      let position = 0;
+      typingTimer = window.setInterval(() => {
+        position += 1;
+        setTypedTagline(activeTagline.slice(0, position));
+        if (position >= activeTagline.length) {
+          if (typingTimer !== undefined) window.clearInterval(typingTimer);
+          setTaglineComplete(true);
+        }
+      }, 32);
+    }, 1000);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (typingTimer !== undefined) window.clearInterval(typingTimer);
+    };
+  }, [activeTagline, headlineComplete]);
+
+  useEffect(() => {
+    if (paused || !taglineComplete) return;
+    const timer = window.setTimeout(() => setCurrent((index) => (index + 1) % slides.length), 3000);
+    return () => window.clearTimeout(timer);
+  }, [paused, taglineComplete]);
 
   const go = (index: number) => setCurrent((index + slides.length) % slides.length);
   const previous = () => go(current - 1);
@@ -184,7 +226,7 @@ export function CategoryCarouselSection() {
                   {index === current ? typedHeadline : localized(index, 1, slide.title)}
                 </h1>
                 <p className="mt-2 max-w-[58ch] text-sm font-semibold leading-snug text-orange-50 drop-shadow sm:mt-3 sm:text-lg">
-                  {localized(index, 2, slide.tagline)}
+                  {index === current ? typedTagline : localized(index, 2, slide.tagline)}
                 </p>
                 <Link
                   href={slide.href}
