@@ -3,14 +3,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
+import { PARTNER_PLANS } from "@/lib/partner-plans";
+import { SCHOOL_PLANS } from "@/lib/b2b-plans";
 import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
   id: string; name: string; company: string; email: string; phone: string;
-  status: "active" | "blocked"; planCode: "demo" | "starter" | "growth" | "pro";
+  status: "active" | "blocked"; planCode: "demo" | "starter" | "growth" | "pro" | "commission_50" | "custom";
   seatsTotal: number; maxSchools: number;
   planStartedAt: string | null; planExpiresAt: string | null;
   demoExpiresAt: string; logoUrl: string | null; brandName: string | null;
@@ -24,7 +25,7 @@ type School = {
   seatLimit: number; logoUrl: string | null;
 };
 type Stats = { totalSchools: number; activeSchools: number; demoSchools: number; usedSeats: number; availableSeats: number };
-type SchoolSale = { orderId: string; schoolName: string; seats: number; amountPaise: number; status: string; paymentId: string | null; createdAt: string; paidAt: string | null };
+type SchoolSale = { orderId: string; schoolName: string; seats: number; amountPaise: number; status: string; paymentId: string | null; createdAt: string; paidAt: string | null; commissionAmountPaise: number; payoutDueAt: string | null; payoutStatus: "pending" | "paid" | null; payoutReference: string | null };
 type MeResponse = { partner: Partner; stats: Stats; schools: School[]; schoolSales: SchoolSale[] };
 
 type RazorpaySchoolCheckout = new (options: Record<string, unknown>) => { open: () => void };
@@ -192,6 +193,7 @@ function PlanBadge({ code }: { code: string }) {
     starter: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300",
     growth: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300",
     pro: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+    commission_50: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
     partner_demo: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
     partner_managed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
   };
@@ -271,15 +273,15 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices, onClose, onDone }: { school: School; availableSeats: number; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; onClose: () => void; onDone: () => void }) {
+function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices, commissionPlan, onClose, onDone }: { school: School; availableSeats: number; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionPlan: boolean; onClose: () => void; onDone: () => void }) {
   const [seats, setSeats] = useState<100 | 300 | 500>(100);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function activate() {
-    if (seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
-    const price = prices[seats];
-    if (!gatewayKeyId || !price) { setError("Connect your Razorpay gateway and set this school plan price in Settings first."); return; }
+    if (!commissionPlan && seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
+    const price = commissionPlan ? ({100:3999,300:9999,500:19999} as const)[seats] : prices[seats];
+    if (!commissionPlan && (!gatewayKeyId || !price)) { setError("Connect your Razorpay gateway and set this school plan price in Settings first."); return; }
     setError(""); setLoading(true);
     try {
       const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats }) });
@@ -295,7 +297,7 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
       if (!RazorpayCheckout) throw new Error("Razorpay checkout did not load.");
       const checkout = new RazorpayCheckout({
         key: data.keyId, order_id: data.orderId, amount: data.amount, currency: data.currency,
-        name: brandName, description: `School plan · ${data.seats} students`,
+        name: data.checkoutName || brandName, description: `School plan · ${data.seats} students`,
         prefill: { name: data.schoolName, email: data.schoolEmail, contact: data.schoolPhone },
         notes: { school: data.schoolName, seats: String(data.seats) },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
@@ -319,7 +321,7 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye plan choose karke partner gateway par payment collect karein.
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student package choose karein. {commissionPlan ? "School ka payment Brainorax ko milega; aapki 50% commission 3 working days ke baad, yani 4th working day par payout hogi." : "School payment aapke connected gateway par collect hoga."}
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
@@ -331,11 +333,11 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
-          <p>School pays partner: ₹{(prices[seats] || 0).toLocaleString("en-IN")}</p>
-          <p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>
+          <p>School plan price: ₹{(commissionPlan ? ({100:3999,300:9999,500:19999} as const)[seats] : prices[seats] || 0).toLocaleString("en-IN")}</p>
+          {commissionPlan ? <p>Your 50% commission: ₹{((({100:3999,300:9999,500:19999} as const)[seats]) / 2).toFixed(2)} · payout on the fourth working day (after 3 working days)</p> : <p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>}
         </div>
-        <button onClick={activate} disabled={loading || seats > availableSeats} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
-          {loading ? "Opening checkout…" : `Collect ₹${(prices[seats] || 0).toLocaleString("en-IN")} & activate →`}
+        <button onClick={activate} disabled={loading || (!commissionPlan && seats > availableSeats)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
+          {loading ? "Opening checkout…" : `Pay ₹${(commissionPlan ? ({100:3999,300:9999,500:19999} as const)[seats] : prices[seats] || 0).toLocaleString("en-IN")} & activate →`}
         </button>
       </div>
     </div>
@@ -359,6 +361,12 @@ export default function PartnerDashboard() {
   const [settForm, setSettForm] = useState({ keyId: "", keySecret: "", p100: "", p300: "", p500: "" });
   const [settLoading, setSettLoading] = useState(false);
   const [settMsg, setSettMsg] = useState("");
+  const [payoutMethod, setPayoutMethod] = useState<"upi" | "bank">("upi");
+  const [payoutForm, setPayoutForm] = useState({ upiId: "", accountName: "", accountNumber: "", ifsc: "" });
+  const [payoutConfigured, setPayoutConfigured] = useState(false);
+  const [payoutMask, setPayoutMask] = useState<Record<string, string> | null>(null);
+  const [payoutMsg, setPayoutMsg] = useState("");
+  const [payoutLoading, setPayoutLoading] = useState(false);
 
   // Custom domain state
   const [domainInput, setDomainInput] = useState("");
@@ -403,6 +411,15 @@ export default function PartnerDashboard() {
 
   useEffect(() => { fetchMe(); fetchDomain(); }, [fetchMe, fetchDomain]);
 
+  useEffect(() => {
+    if (data?.partner.planCode !== "commission_50") return;
+    fetch("/api/partner/payout-details").then(r => r.json()).then(d => {
+      setPayoutConfigured(Boolean(d.configured));
+      if (d.payout?.method) setPayoutMethod(d.payout.method);
+      setPayoutMask(d.payout || null);
+    }).catch(() => {});
+  }, [data?.partner.planCode]);
+
 
   async function logout() {
     await fetch("/api/partner/logout", { method: "POST" });
@@ -417,17 +434,19 @@ export default function PartnerDashboard() {
       if (!res.ok) { setPlanError(orderData.error || "Order failed."); return; }
 
       // Load Razorpay checkout script dynamically
-      if (typeof (window as any).Razorpay === "undefined") {
+      if (!getSchoolCheckoutConstructor()) {
         await new Promise<void>((resolve) => {
           const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => resolve(); document.head.appendChild(s);
         });
       }
-      const rzp = new (window as any).Razorpay({
+      const PartnerCheckout = getSchoolCheckoutConstructor();
+      if (!PartnerCheckout) throw new Error("Razorpay checkout did not load.");
+      const rzp = new PartnerCheckout({
         key: orderData.keyId,
         order_id: orderData.orderId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: isDemo ? "Brainorax" : partner.company,
+        name: "Brainorax",
         description: `Partner Plan: ${orderData.planName}`,
         prefill: { name: orderData.partnerName, email: orderData.email, contact: orderData.phone },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
@@ -457,6 +476,19 @@ export default function PartnerDashboard() {
       await fetchMe();
     } catch { setSettMsg("Network error."); }
     finally { setSettLoading(false); }
+  }
+
+  async function savePayoutDetails(e: React.FormEvent) {
+    e.preventDefault(); setPayoutMsg(""); setPayoutLoading(true);
+    try {
+      const response = await fetch("/api/partner/payout-details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: payoutMethod, ...payoutForm }) });
+      const body = await response.json();
+      if (!response.ok) { setPayoutMsg(body.error || "Could not save payout details."); return; }
+      setPayoutConfigured(true);
+      setPayoutMask(payoutMethod === "upi" ? { method: "upi", upiId: payoutForm.upiId.replace(/^(.{2}).*(@.*)$/, "$1••••$2") } : { method: "bank", accountName: payoutForm.accountName, accountNumber: `••••${payoutForm.accountNumber.slice(-4)}`, ifsc: payoutForm.ifsc });
+      setPayoutForm({ upiId: "", accountName: "", accountNumber: "", ifsc: "" });
+      setPayoutMsg("Payout details saved securely.");
+    } catch { setPayoutMsg("Network error."); } finally { setPayoutLoading(false); }
   }
 
   async function saveDomain() {
@@ -513,7 +545,7 @@ export default function PartnerDashboard() {
   const { partner, stats, schools } = data;
   const schoolSales = data.schoolSales || [];
   const isDemo = partner.planCode === "demo";
-  const planActive = isDemo ? new Date(partner.demoExpiresAt).getTime() > Date.now() : (partner.planExpiresAt ? new Date(partner.planExpiresAt).getTime() > Date.now() : false);
+  const planActive = isDemo ? !isExpired(partner.demoExpiresAt) : !isExpired(partner.planExpiresAt);
 
   const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
   const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
@@ -609,12 +641,12 @@ export default function PartnerDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard label="Total Schools" value={stats.totalSchools} />
               <StatCard label="Active Schools" value={stats.activeSchools} color="text-emerald-600 dark:text-emerald-400" />
-              <StatCard label="Used Seats" value={stats.usedSeats} sub={`of ${partner.seatsTotal} total`} />
-              <StatCard label="Available Seats" value={stats.availableSeats} color={stats.availableSeats < 100 ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
+              <StatCard label="Used Seats" value={stats.usedSeats} sub={partner.planCode === "commission_50" ? "Across active school plans" : `of ${partner.seatsTotal} total`} />
+              <StatCard label={partner.planCode === "commission_50" ? "School sales" : "Available Seats"} value={partner.planCode === "commission_50" ? stats.activeSchools : stats.availableSeats} color={stats.availableSeats < 100 && partner.planCode !== "commission_50" ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
             </div>
 
             {/* Seat bar */}
-            <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+            {partner.planCode !== "commission_50" && <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
               <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Seat Usage</p>
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -627,7 +659,7 @@ export default function PartnerDashboard() {
                   {stats.usedSeats}/{partner.seatsTotal}
                 </span>
               </div>
-            </div>
+            </div>}
 
             {/* Recent schools */}
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60">
@@ -711,12 +743,12 @@ export default function PartnerDashboard() {
             {schoolSales.length > 0 && (
               <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800/60">
                 <h3 className="font-black text-slate-900 dark:text-white">School sales & payment records</h3>
-                <p className="mt-1 text-xs text-slate-500">These school-plan payments are collected by you. School student fees are separate and belong to each school.</p>
+                <p className="mt-1 text-xs text-slate-500">{partner.planCode === "commission_50" ? "Brainorax collects school-plan payments. Your 50% commission is tracked below and becomes payable on the fourth working day (after three working days)." : "These school-plan payments are collected by you. School student fees are separate and belong to each school."}</p>
                 <div className="mt-4 space-y-2">
                   {schoolSales.map((sale) => (
                     <div key={sale.orderId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5 text-xs dark:border-slate-700">
                       <div><p className="font-bold text-slate-800 dark:text-white">{sale.schoolName} · {sale.seats} students</p><p className="text-slate-400">Order {sale.orderId}{sale.paymentId ? ` · Payment ${sale.paymentId}` : ""}</p></div>
-                      <div className="text-right"><p className="font-black text-slate-800 dark:text-white">₹{(sale.amountPaise / 100).toLocaleString("en-IN")}</p><p className={sale.status === "paid" ? "text-emerald-600" : "text-amber-600"}>{sale.status === "paid" ? `Paid · ${fmtDate(sale.paidAt)}` : "Checkout pending"}</p></div>
+                      <div className="text-right"><p className="font-black text-slate-800 dark:text-white">Sale ₹{(sale.amountPaise / 100).toLocaleString("en-IN")}</p><p className={sale.status === "paid" ? "text-emerald-600" : "text-amber-600"}>{sale.status === "paid" ? `Paid · ${fmtDate(sale.paidAt)}` : "Checkout pending"}</p>{sale.commissionAmountPaise > 0 && <p className="mt-1 text-indigo-700 dark:text-indigo-300">Commission ₹{(sale.commissionAmountPaise / 100).toFixed(2)} · {sale.payoutStatus === "paid" ? `Paid ${sale.payoutReference ? `(${sale.payoutReference})` : ""}` : `Due ${fmtDate(sale.payoutDueAt)}`}</p>}</div>
                     </div>
                   ))}
                 </div>
@@ -731,45 +763,47 @@ export default function PartnerDashboard() {
           <div className="space-y-6">
             <h2 className="text-xl font-black text-slate-900 dark:text-white">Buy / Renew Plan</h2>
             {planError && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-400">{planError}</div>}
-            <div className="grid md:grid-cols-3 gap-5">
+            <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
               {PARTNER_PLANS.map((plan) => (
                 <div key={plan.code} className={`rounded-2xl border p-6 flex flex-col gap-5 ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
                   <div>
                     <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
-                    <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString()}<span className="text-sm font-medium text-slate-500">/yr</span></p>
+                    <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">/month</span></p>
                   </div>
                   <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-300 flex-1">
-                    <li>✅ {plan.seats.toLocaleString()} student seats</li>
-                    <li>✅ Max {plan.maxSchools} schools</li>
-                    <li>✅ 20 teachers / school</li>
-                    <li>✅ 1 year validity</li>
+                    <li>✅ {plan.commissionPercent}% commission per paid sale</li>
+                    <li>✅ No monthly school-sales quota</li>
+                    <li>✅ Brainorax collects school-plan payments</li>
+                    <li>✅ Payout on the fourth working day (after 3 working days)</li>
                   </ul>
                   <button
                     onClick={() => buyPlan(plan.code)}
                     disabled={planLoading}
                     className={`py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-60 ${plan.highlight ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600"}`}
                   >
-                    {planLoading ? "Opening…" : `Buy ${plan.name} →`}
+                    {planLoading ? "Opening…" : `Join for ₹5,000/month →`}
                   </button>
                 </div>
               ))}
             </div>
 
-            {/* Topup */}
-            {!isDemo && planActive && (
-              <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">{PARTNER_TOPUP.name}</p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{PARTNER_TOPUP.description}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <p className="text-2xl font-black text-slate-900 dark:text-white">₹{PARTNER_TOPUP.amount.toLocaleString()}</p>
-                  <button onClick={() => buyPlan(PARTNER_TOPUP.code)} disabled={planLoading} className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-60">
-                    Buy Top-up →
-                  </button>
-                </div>
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-5">
+              <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices & your 50% commission</h3>
+              <p className="mt-1 text-sm text-slate-500">Annual school plan price is charged through Brainorax checkout. Commission is calculated on the amount paid.</p>
+              <div className="mt-4 grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                {SCHOOL_PLANS.map((schoolPlan) => {
+                  const commission = schoolPlan.amount === null ? null : schoolPlan.amount / 2;
+                  return <div key={schoolPlan.code} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4"><p className="font-bold text-slate-800 dark:text-white">{schoolPlan.name}</p>{schoolPlan.amount === null ? <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Custom quote</p><p className="mt-1 text-xs text-slate-500">Set separately with Brainorax.</p></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">School pays ₹{schoolPlan.amount.toLocaleString("en-IN")} / year</p><p className="mt-1 font-black text-emerald-700 dark:text-emerald-300">Your commission ₹{commission!.toLocaleString("en-IN", {minimumFractionDigits:2})}</p></>}</div>;
+                })}
               </div>
-            )}
+              <div className="mt-5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 p-4">
+                <h4 className="font-black text-slate-900 dark:text-white">Monthly commission estimate</h4>
+                <p className="text-xs text-slate-500 mt-1">Examples assume all sales use the same annual school tier. ₹5,000 partner subscription is shown separately.</p>
+                <div className="mt-3 grid md:grid-cols-3 gap-3">{[10,50,100].map(count => <div key={count} className="rounded-lg bg-white dark:bg-slate-900 p-3"><p className="text-xs text-slate-500">{count} sales · 100-student tier</p><p className="font-black text-slate-900 dark:text-white">₹{(count * 3999 / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{count} sales · 300-student tier</p><p className="font-bold text-slate-800 dark:text-slate-200">₹{(count * 9999 / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{count} sales · 500-student tier</p><p className="font-bold text-slate-800 dark:text-slate-200">₹{(count * 19999 / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div>
+              </div>
+              <div className="mt-4 rounded-xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50 dark:bg-cyan-950/20 p-4 text-sm text-slate-700 dark:text-slate-300"><strong>Custom partnership:</strong> Use your own payment gateway and your own school prices. Contact Brainorax to agree custom terms; the standard 50% commission and Brainorax payment flow do not apply to custom accounts. <a className="ml-1 font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a>.</div>
+            </section>
+
           </div>
         )}
 
@@ -777,9 +811,7 @@ export default function PartnerDashboard() {
         {tab === "Settings" && (
           <div className="space-y-6 max-w-xl">
             <h2 className="text-xl font-black text-slate-900 dark:text-white">Payment & Pricing Settings</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Apna Razorpay gateway aur school ko bechne wale plans ke apne prices save karein. School-plan payments aapke gateway mein aayengi. School ke students se li gayi fees school ke apne gateway mein jayengi.
-            </p>
+            {partner.planCode === "commission_50" ? <p className="text-sm text-slate-500 dark:text-slate-400">Standard 50% commission partner ke liye school payments Brainorax collect karta hai; school fees school ke apne gateway mein hi jayengi. Apne gateway/prices ke liye custom partnership request karein.</p> : <p className="text-sm text-slate-500 dark:text-slate-400">Apna Razorpay gateway aur school ko bechne wale plans ke apne prices save karein. School-plan payments aapke gateway mein aayengi. School ke students se li gayi fees school ke apne gateway mein jayengi.</p>}
 
             {settMsg && (
               <div className={`rounded-xl px-4 py-3 text-sm font-medium border ${settMsg.includes("success") ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700 text-red-700 dark:text-red-400"}`}>
@@ -787,7 +819,7 @@ export default function PartnerDashboard() {
               </div>
             )}
 
-            <form onSubmit={saveSettings} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-6 space-y-5">
+            {partner.planCode === "commission_50" ? <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/30 p-5 text-sm text-slate-700 dark:text-slate-300">The standard plan uses Brainorax checkout with fixed school prices. Custom gateway and pricing are enabled only after a custom partnership is approved.</div> : <form onSubmit={saveSettings} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-6 space-y-5">
               <div>
                 <p className="text-sm font-black text-slate-900 dark:text-white mb-4">Razorpay Gateway</p>
                 {partner.gatewayKeyId && (
@@ -825,7 +857,7 @@ export default function PartnerDashboard() {
               <button type="submit" disabled={settLoading} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-60">
                 {settLoading ? "Saving…" : "Save Settings →"}
               </button>
-            </form>
+            </form>}
 
             {/* ── TWO-FACTOR AUTHENTICATION ──────────────────────── */}
             <PartnerTwoFactorCard />
@@ -840,6 +872,13 @@ export default function PartnerDashboard() {
                 <p>Partner ID: {partner.id}</p>
               </div>
             </div>
+
+            {partner.planCode === "commission_50" && <form onSubmit={savePayoutDetails} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-5 space-y-4">
+              <div><h3 className="font-black text-slate-900 dark:text-white">Commission payout details</h3><p className="text-xs text-slate-500 mt-1">Save UPI or bank details for your 50% commission. Details are encrypted; the dashboard displays only a masked version. {payoutConfigured && `Saved: ${payoutMask?.method === "upi" ? payoutMask.upiId : `${payoutMask?.accountName} · A/C ${payoutMask?.accountNumber} · IFSC ${payoutMask?.ifsc}`}. Re-enter full details to change them.`}</p></div>
+              <select value={payoutMethod} onChange={e => setPayoutMethod(e.target.value as "upi" | "bank")} className={inp}><option value="upi">UPI</option><option value="bank">Bank transfer</option></select>
+              {payoutMethod === "upi" ? <div><label className={lbl}>UPI ID</label><input className={inp} value={payoutForm.upiId} onChange={e => setPayoutForm(f => ({ ...f, upiId:e.target.value }))} placeholder="name@bank" required /></div> : <div className="grid sm:grid-cols-2 gap-3"><div><label className={lbl}>Account holder name</label><input className={inp} value={payoutForm.accountName} onChange={e=>setPayoutForm(f=>({...f,accountName:e.target.value}))} required /></div><div><label className={lbl}>Account number</label><input className={inp} value={payoutForm.accountNumber} onChange={e=>setPayoutForm(f=>({...f,accountNumber:e.target.value}))} required /></div><div><label className={lbl}>IFSC</label><input className={inp} value={payoutForm.ifsc} onChange={e=>setPayoutForm(f=>({...f,ifsc:e.target.value.toUpperCase()}))} required /></div></div>}
+              {payoutMsg && <p className="text-sm text-indigo-700 dark:text-indigo-300">{payoutMsg}</p>}<button disabled={payoutLoading} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{payoutLoading?"Saving…":"Save payout details"}</button>
+            </form>}
 
             {/* ── CUSTOM DOMAIN ─────────────────────────────────── */}
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-6 space-y-5">
@@ -974,6 +1013,7 @@ export default function PartnerDashboard() {
           gatewayKeyId={partner.gatewayKeyId}
           brandName={partner.brandName || partner.company}
           prices={{ 100: partner.priceStudents100, 300: partner.priceStudents300, 500: partner.priceStudents500 }}
+          commissionPlan={partner.planCode === "commission_50"}
           onClose={() => setActivateSchool(null)}
           onDone={() => { setActivateSchool(null); fetchMe(); }}
         />

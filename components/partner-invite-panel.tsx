@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Invite = { id: string; max_uses: number; used_count: number; expires_at: string; revoked_at: string | null; created_at: string; inviteUrl: string | null };
+type Invite = { id: string; max_uses: number; used_count: number; expires_at: string; expired?: boolean; revoked_at: string | null; created_at: string; inviteUrl: string | null };
 type Slots = { isDemo: boolean; maxSchools: number; activeSchools: number; remaining: number };
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -78,7 +78,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
 
       <div className="space-y-3">
         {invites.map((i) => {
-          const expired = new Date(i.expires_at).getTime() <= Date.now();
+          const expired = Boolean(i.expired);
           const dead = Boolean(i.revoked_at) || expired || i.used_count >= i.max_uses;
           return (
             <div key={i.id} className={`rounded-xl border p-4 space-y-2 ${dead ? "border-slate-200 dark:border-slate-700 opacity-60" : "border-slate-200 dark:border-slate-700"}`}>

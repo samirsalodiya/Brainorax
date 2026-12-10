@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PARTNER_PLANS, PARTNER_TOPUP } from "@/lib/partner-plans";
+import { PARTNER_PLANS } from "@/lib/partner-plans";
+import { SCHOOL_PLANS } from "@/lib/b2b-plans";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -14,25 +15,25 @@ const T = {
   en: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Sell to schools.", h1b: "Earn on your terms.",
-    sub: "Become a Brainorax Partner and bring the best career guidance tool to schools and colleges in your region. Your price, your gateway, your brand.",
+    sub: "Join for ₹5,000 per month. Brainorax collects school-plan payments and you receive 50% commission on the fourth working day (after three working days).",
     apply: "Apply as Partner →", login: "Partner Login",
     howTitle: "How does it work?",
     steps: [
-      { n: "1", title: "Buy a seat pool", desc: "Get a yearly wholesale plan of student seats from Brainorax — Starter, Growth or Pro." },
-      { n: "2", title: "Create & sell schools", desc: "Create school workspaces from your dashboard, connect your Razorpay, set your price and add your logo." },
-      { n: "3", title: "Earn your margin", desc: "Whatever you charge the school above wholesale is your profit. Brainorax only takes wholesale." },
+      { n: "1", title: "Subscribe monthly", desc: "Pay ₹5,000 each month to keep your standard partner access active." },
+      { n: "2", title: "Sell school plans", desc: "Use Brainorax checkout for annual school plans. There is no school sales quota." },
+      { n: "3", title: "Receive commission", desc: "Earn 50% of each successful school-plan payment. Payout is due on the fourth working day (after three working days)." },
     ],
-    plansTitle: "Partner Plans (1 Year)",
-    plansSub: "20 teacher accounts free in every school. Distribute student seats as you like.",
+    plansTitle: "One simple monthly partner plan",
+    plansSub: "School subscription payments are collected by Brainorax. Custom gateway and pricing are available by custom agreement.",
     popular: "Most Popular", perSeat: "per student seat", yr: "/yr",
-    feat: (seats: string, max: number) => [`${seats} student seats`, `Max ${max} schools`, "20 teachers per school", "Your own Razorpay gateway", "Your own logo & brand", "1 year validity"],
-    applyShort: "Apply Now", topupNote: "anytime, active plan required",
+    feat: () => ["50% commission on successful school sales", "No school sales quota", "Brainorax collects payments", "Payout on the fourth working day (after three working days)"],
+    applyShort: "Apply Now", topupNote: "",
     demoTitle: "48-Hour Free Demo — Included for All Partners",
     demoText: "As soon as you apply you get a 48-hour demo account to explore the system with 5 students and 20 teachers. Purchase a plan later for full access.",
     whyTitle: "Why become a partner?",
     benefits: [
-      { icon: "💰", title: "Set your own price", desc: "Full freedom on what you charge schools. Brainorax only takes wholesale." },
-      { icon: "🏦", title: "Your own payment gateway", desc: "School payments go directly into your Razorpay account." },
+      { icon: "💰", title: "Earn 50% commission", desc: "Receive half of each successful annual school-plan payment." },
+      { icon: "🏦", title: "Reliable payment flow", desc: "School payments go directly to Brainorax; your commission is tracked for payout." },
       { icon: "🎨", title: "Your logo & brand", desc: "Your logo and brand name appear on school checkout and dashboard." },
       { icon: "📊", title: "Complete dashboard", desc: "Track all schools' progress, seat usage and expiry in one place." },
       { icon: "⚡", title: "48-hour demo school", desc: "Show schools a demo before selling — create it right from the dashboard." },
@@ -49,35 +50,35 @@ const T = {
     errMatch: "Passwords do not match.", errFail: "Registration failed.", errNet: "Network error. Please retry.",
     faqTitle: "Frequently Asked Questions",
     faq: [
-      { q: "When do I receive money?", a: "School payments go directly to your Razorpay account — no waiting." },
-      { q: "Is there a minimum number of schools?", a: "No minimum. Starter allows up to 10 schools, Growth 50 and Pro 100." },
+      { q: "When do I receive commission?", a: "Brainorax pays your tracked commission on the fourth working day (after three working days)." },
+      { q: "Is there a minimum number of schools?", a: "There is no minimum or monthly school-sales quota." },
       { q: "How do I demo to a school?", a: "Create a 48-hour demo school from your dashboard and share the link." },
       { q: "Will the school know about Brainorax?", a: "Student app and reports show 'Powered by Brainorax'. Your logo and brand appear prominently on checkout and dashboard." },
-      { q: "What if seats run out?", a: "Buy a top-up — 500 extra seats for ₹6,000, anytime." },
+      { q: "Can I use my own gateway and prices?", a: "Yes. Apply for a custom partnership with separately agreed gateway, pricing and settlement terms." },
     ],
   },
   hinglish: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Schools bechiye.", h1b: "Khud kamaiye.",
-    sub: "Brainorax Partner bankar apne region ke schools aur colleges ko career guidance ka best tool dijiye. Apni price, apna gateway, apna brand.",
+    sub: "₹5,000 per month mein partner banein. School plan ka payment Brainorax lega aur aapko 50% commission 3 working days ke baad, yani 4th working day par milega.",
     apply: "Partner Apply Karein →", login: "Partner Login",
     howTitle: "Kaise kaam karta hai?",
     steps: [
-      { n: "1", title: "Seat Pool khareedein", desc: "Brainorax se wholesale par student seats ka yearly plan lein — Starter, Growth ya Pro." },
-      { n: "2", title: "Schools banayein & bechein", desc: "Dashboard se school workspace banayein, apna Razorpay lagayein, apni price rakhein, apna logo lagayein." },
-      { n: "3", title: "Commission kamayein", desc: "School ko jitni price mein bechein, wholesale ke upar sab aapka profit. Brainorax sirf wholesale lega." },
+      { n: "1", title: "Monthly plan lein", desc: "Standard partner access ke liye har mahine ₹5,000 pay karein." },
+      { n: "2", title: "School plans bechein", desc: "Annual school plan Brainorax checkout se bechein. Sales ki koi monthly limit nahi." },
+      { n: "3", title: "Commission paayein", desc: "Har successful school payment par 50% commission; payout 3 working days ke baad, yani 4th working day par due hota hai." },
     ],
-    plansTitle: "Partner Plans (1 Saal)",
-    plansSub: "Har school mein 20 teacher accounts free. Student seats apni marzi se baantein.",
+    plansTitle: "Ek simple monthly partner plan",
+    plansSub: "School plan ka payment Brainorax collect karega. Apna gateway aur price custom agreement ke through mil sakta hai.",
     popular: "Most Popular", perSeat: "per student seat", yr: "/saal",
-    feat: (seats: string, max: number) => [`${seats} student seats`, `Max ${max} schools`, "Har school 20 teachers", "Apna Razorpay gateway", "Apna logo & brand", "1 saal validity"],
-    applyShort: "Apply Karein", topupNote: "kabhi bhi, active plan zaroori",
+    feat: () => ["Successful school sale par 50% commission", "Schools ki monthly sales limit nahi", "Payment Brainorax collect karega", "3 working days ke baad, yani 4th working day par payout"],
+    applyShort: "Apply Karein", topupNote: "",
     demoTitle: "48-Hour Free Demo — Sabhi Partners ke liye",
     demoText: "Apply karte hi aapko 48-hour demo account milega jisme 5 students aur 20 teachers ke saath system explore kar sakte hain. Baad mein plan khareed kar full access lein.",
     whyTitle: "Partner kyun banein?",
     benefits: [
-      { icon: "💰", title: "Apni price rakhein", desc: "School ko kitne mein bechein — poori azaadi. Brainorax sirf wholesale lega." },
-      { icon: "🏦", title: "Apna payment gateway", desc: "School ka payment seedha aapke Razorpay account mein aayega." },
+      { icon: "💰", title: "50% commission paayein", desc: "Har successful annual school-plan payment ka aadha hissa aapka commission hai." },
+      { icon: "🏦", title: "Payment ka clear flow", desc: "School ka payment Brainorax ko aayega; aapka commission payout ke liye track hoga." },
       { icon: "🎨", title: "Apna logo & brand", desc: "School checkout aur dashboard par aapka logo aur brand dikhega." },
       { icon: "📊", title: "Complete dashboard", desc: "Saare schools ka progress, seat usage aur expiry ek jagah dekhein." },
       { icon: "⚡", title: "48-hour demo school", desc: "Bechne se pehle school ko demo dikhayein — dashboard se banayein." },
@@ -94,11 +95,12 @@ const T = {
     errMatch: "Passwords match nahi kar rahe.", errFail: "Registration fail ho gaya.", errNet: "Network error. Dobara try karein.",
     faqTitle: "Aksar Pooche Jaane Wale Sawaal",
     faq: [
-      { q: "Paisa kab milega?", a: "School ka payment seedha aapke Razorpay account mein aayega — wait nahi karna padega." },
-      { q: "Minimum kitne schools bechne honge?", a: "Koi minimum nahi. Starter mein 10, Growth mein 50 aur Pro mein 100 schools tak." },
+      { q: "School ka payment kahan aayega?", a: "School payment Brainorax ke gateway mein collect hoga; aapka 50% commission alag track hoga." },
+      { q: "Commission kab milega?", a: "Brainorax tracked commission 3 working days ke baad, yani 4th working day par pay karega." },
+      { q: "Kya apna gateway aur price use kar sakte hain?", a: "Haan, custom partnership ke liye apply karein. Gateway, price aur settlement terms alag se decide honge." },
       { q: "School ko demo kaise dikhayein?", a: "Dashboard se 48-hour demo school banayein aur link share karein." },
       { q: "Kya school ko Brainorax ka pata chalega?", a: "Student app aur reports par 'Powered by Brainorax' hoga. Checkout aur dashboard par aapka logo prominently dikhega." },
-      { q: "Seats khatam ho jayein to?", a: "Top-up khareedein — ₹6,000 mein 500 extra seats, kabhi bhi." },
+      { q: "Apna gateway aur price use kar sakte hain?", a: "Haan, custom partnership mein gateway, pricing aur payout terms alag se decide honge." },
     ],
   },
   hi: {
@@ -108,21 +110,21 @@ const T = {
     apply: "पार्टनर के लिए आवेदन करें →", login: "पार्टनर लॉगिन",
     howTitle: "यह कैसे काम करता है?",
     steps: [
-      { n: "1", title: "सीट पूल खरीदें", desc: "ब्रेनोरैक्स से होलसेल दर पर स्टूडेंट सीटों का वार्षिक प्लान लें — Starter, Growth या Pro।" },
-      { n: "2", title: "स्कूल बनाएं और बेचें", desc: "डैशबोर्ड से स्कूल वर्कस्पेस बनाएं, अपना Razorpay जोड़ें, अपनी कीमत तय करें और अपना लोगो लगाएं।" },
-      { n: "3", title: "मुनाफा कमाएं", desc: "होलसेल से ऊपर स्कूल से जो भी लें, वह आपका मुनाफा है। ब्रेनोरैक्स केवल होलसेल लेता है।" },
+      { n: "1", title: "मासिक प्लान लें", desc: "स्टैंडर्ड पार्टनर एक्सेस के लिए हर महीने ₹5,000 दें।" },
+      { n: "2", title: "स्कूल प्लान बेचें", desc: "सालाना स्कूल प्लान Brainorax checkout से बेचें। बिक्री की कोई मासिक सीमा नहीं है।" },
+      { n: "3", title: "कमीशन पाएं", desc: "हर सफल स्कूल भुगतान पर 50% कमीशन मिलेगा, जो तीन कार्यदिवस पूरे होने के बाद, चौथे कार्यदिवस पर देय होगा।" },
     ],
-    plansTitle: "पार्टनर प्लान (1 वर्ष)",
-    plansSub: "हर स्कूल में 20 टीचर अकाउंट मुफ्त। स्टूडेंट सीटें अपनी इच्छा से बांटें।",
+    plansTitle: "एक आसान मासिक पार्टनर प्लान",
+    plansSub: "स्कूल प्लान का भुगतान Brainorax लेगा। अपने gateway और कीमतों के लिए custom agreement उपलब्ध है।",
     popular: "सबसे लोकप्रिय", perSeat: "प्रति स्टूडेंट सीट", yr: "/वर्ष",
-    feat: (seats: string, max: number) => [`${seats} स्टूडेंट सीटें`, `अधिकतम ${max} स्कूल`, "हर स्कूल में 20 टीचर", "अपना Razorpay गेटवे", "अपना लोगो और ब्रांड", "1 वर्ष की वैधता"],
+    feat: () => ["हर सफल स्कूल बिक्री पर 50% कमीशन", "स्कूल बिक्री की कोई मासिक सीमा नहीं", "भुगतान Brainorax लेगा", "तीन कार्यदिवस पूरे होने के बाद, चौथे कार्यदिवस पर payout"],
     applyShort: "आवेदन करें", topupNote: "कभी भी, सक्रिय प्लान आवश्यक",
     demoTitle: "48 घंटे का मुफ्त डेमो — सभी पार्टनर्स के लिए",
     demoText: "आवेदन करते ही आपको 48 घंटे का डेमो अकाउंट मिलेगा, जिसमें 5 स्टूडेंट और 20 टीचर के साथ सिस्टम देख सकते हैं। बाद में प्लान खरीदकर पूरा एक्सेस लें।",
     whyTitle: "पार्टनर क्यों बनें?",
     benefits: [
-      { icon: "💰", title: "अपनी कीमत तय करें", desc: "स्कूल को कितने में बेचें — पूरी आज़ादी। ब्रेनोरैक्स केवल होलसेल लेता है।" },
-      { icon: "🏦", title: "अपना पेमेंट गेटवे", desc: "स्कूल का भुगतान सीधे आपके Razorpay अकाउंट में आएगा।" },
+      { icon: "💰", title: "50% कमीशन पाएं", desc: "हर सफल सालाना स्कूल प्लान भुगतान का आधा कमीशन आपका है।" },
+      { icon: "🏦", title: "साफ भुगतान व्यवस्था", desc: "स्कूल का भुगतान Brainorax लेगा और आपका कमीशन payout के लिए दर्ज होगा।" },
       { icon: "🎨", title: "अपना लोगो और ब्रांड", desc: "स्कूल चेकआउट और डैशबोर्ड पर आपका लोगो और ब्रांड दिखेगा।" },
       { icon: "📊", title: "संपूर्ण डैशबोर्ड", desc: "सभी स्कूलों की प्रगति, सीट उपयोग और समाप्ति एक जगह देखें।" },
       { icon: "⚡", title: "48 घंटे का डेमो स्कूल", desc: "बेचने से पहले स्कूल को डेमो दिखाएं — डैशबोर्ड से बनाएं।" },
@@ -140,10 +142,11 @@ const T = {
     faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
     faq: [
       { q: "पैसा कब मिलेगा?", a: "स्कूल का भुगतान सीधे आपके Razorpay अकाउंट में आएगा — कोई इंतज़ार नहीं।" },
-      { q: "न्यूनतम कितने स्कूल बेचने होंगे?", a: "कोई न्यूनतम सीमा नहीं। Starter में 10, Growth में 50 और Pro में 100 स्कूल तक।" },
+      { q: "कमीशन कब मिलेगा?", a: "Brainorax आपका दर्ज कमीशन तीन कार्यदिवस पूरे होने के बाद, चौथे कार्यदिवस पर भुगतान करेगा।" },
+      { q: "क्या अपने gateway और कीमत रख सकते हैं?", a: "हाँ, custom partnership के लिए आवेदन करें। Gateway, कीमत और payout शर्तें अलग तय होंगी।" },
       { q: "स्कूल को डेमो कैसे दिखाएं?", a: "डैशबोर्ड से 48 घंटे का डेमो स्कूल बनाएं और लिंक साझा करें।" },
       { q: "क्या स्कूल को ब्रेनोरैक्स के बारे में पता चलेगा?", a: "स्टूडेंट ऐप और रिपोर्ट पर 'Powered by Brainorax' होगा। चेकआउट और डैशबोर्ड पर आपका लोगो प्रमुखता से दिखेगा।" },
-      { q: "सीटें खत्म हो जाएं तो?", a: "टॉप-अप खरीदें — ₹6,000 में 500 अतिरिक्त सीटें, कभी भी।" },
+      { q: "स्कूल बिक्री की कोई सीमा है?", a: "स्टैंडर्ड प्लान में स्कूल बिक्री की कोई मासिक सीमा नहीं है।" },
     ],
   },
 };
@@ -280,17 +283,17 @@ export default function PartnerPage() {
         <div className="mx-auto max-w-5xl">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white text-center mb-2">{t.plansTitle}</h2>
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-10">{t.plansSub}</p>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
             {PARTNER_PLANS.map((plan) => (
               <div key={plan.code} className={`relative rounded-2xl border p-6 flex flex-col gap-4 hover:-translate-y-1 transition-transform ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl shadow-indigo-500/10" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
                 {plan.highlight && <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-indigo-600 text-white text-[10px] font-black rounded-full tracking-widest uppercase">{t.popular}</div>}
                 <div>
                   <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
-                  <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">{t.yr}</span></p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">₹{(plan.amount / plan.seats).toFixed(1)} {t.perSeat}</p>
+                  <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">/month</span></p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">50% commission per successful school sale</p>
                 </div>
                 <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 flex-1">
-                  {t.feat(plan.seats.toLocaleString("en-IN"), plan.maxSchools).map((f) => (
+                  {t.feat().map((f) => (
                     <li key={f} className="flex items-center gap-2"><CheckIcon />{f}</li>
                   ))}
                 </ul>
@@ -298,16 +301,8 @@ export default function PartnerPage() {
               </div>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800/40 p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>
-              <p className="font-bold text-slate-900 dark:text-white">{PARTNER_TOPUP.name}</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{PARTNER_TOPUP.description}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-black text-slate-900 dark:text-white">₹{PARTNER_TOPUP.amount.toLocaleString("en-IN")}</p>
-              <p className="text-xs text-slate-400">{t.topupNote}</p>
-            </div>
-          </div>
+          <div className="mt-6 grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{SCHOOL_PLANS.map(plan => <div key={plan.code} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4"><p className="font-bold text-slate-900 dark:text-white">{plan.name}</p>{plan.amount === null ? <><p className="mt-2 text-sm">Custom partnership</p><p className="text-xs text-slate-500 mt-1">Own gateway, prices and separately agreed terms.</p><a className="mt-3 inline-block text-sm font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">School plan: ₹{plan.amount.toLocaleString("en-IN")} / year</p><p className="mt-1 font-black text-emerald-700 dark:text-emerald-300">Partner commission: ₹{(plan.amount / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></>}</div>)}</div>
+          <div className="mt-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 p-5"><h3 className="font-black text-slate-900 dark:text-white">Monthly commission examples · 100-student school tier</h3><p className="text-xs text-slate-500 mt-1">Before the monthly ₹5,000 partner subscription fee.</p><div className="mt-3 grid sm:grid-cols-3 gap-3">{[10,50,100].map(n => <div key={n} className="rounded-xl bg-white dark:bg-slate-900 p-4"><p className="text-xs text-slate-500">{n} school sales</p><p className="text-xl font-black text-slate-900 dark:text-white">₹{(n * 3999 / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div><p className="text-xs text-slate-500 mt-3">For 300/500-student tiers: multiply ₹4,999.50 / ₹9,999.50 commission per sale by the number of successful sales.</p></div>
         </div>
       </section>
 

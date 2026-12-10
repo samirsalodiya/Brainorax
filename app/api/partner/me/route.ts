@@ -7,11 +7,12 @@ export async function GET() {
   if (!partner) return NextResponse.json({ error: "Partner login required." }, { status: 401 });
 
   // Fetch school stats
-  const [{ data: schools, error: schoolsError }, { data: schoolOrders, error: ordersError }] = await Promise.all([
+  const [{ data: schools, error: schoolsError }, { data: schoolOrders, error: ordersError }, { data: commissions, error: commissionsError }] = await Promise.all([
     supabase.from("schools").select("id,name,status,demo_only,demo_expires_at,partner_student_seats,subscription_ends_at,seat_limit,logo_url,email,phone,principal_name,plan_code").eq("partner_id", partner.id),
     supabase.from("partner_school_orders").select("order_id,school_id,seats,amount_paise,status,payment_id,created_at,paid_at").eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(50),
+    supabase.from("partner_commissions").select("school_order_id,commission_amount_paise,payout_due_at,status,payment_reference").eq("partner_id", partner.id),
   ]);
-  if (schoolsError || ordersError) return NextResponse.json({ error: "Could not load partner records." }, { status: 503 });
+  if (schoolsError || ordersError || commissionsError) return NextResponse.json({ error: "Could not load partner records." }, { status: 503 });
 
   const now = Date.now();
   const activeSchools = (schools || []).filter(
@@ -55,6 +56,10 @@ export async function GET() {
       paymentId: order.payment_id,
       createdAt: order.created_at,
       paidAt: order.paid_at,
+      commissionAmountPaise: commissions?.find((commission) => commission.school_order_id === order.order_id)?.commission_amount_paise || 0,
+      payoutDueAt: commissions?.find((commission) => commission.school_order_id === order.order_id)?.payout_due_at || null,
+      payoutStatus: commissions?.find((commission) => commission.school_order_id === order.order_id)?.status || null,
+      payoutReference: commissions?.find((commission) => commission.school_order_id === order.order_id)?.payment_reference || null,
     })),
   });
 }
