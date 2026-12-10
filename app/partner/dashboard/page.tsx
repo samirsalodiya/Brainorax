@@ -321,7 +321,7 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student package choose karein. {commissionPlan ? "School ka payment Brainorax ko milega; aapki 50% commission 3 working days ke baad, yani 4th working day par payout hogi." : "School payment aapke connected gateway par collect hoga."}
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student package choose karein. {commissionPlan ? "School ka payment Brainorax ko milega; aapki 50% commission 3 poore working days ke baad, agle working day par payout hogi." : "School payment aapke connected gateway par collect hoga."}
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
@@ -334,7 +334,7 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
           <p>School plan price: ₹{(commissionPlan ? ({100:3999,300:9999,500:19999} as const)[seats] : prices[seats] || 0).toLocaleString("en-IN")}</p>
-          {commissionPlan ? <p>Your 50% commission: ₹{((({100:3999,300:9999,500:19999} as const)[seats]) / 2).toFixed(2)} · payout on the fourth working day (after 3 working days)</p> : <p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>}
+          {commissionPlan ? <p>Your 50% commission: ₹{((({100:3999,300:9999,500:19999} as const)[seats]) / 2).toFixed(2)} · payout on the fourth working day (after 3 full working days)</p> : <p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p>}
         </div>
         <button onClick={activate} disabled={loading || (!commissionPlan && seats > availableSeats)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
           {loading ? "Opening checkout…" : `Pay ₹${(commissionPlan ? ({100:3999,300:9999,500:19999} as const)[seats] : prices[seats] || 0).toLocaleString("en-IN")} & activate →`}
@@ -743,7 +743,7 @@ export default function PartnerDashboard() {
             {schoolSales.length > 0 && (
               <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800/60">
                 <h3 className="font-black text-slate-900 dark:text-white">School sales & payment records</h3>
-                <p className="mt-1 text-xs text-slate-500">{partner.planCode === "commission_50" ? "Brainorax collects school-plan payments. Your 50% commission is tracked below and becomes payable on the fourth working day (after three working days)." : "These school-plan payments are collected by you. School student fees are separate and belong to each school."}</p>
+                <p className="mt-1 text-xs text-slate-500">{partner.planCode === "commission_50" ? "Brainorax collects school-plan payments. Your 50% commission is tracked below and becomes payable after three full working days (due the next working day)." : "These school-plan payments are collected by you. School student fees are separate and belong to each school."}</p>
                 <div className="mt-4 space-y-2">
                   {schoolSales.map((sale) => (
                     <div key={sale.orderId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5 text-xs dark:border-slate-700">
@@ -774,7 +774,7 @@ export default function PartnerDashboard() {
                     <li>✅ {plan.commissionPercent}% commission per paid sale</li>
                     <li>✅ No monthly school-sales quota</li>
                     <li>✅ Brainorax collects school-plan payments</li>
-                    <li>✅ Payout on the fourth working day (after 3 working days)</li>
+                    <li>✅ Payout on the fourth working day (after 3 full working days)</li>
                   </ul>
                   <button
                     onClick={() => buyPlan(plan.code)}

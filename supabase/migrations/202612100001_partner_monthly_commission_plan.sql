@@ -47,7 +47,7 @@ alter table public.partner_commissions enable row level security;
 revoke all on public.partner_commissions from public, anon, authenticated;
 grant select, insert, update, delete on public.partner_commissions to service_role;
 
--- Count three Monday-to-Friday working days after capture; payout is due on day four.
+-- Let three full Monday-to-Friday working days pass after capture; payout is due the following workday.
 create or replace function public.partner_commission_payout_due(p_paid_at timestamptz)
 returns timestamptz
 language plpgsql
@@ -58,7 +58,7 @@ declare
   v_date date := (p_paid_at at time zone 'Asia/Kolkata')::date;
   v_days integer := 0;
 begin
-  while v_days < 3 loop
+  while v_days < 4 loop
     v_date := v_date + 1;
     if extract(isodow from v_date) between 1 and 5 then
       v_days := v_days + 1;
