@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const planCode = String(body.planCode || "");
     const seats = Number(body.seats) || 0;
     const maxSchools = Number(body.maxSchools) || 0;
-    if (planCode === "commission_50") {
+    if (planCode === "commission_30" || planCode === "commission_50") {
       const start = new Date();
       const expiry = new Date(start);
       const day = expiry.getDate();

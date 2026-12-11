@@ -33,15 +33,15 @@ export function isInstitutionType(value: string): value is InstitutionType {
 export function getInstitutionPlanAmount(code: string, institutionType: string) {
   const plan = getSchoolPlan(code);
   if (!plan || plan.code === "custom" || !isInstitutionType(institutionType) || !("schoolAmount" in plan)) return null;
-  return plan.schoolAmount;
+  return plan.schoolAmount + getInstitutionPlanTaxAmount(plan.schoolAmount);
 }
 
 export function getInstitutionPlanBaseAmount(code: string, institutionType: string) {
   const plan = getSchoolPlan(code);
   if (!plan || plan.code === "custom" || !isInstitutionType(institutionType) || !("schoolAmount" in plan)) return null;
-  return Math.round(plan.schoolAmount / (1 + INSTITUTION_GST_RATE_PERCENT / 100));
+  return plan.schoolAmount;
 }
 
 export function getInstitutionPlanTaxAmount(baseAmount: number) {
-  return Math.round(baseAmount * INSTITUTION_GST_RATE_PERCENT / 100);
+  return Math.round(baseAmount * INSTITUTION_GST_RATE_PERCENT) / 100;
 }

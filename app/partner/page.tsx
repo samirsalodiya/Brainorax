@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PARTNER_PLANS } from "@/lib/partner-plans";
-import { SCHOOL_PLANS } from "@/lib/b2b-plans";
+import { getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -15,24 +15,24 @@ const T = {
   en: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Sell to schools.", h1b: "Earn on your terms.",
-    sub: "Join for ₹5,000 per month. Brainorax collects school-plan payments and you receive 50% commission after three full working days (due the next working day).",
+    sub: "Choose ₹3,000/month for 30% commission or ₹5,000/month for 50%. Brainorax collects school-plan payments and tracks partner payouts.",
     apply: "Apply as Partner →", login: "Partner Login",
     howTitle: "How does it work?",
     steps: [
-      { n: "1", title: "Subscribe monthly", desc: "Pay ₹5,000 each month to keep your standard partner access active." },
+      { n: "1", title: "Subscribe monthly", desc: "Choose the monthly plan that matches your preferred commission rate." },
       { n: "2", title: "Sell school plans", desc: "Use Brainorax checkout for annual school plans. There is no school sales quota." },
-      { n: "3", title: "Receive commission", desc: "Earn 50% of each successful school-plan payment. Payout is due after three full working days (due the next working day)." },
+      { n: "3", title: "Receive commission", desc: "Earn the commission rate shown on your plan, calculated before GST. Payout is due after three full working days." },
     ],
-    plansTitle: "One simple monthly partner plan",
+    plansTitle: "Choose your monthly partner plan",
     plansSub: "School subscription payments are collected by Brainorax. Custom gateway and pricing are available by custom agreement.",
     popular: "Most Popular", perSeat: "per student seat", yr: "/yr",
-    feat: () => ["50% commission on successful school sales", "No school sales quota", "Brainorax collects payments", "Payout after three full working days (due the next working day)"],
+    feat: (percent: number) => [`${percent}% commission on school plan price before GST`, "No school sales quota", "Brainorax collects payments", "Payout after three full working days"],
     applyShort: "Apply Now", topupNote: "",
     demoTitle: "48-Hour Free Demo — Included for All Partners",
     demoText: "As soon as you apply you get a 48-hour demo account to explore the system with 5 students and 20 teachers. Purchase a plan later for full access.",
     whyTitle: "Why become a partner?",
     benefits: [
-      { icon: "💰", title: "Earn 50% commission", desc: "Receive half of each successful annual school-plan payment." },
+      { icon: "💰", title: "Choose your commission", desc: "Pick 30% or 50%; commission is calculated on the plan price before GST." },
       { icon: "🏦", title: "Reliable payment flow", desc: "School payments go directly to Brainorax; your commission is tracked for payout." },
       { icon: "🎨", title: "Your logo & brand", desc: "Your logo and brand name appear on school checkout and dashboard." },
       { icon: "📊", title: "Complete dashboard", desc: "Track all schools' progress, seat usage and expiry in one place." },
@@ -60,24 +60,24 @@ const T = {
   hinglish: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Schools bechiye.", h1b: "Khud kamaiye.",
-    sub: "₹5,000 per month mein partner banein. School plan ka payment Brainorax lega aur aapko 50% commission 3 poore working days ke baad, agle working day par milega.",
+    sub: "₹3,000/month mein 30% commission ya ₹5,000/month mein 50% commission chunein. School payment Brainorax collect karega aur payout track hoga.",
     apply: "Partner Apply Karein →", login: "Partner Login",
     howTitle: "Kaise kaam karta hai?",
     steps: [
-      { n: "1", title: "Monthly plan lein", desc: "Standard partner access ke liye har mahine ₹5,000 pay karein." },
+      { n: "1", title: "Monthly plan lein", desc: "Apne commission rate ke hisaab se monthly plan chunein." },
       { n: "2", title: "School plans bechein", desc: "Annual school plan Brainorax checkout se bechein. Sales ki koi monthly limit nahi." },
-      { n: "3", title: "Commission paayein", desc: "Har successful school payment par 50% commission; payout 3 poore working days ke baad, agle working day par due hota hai." },
+      { n: "3", title: "Commission paayein", desc: "Aapke plan ka commission rate GST se pehle plan price par calculate hoga; payout 3 poore working days baad due hoga." },
     ],
-    plansTitle: "Ek simple monthly partner plan",
+    plansTitle: "Apna monthly partner plan chunein",
     plansSub: "School plan ka payment Brainorax collect karega. Apna gateway aur price custom agreement ke through mil sakta hai.",
     popular: "Most Popular", perSeat: "per student seat", yr: "/saal",
-    feat: () => ["Successful school sale par 50% commission", "Schools ki monthly sales limit nahi", "Payment Brainorax collect karega", "3 poore working days ke baad, agle working day par payout"],
+    feat: (percent: number) => [`GST se pehle school plan price par ${percent}% commission`, "Monthly school-sale limit nahi", "Payment Brainorax collect karega", "3 poore working days baad payout due hoga"],
     applyShort: "Apply Karein", topupNote: "",
     demoTitle: "48-Hour Free Demo — Sabhi Partners ke liye",
     demoText: "Apply karte hi aapko 48-hour demo account milega jisme 5 students aur 20 teachers ke saath system explore kar sakte hain. Baad mein plan khareed kar full access lein.",
     whyTitle: "Partner kyun banein?",
     benefits: [
-      { icon: "💰", title: "50% commission paayein", desc: "Har successful annual school-plan payment ka aadha hissa aapka commission hai." },
+      { icon: "💰", title: "Commission plan chunein", desc: "30% ya 50% commission chunein; yeh GST se pehle plan price par calculate hota hai." },
       { icon: "🏦", title: "Payment ka clear flow", desc: "School ka payment Brainorax ko aayega; aapka commission payout ke liye track hoga." },
       { icon: "🎨", title: "Apna logo & brand", desc: "School checkout aur dashboard par aapka logo aur brand dikhega." },
       { icon: "📊", title: "Complete dashboard", desc: "Saare schools ka progress, seat usage aur expiry ek jagah dekhein." },
@@ -110,20 +110,20 @@ const T = {
     apply: "पार्टनर के लिए आवेदन करें →", login: "पार्टनर लॉगिन",
     howTitle: "यह कैसे काम करता है?",
     steps: [
-      { n: "1", title: "मासिक प्लान लें", desc: "स्टैंडर्ड पार्टनर एक्सेस के लिए हर महीने ₹5,000 दें।" },
+      { n: "1", title: "मासिक प्लान लें", desc: "अपनी पसंद की कमीशन दर के अनुसार मासिक प्लान चुनें।" },
       { n: "2", title: "स्कूल प्लान बेचें", desc: "सालाना स्कूल प्लान Brainorax checkout से बेचें। बिक्री की कोई मासिक सीमा नहीं है।" },
-      { n: "3", title: "कमीशन पाएं", desc: "हर सफल स्कूल भुगतान पर 50% कमीशन मिलेगा, जो तीन पूरे कार्यदिवस बीतने के बाद, अगले कार्यदिवस पर देय होगा।" },
+      { n: "3", title: "कमीशन पाएं", desc: "आपके प्लान की कमीशन दर GST से पहले की स्कूल प्लान कीमत पर लागू होगी। payout तीन पूरे कार्यदिवस बाद देय होगा।" },
     ],
-    plansTitle: "एक आसान मासिक पार्टनर प्लान",
+    plansTitle: "अपना मासिक पार्टनर प्लान चुनें",
     plansSub: "स्कूल प्लान का भुगतान Brainorax लेगा। अपने gateway और कीमतों के लिए custom agreement उपलब्ध है।",
     popular: "सबसे लोकप्रिय", perSeat: "प्रति स्टूडेंट सीट", yr: "/वर्ष",
-    feat: () => ["हर सफल स्कूल बिक्री पर 50% कमीशन", "स्कूल बिक्री की कोई मासिक सीमा नहीं", "भुगतान Brainorax लेगा", "तीन पूरे कार्यदिवस बीतने के बाद, अगले कार्यदिवस पर payout"],
+    feat: (percent: number) => [`GST से पहले स्कूल प्लान कीमत पर ${percent}% कमीशन`, "स्कूल बिक्री की कोई मासिक सीमा नहीं", "भुगतान Brainorax लेगा", "तीन पूरे कार्यदिवस बाद payout देय होगा"],
     applyShort: "आवेदन करें", topupNote: "कभी भी, सक्रिय प्लान आवश्यक",
     demoTitle: "48 घंटे का मुफ्त डेमो — सभी पार्टनर्स के लिए",
     demoText: "आवेदन करते ही आपको 48 घंटे का डेमो अकाउंट मिलेगा, जिसमें 5 स्टूडेंट और 20 टीचर के साथ सिस्टम देख सकते हैं। बाद में प्लान खरीदकर पूरा एक्सेस लें।",
     whyTitle: "पार्टनर क्यों बनें?",
     benefits: [
-      { icon: "💰", title: "50% कमीशन पाएं", desc: "हर सफल सालाना स्कूल प्लान भुगतान का आधा कमीशन आपका है।" },
+      { icon: "💰", title: "कमीशन प्लान चुनें", desc: "30% या 50% कमीशन चुनें; यह GST से पहले की प्लान कीमत पर लागू होगा।" },
       { icon: "🏦", title: "साफ भुगतान व्यवस्था", desc: "स्कूल का भुगतान Brainorax लेगा और आपका कमीशन payout के लिए दर्ज होगा।" },
       { icon: "🎨", title: "अपना लोगो और ब्रांड", desc: "स्कूल चेकआउट और डैशबोर्ड पर आपका लोगो और ब्रांड दिखेगा।" },
       { icon: "📊", title: "संपूर्ण डैशबोर्ड", desc: "सभी स्कूलों की प्रगति, सीट उपयोग और समाप्ति एक जगह देखें।" },
@@ -283,17 +283,17 @@ export default function PartnerPage() {
         <div className="mx-auto max-w-5xl">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white text-center mb-2">{t.plansTitle}</h2>
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-10">{t.plansSub}</p>
-          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {PARTNER_PLANS.map((plan) => (
               <div key={plan.code} className={`relative rounded-2xl border p-6 flex flex-col gap-4 hover:-translate-y-1 transition-transform ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl shadow-indigo-500/10" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
                 {plan.highlight && <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-indigo-600 text-white text-[10px] font-black rounded-full tracking-widest uppercase">{t.popular}</div>}
                 <div>
                   <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
                   <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">/month</span></p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">50% commission per successful school sale</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{plan.commissionPercent}% commission per successful school sale</p>
                 </div>
                 <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 flex-1">
-                  {t.feat().map((f) => (
+                  {t.feat(plan.commissionPercent).map((f) => (
                     <li key={f} className="flex items-center gap-2"><CheckIcon />{f}</li>
                   ))}
                 </ul>
@@ -301,8 +301,9 @@ export default function PartnerPage() {
               </div>
             ))}
           </div>
-          <div className="mt-6 grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{SCHOOL_PLANS.map(plan => <div key={plan.code} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4"><p className="font-bold text-slate-900 dark:text-white">{plan.name}</p>{plan.amount === null ? <><p className="mt-2 text-sm">Custom partnership</p><p className="text-xs text-slate-500 mt-1">Own gateway, prices and separately agreed terms.</p><a className="mt-3 inline-block text-sm font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">School plan: ₹{plan.amount.toLocaleString("en-IN")} / year</p><p className="mt-1 font-black text-emerald-700 dark:text-emerald-300">Partner commission: ₹{(plan.amount / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></>}</div>)}</div>
-          <div className="mt-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 p-5"><h3 className="font-black text-slate-900 dark:text-white">Monthly commission examples · 100-student school tier</h3><p className="text-xs text-slate-500 mt-1">Before the monthly ₹5,000 partner subscription fee.</p><div className="mt-3 grid sm:grid-cols-3 gap-3">{[10,50,100].map(n => <div key={n} className="rounded-xl bg-white dark:bg-slate-900 p-4"><p className="text-xs text-slate-500">{n} school sales</p><p className="text-xl font-black text-slate-900 dark:text-white">₹{(n * 3999 / 2).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div><p className="text-xs text-slate-500 mt-3">For 300/500-student tiers: multiply ₹4,999.50 / ₹9,999.50 commission per sale by the number of successful sales.</p></div>
+          <p className="mt-6 text-sm text-slate-500">GST is added to school-plan prices at checkout. Commission is calculated on the pre-GST plan price.</p>
+          <div className="mt-2 grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{SCHOOL_PLANS.map(plan => <div key={plan.code} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4"><p className="font-bold text-slate-900 dark:text-white">{plan.name}</p>{plan.amount === null ? <><p className="mt-2 text-sm">Custom partnership</p><p className="text-xs text-slate-500 mt-1">Own gateway, prices and separately agreed terms.</p><a className="mt-3 inline-block text-sm font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Plan ₹{plan.amount.toLocaleString("en-IN")} + GST ₹{getInstitutionPlanTaxAmount(plan.amount).toLocaleString("en-IN")}</p><p className="mt-1 text-xs text-slate-500">School checkout total: ₹{(plan.amount + getInstitutionPlanTaxAmount(plan.amount)).toLocaleString("en-IN")}</p><p className="mt-2 font-bold text-emerald-700 dark:text-emerald-300">30% commission: ₹{(plan.amount * .3).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="font-black text-emerald-700 dark:text-emerald-300">50% commission: ₹{(plan.amount * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></>}</div>)}</div>
+          <div className="mt-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 p-5"><h3 className="font-black text-slate-900 dark:text-white">Monthly commission examples · before partner subscription</h3><p className="text-xs text-slate-500 mt-1">Commission is before GST; subscription is ₹3,000/month for 30% or ₹5,000/month for 50%.</p><div className="mt-3 grid sm:grid-cols-3 gap-3">{[10,50,100].map(n => <div key={n} className="rounded-xl bg-white dark:bg-slate-900 p-4"><p className="text-xs text-slate-500">{n} sales · 100 students</p><p className="font-bold">30% ₹{(n * 3999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 3999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{n} sales · 300 students</p><p className="font-bold">30% ₹{(n * 9999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 9999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{n} sales · 500 students</p><p className="font-bold">30% ₹{(n * 19999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 19999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div></div>
         </div>
       </section>
 

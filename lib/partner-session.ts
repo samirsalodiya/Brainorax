@@ -10,7 +10,7 @@ export type PartnerSession = {
   email: string;
   phone: string;
   status: "active" | "blocked";
-  planCode: "demo" | "starter" | "growth" | "pro" | "commission_50" | "custom";
+  planCode: "demo" | "starter" | "growth" | "pro" | "commission_30" | "commission_50" | "custom";
   seatsTotal: number;
   maxSchools: number;
   planStartedAt: string | null;

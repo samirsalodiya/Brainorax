@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requirePartner } from "@/lib/partner-session";
 import { encryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 import { supabase } from "@/lib/supabase";
+import { isCommissionPartnerPlan } from "@/lib/partner-plans";
 
 export async function GET() {
   let partner;
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
   if (partner.planCode === "demo") {
     return NextResponse.json({ error: "Your own logo and payment gateway are available after purchasing a partner plan. Demo accounts use Brainorax branding." }, { status: 403 });
   }
-  if (partner.planCode === "commission_50") return NextResponse.json({ error: "Standard commission partners use Brainorax gateway and fixed school prices. Apply for a custom partnership to connect your own gateway." }, { status: 403 });
+  if (isCommissionPartnerPlan(partner.planCode)) return NextResponse.json({ error: "Standard commission partners use Brainorax gateway and fixed school prices. Apply for a custom partnership to connect your own gateway." }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const keyId = String(body.keyId || "").trim();

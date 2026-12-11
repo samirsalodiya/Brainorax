@@ -1,15 +1,24 @@
-export type PartnerPlanCode = "commission_50";
+export type PartnerPlanCode = "commission_30" | "commission_50";
 export type PartnerTopupCode = "topup_500";
 
-/** The single current Brainorax-collected partner subscription. */
+/** Current Brainorax-collected monthly commission subscriptions. */
 export const PARTNER_PLANS = [
+  {
+    code: "commission_30" as PartnerPlanCode,
+    name: "30% Commission Partner",
+    amount: 3000,
+    billingPeriod: "month",
+    commissionPercent: 30,
+    description: "₹3,000/month · 30% commission per paid school sale · unlimited school sales",
+    highlight: false,
+  },
   {
     code: "commission_50" as PartnerPlanCode,
     name: "50% Commission Partner",
     amount: 5000,
     billingPeriod: "month",
     commissionPercent: 50,
-    description: "₹5,000/month · 50% commission on every paid school plan · unlimited school sales",
+    description: "₹5,000/month · 50% commission per paid school sale · unlimited school sales",
     highlight: true,
   },
 ] as const;
@@ -25,6 +34,14 @@ export const PARTNER_TOPUP = {
 
 export function getPartnerPlan(code: string) {
   return PARTNER_PLANS.find((plan) => plan.code === code);
+}
+
+export function isCommissionPartnerPlan(code: string) {
+  return code === "commission_30" || code === "commission_50";
+}
+
+export function getPartnerCommissionRate(code: string) {
+  return code === "commission_30" ? 30 : code === "commission_50" ? 50 : 0;
 }
 
 /** Per-school tiers available to partners. */

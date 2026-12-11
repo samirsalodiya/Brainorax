@@ -92,7 +92,7 @@ export default function InstitutionRegistrationPage() {
         <fieldset><legend className="text-xs font-bold">Assessment categories</legend><div className="mt-2 flex flex-wrap gap-2">{categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"><input type="checkbox" checked={selected.includes(category)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, category] : current.filter((value) => value !== category))} />{category}</label>)}</div></fieldset>
         <button disabled={loading} className="btn-primary py-3 text-sm font-bold disabled:opacity-60">{loading ? "Submitting…" : planCode === "custom" ? "Submit custom quote request" : "Create workspace · Start 48-hour free trial"}</button>
       </form>
-      <p className="mt-4 text-[11px] leading-5 text-slate-500">Standard registration opens a 48-hour demo immediately. Fixed annual plan totals include 18% GST for all institution types. Teachers and students join through institution-issued links and set their own passwords.</p>
+      <p className="mt-4 text-[11px] leading-5 text-slate-500">Standard registration opens a 48-hour demo immediately. Fixed annual plan fees show GST separately, added at checkout. Teachers and students join through institution-issued links and set their own passwords.</p>
     </section>
   </main><SiteFooter />
   </>;

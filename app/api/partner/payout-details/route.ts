@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requirePartner } from "@/lib/partner-session";
 import { decryptSchoolGatewaySecret, encryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 import { supabase } from "@/lib/supabase";
+import { isCommissionPartnerPlan } from "@/lib/partner-plans";
 
 export async function GET() {
   let partner;
@@ -18,7 +19,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   let partner;
   try { partner = await requirePartner(); } catch { return NextResponse.json({ error: "Partner login required." }, { status: 401 }); }
-  if (partner.planCode !== "commission_50") return NextResponse.json({ error: "Payout setup is for the standard commission plan." }, { status: 403 });
+  if (!isCommissionPartnerPlan(partner.planCode)) return NextResponse.json({ error: "Payout setup is for the standard commission plan." }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const method = body.method === "bank" ? "bank" : "upi";
   const payload = method === "upi"
