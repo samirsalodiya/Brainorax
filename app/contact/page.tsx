@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -61,52 +60,6 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <div className="h-10 w-10 rounded-2xl bg-cyan-100 dark:bg-cyan-950/80 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-lg shrink-0">
-                    🏢
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">Registered Office</p>
-                    <p className="text-slate-700 dark:text-slate-300 font-semibold leading-relaxed">
-                      Zodark Digital<br />
-                      Block 27, Nandanvan Society, Joshipara,<br />
-                      Junagadh, Gujarat — 362001, India
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">MSME Reg: UDYAM-GJ-11-0061559</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <div className="h-10 w-10 rounded-2xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0">
-                    🌐
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">Our Products</p>
-                    <p className="text-slate-700 dark:text-slate-300 font-semibold">
-                      Brainorax AI — <a href="https://www.brainorax.in" className="text-indigo-600 dark:text-cyan-400 hover:underline">brainorax.in</a>
-                    </p>
-                    <p className="text-slate-700 dark:text-slate-300 font-semibold">
-                      Zodark Digital — <a href="https://www.zodark.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-cyan-400 underline hover:underline">zodark.in</a>
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Digital Technology &amp; AI Psychometrics</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Institutional Callout */}
-              <div className="pt-4 border-t border-slate-200/60 dark:border-slate-800/60 space-y-2">
-                <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  🏫 Representing a School or Coaching Institute?
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  We provide special institutional packages for batch testing Class 9–12 students.
-                </p>
-                <Link
-                  href="/school"
-                  className="text-xs font-black text-indigo-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
-                >
-                  Visit Institutional Portal →
-                </Link>
               </div>
             </div>
 
