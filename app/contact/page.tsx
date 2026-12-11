@@ -54,11 +54,10 @@ export default function ContactPage() {
                     📱
                   </div>
                   <div>
-                    <p className="font-bold text-slate-900 dark:text-white">WhatsApp &amp; Calling</p>
-                    <a href="tel:+919106848437" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">
-                      +91 91068 48437
+                    <p className="font-bold text-slate-900 dark:text-white">WhatsApp Message</p>
+                    <a href="https://wa.me/919054010300" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">
+                      9054010300
                     </a>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Mon–Sat: 9:30 AM – 6:30 PM IST</p>
                   </div>
                 </div>
 
