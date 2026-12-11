@@ -14,17 +14,6 @@ export function SiteFooter() {
           {/* Brand Info & Mission Statement (Span 2 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
             <Logo size="md" />
-            <p className="text-xs font-bold text-indigo-600 dark:text-cyan-400">
-              Brainorax — A product by{" "}
-              <a
-                href="https://www.zodark.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-indigo-800 dark:hover:text-cyan-300 font-black"
-              >
-                Zodark Digital
-              </a>
-            </p>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
               Explore stream choices for Classes 9–10 and career directions for Classes 11–12 and graduates.
             </p>
@@ -146,19 +135,6 @@ export function SiteFooter() {
 
         {/* Bottom Horizontal Bar */}
         <div className="mt-12 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div className="space-y-1 text-center md:text-left">
-            <p className="font-bold text-slate-700 dark:text-slate-300">
-              Brainorax — A product by{" "}
-              <a
-                href="https://www.zodark.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-600 dark:text-cyan-400 font-black hover:underline"
-              >
-                Zodark Digital
-              </a>
-            </p>
-          </div>
           <p className="text-[11px] text-center md:text-right max-w-xl text-slate-400">
             *Brainorax results are exploratory guidance, not a psychological diagnosis or a final academic or career decision.
           </p>
