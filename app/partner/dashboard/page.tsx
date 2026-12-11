@@ -806,10 +806,23 @@ export default function PartnerDashboard() {
                   return <div key={schoolPlan.code} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4"><p className="font-bold text-slate-800 dark:text-white">{schoolPlan.name}</p>{base === null ? <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Custom quote</p><p className="mt-1 text-xs text-slate-500">GST and commission terms agreed with Brainorax.</p></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Plan: ₹{base.toLocaleString("en-IN")} + GST ₹{gst!.toLocaleString("en-IN")}</p><p className="mt-1 text-xs text-slate-500">School checkout total: ₹{total!.toLocaleString("en-IN")}</p><p className="mt-3 font-bold text-emerald-700 dark:text-emerald-300">30% partner commission: ₹{(base * 0.3).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p><p className="mt-1 font-black text-emerald-700 dark:text-emerald-300">50% partner commission: ₹{(base * 0.5).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p></>}</div>;
                 })}
               </div>
-              <div className="mt-5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 p-4">
-                <h4 className="font-black text-slate-900 dark:text-white">Monthly commission estimate</h4>
-                <p className="text-xs text-slate-500 mt-1">Gross commission examples before the monthly ₹3,000 or ₹5,000 partner subscription fee; GST is excluded from commission.</p>
-                <div className="mt-3 grid md:grid-cols-3 gap-3">{[10,50,100].map(count => <div key={count} className="rounded-lg bg-white dark:bg-slate-900 p-3"><p className="text-xs text-slate-500">{count} sales · 100-student plan</p><p className="font-bold text-slate-800 dark:text-slate-200">30%: ₹{(count * 3999 * 0.3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50%: ₹{(count * 3999 * 0.5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{count} sales · 300-student plan</p><p className="font-bold text-slate-800 dark:text-slate-200">30%: ₹{(count * 9999 * 0.3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50%: ₹{(count * 9999 * 0.5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{count} sales · 500-student plan</p><p className="font-bold text-slate-800 dark:text-slate-200">30%: ₹{(count * 19999 * 0.3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50%: ₹{(count * 19999 * 0.5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div>
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                {([{ rate: 30, fee: 3000, tone: "border-cyan-200 bg-cyan-50 dark:border-cyan-800 dark:bg-cyan-950/25" }, { rate: 50, fee: 5000, tone: "border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/25" }] as const).map(({ rate, fee, tone }) => (
+                  <section key={rate} className={`rounded-xl border p-4 ${tone}`}>
+                    <h4 className="font-black text-slate-900 dark:text-white">{rate}% partner · monthly commission estimate</h4>
+                    <p className="mt-1 text-xs text-slate-500">₹{fee.toLocaleString("en-IN")}/month subscription is separate. GST is excluded from commission.</p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                      {[10, 50, 100].map((count) => (
+                        <div key={count} className="rounded-lg bg-white p-3 dark:bg-slate-900">
+                          <p className="mb-2 text-xs font-bold text-slate-600 dark:text-slate-300">{count} school sales / month</p>
+                          {[{ seats: 100, base: 3999 }, { seats: 300, base: 9999 }, { seats: 500, base: 19999 }].map(({ seats, base }) => (
+                            <p key={seats} className="mt-1 text-xs text-slate-600 dark:text-slate-300">{seats} students: <strong className="text-sm text-slate-900 dark:text-white">₹{(count * base * rate / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></p>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))}
               </div>
               <div className="mt-4 rounded-xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50 dark:bg-cyan-950/20 p-4 text-sm text-slate-700 dark:text-slate-300"><strong>Custom partnership:</strong> Use your own payment gateway and your own school prices. Contact Brainorax to agree custom terms; the standard 30%/50% commission and Brainorax payment flow do not apply to custom accounts. <a className="ml-1 font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a>.</div>
             </section>
