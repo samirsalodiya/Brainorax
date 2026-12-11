@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       amount: plan.amount * 100,
       currency: "INR",
       receipt: `partner_${partner.id.slice(0, 12)}_${Date.now()}`,
-      notes: { product: "brainorax_partner_plan", partnerId: partner.id, planCode: plan.code, planAmount: String(plan.amount) },
+      notes: { product: "brainorax_partner_plan", partnerId: partner.id, planCode: plan.code, planAmount: String(plan.amount), commissionPercent: String("commissionPercent" in plan ? plan.commissionPercent : 0) },
     });
   } catch (err) {
     console.error("Partner plan order creation failed:", err);

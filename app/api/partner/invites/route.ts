@@ -4,12 +4,13 @@ import { requirePartner, isPartnerPlanActive } from "@/lib/partner-session";
 import { DEMO_PARTNER_MAX_SCHOOLS } from "@/lib/partner-school-create";
 import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
 import { supabase } from "@/lib/supabase";
+import { isCommissionPartnerPlan } from "@/lib/partner-plans";
 
 const INVITE_DAYS = 30;
 
 async function slotInfo(partner: { id: string; planCode: string; maxSchools: number }) {
   const isDemo = partner.planCode === "demo";
-  const isCommission = partner.planCode === "commission_50";
+  const isCommission = isCommissionPartnerPlan(partner.planCode);
   const [{ count: active }, { count: total }] = await Promise.all([
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("partner_id", partner.id).eq("demo_only", false),
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("partner_id", partner.id),

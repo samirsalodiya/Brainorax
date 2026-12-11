@@ -4,6 +4,7 @@ import Razorpay from "razorpay";
 import { requirePartner } from "@/lib/partner-session";
 import { decryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 import { supabase } from "@/lib/supabase";
+import { getPartnerCommissionRate, isCommissionPartnerPlan } from "@/lib/partner-plans";
 
 export async function POST(request: NextRequest) {
   let partner;
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
   if (!orderId || !paymentId || !signature) return NextResponse.json({ error: "Payment confirmation details are incomplete." }, { status: 400 });
 
   const [{ data: sale, error: saleError }, { data: gateway, error: gatewayError }] = await Promise.all([
-    supabase.from("partner_school_orders").select("order_id,partner_id,school_id,seats,amount_paise,status,expires_at,gateway_mode,commission_rate_percent").eq("order_id", orderId).eq("partner_id", partner.id).maybeSingle(),
+    supabase.from("partner_school_orders").select("order_id,partner_id,school_id,seats,amount_paise,commission_base_paise,status,expires_at,gateway_mode,commission_rate_percent").eq("order_id", orderId).eq("partner_id", partner.id).maybeSingle(),
     supabase.from("partners").select("gateway_key_id,gateway_secret_encrypted").eq("id", partner.id).maybeSingle(),
   ]);
   if (saleError || gatewayError) return NextResponse.json({ error: "Could not load the school payment record." }, { status: 503 });
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
   if (sale.status !== "pending" || (sale.expires_at && Date.parse(sale.expires_at) <= Date.now())) return NextResponse.json({ error: "This school checkout expired. Start a new checkout from the partner dashboard." }, { status: 410 });
 
   const isBrainoraxGateway = sale.gateway_mode === "brainorax";
+  const expectedCommissionRate = isCommissionPartnerPlan(partner.planCode) ? getPartnerCommissionRate(partner.planCode) : 0;
   const keyId = isBrainoraxGateway ? process.env.RAZORPAY_KEY_ID : gateway?.gateway_key_id;
   const secret = isBrainoraxGateway
     ? process.env.RAZORPAY_KEY_SECRET
@@ -39,7 +41,7 @@ export async function POST(request: NextRequest) {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: secret });
     const [order, payment] = await Promise.all([razorpay.orders.fetch(orderId), razorpay.payments.fetch(paymentId)]);
     const expectedProduct = isBrainoraxGateway ? "brainorax_partner_school_plan" : "partner_school_plan";
-    if (order.notes?.product !== expectedProduct || order.notes?.gatewayMode !== sale.gateway_mode || order.notes?.partnerId !== partner.id || order.notes?.schoolId !== sale.school_id || Number(order.notes?.seats) !== sale.seats || Number(sale.commission_rate_percent) !== (isBrainoraxGateway ? 50 : 0) || payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== sale.amount_paise || order.amount !== sale.amount_paise || order.currency !== "INR") {
+    if (order.notes?.product !== expectedProduct || order.notes?.gatewayMode !== sale.gateway_mode || order.notes?.partnerId !== partner.id || order.notes?.schoolId !== sale.school_id || Number(order.notes?.seats) !== sale.seats || Number(sale.commission_rate_percent) !== (isBrainoraxGateway ? expectedCommissionRate : 0) || Number(order.notes?.commissionRatePercent) !== (isBrainoraxGateway ? expectedCommissionRate : 0) || (isBrainoraxGateway && Number(order.notes?.baseAmount) * 100 !== sale.commission_base_paise) || payment.order_id !== orderId || payment.status !== "captured" || payment.amount !== sale.amount_paise || order.amount !== sale.amount_paise || order.currency !== "INR") {
       return NextResponse.json({ error: "Razorpay could not confirm the expected school plan payment." }, { status: 400 });
     }
     const { data: result, error } = await supabase.rpc("partner_apply_school_payment", { p_order_id: orderId, p_payment_id: paymentId });
