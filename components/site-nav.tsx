@@ -16,8 +16,7 @@ export function SiteNav({
   ctaLabel,
   focused = false,
   overlay = false,
-  homeHeader = false,
-}: { ctaHref?: string; registerHref?: string; loginHref?: string; ctaLabel?: string; focused?: boolean; overlay?: boolean; homeHeader?: boolean }) {
+}: { ctaHref?: string; registerHref?: string; loginHref?: string; ctaLabel?: string; focused?: boolean; overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [accountDestination, setAccountDestination] = useState("");
   const pathname = usePathname();
@@ -57,17 +56,9 @@ export function SiteNav({
 
   // Keep the same rounded navigation surface at the top and after scrolling.
   // Only its page positioning/offer strip changes on scroll, never its shape.
-  const navText = overlay
-    ? "text-black dark:text-white"
-    : "text-slate-700 dark:text-slate-200";
-  const navHover = overlay
-    ? "hover:bg-white/35 dark:hover:bg-white/15 hover:backdrop-blur-xl hover:shadow-[0_8px_24px_rgba(255,255,255,0.12)]"
-    : "hover:text-indigo-600 dark:hover:text-cyan-400";
-  const navSurface = homeHeader
-    ? "bg-white shadow-sm dark:bg-slate-900"
-    : overlay
-    ? "bg-white/45 shadow-sm backdrop-blur-md dark:bg-slate-950/45"
-    : "";
+  const navText = "text-black dark:text-white";
+  const navHover = "hover:bg-white/35 dark:hover:bg-white/15 hover:backdrop-blur-xl hover:shadow-[0_8px_24px_rgba(255,255,255,0.12)]";
+  const navSurface = "bg-white/45 shadow-sm backdrop-blur-md dark:bg-slate-950/45";
 
   return (
     <header
@@ -101,12 +92,10 @@ export function SiteNav({
         </div>
       </div>
 
-      {/* Main Navbar — transparent at top, glass blur on scroll */}
+      {/* Keep the shared navigation transparent over every page background. */}
       <nav
         className={`transition-[background-color,border-color,border-radius,box-shadow,backdrop-filter,width,max-width,margin] duration-100 ease-out motion-reduce:transition-none ${
-          overlay
-            ? "mx-auto mt-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border-0 bg-transparent shadow-none backdrop-blur-none"
-            : "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-indigo-200/80 bg-white/85 shadow-[0_12px_36px_rgba(20,25,70,.18)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/80"
+          "mx-auto mt-2 mb-2 w-[calc(100%-1rem)] max-w-7xl rounded-full border-0 bg-transparent shadow-none backdrop-blur-none"
         }`}
       >
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-4 sm:py-2.5">
