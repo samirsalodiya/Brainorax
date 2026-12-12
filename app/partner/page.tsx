@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PARTNER_PLANS } from "@/lib/partner-plans";
-import { getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
+import { PartnerCommissionOverview } from "@/components/partner-commission-overview";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -301,9 +301,7 @@ export default function PartnerPage() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-sm text-slate-500">GST is added to school-plan prices at checkout. Commission is calculated on the pre-GST plan price.</p>
-          <div className="mt-2 grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{SCHOOL_PLANS.map(plan => <div key={plan.code} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4"><p className="font-bold text-slate-900 dark:text-white">{plan.name}</p>{plan.amount === null ? <><p className="mt-2 text-sm">Custom partnership</p><p className="text-xs text-slate-500 mt-1">Own gateway, prices and separately agreed terms.</p><a className="mt-3 inline-block text-sm font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a></> : <><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Plan ₹{plan.amount.toLocaleString("en-IN")} + GST ₹{getInstitutionPlanTaxAmount(plan.amount).toLocaleString("en-IN")}</p><p className="mt-1 text-xs text-slate-500">School checkout total: ₹{(plan.amount + getInstitutionPlanTaxAmount(plan.amount)).toLocaleString("en-IN")}</p><p className="mt-2 font-bold text-emerald-700 dark:text-emerald-300">30% commission: ₹{(plan.amount * .3).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="font-black text-emerald-700 dark:text-emerald-300">50% commission: ₹{(plan.amount * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></>}</div>)}</div>
-          <div className="mt-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 p-5"><h3 className="font-black text-slate-900 dark:text-white">Monthly commission examples · before partner subscription</h3><p className="text-xs text-slate-500 mt-1">Commission is before GST; subscription is ₹3,000/month for 30% or ₹5,000/month for 50%.</p><div className="mt-3 grid sm:grid-cols-3 gap-3">{[10,50,100].map(n => <div key={n} className="rounded-xl bg-white dark:bg-slate-900 p-4"><p className="text-xs text-slate-500">{n} sales · 100 students</p><p className="font-bold">30% ₹{(n * 3999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 3999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{n} sales · 300 students</p><p className="font-bold">30% ₹{(n * 9999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 9999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p><p className="mt-2 text-xs text-slate-500">{n} sales · 500 students</p><p className="font-bold">30% ₹{(n * 19999 * .3).toLocaleString("en-IN", {minimumFractionDigits:2})} · 50% ₹{(n * 19999 * .5).toLocaleString("en-IN", {minimumFractionDigits:2})}</p></div>)}</div></div>
+          <PartnerCommissionOverview language={lang} />
         </div>
       </section>
 
