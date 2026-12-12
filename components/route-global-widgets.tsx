@@ -23,7 +23,7 @@ export function RouteGlobalWidgets() {
     <>
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
-      {!isSignup && !isDemo && !isOffer && !isAdmin ? <InstallAppShortcut className={isHome ? "hidden md:inline-flex" : ""} /> : null}
+      {!isSignup && !isDemo && !isOffer && !isAdmin && !isHome ? <InstallAppShortcut /> : null}
       {!isPrivate ? <BrainoraxGuideWidget /> : null}
     </>
   );
