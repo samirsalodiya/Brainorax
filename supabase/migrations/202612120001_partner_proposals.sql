@@ -10,7 +10,7 @@ create table if not exists public.partner_proposals (
   phone text not null,
   proposal_data jsonb not null,
   expires_at timestamptz not null,
-  created_by uuid references public.users(id) on delete set null,
+  created_by text,
   created_at timestamptz not null default now(),
   viewed_at timestamptz,
   signed_at timestamptz,
@@ -26,6 +26,16 @@ create table if not exists public.partner_proposals (
     )
   )
 );
+
+-- users.id is text in Brainorax. Normalize this if an earlier manual run
+-- created the proposal table before failing on the incompatible FK type.
+alter table public.partner_proposals
+  drop constraint if exists partner_proposals_created_by_fkey;
+alter table public.partner_proposals
+  alter column created_by type text using created_by::text;
+alter table public.partner_proposals
+  add constraint partner_proposals_created_by_fkey
+  foreign key (created_by) references public.users(id) on delete set null;
 
 create index if not exists partner_proposals_created_idx
   on public.partner_proposals (created_at desc);
