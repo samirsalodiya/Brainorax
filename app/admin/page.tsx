@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
 import { PartnerProgramPanel } from "@/components/admin-partner-panel";
+import { AdminPartnerProposals } from "@/components/admin-partner-proposals";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
 
@@ -501,7 +502,7 @@ export default function AdminPage() {
                   icon: "🛡️",
                   badge: data.fraudFlags.length ? `${data.fraudFlags.length} Alert` : null,
                 },
-                { id: "schools", label: "School Partners", icon: "🏫", badge: "B2B" },
+                { id: "schools", label: "Partners & Proposals", icon: "🤝", badge: "B2B" },
                 {
                   id: "reviews",
                   label: "User Reviews",
@@ -1522,6 +1523,7 @@ export default function AdminPage() {
           {/* MODULE: SCHOOL PARTNERS */}
           {activeTab === "schools" && (
             <div className="space-y-6">
+              <AdminPartnerProposals />
               {/* ── PARTNER PROGRAM ──────────────────────────────── */}
               <PartnerProgramPanel />
 
