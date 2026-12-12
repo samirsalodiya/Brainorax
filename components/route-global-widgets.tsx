@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 const MobileBottomNav = dynamic(() => import("@/components/mobile-bottom-nav").then((module) => module.MobileBottomNav));
 const PwaInstallPrompt = dynamic(() => import("@/components/pwa-install-prompt").then((module) => module.PwaInstallPrompt));
+const InstallAppShortcut = dynamic(() => import("@/components/install-app-shortcut").then((module) => module.InstallAppShortcut));
 const LoginReminder = dynamic(() => import("@/components/login-reminder").then((module) => module.LoginReminder));
-const WhatsAppChannelWidget = dynamic(() => import("@/components/whatsapp-channel-widget").then((module) => module.WhatsAppChannelWidget));
 const BrainoraxGuideWidget = dynamic(() => import("@/components/brainorax-guide-widget").then((module) => module.BrainoraxGuideWidget));
 
 /** Keep signup's first view focused on the form; defer unrelated global widgets to other routes. */
@@ -16,7 +16,6 @@ export function RouteGlobalWidgets() {
   const isAdmin = pathname?.startsWith("/admin");
   const isDemo = pathname === "/demo";
   const isOffer = pathname === "/offer";
-  const isInstitutionWorkspace = pathname === "/school" || pathname?.startsWith("/school/");
   const privateRoots = ["/dashboard", "/assessment", "/report", "/guide", "/wallet", "/pay", "/login", "/signup", "/school"];
   const isPrivate = Boolean(isAdmin || privateRoots.some((root) => pathname === root || pathname?.startsWith(`${root}/`)));
 
@@ -25,7 +24,7 @@ export function RouteGlobalWidgets() {
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {!isSignup && !isDemo && !isOffer ? <PwaInstallPrompt /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
-      {!isSignup && !isDemo && !isOffer && !isAdmin && !isInstitutionWorkspace ? <WhatsAppChannelWidget /> : null}
+      {!isSignup && !isDemo && !isOffer && !isAdmin ? <InstallAppShortcut /> : null}
       {!isPrivate ? <BrainoraxGuideWidget /> : null}
     </>
   );
