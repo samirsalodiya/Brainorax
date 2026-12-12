@@ -6,6 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Brainorax",
     description:
       "AI-Powered Student Stream Selection & Career Guidance for Class 9-12 Students in India",
+    // Keep the app identity aligned with the existing start_url-based identity.
+    id: "/dashboard",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

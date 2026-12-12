@@ -2,10 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+import { InstallAppShortcut } from "@/components/install-app-shortcut";
 
 const MobileBottomNav = dynamic(() => import("@/components/mobile-bottom-nav").then((module) => module.MobileBottomNav));
-const PwaInstallPrompt = dynamic(() => import("@/components/pwa-install-prompt").then((module) => module.PwaInstallPrompt));
-const InstallAppShortcut = dynamic(() => import("@/components/install-app-shortcut").then((module) => module.InstallAppShortcut));
 const LoginReminder = dynamic(() => import("@/components/login-reminder").then((module) => module.LoginReminder));
 const BrainoraxGuideWidget = dynamic(() => import("@/components/brainorax-guide-widget").then((module) => module.BrainoraxGuideWidget));
 
@@ -16,15 +15,15 @@ export function RouteGlobalWidgets() {
   const isAdmin = pathname?.startsWith("/admin");
   const isDemo = pathname === "/demo";
   const isOffer = pathname === "/offer";
+  const isHome = pathname === "/";
   const privateRoots = ["/dashboard", "/assessment", "/report", "/guide", "/wallet", "/pay", "/login", "/signup", "/school"];
   const isPrivate = Boolean(isAdmin || privateRoots.some((root) => pathname === root || pathname?.startsWith(`${root}/`)));
 
   return (
     <>
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
-      {!isSignup && !isDemo && !isOffer ? <PwaInstallPrompt /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
-      {!isSignup && !isDemo && !isOffer && !isAdmin ? <InstallAppShortcut /> : null}
+      {!isSignup && !isDemo && !isOffer && !isAdmin ? <InstallAppShortcut className={isHome ? "hidden md:inline-flex" : ""} /> : null}
       {!isPrivate ? <BrainoraxGuideWidget /> : null}
     </>
   );
