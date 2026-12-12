@@ -93,64 +93,10 @@ export function PwaInstallPrompt() {
     localStorage.setItem("brainorax_pwa_state", "tab");
   };
 
-  // Tab click → expand back
-  const handleExpand = () => {
-    setWidgetState("expanded");
-  };
-
   if (pathname === "/signup" || isStandalone || widgetState === "hidden") return null;
 
   return (
     <>
-      {/* ── RIGHT-SIDE STICKY TAB (collapsed state) ─────── */}
-      {widgetState === "tab" && (
-        <button
-          onClick={handleExpand}
-          aria-label="Open Brainorax Install Widget"
-          className="fixed right-0 top-1/2 -translate-y-1/2 z-50 md:hidden flex flex-col items-center justify-center gap-1 cursor-pointer"
-          style={{
-            background: "linear-gradient(180deg, #4f46e5 0%, #0c4a6e 100%)",
-            borderRadius: "12px 0 0 12px",
-            padding: "10px 6px",
-            boxShadow: "-4px 4px 20px rgba(79,70,229,0.5)",
-            border: "1px solid rgba(99,102,241,0.6)",
-            borderRight: "none",
-          }}
-        >
-          {/* App icon */}
-          <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/20 shrink-0">
-            <Image
-              src="/icons/icon-192.png"
-              alt="Brainorax"
-              width={36}
-              height={36}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          {/* Vertical "Install" text */}
-          <span
-            style={{
-              fontSize: "8px",
-              fontWeight: 900,
-              color: "white",
-              letterSpacing: "0.08em",
-              writingMode: "vertical-rl",
-              textOrientation: "mixed",
-              transform: "rotate(180deg)",
-              marginTop: "4px",
-              textTransform: "uppercase",
-              lineHeight: 1,
-            }}
-          >
-            Install
-          </span>
-          {/* Arrow indicator */}
-          <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.7)", marginTop: "2px" }}>
-            ◀
-          </span>
-        </button>
-      )}
-
       {/* ── EXPANDED MINI CARD (expanded state) ─────────── */}
       {widgetState === "expanded" && (
         <div
