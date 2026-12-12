@@ -3,19 +3,13 @@
 import { useEffect, useState } from "react";
 
 const VIDEOS = [
-  "4e77f4449a7d49d082cbade73805a1a5",
-  "6ae633a33826487f8fb299ddabc31541",
-  "e259d12882e44647a8f0a4a38963587f",
-  "0902f33b699d4a4ea8bd02bcd9a0de56",
-  "ebb3d7e1f1024cb1825799e7e1ce0a1e",
-  "4b5b80f43a524e0b9089a0760433650d",
-  "4b345462516345aebd40bd615d04dd0d",
-  "967a94851cde4093b8f275283f23294c",
-  "1119b6f1d60a4cb39d6fd84d8eb17918",
-  "fe2a724f99654a8e8bde72e4b84c066f",
+  "d6b26059e8f84787888980f551fc09ec",
+  "7bcfe452aa384dc49feac21637a19339",
+  "bbae4e0d926c4b52b8695056f30a4e37",
+  "ac62061f79624ad2ab325ed799b0c89b",
 ];
 
-export function SchoolVideoGallery() {
+export function InstitutionVideoGallery() {
   const [selected, setSelected] = useState(0);
   const [autoplay, setAutoplay] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -38,15 +32,15 @@ export function SchoolVideoGallery() {
   const videoId = VIDEOS[selected];
   const embedUrl = `https://www.loom.com/embed/${videoId}?hide_owner=true&hide_title=true&hideEmbedTopBar=true&autoplay=${autoplay ? 1 : 0}`;
 
-  return <section aria-label="Institution video library" className="mx-auto mt-5 w-full max-w-4xl text-left">
+  return <section aria-label="Institution help videos" className="mx-auto mt-5 w-full max-w-4xl text-left">
     <div className="overflow-hidden rounded-3xl border border-indigo-200/80 bg-slate-950 shadow-xl shadow-indigo-950/10 dark:border-slate-700">
       <div className="aspect-video w-full bg-slate-950">
         <iframe key={`${videoId}-${reloadKey}`} src={embedUrl} title={`Brainorax institution walkthrough video ${selected + 1}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="eager" className="h-full w-full border-0" />
       </div>
     </div>
     <div className="mt-3 flex items-center justify-between gap-3 px-1">
-      <div><p className="text-sm font-black text-slate-900 dark:text-white">Explore the institution walkthroughs</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Choose a video to play it here · {selected + 1} of {VIDEOS.length}</p></div>
-      <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">10 videos</span>
+      <div><p className="text-sm font-black text-slate-900 dark:text-white">Explore the workspace walkthroughs</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Choose a video to play it here · {selected + 1} of {VIDEOS.length}</p></div>
+      <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-indigo-700 dark:bg-cyan-400/10 dark:text-cyan-200">{VIDEOS.length} videos</span>
     </div>
     <div className="mt-3 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-3" aria-label="Choose a walkthrough video">
       {VIDEOS.map((id, index) => {
