@@ -45,9 +45,9 @@ const T = {
     okTitle: "Application Submitted!",
     okText: "Your partner account is registered. We'll review within 24 hours and send your login details.",
     loginPage: "Login Page",
-    f: { name: "Your Name *", company: "Company / Firm *", email: "Email *", phone: "Phone (10 digits) *", city: "City", state: "State", pan: "PAN Number", gst: "GST Number (optional)", schools: "Expected Schools (approx)", pass: "Password *", confirm: "Confirm Password *", passPh: "Min 8 characters", confirmPh: "Repeat password" },
+    f: { name: "Your Name *", company: "Company / Firm *", email: "Email *", phone: "Phone (10 digits) *", city: "City", state: "State", pan: "PAN Number", gst: "GST Number (optional)", schools: "Expected Schools (approx)", pass: "Password *", passPh: "Min 8 characters" },
     submitting: "Submitting…", agree: "By applying you agree to our", terms: "Terms & Conditions", and: "and", privacy: "Privacy Policy",
-    errMatch: "Passwords do not match.", errFail: "Registration failed.", errNet: "Network error. Please retry.",
+    errFail: "Registration failed.", errNet: "Network error. Please retry.",
     faqTitle: "Frequently Asked Questions",
     faq: [
       { q: "When do I receive commission?", a: "Brainorax pays your tracked commission after three full working days (due the next working day)." },
@@ -90,9 +90,9 @@ const T = {
     okTitle: "Application Submit Ho Gayi!",
     okText: "Aapka partner account register ho gaya. Hum 24 ghante mein review karke login details bhejenge.",
     loginPage: "Login Page",
-    f: { name: "Aapka Naam *", company: "Company / Firm *", email: "Email *", phone: "Phone (10 digits) *", city: "Shehar", state: "Rajya", pan: "PAN Number", gst: "GST Number (optional)", schools: "Kitne Schools Expected? (approx)", pass: "Password *", confirm: "Password Dobara *", passPh: "Kam se kam 8 characters", confirmPh: "Password dobara likhein" },
+    f: { name: "Aapka Naam *", company: "Company / Firm *", email: "Email *", phone: "Phone (10 digits) *", city: "Shehar", state: "Rajya", pan: "PAN Number", gst: "GST Number (optional)", schools: "Kitne Schools Expected? (approx)", pass: "Password *", passPh: "Kam se kam 8 characters" },
     submitting: "Submit ho raha hai…", agree: "Apply karke aap hamari", terms: "Terms & Conditions", and: "aur", privacy: "Privacy Policy",
-    errMatch: "Passwords match nahi kar rahe.", errFail: "Registration fail ho gaya.", errNet: "Network error. Dobara try karein.",
+    errFail: "Registration fail ho gaya.", errNet: "Network error. Dobara try karein.",
     faqTitle: "Aksar Pooche Jaane Wale Sawaal",
     faq: [
       { q: "School ka payment kahan aayega?", a: "School payment Brainorax ke gateway mein collect hoga; aapka 50% commission alag track hoga." },
@@ -136,9 +136,9 @@ const T = {
     okTitle: "आवेदन सबमिट हो गया!",
     okText: "आपका पार्टनर अकाउंट रजिस्टर हो गया है। हम 24 घंटे में समीक्षा करके लॉगिन विवरण भेजेंगे।",
     loginPage: "लॉगिन पेज",
-    f: { name: "आपका नाम *", company: "कंपनी / फर्म *", email: "ईमेल *", phone: "फ़ोन (10 अंक) *", city: "शहर", state: "राज्य", pan: "PAN नंबर", gst: "GST नंबर (वैकल्पिक)", schools: "अनुमानित स्कूलों की संख्या", pass: "पासवर्ड *", confirm: "पासवर्ड की पुष्टि करें *", passPh: "कम से कम 8 अक्षर", confirmPh: "पासवर्ड दोबारा लिखें" },
+    f: { name: "आपका नाम *", company: "कंपनी / फर्म *", email: "ईमेल *", phone: "फ़ोन (10 अंक) *", city: "शहर", state: "राज्य", pan: "PAN नंबर", gst: "GST नंबर (वैकल्पिक)", schools: "अनुमानित स्कूलों की संख्या", pass: "पासवर्ड *", passPh: "कम से कम 8 अक्षर" },
     submitting: "सबमिट हो रहा है…", agree: "आवेदन करके आप हमारी", terms: "नियम और शर्तें", and: "और", privacy: "गोपनीयता नीति",
-    errMatch: "पासवर्ड मेल नहीं खा रहे।", errFail: "रजिस्ट्रेशन विफल रहा।", errNet: "नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।",
+    errFail: "रजिस्ट्रेशन विफल रहा।", errNet: "नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।",
     faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
     faq: [
       { q: "पैसा कब मिलेगा?", a: "स्कूल का भुगतान सीधे आपके Razorpay अकाउंट में आएगा — कोई इंतज़ार नहीं।" },
@@ -179,16 +179,17 @@ function Step({ n, title, desc }: { n: string; title: string; desc: string }) {
 
 type FormData = {
   name: string; company: string; email: string; phone: string; city: string; state: string;
-  pan: string; gst: string; expectedSchools: string; password: string; confirm: string;
+  pan: string; gst: string; expectedSchools: string; password: string;
 };
 
 export default function PartnerPage() {
   const router = useRouter();
   const [lang, setLang] = useState<Lang>("en");
-  const [form, setForm] = useState<FormData>({ name: "", company: "", email: "", phone: "", city: "", state: "", pan: "", gst: "", expectedSchools: "", password: "", confirm: "" });
+  const [form, setForm] = useState<FormData>({ name: "", company: "", email: "", phone: "", city: "", state: "", pan: "", gst: "", expectedSchools: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem(LANG_KEY) as Lang | null;
@@ -202,7 +203,6 @@ export default function PartnerPage() {
   async function handleApply(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (form.password !== form.confirm) { setError(t.errMatch); return; }
     setLoading(true);
     try {
       const res = await fetch("/api/partner/apply", {
@@ -367,9 +367,32 @@ export default function PartnerPage() {
                 <input type="number" className={inputCls} value={form.expectedSchools} onChange={set("expectedSchools")} placeholder="10" min={1} />
               </div>
               <hr className="border-slate-200 dark:border-slate-700" />
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div><label className={labelCls}>{t.f.pass}</label><input type="password" className={inputCls} value={form.password} onChange={set("password")} placeholder={t.f.passPh} required minLength={8} /></div>
-                <div><label className={labelCls}>{t.f.confirm}</label><input type="password" className={inputCls} value={form.confirm} onChange={set("confirm")} placeholder={t.f.confirmPh} required minLength={8} /></div>
+              <div>
+                <div>
+                  <label className={labelCls} htmlFor="partner-apply-password">{t.f.pass}</label>
+                  <div className="relative">
+                    <input id="partner-apply-password" type={showPassword ? "text" : "password"} autoComplete="new-password" className={`${inputCls} pr-12`} value={form.password} onChange={set("password")} placeholder={t.f.passPh} required minLength={8} maxLength={128} />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
+                      className="absolute inset-y-0 right-2 flex w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+                    >
+                      {showPassword ? (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9.9 5.2A10.7 10.7 0 0112 5c5 0 8.5 4.2 9.5 6-.4.8-1.3 2-2.7 3.2M6.2 6.2C3.9 7.5 2.7 9.7 2.5 11c1 1.8 4.5 6 9.5 6 1 0 1.9-.2 2.8-.5" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
               <button id="partner-apply-submit" type="submit" disabled={loading} className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 transition-opacity disabled:opacity-60">
                 {loading ? t.submitting : t.apply}
