@@ -7,6 +7,7 @@ import { getPartnerCommissionRate, isCommissionPartnerPlan, PARTNER_PLANS } from
 import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
+import { InstitutionVideoGallery } from "@/components/institution-video-gallery";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
@@ -53,13 +54,14 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
 }
 
 // ── Tab nav ──────────────────────────────────────────────────────────────────
-const TABS = ["Overview", "Schools", "Buy Plan", "Settings"] as const;
+const TABS = ["Overview", "Schools", "Buy Plan", "Settings", "Help"] as const;
 type Tab = typeof TABS[number];
 const TAB_META: Record<Tab, { icon: string; desc: string }> = {
   Overview: { icon: "▦", desc: "Workspace summary" },
   Schools: { icon: "🏫", desc: "Create & manage schools" },
   "Buy Plan": { icon: "◈", desc: "Seats & capacity" },
   Settings: { icon: "⚙", desc: "Branding & gateway" },
+  Help: { icon: "?", desc: "Partner walkthrough videos" },
 };
 
 // ── Badge ────────────────────────────────────────────────────────────────────
@@ -461,7 +463,6 @@ export default function PartnerDashboard() {
               </span>
             </button>
           ))}
-          <Link href="/contact" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"><span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-100 dark:bg-slate-800">?</span><span className="text-sm font-bold">Help</span></Link>
           <Link href="/upcoming-tests?from=partner" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"><span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-100 dark:bg-slate-800">◷</span><span className="text-sm font-bold">Upcoming Tests</span></Link>
         </nav>
         <div className="p-4 border-t border-slate-100 dark:border-slate-800">
@@ -489,7 +490,6 @@ export default function PartnerDashboard() {
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab === t ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800"}`}>{TAB_META[t].icon} {t}</button>
           ))}
-          <Link href="/contact" className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">? Help</Link>
           <Link href="/upcoming-tests?from=partner" className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">◷ Upcoming Tests</Link>
         </nav>
       </header>
@@ -891,6 +891,17 @@ export default function PartnerDashboard() {
               )}
             </div>
           </div>
+        )}
+
+        {tab === "Help" && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[.16em] text-indigo-700 dark:text-cyan-300">Partner help center</p>
+              <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">Partner walkthrough videos</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Watch guides for managing schools and your partner workspace.</p>
+            </div>
+            <InstitutionVideoGallery />
+          </section>
         )}
       </main>
       </div>

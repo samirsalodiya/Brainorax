@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { SchoolVideoGallery } from "@/components/school-video-gallery";
+import { InstitutionVideoGallery } from "@/components/institution-video-gallery";
 import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, SCHOOL_PLANS } from "@/lib/b2b-plans";
 
 const plans = [
@@ -34,7 +34,7 @@ export default function SchoolPlansLandingPage() {
         <div className="mx-auto max-w-6xl text-center">
           <span className="inline-flex rounded-full border border-indigo-200 bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[.15em] text-indigo-700 shadow-sm dark:border-indigo-400/30 dark:bg-slate-900/70 dark:text-cyan-200">Brainorax for schools · colleges · universities</span>
           <h1 className="mt-3 whitespace-normal font-heading text-4xl font-black tracking-tight text-slate-950 dark:text-white sm:text-5xl xl:whitespace-nowrap xl:text-[3.25rem]">Give every learner a clearer next step</h1>
-          <SchoolVideoGallery />
+          <InstitutionVideoGallery />
           <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">Bring structured career discovery to your institution with age-appropriate assessment tracks, a dedicated workspace, and practical guidance for students and graduates.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/school/register/apply" className="btn-primary px-7 py-4 text-sm font-black">Register your institution →</Link>
