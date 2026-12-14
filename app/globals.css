@@ -497,8 +497,11 @@ h1, h2, h3, h4, .font-heading {
   .hero-motion__badge--2 { top: 38%; left: 2%; }
   .hero-motion__badge--3 { top: 71%; left: 13%; }
   .home-community { padding-top: 1.25rem; }
-  .community-stat__ring { width: 140px; }
-  .community-stat__detail { margin-top: .4rem; }
+  .community-stat__ring { width: min(100%, 108px); border-width: 6px; }
+  .community-stat__ring::before { inset: -7px; border-width: 5px; }
+  .community-stat__core strong { font-size: clamp(.95rem, 4.6vw, 1.25rem); }
+  .community-stat__core > span { font-size: clamp(.68rem, 3.2vw, .85rem); }
+  .community-stat__detail { width: 100%; margin-top: .4rem; padding: .35rem .3rem; font-size: .58rem; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-motion *, .community-stat__ring, .community-stat__ring::before, .community-stat__ring::after { animation: none !important; }

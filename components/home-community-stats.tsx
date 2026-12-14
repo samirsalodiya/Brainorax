@@ -62,7 +62,7 @@ export function HomeCommunityStats() {
           <p className="text-xs text-slate-600 sm:text-sm">Students, schools, and colleges use Brainorax to start meaningful career conversations.</p>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-3 sm:gap-5">
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-5">
           {stats.map((item, index) => (
             <article key={item.label} className={`community-stat community-stat--${item.tone} community-stat--delay-${index + 1}`}>
               <div className="community-stat__ring" aria-label={`${item.value.toLocaleString("en-IN")}${item.suffix} ${item.label}`}>
