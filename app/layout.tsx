@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/components/theme";
 import { RouteGlobalWidgets } from "@/components/route-global-widgets";
 import { RouteLanguageProvider } from "@/components/route-language-provider";
 import { MetaRouteTracker } from "@/components/meta-route-tracker";
-import { MetaPixelConsent } from "@/components/meta-pixel-consent";
 import Script from "next/script";
 
 const plusJakartaSans = localFont({
@@ -73,7 +72,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </RouteLanguageProvider>
         </ThemeProvider>
         <Script id="meta-pixel-consent" src="/meta-pixel-consent.js" strategy="afterInteractive" />
-        <MetaPixelConsent />
       </body>
     </html>
   );
