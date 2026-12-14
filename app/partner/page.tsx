@@ -14,7 +14,7 @@ const LANG_KEY = "brainorax-partner-lang";
 const T = {
   en: {
     badge: "🤝 Brainorax Partner Program",
-    h1a: "Sell to schools.", h1b: "Earn on your terms.",
+    h1a: "Don't Just Sell Digital Products.", h1b: "Build Your Digital Business.",
     sub: "Choose ₹3,000/month for 30% commission or ₹5,000/month for 50%. Brainorax collects school-plan payments and tracks partner payouts.",
     apply: "Apply as Partner →", login: "Partner Login",
     howTitle: "How does it work?",
@@ -249,13 +249,12 @@ export default function PartnerPage() {
           <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-indigo-500/8 rounded-full blur-3xl" />
           <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px] bg-violet-500/8 rounded-full blur-3xl" />
         </div>
-        <div className="relative mx-auto max-w-4xl text-center space-y-6">
+        <div className="relative mx-auto max-w-7xl text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-700">
             {t.badge}
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
-            {t.h1a}<br />
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{t.h1b}</span>
+          <h1 className={`font-black text-slate-900 dark:text-white leading-tight tracking-tight ${lang === "en" ? "text-3xl sm:text-4xl lg:whitespace-nowrap lg:text-[clamp(1.35rem,3vw,2.7rem)]" : "text-4xl md:text-5xl"}`}>
+            {lang === "en" ? <>{t.h1a} <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{t.h1b}</span></> : <>{t.h1a}<br /><span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{t.h1b}</span></>}
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">{t.sub}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
