@@ -59,6 +59,15 @@ export default function DemoPage() {
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
       <SiteNav ctaHref={signupForBundle} registerHref={signupForBundle} loginHref={loginForBundle} ctaLabel={`Get the ₹${bundlePrice} bundle`} focused />
       <main className="w-full flex-1">
+        <section id="test-demo" className="scroll-mt-20 border-y border-slate-200 bg-white/70 px-2 py-10 dark:border-slate-800 dark:bg-slate-950/40 sm:px-5 sm:py-14">
+          <div className="mx-auto mb-5 max-w-4xl px-2 text-center">
+            <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">Try before you register</p>
+            <h2 className="mt-2 font-heading text-2xl font-black sm:text-3xl">Answer 10 general Test Demo questions</h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">This 10-question preview is free. The full category assessment is available after bundle checkout. English and Hinglish are available; preview answers are not saved or used in your result.</p>
+          </div>
+          <DemoAssessment signupHref={signupForBundle} loginHref={loginForBundle} asMain={false} />
+        </section>
+
         <section id="overview-video" className="relative overflow-hidden border-b border-indigo-100 bg-[radial-gradient(ellipse_at_15%_0%,rgba(99,102,241,.16),transparent_45%),radial-gradient(ellipse_at_90%_10%,rgba(34,211,238,.15),transparent_42%),linear-gradient(180deg,#f8faff,#f2efff)] px-4 py-8 dark:border-slate-800 dark:bg-[radial-gradient(ellipse_at_15%_0%,rgba(99,102,241,.17),transparent_45%),radial-gradient(ellipse_at_90%_10%,rgba(34,211,238,.1),transparent_42%),linear-gradient(180deg,#0a1120,#100c20)] sm:py-12">
           <div className="mx-auto max-w-4xl text-center">
             <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">A quick introduction</p>
@@ -136,15 +145,6 @@ export default function DemoPage() {
             </div>
             <p className="mt-5 text-center text-[11px] leading-5 text-slate-500 dark:text-slate-400">The assessment is a self-reflection and planning aid. It does not diagnose, make decisions for you or guarantee a particular outcome.</p>
           </div>
-        </section>
-
-        <section id="test-demo" className="scroll-mt-20 border-y border-slate-200 bg-white/70 px-2 py-10 dark:border-slate-800 dark:bg-slate-950/40 sm:px-5 sm:py-14">
-          <div className="mx-auto mb-5 max-w-4xl px-2 text-center">
-            <p className="text-xs font-black uppercase tracking-[.16em] text-indigo-600 dark:text-cyan-300">Try before you register</p>
-            <h2 className="mt-2 font-heading text-2xl font-black sm:text-3xl">Answer 10 general Test Demo questions</h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">This 10-question preview is free. The full category assessment is available after bundle checkout. English and Hinglish are available; preview answers are not saved or used in your result.</p>
-          </div>
-          <DemoAssessment signupHref={signupForBundle} loginHref={loginForBundle} asMain={false} />
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">

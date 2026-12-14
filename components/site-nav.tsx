@@ -95,7 +95,7 @@ export function SiteNav({
           <div className="shrink-0"><Logo size="responsive" href={accountDestination || "/"} /></div>
           {/* Desktop links */}
           {showDesktopLinks ? <div className={`hidden min-w-0 items-center gap-1.5 text-xs font-semibold xl:flex ${navText}`}>
-            <Link href="/demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Test Demo</Link>
+            <Link href="/demo#test-demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Test Demo</Link>
             <Link href="/#pricing" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Pricing</Link>
             <Link href="/blog" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Blog</Link>
             <Link href="/#refer" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
@@ -104,7 +104,7 @@ export function SiteNav({
           {/* Right side controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {(!focused || pathname === "/demo") ? <Link
-              href="/demo"
+              href="/demo#test-demo"
               aria-label="Open the 10-question Test Demo"
               title="Test Demo"
               aria-current={pathname === "/demo" ? "page" : undefined}
