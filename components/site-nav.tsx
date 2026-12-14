@@ -58,6 +58,15 @@ export function SiteNav({
   const navHover = "hover:bg-[#14213d] hover:text-white hover:backdrop-blur-xl hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] hover:scale-105";
   const navSurface = "bg-slate-100 shadow-sm";
   const showDesktopLinks = !focused || pathname === "/demo";
+  const pricingHref = pathname === "/partner"
+    ? "#plans"
+    : pathname.startsWith("/partner/")
+      ? "/partner#plans"
+      : pathname === "/school/register"
+        ? "#plans"
+        : pathname.startsWith("/school")
+          ? "/school/register#plans"
+          : "/#pricing";
 
   return (
     <header
@@ -96,7 +105,7 @@ export function SiteNav({
           {/* Desktop links */}
           {showDesktopLinks ? <div className={`hidden min-w-0 items-center gap-1.5 text-xs font-semibold xl:flex ${navText}`}>
             <Link href="/demo#test-demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Test Demo</Link>
-            <Link href="/#pricing" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Pricing</Link>
+            <Link href={pricingHref} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Pricing</Link>
             <Link href="/blog" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Blog</Link>
             <Link href="/#refer" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
             <Link href="/reviews" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-bold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>User Reviews</Link>
