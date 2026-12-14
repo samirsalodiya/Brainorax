@@ -57,6 +57,7 @@ export function SiteNav({
   const navText = "text-slate-900";
   const navHover = "hover:bg-[#14213d] hover:text-white hover:backdrop-blur-xl hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] hover:scale-105";
   const navSurface = "bg-slate-100 shadow-sm";
+  const showDesktopLinks = !focused || pathname === "/demo";
 
   return (
     <header
@@ -93,7 +94,7 @@ export function SiteNav({
         <div className="mx-auto flex w-full max-w-[1500px] items-center justify-between gap-2 px-3 py-0 sm:gap-3 sm:px-6 sm:py-0 lg:px-10">
           <div className="shrink-0"><Logo size="responsive" href={accountDestination || "/"} /></div>
           {/* Desktop links */}
-          {!focused ? <div className={`hidden min-w-0 items-center gap-1.5 text-xs font-semibold xl:flex ${navText}`}>
+          {showDesktopLinks ? <div className={`hidden min-w-0 items-center gap-1.5 text-xs font-semibold xl:flex ${navText}`}>
             <Link href="/demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Test Demo</Link>
             <Link href="/#pricing" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Pricing</Link>
             <Link href="/blog" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Blog</Link>
