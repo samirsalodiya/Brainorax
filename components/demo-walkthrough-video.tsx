@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export function DemoWalkthroughVideo() {
   const [startVideo, setStartVideo] = useState(false);
@@ -13,9 +14,9 @@ export function DemoWalkthroughVideo() {
         aria-label="Play the Brainorax introduction video with sound"
         className="group absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-slate-950 text-center text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-cyan-300"
       >
-        <img
+        <Image
           src="https://img.youtube.com/vi/lw6PXYACprQ/hqdefault.jpg"
-          alt="Brainorax introduction video thumbnail"
+          alt="Brainorax introduction video thumbnail" width={480} height={360} unoptimized
           className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-75"
         />
         <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-slate-950/20" aria-hidden="true" />

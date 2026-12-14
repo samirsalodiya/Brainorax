@@ -100,6 +100,7 @@ export default function SchoolWorkspacePage() {
   const [user, setUser] = useState<User | null>(null);
   const [data, setData] = useState<SchoolWorkspaceData | null>(null);
   const [tab, setTab] = useState<WorkspaceTab>("overview");
+  const [currentTime, setCurrentTime] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyRequest, setBusyRequest] = useState("");
@@ -121,6 +122,13 @@ export default function SchoolWorkspacePage() {
   const [schoolOperations, setSchoolOperations] = useState<SchoolOperations | null>(null);
   const [operationsError, setOperationsError] = useState("");
   const [operationsBusy, setOperationsBusy] = useState(false);
+
+  useEffect(() => {
+    const updateClock = () => setCurrentTime(Date.now());
+    updateClock();
+    const interval = window.setInterval(updateClock, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -158,7 +166,6 @@ export default function SchoolWorkspacePage() {
   useEffect(() => {
     if (tab === "operations" && !schoolOperations && !operationsBusy) void refreshSchoolOperations();
   // refresh only when the admin opens Operations for the first time; manual refresh is available below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   async function createSchoolCompPass() {
@@ -362,7 +369,7 @@ export default function SchoolWorkspacePage() {
                 <div><h2 className="text-lg font-black">Institutions</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Plan, payment status, enabled categories and student capacity.</p></div>
                   {schools.length ? <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{schools.map((school) => {
                     const expiry = school.demoOnly ? school.demoExpiresAt : school.subscriptionEndsAt;
-                    const isExpired = Boolean(expiry && Date.parse(expiry) <= Date.now());
+                    const isExpired = Boolean(expiry && Date.parse(expiry) <= currentTime);
                     const accessLabel = isExpired ? "Expired" : school.status === "active" ? "Active" : "Deactivated";
                     return <article key={school.id} className="rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
                   <div className="flex items-start justify-between gap-3"><div><h3 className="font-black">{school.name}</h3><p className="mt-1 text-xs capitalize text-slate-500 dark:text-slate-400">{school.institutionType} · {school.principalName || "Coordinator not set"}</p></div><span className={`rounded-full px-2 py-1 text-[9px] font-black uppercase ${accessLabel === "Active" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-amber-100 text-amber-800"}`}>{school.paymentStatus === "complimentary" ? "Complimentary" : school.paymentStatus === "pending" ? "Payment due" : accessLabel}</span></div>

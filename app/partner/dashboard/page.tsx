@@ -703,7 +703,7 @@ export default function PartnerDashboard() {
                 <div className="space-y-3">
                   <div>
                     <label className={lbl}>Razorpay Key ID</label>
-                    <input className={inp} value={settForm.keyId} onChange={(e) => setSettForm(f => ({ ...f, keyId: e.target.value }))} placeholder="rzp_live_xxxxxxxxxxxx" />
+                    <input className={inp} value={settForm.keyId} onChange={(e) => setSettForm(f => ({ ...f, keyId: e.target.value }))} placeholder="rzp_test_xxxxxxxxxxxx" />
                   </div>
                   <div>
                     <label className={lbl}>Razorpay Key Secret {partner.gatewayKeyId ? "(leave blank to keep existing)" : ""}</label>

@@ -67,6 +67,7 @@ function SchoolMemberRegisterForm() {
         method: "POST",
         body: JSON.stringify({ token, name, phone, password, category, classSection, activationCode: activationCode.trim().toUpperCase(), dataUseConsent: consent, schoolSlug }),
       });
+      setRegistered(true);
       router.replace(result.redirect || "/dashboard");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the student account.");

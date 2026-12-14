@@ -1,5 +1,4 @@
 import { ALL_QUESTIONS } from "../lib/questions";
-import type { Assessment, Question } from "../lib/types";
 
 const CAREERS = [
   { title: "PCM / Engineering & Tech", cluster: "Science", keys: { logical: 1.2, numerical: 1.2, investigative: 1.1, realistic: 0.7 }, tracks: ["junior", "senior"] },

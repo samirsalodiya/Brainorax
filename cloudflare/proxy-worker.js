@@ -38,8 +38,8 @@ function responseWithHeaders(response, headers) {
   });
 }
 
-export default {
-  async fetch(request, env, ctx) {
+const worker = {
+  async fetch(request) {
     const url = new URL(request.url);
     const incomingHost = request.headers.get("host") || "";
 
@@ -101,8 +101,10 @@ export default {
 
         return responseWithHeaders(response, newHeaders);
       }
-    } catch (err) {
+    } catch {
       return new Response("Service temporarily unavailable.", { status: 503 });
     }
   },
 };
+
+export default worker;

@@ -1,5 +1,4 @@
 const fs = require('fs');
-const path = require('path');
 
 // Raw text from user prompt for Q1 to Q100
 const rawText = `Q1. Aapki class ko ek aisi activity banani hai jisse students safai ki importance samajh sakein. Aap kya suggest karenge?

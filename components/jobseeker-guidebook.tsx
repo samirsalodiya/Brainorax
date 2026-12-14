@@ -49,7 +49,7 @@ export function JobSeekerGuidebook({ user, assessment, profile, lang, onDownload
       .catch(() => { if (active) setReady(false); });
     return () => { active = false; };
   // The guide is generated from an immutable completed assessment.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [assessment.id, lang]);
   const t = (index: number) => translations[index] || strings[index] || "";
   const focusStart = pages.length * 2;

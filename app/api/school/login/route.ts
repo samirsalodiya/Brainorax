@@ -34,9 +34,10 @@ export async function POST(req: NextRequest) {
     if (error) return NextResponse.json({ error: "Could not secure the school password. Please retry." }, { status: 503 });
   }
 
-  let { data: principal, error: principalError } = await supabase.from("users").select("id")
+  const { data: foundPrincipal, error: principalError } = await supabase.from("users").select("id")
     .eq("role", "school").eq("school_id", row.id).limit(1).maybeSingle();
   if (principalError) return NextResponse.json({ error: "Could not open the school account. Please try again." }, { status: 503 });
+  let principal = foundPrincipal;
   if (!principal) {
     const { data: created, error } = await supabase.from("users").insert({
       id: id(), name: row.principal_name || row.name, phone: row.phone, class_grade: "-",

@@ -25,40 +25,6 @@ export default function AboutPage() {
           </p>
         </section>
 
-        {/* Legal Entity Banner — Required for Razorpay & RBI compliance */}
-        <section className="mt-10 glass rounded-[32px] border border-indigo-200/60 dark:border-indigo-800/60 p-6 md:p-8 bg-indigo-50/40 dark:bg-indigo-950/20 shadow-sm">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-indigo-600 text-white">
-              🏢 Legal Entity
-            </span>
-            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              Udyam details listed below
-            </span>
-          </div>
-          <h2 className="text-xl md:text-2xl font-black font-heading text-slate-900 dark:text-white mb-4">
-            About Our Business Entity
-          </h2>
-          <div className="grid gap-4 md:grid-cols-1 text-sm text-slate-700 dark:text-slate-300">
-            <div className="space-y-2.5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Parent Company</p>
-                <p className="font-extrabold text-slate-900 dark:text-white text-base">Zodark Digital</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Udyam Registration No.</p>
-                <p className="font-mono font-bold text-indigo-600 dark:text-cyan-400">UDYAM-GJ-11-0061559</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Enterprise Type</p>
-                <p className="font-semibold">Micro Enterprise · MSME Act, 2006</p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-            🏅 Zodark Digital is registered under the Ministry of Micro, Small and Medium Enterprises (MSME), Government of India. Udyam Registration Certificate No. UDYAM-GJ-11-0061559. Date of Registration: 24 July 2026.
-          </div>
-        </section>
-
         {/* The Problem & The Solution Grid */}
         <div className="mt-12 grid gap-8 md:grid-cols-2">
           {/* Box 1: The Problem */}

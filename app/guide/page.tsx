@@ -8,7 +8,6 @@ import { ThemeToggle } from "@/components/theme";
 import { CareerRoadmapPage } from "@/components/career-roadmap-page";
 import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { ParentsGuidebook } from "@/components/parents-guidebook";
-import { ReflectionGuidebook } from "@/components/reflection-guidebook";
 import { SchoolGuidebook } from "@/components/school-guidebook";
 import { waitForPdfImages } from "@/lib/pdf-assets";
 import { LanguageSelector } from "@/components/language-selector";
@@ -217,7 +216,6 @@ export default function GuidePage() {
   const router = useRouter();
   const [dbUser, setDbUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
-  const [currentPage, setCurrentPage] = useState<number>(1);
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showSample, setShowSample] = useState(false);

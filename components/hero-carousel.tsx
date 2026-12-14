@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/components/language-context";
 
 export function HeroCarousel() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -85,7 +85,7 @@ export function HeroCarousel() {
       timerRef.current = setInterval(next, 3000);
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [current, paused]);
 
   const slide = slides[current];
@@ -98,7 +98,10 @@ export function HeroCarousel() {
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) diff > 0 ? next() : prev();
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) next();
+      else prev();
+    }
     setPaused(false);
   };
 

@@ -11,7 +11,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".tmp-*.cjs",
   ]),
+  {
+    files: ["scripts/**/*.js"],
+    rules: {
+      // package.json uses Node's default CommonJS mode for these runnable scripts.
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
   {
     rules: {
       "react-hooks/set-state-in-effect": "off",

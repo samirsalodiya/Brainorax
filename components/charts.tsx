@@ -93,7 +93,7 @@ export function VBarChart({
         })}
       </div>
       <div className="mt-3 flex justify-around gap-2 text-center">
-        {items.map((it, i) => (
+        {items.map((it) => (
           <span
             key={it.key}
             className="flex-1 text-[11px] font-extrabold tracking-wide text-slate-700 dark:text-slate-200"

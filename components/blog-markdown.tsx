@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const pattern = /\[([^\]]+)\]\((https?:\/\/[^)]+|\/[^)]+)\)|\*\*([^*]+)\*\*/g;
@@ -51,7 +52,7 @@ export function BlogMarkdown({ content }: { content: string }) {
     else if (line.startsWith("> ")) output.push(<blockquote key={index} className="border-l-4 border-indigo-400 pl-4 italic">{inline(line.slice(2), `quote-${index}`)}</blockquote>);
     else {
       const image = line.match(/^!\[([^\]]*)\]\((\/images\/[^)]+)\)$/);
-      if (image) output.push(<figure key={index} className="my-5"><img src={image[2]} alt={image[1]} className="w-full rounded-2xl" loading="lazy" /></figure>);
+      if (image) output.push(<figure key={index} className="my-5"><Image src={image[2]} alt={image[1]} width={1200} height={800} unoptimized className="w-full rounded-2xl" loading="lazy" /></figure>);
       else output.push(<p key={index}>{inline(line, `p-${index}`)}</p>);
     }
   });

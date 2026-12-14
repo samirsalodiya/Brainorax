@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { withDb, id, iso } from "@/lib/db";
-import { ASSESSMENT_PRICE, GUIDE_PRICE, COMBO_PRICE } from "@/lib/referral";
 
 // ── POST /api/pay/freecode — Apply a free code to bypass payment ──────────
 export async function POST(req: NextRequest) {
@@ -38,8 +37,6 @@ export async function POST(req: NextRequest) {
     if (!u) return { error: "User not found" };
 
     const kind = fc.kind;
-    const amount = kind === "combo" ? COMBO_PRICE : kind === "guide" ? GUIDE_PRICE : ASSESSMENT_PRICE;
-
     // Mark code as used
     fc.usedBy = u.id;
     fc.usedAt = iso();

@@ -63,7 +63,7 @@ export const DIRECT_COMBO_PRICE = COMBO_PRICE;
 export const COMBO_REGULAR_PRICE = DIRECT_COMBO_PRICE;
 export const SCHOOL_COMBO_REGULAR_PRICE = 299;
 
-export function getAssessmentPrice(_now = new Date()): number {
+export function getAssessmentPrice(): number {
   return ASSESSMENT_REGULAR_PRICE;
 }
 

@@ -109,8 +109,6 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const isResultOnly = searchParams.get("kind") === "result";
-  const lang = searchParams.get("lang") || "en";
-  const isHindi = lang !== "en";
 
   const data = await withDb((db) => {
     const user = db.users.find((u) => u.id === sessionUser.id) || sessionUser;

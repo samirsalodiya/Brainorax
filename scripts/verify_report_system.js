@@ -14,6 +14,9 @@ console.log(`Total questions defined in QUESTIONS: ${questionMatches.length}`);
 
 // 2. Load lib/report.ts definitions
 const reportTs = fs.readFileSync(path.join(__dirname, "../lib/report.ts"), "utf8");
+if (!reportTs.includes("export function computeReport")) {
+  throw new Error("Could not find computeReport in lib/report.ts");
+}
 console.log("\n--- Step 2: Auditing Scoring Formulas in lib/report.ts ---");
 console.log("Checking formula constants:");
 console.log("- mindsetScore formula: avg('growth') * 0.45 + avg('grit') * 0.35 + avg('curiosity') * 0.2");

@@ -8,13 +8,26 @@ import completeMapping from "../Job Seeker Data/Job Seeker Career Discovery/job_
 import { JOB_SEEKER_QUESTION_LOCALES } from "./jobseeker-question-locales";
 import type { Question } from "./types";
 
-type SourceQuestion = Record<string, any>;
-type SourceModule = Record<string, any>;
+type SourceQuestion = Record<string, unknown>;
+type SourceModule = Record<string, unknown>;
+type SourceObject = Record<string, unknown>;
+
+function asObject(value: unknown): SourceObject {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as SourceObject : {};
+}
+
+function asObjects(value: unknown): SourceObject[] {
+  return Array.isArray(value) ? value.map(asObject) : [];
+}
+
+function asStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(String) : [];
+}
 
 const sources = [module1, module2, module3, module4, module5, module6] as unknown as SourceModule[];
 const colors = ["#7C3AED", "#2563EB", "#0891B2", "#DB2777", "#059669", "#D97706"];
-const optionMappingByKey = new Map(
-  ((completeMapping as unknown as { mappings: Record<string, any>[] }).mappings || []).map((row) => [`${row.question_id}:${row.option_id}`, row]),
+const optionMappingByKey = new Map<string, SourceObject>(
+  asObjects((completeMapping as unknown as { mappings?: unknown }).mappings).map((row) => [`${row.question_id}:${row.option_id}`, row] as const),
 );
 
 function simplifyJobseekerHinglish(text: string) {
@@ -82,22 +95,24 @@ function simplifyJobseekerHinglish(text: string) {
   return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
 }
 
-function tagsFor(option: Record<string, any>, moduleNumber: number): string[] {
-  const raw = option.tags || option.response_mapping?.response_theme_codes || [];
-  const dimensionTags = option.response_mapping?.dimension_tags || [];
+function tagsFor(option: SourceObject): string[] {
+  const mapping = asObject(option.response_mapping);
+  const sourceTags = asStrings(option.tags);
+  const raw = sourceTags.length ? sourceTags : asStrings(mapping.response_theme_codes);
+  const dimensionTags = asStrings(mapping.dimension_tags);
   return [...new Set([...raw, ...dimensionTags].map(String))];
 }
 
 function getOptions(question: SourceQuestion, moduleNumber: number, locale?: (typeof JOB_SEEKER_QUESTION_LOCALES)[string]) {
-  const options = (question.options || []).map((option: Record<string, any>, index: number) => {
+  const options = asObjects(question.options).map((option, index) => {
     const id = String(option.option_id || option.id || "");
-    const mapping = option.response_mapping || {};
+    const mapping = asObject(option.response_mapping);
     const aggregateMapping = optionMappingByKey.get(`${question.id}:${id}`) || {};
     const tags = [...new Set([
-      ...tagsFor(option, moduleNumber),
-      ...(aggregateMapping.existing_tags || []),
-      ...(aggregateMapping.response_theme_codes || []),
-      ...(aggregateMapping.dimension_tags || []),
+      ...tagsFor(option),
+      ...asStrings(aggregateMapping.existing_tags),
+      ...asStrings(aggregateMapping.response_theme_codes),
+      ...asStrings(aggregateMapping.dimension_tags),
     ].map(String))];
     const scores: Record<string, number> = {};
     for (const tag of tags) scores[`jobseeker_m${moduleNumber}_${tag}`] = 1;
@@ -126,15 +141,15 @@ function getOptions(question: SourceQuestion, moduleNumber: number, locale?: (ty
   return options;
 }
 
-function moduleQuestions(module: SourceModule, moduleIndex: number): SourceQuestion[] {
-  return (module.questions || []) as SourceQuestion[];
+function moduleQuestions(module: SourceModule): SourceQuestion[] {
+  return asObjects(module.questions);
 }
 
 export const JOB_SEEKER_QUESTIONS: Question[] = sources.flatMap((source, index) => {
   const moduleNumber = Number(source.module_number || index + 1);
   const moduleTitle = String(source.module_title || source.module_name || `Module ${moduleNumber}`);
   const moduleId = String(source.module_id || `jobseekers_module${moduleNumber}`);
-  return moduleQuestions(source, index).map((question) => {
+  return moduleQuestions(source).map((question) => {
     const prompt = String(question.prompt || question.text || question.question || "");
     const locale = JOB_SEEKER_QUESTION_LOCALES[String(question.id)];
     return {
@@ -153,7 +168,7 @@ export const JOB_SEEKER_QUESTIONS: Question[] = sources.flatMap((source, index) 
 });
 
 export const JOB_SEEKER_MODULE_META = sources.map((source, index) => {
-  const popup = source.popup || source.completion?.popup || source.completion_popup || {};
+  const popup = asObject(source.popup || asObject(source.completion).popup || source.completion_popup);
   return {
     number: Number(source.module_number || index + 1),
     id: String(source.module_id || `jobseekers_module${index + 1}`),

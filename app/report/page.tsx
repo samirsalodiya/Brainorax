@@ -69,7 +69,7 @@ function LegacyParentsReportView({ user, assessment, profile, lang, pdfLoading, 
     fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: reportStrings, target: lang }) }).then((r) => r.json()).then((data) => { if (active && Array.isArray(data.translations)) { setTranslations(data.translations); setReady(data.translations.length === reportStrings.length); } }).catch(() => { if (active) setReady(true); });
     return () => { active = false; };
   // Completed report content is stable for this assessment.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [assessment.id, lang]);
   const t = (index: number) => translations[index] || reportStrings[index];
   let cursor = 9;
@@ -113,7 +113,7 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
       .catch(() => { if (active) setTranslationReady(true); });
     return () => { active = false; };
   // Profile data is immutable after the assessment has been completed.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [assessment.id, lang]);
   const t = (index: number) => translations[index] || strings[index] || "";
   const focusStart = 15;
@@ -211,7 +211,7 @@ function GraduateReportView({
       .catch(() => { if (active) { setTranslations([]); setTranslationReady(true); } });
     return () => { active = false; };
   // flatText derives from the immutable report loaded for this assessment.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [lang, assessment.id]);
 
   const hinglishLabels: Record<string, string> = {
@@ -672,7 +672,7 @@ function ReportInner() {
       </div>
 
       <article data-report-pdf className="space-y-8 rounded-[36px] glass bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl p-6 md:p-10 shadow-2xl dark:border-slate-800 print:shadow-none print:bg-white print:text-black">
-        
+
         {/* Personalized Greeting Header */}
         <div className="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 p-6 text-white shadow-xl">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">

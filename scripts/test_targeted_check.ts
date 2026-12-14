@@ -1,7 +1,6 @@
 import { ALL_QUESTIONS } from "../lib/questions";
 import { computeReport } from "../lib/report";
-import { getUserReferralCode } from "../lib/referral";
-import type { Assessment, QuestionOption } from "../lib/types";
+import type { Assessment } from "../lib/types";
 
 console.log("==========================================================================");
 console.log("APTORA AI TARGETED QUALITY CHECK & DATASET AUDIT HARNESS");
@@ -111,11 +110,10 @@ console.log("[TASK 3] Audit of All 100 Questions in Dataset");
 console.log("==========================================================================");
 
 console.log(`Total Questions in ALL_QUESTIONS dataset: ${ALL_QUESTIONS.length}`);
-let missingDimensions = 0;
 let emptyOptions = 0;
 const scoredDimensions = new Set<string>();
 
-ALL_QUESTIONS.forEach((q, idx) => {
+ALL_QUESTIONS.forEach((q) => {
   if (!q.options || q.options.length === 0) {
     emptyOptions++;
     console.error(`  ❌ Question ${q.id} has no options!`);

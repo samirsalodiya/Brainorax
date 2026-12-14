@@ -1,22 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme";
 import { RouteGlobalWidgets } from "@/components/route-global-widgets";
 import { RouteLanguageProvider } from "@/components/route-language-provider";
 import { MetaRouteTracker } from "@/components/meta-route-tracker";
+import { MetaPixelConsent } from "@/components/meta-pixel-consent";
 import Script from "next/script";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const plusJakartaSans = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
-  weight: "variable",
+  weight: "200 800",
+  display: "swap",
 });
 
-const outfit = Outfit({
+const outfit = localFont({
+  src: "./fonts/outfit-latin.woff2",
   variable: "--font-heading",
-  subsets: ["latin"],
-  weight: "variable",
+  weight: "100 900",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -29,9 +32,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Brainorax — Class 9-12 Stream & Career Discovery",
+  title: {
+    default: "Brainorax | Career Discovery and Guidance",
+    template: "%s | Brainorax",
+  },
   description:
-    "Try a free 10-question preview. One payment of ₹129 includes the full category assessment, result, and career guidebook. Guidance only — not a final decision.",
+    "Explore career discovery and practical guidance for students, graduates, job seekers, parents, working professionals, and business owners.",
+  applicationName: "Brainorax",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -57,53 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${outfit.variable} h-full antialiased`}
     >
-      <head>
-      <Script
-  id="meta-pixel"
-  strategy="afterInteractive"
-  dangerouslySetInnerHTML={{
-    __html: `
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-
-      fbq('init', '2244103676542777');
-      fbq('track', 'PageView');
-    `,
-  }}
-/>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var s = localStorage.getItem('aptora_theme');
-                if (s === 'dark') {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                  document.documentElement.setAttribute('data-theme', 'light');
-                }
-              } catch (e) {}
-            `,
-          }}
-        />
-      </head>
-      <body translate="no" suppressHydrationWarning className="min-h-full flex flex-col font-sans aptora-grid">
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=2244103676542777&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
+      <body translate="no" className="min-h-full flex flex-col font-sans aptora-grid">
         <ThemeProvider>
           <RouteLanguageProvider>
             <MetaRouteTracker />
@@ -111,6 +72,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RouteGlobalWidgets />
           </RouteLanguageProvider>
         </ThemeProvider>
+        <Script id="meta-pixel-consent" src="/meta-pixel-consent.js" strategy="afterInteractive" />
+        <MetaPixelConsent />
       </body>
     </html>
   );

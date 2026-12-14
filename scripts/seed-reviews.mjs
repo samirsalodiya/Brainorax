@@ -1,26 +1,23 @@
 /**
  * scripts/seed-reviews.mjs
  * Seeds 100 authentic reviews into Supabase reviews table directly.
- * Run: node scripts/seed-reviews.mjs
+ * Run: node --env-file=.env.local scripts/seed-reviews.mjs
  */
 
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
 
-const SUPABASE_URL = "https://htflgvdynkiooqmiljyb.supabase.co";
-const SUPABASE_SERVICE_KEY = "sb_secret_MoagPGnikprk9YnDWgqI7Q_02ayOCwX";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
+  throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_KEY in .env.local before seeding reviews.");
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
 function uid() {
   return "rev_" + crypto.randomUUID().replace(/-/g, "").substring(0, 16);
-}
-
-function randomDate(daysAgoMin, daysAgoMax) {
-  const now = Date.now();
-  const msAgo = Math.floor(Math.random() * (daysAgoMax - daysAgoMin) + daysAgoMin) * 86400000;
-  const d = new Date(now - msAgo);
-  return d.toISOString();
 }
 
 // 100 reviews — mix of Hindi, English, Hinglish; varied ratings, roles, cities, products

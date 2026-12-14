@@ -5,20 +5,26 @@ import { supabase } from "@/lib/supabase";
 
 type ActionItem = { key: string; title: string };
 
-function actionsFromReport(report: Record<string, any>): ActionItem[] {
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
+
+function actionsFromReport(report: Record<string, unknown>): ActionItem[] {
   const trackActions = [
-    report.graduateProfile?.nextActions,
-    report.jobSeekerProfile?.nextActions,
-    report.workingProfessionalProfile?.nextActions,
-    report.businessOwnerProfile?.nextActions,
-    report.parentsProfile?.nextActions,
-  ].find((items) => Array.isArray(items) && items.length);
-  const source: string[] = trackActions ?? report.roadmap ?? [];
+    asRecord(report.graduateProfile).nextActions,
+    asRecord(report.jobSeekerProfile).nextActions,
+    asRecord(report.workingProfessionalProfile).nextActions,
+    asRecord(report.businessOwnerProfile).nextActions,
+    asRecord(report.parentsProfile).nextActions,
+  ].find((items): items is string[] => Array.isArray(items) && items.length > 0 && items.every((item) => typeof item === "string"));
+  const source = trackActions ?? (Array.isArray(report.roadmap) ? report.roadmap.map(String) : []);
   const items = source.map((title, index) => ({ key: `report-${index + 1}`, title: String(title).trim() })).filter((item) => item.title);
   if (items.length) return items.slice(0, 5);
-  return (report.topCareers ?? []).slice(0, 3).map((career: { title?: string }, index: number) => ({
+  return (Array.isArray(report.topCareers) ? report.topCareers : []).slice(0, 3).map((career, index) => ({
     key: `career-${index + 1}`,
-    title: `Explore ${career.title || "a suggested career"}: review its subjects, skills, and one beginner project.`,
+    title: `Explore ${String(asRecord(career).title || "a suggested career")}: review its subjects, skills, and one beginner project.`,
   }));
 }
 
@@ -51,12 +57,12 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: "Account tools database is not ready. Apply the supplied Supabase migration first." }, { status: 503 });
 
   const assessment = assessmentResult.data;
-  const report = (assessment?.report ?? {}) as Record<string, any>;
-  let items: Array<Record<string, any>> = [];
+  const report = asRecord(assessment?.report);
+  let items: Array<{ id: string; action_key: string; title: string; explanation: string; completed: boolean; completed_at: string | null }> = [];
   if (assessment) {
     const suggestions = actionsFromReport(report);
     if (suggestions.length) {
-      const strength = Array.isArray(report.strengths) ? report.strengths[0] : undefined;
+      const strength = Array.isArray(report.strengths) && typeof report.strengths[0] === "string" ? report.strengths[0] : undefined;
       const explanation = strength
         ? `This step is part of your assessment's suggested roadmap. Your result also highlights ${strength.toLowerCase()} as a strength to build on.`
         : "This step comes from the next actions in your assessment result. Use it as a practical starting point and adapt it to your situation.";
@@ -81,8 +87,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Please log in to continue." }, { status: 401 });
-  let body: Record<string, any>;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  let body: Record<string, unknown>;
+  try {
+    const payload: unknown = await request.json();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Expected an object");
+    body = payload as Record<string, unknown>;
+  } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
 
   if (body.action === "complete") {
     if (typeof body.id !== "string" || typeof body.completed !== "boolean") return NextResponse.json({ error: "Invalid action plan update." }, { status: 400 });

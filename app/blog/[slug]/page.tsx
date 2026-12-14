@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import type { BlogPost } from "@/lib/blog";
 import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/blog-cms";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { BlogComments } from "@/components/blog-comments";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/auth-client";
 import { jsPDF } from "jspdf";
 
@@ -10,7 +10,14 @@ type Receipt = { code: string; amountPaise: number; schoolName: string; studentN
 const paymentLabels: Record<string, string> = { cash: "Cash", upi: "UPI", bank_transfer: "Bank transfer", cheque: "Cheque", other: "Other" };
 
 export function SchoolInviteOfflineReceipts({ invites }: { invites: Invite[] }) {
-  const offlineInvites = useMemo(() => invites.filter((invite) => invite.role === "student" && invite.payment_method === "offline" && !invite.revoked_at && new Date(invite.expires_at).getTime() > Date.now()), [invites]);
+  const [currentTime, setCurrentTime] = useState(0);
+  useEffect(() => {
+    const updateClock = () => setCurrentTime(Date.now());
+    updateClock();
+    const interval = window.setInterval(updateClock, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const offlineInvites = useMemo(() => invites.filter((invite) => invite.role === "student" && invite.payment_method === "offline" && !invite.revoked_at && new Date(invite.expires_at).getTime() > currentTime), [invites, currentTime]);
   const [inviteId, setInviteId] = useState("");
   const [studentName, setStudentName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
@@ -52,7 +59,7 @@ export function SchoolInviteOfflineReceipts({ invites }: { invites: Invite[] }) 
 
   return <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-950">
     <h2 className="font-extrabold text-slate-900 dark:text-white">Offline student receipts</h2>
-    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose an offline student registration link and record the payment. The receipt PDF contains that student's one-time code for registration.</p>
+    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose an offline student registration link and record the payment. The receipt PDF contains that student&apos;s one-time code for registration.</p>
     {offlineInvites.length ? <form onSubmit={(event) => void issueReceipt(event)} className="mt-4 space-y-3">
       <label className="block text-xs font-bold">Offline student registration link<select required value={inviteId} onChange={(event) => { setInviteId(event.target.value); setReceipt(null); }} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900"><option value="">Choose an offline link and category</option>{offlineInvites.map((invite) => <option key={invite.id} value={invite.id}>{invite.default_category} · {invite.max_uses - invite.used_count} registrations available</option>)}</select></label>
       <label className="block text-xs font-bold">Student name<input required maxLength={100} value={studentName} onChange={(event) => setStudentName(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900" placeholder="Name for the receipt" /></label>

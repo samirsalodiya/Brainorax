@@ -10,7 +10,7 @@ function makeCode(): string {
 }
 
 // ── GET /api/admin/freecodes → list all codes ─────────────────────────────
-export async function GET(req: NextRequest) {
+export async function GET() {
   const user = await getSessionUser();
   if (!user || user.role !== "admin") {
     return NextResponse.json({ error: "Admin only" }, { status: 403 });

@@ -1,6 +1,6 @@
 import { ALL_QUESTIONS } from "../lib/questions";
 import { computeReport } from "../lib/report";
-import type { Assessment, CareerRec } from "../lib/types";
+import type { CareerRec } from "../lib/types";
 
 console.log("==========================================================================");
 console.log("READ-ONLY PDF CONTENT AUDIT & TEXT VERIFICATION");

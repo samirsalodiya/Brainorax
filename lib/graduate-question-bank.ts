@@ -8,6 +8,19 @@ import type { Question } from "./types";
 
 const modules = [module1, module2, module3, module4, module5, module6] as const;
 const moduleColors = ["#7C3AED", "#2563EB", "#0891B2", "#DB2777", "#059669", "#D97706"];
+type SourceObject = Record<string, unknown>;
+
+function asObject(value: unknown): SourceObject {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as SourceObject : {};
+}
+
+function asObjects(value: unknown): SourceObject[] {
+  return Array.isArray(value) ? value.map(asObject) : [];
+}
+
+function asStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
 
 function simplifyGraduateHinglish(text: string) {
   const replacements: Array<[RegExp, string]> = [
@@ -93,21 +106,21 @@ function simplifyGraduateHinglish(text: string) {
   return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
 }
 
-function getQuestionText(question: Record<string, any>) {
+function getQuestionText(question: SourceObject) {
   return String(question.prompt || question.question_text || "");
 }
 
-function getOptionId(option: Record<string, any>) {
+function getOptionId(option: SourceObject) {
   return String(option.id || option.option_id || "");
 }
 
-function getQuestionOptions(question: Record<string, any>, moduleId: string) {
-  return (question.options || []).map((option: Record<string, any>) => {
+function getQuestionOptions(question: SourceObject, moduleId: string) {
+  return asObjects(question.options).map((option) => {
     const scores: Record<string, number> = {};
-    const tags: string[] = option.dimension_tags || [];
+    const tags = asStrings(option.dimension_tags);
     for (const tag of tags) scores[`grad_${moduleId}_${tag}`] = 1;
 
-    const mapping = option.mapping || {};
+    const mapping = asObject(option.mapping);
     const signal = mapping.signal || mapping.interest_or_signal;
     if (signal) scores[`grad_signal_${String(signal)}`] = 1;
 
@@ -122,8 +135,8 @@ function getQuestionOptions(question: Record<string, any>, moduleId: string) {
 }
 
 export const GRADUATE_QUESTIONS: Question[] = modules.flatMap((module, moduleIndex) => {
-  const source = module as Record<string, any>;
-  const questions: Record<string, any>[] = source.questions || [];
+  const source = module as unknown as SourceObject;
+  const questions = asObjects(source.questions);
   const moduleId = String(source.module_id || `COL_M${moduleIndex + 1}`);
   const moduleTitle = String(source.module_title || `Module ${moduleIndex + 1}`);
 
@@ -147,18 +160,18 @@ export const GRADUATE_QUESTIONS: Question[] = modules.flatMap((module, moduleInd
 });
 
 export const GRADUATE_MODULE_META = modules.map((module, index) => {
-  const source = module as Record<string, any>;
-  const dimensions = source.dimensions || {};
+  const source = module as unknown as SourceObject;
+  const dimensions = asObject(source.dimensions);
   return {
     id: String(source.module_id || `COL_M${index + 1}`),
     number: Number(source.module_number || index + 1),
     title: String(source.module_title || `Module ${index + 1}`),
     color: moduleColors[index],
-    completionTitle: String((source.completion?.popup || source.completion_popup || {}).title || `Module ${index + 1} complete`),
-    completionMessage: String((source.completion?.popup || source.completion_popup || {}).message || "Take a short pause, then continue when you feel ready."),
+    completionTitle: String(asObject(asObject(source.completion).popup || source.completion_popup).title || `Module ${index + 1} complete`),
+    completionMessage: String(asObject(asObject(source.completion).popup || source.completion_popup).message || "Take a short pause, then continue when you feel ready."),
     dimensionLabels: Object.fromEntries(Object.entries(dimensions).map(([key, value]) => [
       key,
-      typeof value === "string" ? value : String((value as Record<string, any>)?.name || key),
+      typeof value === "string" ? value : String(asObject(value).name || key),
     ])) as Record<string, string>,
   };
 });

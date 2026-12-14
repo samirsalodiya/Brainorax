@@ -51,8 +51,8 @@ export async function GET() {
       teacherCount: db.users.filter((member) => member.schoolId === school.id && member.role === "teacher").length,
       studentCount: studentsBySchool.get(school.id) || 0,
       linkedStudentCount: linkedStudentsBySchool.get(school.id) || 0,
-      customDomain: (school as any).custom_domain || null,
-      domainVerified: (school as any).domain_verified || false,
+      customDomain: (school as typeof school & { custom_domain?: string | null }).custom_domain || null,
+      domainVerified: (school as typeof school & { domain_verified?: boolean }).domain_verified || false,
     }));
 
     return {

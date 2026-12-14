@@ -25,7 +25,7 @@ function loadTs(file) {
 
 console.log('--- COMPREHENSIVE QUESTION BANK VERIFICATION ---');
 
-const { QUESTIONS, JUNIOR_QUESTIONS, ALL_QUESTIONS, questionsForTrack, questionsByCategory } = loadTs('lib/questions.ts');
+const { QUESTIONS, JUNIOR_QUESTIONS, ALL_QUESTIONS, questionsForTrack } = loadTs('lib/questions.ts');
 const { trackFromClass } = loadTs('lib/referral.ts');
 const { computeReport } = loadTs('lib/report.ts');
 

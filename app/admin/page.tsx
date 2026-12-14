@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -19,7 +21,7 @@ type AssessmentSummary = {
   status: "in_progress" | "completed";
   currentIndex: number;
   totalQuestions?: number;
-  scoresJson?: Record<string, any>;
+  scoresJson?: Record<string, number | string | boolean | null>;
   report?: {
     topStreams?: string[];
     topCareers?: string[];
@@ -92,6 +94,7 @@ export default function AdminPage() {
   const [me, setMe] = useState<User | null>(null);
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentTime, setCurrentTime] = useState(0);
   const [activeTab, setActiveTab] = useState<ActiveModule>("overview");
 
   // Filters & Search
@@ -104,6 +107,13 @@ export default function AdminPage() {
   const [paymentSearch, setPaymentSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updateClock = () => setCurrentTime(Date.now());
+    updateClock();
+    const interval = window.setInterval(updateClock, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   // Reviews Moderation State
   const [reviewFilter, setReviewFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
@@ -210,6 +220,26 @@ export default function AdminPage() {
   // Quick UPI Payout Helpers
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [qrModalPayout, setQrModalPayout] = useState<Payout | null>(null);
+  const [payoutQrCode, setPayoutQrCode] = useState("");
+
+  useEffect(() => {
+    if (!qrModalPayout) {
+      setPayoutQrCode("");
+      return;
+    }
+    let active = true;
+    const params = new URLSearchParams({
+      pa: qrModalPayout.upiId,
+      pn: "Brainorax",
+      am: String(qrModalPayout.amount),
+      cu: "INR",
+      tn: `Brainorax_Payout_${qrModalPayout.id.slice(0, 6)}`,
+    });
+    void QRCode.toDataURL(`upi://pay?${params}`, { width: 200, margin: 1 })
+      .then((dataUrl) => { if (active) setPayoutQrCode(dataUrl); })
+      .catch(() => { if (active) setPayoutQrCode(""); });
+    return () => { active = false; };
+  }, [qrModalPayout]);
 
   function copyUpi(upiId: string, id: string) {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -344,40 +374,27 @@ export default function AdminPage() {
   }
 
   // Derived Calculations
-  const revenue = useMemo(() => {
-    if (!data?.payments) return 0;
-    return data.payments
-      .filter((p) => p.status === "success")
-      .reduce((s, p) => s + p.amount, 0);
-  }, [data?.payments]);
+  const revenue = (data?.payments ?? [])
+    .filter((payment) => payment.status === "success")
+    .reduce((sum, payment) => sum + payment.amount, 0);
 
-  const assessmentCount = useMemo(() => {
-    if (!data?.assessments) return 0;
-    return data.assessments.filter((a) => a.status === "completed").length;
-  }, [data?.assessments]);
+  const assessmentCount = (data?.assessments ?? [])
+    .filter((assessment) => assessment.status === "completed").length;
 
-  const pendingPayoutsTotal = useMemo(() => {
-    if (!data?.payouts) return 0;
-    return data.payouts
+  const pendingPayoutsTotal = (data?.payouts ?? [])
       .filter((p) => p.status === "requested" || p.status === "processing")
       .reduce((s, p) => s + p.amount, 0);
-  }, [data?.payouts]);
 
-  const pendingReviewsCount = useMemo(() => {
-    if (!data?.reviews) return 0;
-    return data.reviews.filter((r) => r.status === "pending").length;
-  }, [data?.reviews]);
+  const pendingReviewsCount = (data?.reviews ?? []).filter((review) => review.status === "pending").length;
 
-  const filteredUsers = useMemo(() => {
-    if (!data?.users) return [];
-    return data.users.filter((u) => {
+  const filteredUsers = (data?.users ?? []).filter((u) => {
       const matchSearch =
         u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
         u.phone.includes(userSearch) ||
         u.referralCode.toLowerCase().includes(userSearch.toLowerCase());
       const matchClass =
         classFilter === "all" ? true : u.classGrade === classFilter;
-      const userAssessments = (data.assessments || []).filter((assessment) => assessment.userId === u.id);
+      const userAssessments = (data?.assessments || []).filter((assessment) => assessment.userId === u.id);
       const latestAssessment = userAssessments.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
       const matchAssessment = userAssessmentFilter === "all"
         || (userAssessmentFilter === "not_started" && !latestAssessment)
@@ -389,11 +406,8 @@ export default function AdminPage() {
       const matchJoinedTo = !joinedTo || joinedAt < Date.parse(`${joinedTo}T00:00:00`) + 86400000;
       return matchSearch && matchClass && matchAssessment && matchConsent && matchJoinedFrom && matchJoinedTo;
     });
-  }, [data?.users, data?.assessments, userSearch, classFilter, userAssessmentFilter, userConsentFilter, joinedFrom, joinedTo]);
 
-  const categoryMetrics = useMemo(() => {
-    if (!data) return [];
-    return STUDENT_CATEGORIES.map(({ value, label }) => {
+  const categoryMetrics = data ? STUDENT_CATEGORIES.map(({ value, label }) => {
       const users = data.users.filter((user) => user.classGrade === value);
       const userIds = new Set(users.map((user) => user.id));
       const assessments = (data.assessments || []).filter((assessment) => userIds.has(assessment.userId));
@@ -415,12 +429,10 @@ export default function AdminPage() {
         revenue: successfulRevenue,
         guidePurchases,
       };
-    }).filter((metric) => metric.enrolled > 0 || metric.started > 0 || metric.revenue > 0);
-  }, [data]);
+    }).filter((metric) => metric.enrolled > 0 || metric.started > 0 || metric.revenue > 0)
+  : [];
 
-  const filteredPayments = useMemo(() => {
-    if (!data?.payments) return [];
-    return data.payments.filter((p) => {
+  const filteredPayments = (data?.payments ?? []).filter((p) => {
       const matchSearch =
         (p.razorpayId || "").toLowerCase().includes(paymentSearch.toLowerCase()) ||
         (p.upiId || "").toLowerCase().includes(paymentSearch.toLowerCase()) ||
@@ -429,7 +441,6 @@ export default function AdminPage() {
         paymentFilter === "all" ? true : p.status === paymentFilter;
       return matchSearch && matchStatus;
     });
-  }, [data?.payments, paymentSearch, paymentFilter]);
 
   if (loading || !data || !me) {
     return (
@@ -1559,8 +1570,8 @@ export default function AdminPage() {
                           Contact: {s.email || s.phone}
                         </p>
                       </div>
-                      <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
-                        {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= Date.now() ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
+                      <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= currentTime ? "bg-amber-950 text-amber-300" : s.status === "active" ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-300"}`}>
+                        {s.demoOnly && s.demoExpiresAt && Date.parse(s.demoExpiresAt) <= currentTime ? "Expired" : s.status === "active" ? "Active" : "Deactivated"}
                       </span>
                       {s.demoOnly && s.demoExpiresAt ? <p className="mt-1 text-right text-[10px] text-slate-500">Demo ends {new Date(s.demoExpiresAt).toLocaleString()}</p> : null}
                     </div>
@@ -1688,7 +1699,7 @@ export default function AdminPage() {
                         <div className="flex items-center gap-2 shrink-0">
                           {fc.codeType === "discount" ? (
                             <>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= Date.now()) ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}`}>{fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= Date.now()) ? "Inactive / Expired" : "Active"}</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= currentTime) ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}`}>{fc.isActive === false || (fc.expiresAt && new Date(fc.expiresAt).getTime() <= currentTime) ? "Inactive / Expired" : "Active"}</span>
                               <button onClick={() => toggleDiscountCoupon(fc.code, fc.isActive === false)} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">{fc.isActive === false ? "Activate" : "Deactivate"}</button>
                               <button onClick={() => navigator.clipboard?.writeText(fc.code)} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">📋 Copy</button>
                             </>
@@ -1941,7 +1952,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-black text-white font-heading">Support Tickets ({supportTickets.length})</h2>
-                  <p className="mt-1 text-xs text-slate-400">Open and in-progress tickets need attention. Resolved tickets stay under the Resolved filter; closed tickets remain under Closed. Replies appear in the user's dashboard and bell notifications.</p>
+                  <p className="mt-1 text-xs text-slate-400">Open and in-progress tickets need attention. Resolved tickets stay under the Resolved filter; closed tickets remain under Closed. Replies appear in the user&apos;s dashboard and bell notifications.</p>
                 </div>
                 <div className="flex gap-2">
                   <select value={supportFilter} onChange={(event) => setSupportFilter(event.target.value as typeof supportFilter)} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
@@ -2154,13 +2165,7 @@ export default function AdminPage() {
 
             <div className="mt-4 flex flex-col items-center">
               <div className="p-3 bg-white rounded-2xl shadow-xl">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                    `upi://pay?pa=${qrModalPayout.upiId}&pn=Brainorax&am=${qrModalPayout.amount}&cu=INR&tn=Brainorax_Payout_${qrModalPayout.id.slice(0, 6)}`
-                  )}`}
-                  alt="UPI QR Code"
-                  className="w-48 h-48 rounded-lg"
-                />
+                {payoutQrCode ? <Image src={payoutQrCode} width={200} height={200} unoptimized alt="UPI QR code" className="h-48 w-48 rounded-lg" /> : <p className="grid h-48 w-48 place-items-center text-center text-xs text-slate-600">Preparing secure payment QR…</p>}
               </div>
 
               <p className="mt-3 text-lg font-black text-white font-heading">

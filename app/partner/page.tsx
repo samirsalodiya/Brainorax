@@ -212,6 +212,7 @@ export default function PartnerPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || t.errFail); return; }
+      setSuccess(true);
       router.push(data.redirect || "/partner/dashboard");
     } catch { setError(t.errNet); }
     finally { setLoading(false); }

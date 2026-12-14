@@ -39,6 +39,7 @@ const assessmentEdge: Assessment = {
 };
 
 const report = computeReport(assessmentEdge, ALL_QUESTIONS);
+console.log(`- Report generated for ${assessmentEdge.track} with ${report.topCareers.length} exploratory career options.`);
 
 // Test PDF Mode A: kind=result (1 Page)
 console.log("\nTesting PDF Mode A (kind=result)...");

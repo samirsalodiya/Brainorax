@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Brainorax
 
-## Getting Started
+Brainorax is a Next.js application for career discovery and guidance. The web app uses the Next.js App Router, React, and TypeScript. API routes handle account, assessment, school, partner, and payment workflows. Supabase stores application data; Razorpay handles payment flows; an optional Cloudflare Worker routes partner and school domains.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Requirements
+
+- Node.js LTS
+- The project dependencies (`npm.cmd install` from PowerShell)
+- Supabase project URL and server-side service key for database-backed features
+
+Copy `.env.example` to `.env.local`, then replace the placeholders with credentials from your own development services. Keep `.env.local` private; it is ignored by Git. Never add a service key or payment secret to a `NEXT_PUBLIC_` variable.
+
+Start the development server from PowerShell:
+
+```powershell
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The homepage can render without Supabase credentials, but login, saved assessments, and other database features need the Supabase values configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Needed for | Secret? |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase connection | No |
+| `SUPABASE_SERVICE_KEY` | Server-side database access | **Yes** |
+| `RAZORPAY_KEY_ID` | Payment checkout | Treat as private configuration |
+| `RAZORPAY_KEY_SECRET` | Payment order verification | **Yes** |
+| `RAZORPAY_SCHOOL_WEBHOOK_SECRET` | School payment webhooks | **Yes** |
+| `SCHOOL_GATEWAY_ENCRYPTION_KEY` | Encrypting school payment secrets | **Yes** |
+| `CLOUDFLARE_API_TOKEN` | School custom-domain setup | **Yes** |
+| `CLOUDFLARE_SAAS_ZONE_ID` | Cloudflare for SaaS | No |
+| `CLOUDFLARE_SAAS_CNAME_TARGET` | Cloudflare for SaaS | No |
+| `NEXT_PUBLIC_PROXY_WORKER_HOST` | Browser-side proxy host | No |
+| `PARTNER_PROXY_WORKER_HOST` | Server-side partner proxy host | No |
 
-## Learn More
+Payment and Cloudflare variables are only needed for those integrations. See [SCHOOL_BILLING_SETUP.md](./SCHOOL_BILLING_SETUP.md) and [the Cloudflare setup guide](./docs/cloudflare-saas-school-domains.md) for service configuration.
 
-To learn more about Next.js, take a look at the following resources:
+## Useful checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm.cmd run lint
+./node_modules/.bin/tsc.CMD --noEmit
+npm.cmd run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The production build needs valid Supabase configuration because API routes are collected during the build. This repo does not currently define a separate `test` script; review the individual files in `scripts/` before running a data-changing script.
 
-## Deploy on Vercel
+## Main folders
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` — pages, layouts, and API routes
+- `components/` — shared user interface components
+- `lib/` — server and client helpers, report calculations, and data access
+- `public/` — static assets and the standalone report renderer
+- `scripts/` — assessment data tools and manual validation scripts
+- `supabase/migrations/` — database schema changes
+- `cloudflare/` — optional custom-domain proxy Worker

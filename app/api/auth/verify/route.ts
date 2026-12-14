@@ -30,6 +30,7 @@ export const POST = withRouteTiming("auth.verify", async (req: NextRequest, time
     const referredByCode = String(body.referredByCode || "").trim().toUpperCase();
     const deviceId = String(body.deviceId || "");
     const isSignup = Boolean(body.isSignup);
+    const newPassword = isSignup ? String(body.newPassword || "") : "";
     if (domainContext.school && isSignup) {
       return NextResponse.json({ error: "Registration is invitation-only on this school portal. Open the invitation sent by your school." }, { status: 403 });
     }
@@ -44,6 +45,10 @@ export const POST = withRouteTiming("auth.verify", async (req: NextRequest, time
     if (isSignup && !dataUseConsent) {
       return NextResponse.json({ error: "Please confirm how Brainorax uses registration and assessment data to create your report." }, { status: 400 });
     }
+    if (newPassword && (newPassword.length < 8 || newPassword.length > 128)) {
+      return NextResponse.json({ error: "Choose a password between 8 and 128 characters." }, { status: 400 });
+    }
+    const passwordCredentials = newPassword ? hashSecret(newPassword) : null;
 
     let assignReferralCode = true;
     const verifyAccount = () => withDb(async (db) => {
@@ -127,6 +132,10 @@ export const POST = withRouteTiming("auth.verify", async (req: NextRequest, time
           trustedDevices: deviceId ? [deviceId] : [],
           pinHash: userPin.hash,
           pinSalt: userPin.salt,
+          ...(passwordCredentials ? {
+            loginPasswordHash: passwordCredentials.hash,
+            loginPasswordSalt: passwordCredentials.salt,
+          } : {}),
           ip,
           createdAt: iso(),
         };

@@ -20,10 +20,6 @@
   }
 
   const section = (title, description, body) => `<section class="section reveal"><div class="sh"><div><h2>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div></div>${body}</section>`;
-  const bars = (entries) => entries.length
-    ? `<div class="grid">${entries.map(([label, value], index) => `<div class="chartcard">${bar(escapeHtml(label), score(value), index)}</div>`).join("")}</div>`
-    : `<p class="chartcard">No response indicators are available for this section.</p>`;
-
   // Rank entries by value and apply +30/+15/+5/+0 bonus; show total on bar
   const boostedBars = (entries) => {
     if (!entries.length) return `<p class="chartcard">No response indicators are available for this section.</p>`;
@@ -112,7 +108,6 @@
     const maxRawStream = Math.max(0, ...rawStreams.map((item) => item.value));
     const minRawStream = rawStreams.length ? Math.min(...rawStreams.map((item) => item.value)) : 0;
     const rawStreamSpread = maxRawStream - minRawStream;
-    const topStream = rawStreams.find((item) => item.value === maxRawStream);
     const streamBars = boostedStreams.length
       ? `<div class="grid">${boostedStreams.map((item, index) => {
         const barPercent = Math.round((item.total / 130) * 100);
@@ -129,8 +124,8 @@
       section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", boostedBars(mi)),
       section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", boostedBars(learning)),
       section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", boostedBars(interests)),
-      section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career, index) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
-      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", streamBars),
+      section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
+      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", `<p class="callout">${escapeHtml(streamBoostNote)}</p>${streamBars}`),
       section(hindi ? "आपकी ताकत के संकेत" : "Strengths to Build On", hindi ? "ये आपके उत्तरों से निकले संभावित themes हैं—इन्हें वास्तविक गतिविधियों से परखें।" : "Potential themes from your responses; explore them through real activities.", strengths.length ? `<ul class="chartcard" style="padding-left:34px;list-style:disc">${strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p class="chartcard">${hindi ? "ताकत के संकेत उपलब्ध नहीं हैं।" : "No strength indicators are available."}</p>`),
       section(hindi ? "अगली खोज के अवसर" : "Areas to Explore Next", hindi ? "कम score कमजोरी नहीं है। इन विषयों को अभ्यास और feedback से जाँचें।" : "A lower indicator is not a weakness. Use practice and feedback to explore these topics.", boostedBars(lowerInterests)),
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),

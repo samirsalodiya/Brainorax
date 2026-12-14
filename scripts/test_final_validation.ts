@@ -1,7 +1,6 @@
 import { ALL_QUESTIONS } from "../lib/questions";
 import { computeReport } from "../lib/report";
-import { generateReferralCode, getUserReferralCode } from "../lib/referral";
-import type { Assessment, CareerRec } from "../lib/types";
+import type { Assessment } from "../lib/types";
 import jsPDF from "jspdf";
 
 console.log("==========================================================================");

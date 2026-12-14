@@ -31,7 +31,7 @@ const graduateCareerCategories = [
 
 type GuideCategory = { name: string; title?: string; src: string; scope?: string };
 
-export function CareerRoadmapPage({ user, assessment, report }: { user: User; assessment: Assessment; report: CareerReport }) {
+export function CareerRoadmapPage({ user, assessment }: { user: User; assessment: Assessment; report: CareerReport }) {
   const [institution, setInstitution] = useState<{ name: string; logoUrl: string | null; schoolStudent: boolean; showSchoolLogo: boolean } | null>(null);
   const [institutionReady, setInstitutionReady] = useState(false);
   const roadmapFrame = useRef<HTMLIFrameElement>(null);

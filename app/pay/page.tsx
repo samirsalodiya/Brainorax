@@ -14,13 +14,19 @@ import { trackMetaEvent } from "@/lib/meta-pixel";
 /* ── Razorpay window type ──────────────────────────────────── */
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Razorpay: new (opts: any) => {
+    Razorpay: new (opts: Record<string, unknown>) => {
       open(): void;
-      on(event: string, handler: (event: any) => void): void;
+      on(event: string, handler: (event: { error?: { description?: string } }) => void): void;
     };
   }
 }
+
+type RazorpayPaymentResponse = {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+};
+
 
 type Me = {
   user: User | null;
@@ -129,11 +135,7 @@ function PayInner() {
             setError("Payment cancelled. Please try again.");
           },
         },
-        handler: async function (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id: string;
-          razorpay_signature: string;
-        }) {
+        handler: async function (response: RazorpayPaymentResponse) {
           // Step 4: Verify payment on server
           try {
             const result = await api<{ redirect?: string }>("/api/pay/verify", {

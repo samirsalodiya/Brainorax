@@ -1,6 +1,5 @@
 import { ALL_QUESTIONS } from "../lib/questions";
 import { computeReport } from "../lib/report";
-import type { Assessment } from "../lib/types";
 
 console.log("==========================================================================");
 console.log("ANSWER SENSITIVITY & PERSONALIZED GUIDANCE EVIDENCE HARNESS");

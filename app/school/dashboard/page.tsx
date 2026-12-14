@@ -30,7 +30,6 @@ const EMPTY_STATS: Stats = { students: [], byClass: {}, clusters: {} };
 export default function SchoolDash() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [nowMs, setNowMs] = useState(0);
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
   const [statsLoading, setStatsLoading] = useState(true);
   const [members, setMembers] = useState<Member[]>([]);
@@ -89,13 +88,6 @@ export default function SchoolDash() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [user]);
-
-  useEffect(() => {
-    const updateNow = () => setNowMs(Date.now());
-    updateNow();
-    const timer = window.setInterval(updateNow, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let alive = true;

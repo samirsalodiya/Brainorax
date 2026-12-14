@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { RetestModal } from "@/components/retest-modal";
 import { useLanguage } from "@/components/language-context";
-import { LanguageSelector } from "@/components/language-selector";
 import { api } from "@/lib/auth-client";
 import { SECTION_META } from "@/lib/questions";
 import type { Assessment, Question, User } from "@/lib/types";

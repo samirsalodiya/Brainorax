@@ -23,7 +23,7 @@ function loadTs(file) {
 
 console.log('Loading lib/questions.ts...');
 const questionsMod = loadTs('lib/questions.ts');
-const { JUNIOR_QUESTIONS, QUESTIONS, questionsForTrack, questionsByCategory, ALL_QUESTIONS } = questionsMod;
+const { JUNIOR_QUESTIONS, QUESTIONS, questionsForTrack, ALL_QUESTIONS } = questionsMod;
 
 console.log('JUNIOR_QUESTIONS count:', JUNIOR_QUESTIONS.length);
 console.log('QUESTIONS count:', QUESTIONS.length);

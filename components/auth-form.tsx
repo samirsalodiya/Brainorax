@@ -16,6 +16,30 @@ function firstQueryValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
+function PasswordVisibilityButton({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={visible ? "Hide password" : "Show password"}
+      aria-pressed={visible}
+      title={visible ? "Hide password" : "Show password"}
+      onClick={onToggle}
+      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+    >
+      {visible ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.9 10.9 0 0 1 12 5c5.5 0 9 7 9 7a16 16 0 0 1-3.2 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7c1 0 1.9-.2 2.7-.6" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 12s3.3-7 9-7 9 7 9 7-3.3 7-9 7-9-7-9-7Z" />
+          <circle cx="12" cy="12" r="2.5" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 const classByQuery: Record<string, string> = {
   "9": "9", "10": "10", "11": "11", "12": "12",
   graduate: "After Graduate",
@@ -28,6 +52,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
   const [name, setName] = useState("");
   const [classGrade, setClassGrade] = useState(() => classByQuery[requestedClass || ""] || "");
   const [phone, setPhone] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [needsPin, setNeedsPin] = useState(false);
   const [pin, setPin] = useState("");
   const [dataUseConsent, setDataUseConsent] = useState(false);
@@ -68,10 +95,12 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all";
+  const passwordInputClass = inputClass.replace("mt-1.5 ", "");
   const normalizedPhone = phone.replace(/\D/g, "");
 
   // Signup: name + category + phone + consent required
   const signupComplete = name.trim().length > 0 && classGrade.length > 0 && normalizedPhone.length === 10 && dataUseConsent;
+  const passwordSetupComplete = newPassword.length >= 8;
   // Student login may be phone-only; staff/admin accounts ask for a password/PIN after phone lookup.
   const loginComplete = normalizedPhone.length === 10 && (!needsPin || pin.trim().length > 0);
 
@@ -94,8 +123,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
         classGrade,
         ...(mode === "signup" ? { dataUseConsent } : {}),
         referredByCode: mode === "signup" ? referralCode.trim().toUpperCase() : "",
+        newPassword: mode === "signup" ? newPassword : "",
         deviceId: deviceId(),
-        pin: needsPin ? pin : "", // students can stay phone-only; staff/admin get a second credential prompt
+        pin: mode === "login" ? pin : "", // Passwordless students can leave this blank; password/PIN accounts can submit both fields together.
         isSignup: mode === "signup",
       };
       setLastPayload(payload);
@@ -259,7 +289,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
         <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           {mode === "login"
-            ? "Enter your WhatsApp number to log in to your account."
+            ? "Enter your WhatsApp number and password. Leave the password blank if your account uses phone-only sign-in."
             : "Enter your details to create an account and open the assessment for your category."}
         </p>
 
@@ -271,7 +301,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3 sm:mt-5 sm:space-y-4">
           {mode === "signup" ? (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+            <div className="grid grid-cols-1 gap-y-3">
               {/* Full Name */}
               <label className={labelClass}>
                 Full name
@@ -334,35 +364,46 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
             />
           </label>
 
-          {mode === "login" && needsPin ? (
+          {mode === "signup" ? (
             <label className={labelClass}>
-              Account password or Security PIN
-              <input
-                type="password"
-                value={pin}
-                onChange={(event) => setPin(event.target.value.slice(0, 128))}
-                autoComplete="current-password"
-                className={inputClass}
-                placeholder="Enter the password you created"
-                required
-              />
+              Create your password
+              <div className="relative mt-1.5">
+                <input
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value.slice(0, 128))}
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  className={passwordInputClass + " px-3 py-2.5 pr-12"}
+                  placeholder="At least 8 characters"
+                  aria-describedby="signup-password-hint"
+                />
+                <PasswordVisibilityButton visible={showNewPassword} onToggle={() => setShowNewPassword((visible) => !visible)} />
+              </div>
+              <span id="signup-password-hint" className="mt-1 block text-[10px] font-normal text-slate-500">Use this password with your WhatsApp number to sign in.</span>
+              {newPassword.length > 0 && newPassword.length < 8 ? (
+                <span role="status" className="mt-1 block text-[10px] font-semibold text-amber-700">Use at least 8 characters.</span>
+              ) : null}
             </label>
           ) : null}
 
-          {mode === "signup" ? (
+          {mode === "login" ? (
             <label className={labelClass}>
-              Referral code <span className="font-normal text-slate-500 text-xs">(optional)</span>
-              <input
-                type="text"
-                value={referralCode}
-                onChange={(event) => setReferralCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
-                maxLength={12}
-                autoCapitalize="characters"
-                autoComplete="off"
-                className={inputClass + " px-3 py-2.5 font-mono tracking-wider"}
-                placeholder="Enter 12-character code"
-              />
-              <span className="mt-1 block text-[10px] font-normal text-slate-500">If you opened a referral link, its code is already filled in.</span>
+              Password or Security PIN
+              <div className="relative mt-1.5">
+                <input
+                  type={showLoginPassword ? "text" : "password"}
+                  value={pin}
+                  onChange={(event) => setPin(event.target.value.slice(0, 128))}
+                  autoComplete="current-password"
+                  className={passwordInputClass + " pr-12"}
+                  placeholder="Enter your password (if set)"
+                  required={needsPin}
+                />
+                <PasswordVisibilityButton visible={showLoginPassword} onToggle={() => setShowLoginPassword((visible) => !visible)} />
+              </div>
             </label>
           ) : null}
 
@@ -376,8 +417,8 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           ) : null}
 
           <button
-            disabled={loading || (mode === "signup" ? !signupComplete : !loginComplete)}
-            aria-disabled={loading || (mode === "signup" ? !signupComplete : !loginComplete)}
+            disabled={loading || (mode === "signup" ? !signupComplete || !passwordSetupComplete : !loginComplete)}
+            aria-disabled={loading || (mode === "signup" ? !signupComplete || !passwordSetupComplete : !loginComplete)}
             className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25 mt-2 cursor-pointer"
           >
             {loading

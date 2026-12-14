@@ -1211,67 +1211,6 @@
         "type": "academic_practical_skill",
         "recommendation": "Recommend respectful disagreement practices and a decision log."
       }
-    },
-    {
-      "id": "COL_M2_Q20",
-      "number": 20,
-      "type": "scenario_self_report",
-      "dimension_tags": [
-        "A",
-        "D"
-      ],
-      "dimension_names": [
-        "Academic Knowledge to Practical Skills",
-        "Learning & Application"
-      ],
-      "prompt": "Jab aap apni padhai, projects ya skills ko agle career step se jodna chahte hain, sabse pehle kis baat par clarity milna aapke liye useful hoga?",
-      "options": [
-        {
-          "id": "A",
-          "text": "Meri degree, subjects ya interests se jude entry-level roles kaun se ho sakte hain?",
-          "score": 3,
-          "mapping": {
-            "signal": "needs_role_application_clarity"
-          }
-        },
-        {
-          "id": "B",
-          "text": "Mere target role ke liye kaunsi practical skills develop karni hongi?",
-          "score": 3,
-          "mapping": {
-            "signal": "prioritizes_practical_skill_development"
-          }
-        },
-        {
-          "id": "C",
-          "text": "Projects, internship ya existing experience ko employers ke saamne kaise present karun?",
-          "score": 3,
-          "mapping": {
-            "signal": "needs_work_evidence_guidance"
-          }
-        },
-        {
-          "id": "D",
-          "text": "Agale 1–3 mahino mein learning, project work aur applications ko kis order mein karun?",
-          "score": 3,
-          "mapping": {
-            "signal": "needs_staged_career_action_plan"
-          }
-        }
-      ],
-      "scoring": {
-        "mode": "provisional_option_points",
-        "range": [
-          0,
-          3
-        ],
-        "correct_answer": null,
-        "rationale": "All four are valid guidance priorities. Use the selection to personalize next steps, not as an employability score or purchase signal."
-      },
-      "report_mapping": {
-        "type": "career_transition_priority",
-        "recommendation": "Prioritize the selected area in the candidate's free result summary and practical guidebook roadmap."
-      }
     }
   ]
 }

@@ -1,5 +1,4 @@
 const fs = require('fs');
-const path = require('path');
 
 const rawSeniorText = `Q1. Jab kisi difficult chapter ka concept samajh nahi aata, aap sabse pehle kya karte hain?
 A. Concept ko chhote parts mein todkar samajhta hoon

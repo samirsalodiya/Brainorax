@@ -1283,7 +1283,7 @@
           }
         }
       ],
-      "primary_focus": "Career action planning preference",
+      "primary_focus": "Career guidance resource preference",
       "dimension_tags": [
         "A",
         "B",
@@ -1314,7 +1314,7 @@
         },
         {
           "option_id": "B",
-          "text": "Apne roadmap ko ek structured workbook ya checklist ke saath follow karna aur progress track karna.",
+          "text": "Apni career planning ko aur structured banane ke liye Brainorax Career Guide Book download karna aur usmein diye gaye practical steps explore karna.",
           "dimension_tags": [
             "D",
             "A"
@@ -1352,7 +1352,7 @@
           }
         }
       ],
-      "primary_focus": "Career action planning preference",
+      "primary_focus": "Career guide as optional next-step resource",
       "dimension_tags": [
         "A",
         "B",
@@ -1369,8 +1369,15 @@
     "message": "Aapne saare 6 assessment modules complete kar liye! Ab aapke paas apne interests, skills aur career goals par reflect karne ka ek starting point hai. Apni report ko review kijiye, ek practical next step choose kijiye aur apni progress ko dheere-dheere build kijiye. Aapke career ka agla step aapke haath mein hai."
   },
   "post_assessment_flow": {
-    "after_module_6": "Show the completion popup, then generate/show the exploratory assessment summary and career reflection report.",
-    "career_guide_book": "Offer the optional guidebook separately from question responses; do not trigger or personalize a purchase prompt from a selected answer."
+    "after_module_6": "Show completion popup, then generate/show assessment summary and personalized career report.",
+    "career_guide_book": {
+      "is_optional": true,
+      "trigger_question_id": "COL_M6_Q20",
+      "show_cta_when_option_selected": "B",
+      "cta_label": "Download Career Guide Book",
+      "cta_destination": "CONFIGURE_REAL_BOOK_DOWNLOAD_URL_OR_PRODUCT_PAGE",
+      "note": "Configure the actual destination URL before production. Assessment and report must remain available without downloading or purchasing the book."
+    }
   },
   "report_guidance": {
     "recommended_interpretation": "Give supportive career-readiness observations and practical next steps based on patterns across answers.",
