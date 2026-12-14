@@ -264,9 +264,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
   }
 
   return (
-    <div className={embedded ? "w-full" : `flex min-h-[70vh] items-center justify-center px-3 py-4 sm:px-4 sm:py-8 ${mode === "signup" ? "signup-auth-backdrop" : "aptora-grid"}`}>
-      <div className={embedded ? "w-full" : `w-full max-w-xl ${mode === "signup" ? "signup-auth-card" : "pop-in glass"} rounded-[28px] p-5 sm:rounded-[32px] sm:p-7 shadow-2xl relative overflow-hidden`}>
-        {!embedded ? <div className="mb-5 flex items-center justify-between gap-3">
+    <div className={embedded ? "w-full" : `flex ${mode === "signup" ? "min-h-0 items-start py-3 sm:py-4" : "min-h-[70vh] items-center py-4 sm:py-8"} justify-center px-3 sm:px-4 ${mode === "signup" ? "signup-auth-backdrop" : "aptora-grid"}`}>
+      <div className={embedded ? "w-full" : `w-full ${mode === "signup" ? "max-w-lg signup-auth-card p-4 sm:p-5" : "max-w-xl pop-in glass p-5 sm:p-7"} rounded-[24px] sm:rounded-[28px] shadow-2xl relative ${mode === "signup" ? "overflow-visible" : "overflow-hidden"}`}>
+        {!embedded ? <div className={`${mode === "signup" ? "mb-3" : "mb-5"} flex items-center justify-between gap-3`}>
           <Link
             href="/"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:text-cyan-300"
@@ -283,7 +283,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           </Link>
         </div> : null}
 
-        <h1 className={`${mode === "signup" ? "mt-2 sm:mt-4" : "mt-6"} text-2xl font-extrabold font-heading text-slate-900 dark:text-white`}>
+        <h1 className={`${mode === "signup" ? "mt-1 sm:mt-2 text-xl sm:text-2xl" : "mt-6 text-2xl"} font-extrabold font-heading text-slate-900 dark:text-white`}>
           {mode === "signup" ? "Start your Mind Capture" : "Welcome Back"}
         </h1>
 
@@ -299,9 +299,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           </p>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3 sm:mt-5 sm:space-y-4">
+        <form onSubmit={handleSubmit} className={`${mode === "signup" ? "mt-3 space-y-2.5 sm:mt-4 sm:space-y-3" : "mt-4 space-y-3 sm:mt-5 sm:space-y-4"}`}>
           {mode === "signup" ? (
-            <div className="grid grid-cols-1 gap-y-3">
+            <div className="grid grid-cols-1 gap-y-2.5 sm:gap-y-3">
               {/* Full Name */}
               <label className={labelClass}>
                 Full name
@@ -309,7 +309,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className={inputClass + " px-3 py-2.5"}
+                  className={inputClass + " px-3 py-2"}
                   placeholder="E.g. Samir Kumar"
                   required
                 />
@@ -324,7 +324,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                   onChange={(e) => {
                     setClassGrade(e.target.value);
                   }}
-                  className={inputClass + " cursor-pointer px-3 py-2.5"}
+                  className={inputClass + " cursor-pointer px-3 py-2"}
                 >
                   <option value="" disabled>Choose your category</option>
                   {["9", "10", "11", "12", "After Graduate"].map((c) => (
@@ -358,7 +358,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                 setPin("");
                 setError("");
               }}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 py-3 text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all"
+              className={`mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
               placeholder="10-digit WhatsApp number"
               required
             />
@@ -409,7 +409,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
           {mode === "signup" ? (
             <>
-              <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-4 text-slate-600 dark:text-slate-300">
+              <label className="flex cursor-pointer items-start gap-2 text-[10px] leading-[1.35] sm:text-[11px] sm:leading-4 text-slate-600 dark:text-slate-300">
                 <input type="checkbox" required checked={dataUseConsent} onChange={(event) => setDataUseConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
                 <span>I agree that Brainorax may use my registration details and assessment answers to prepare my report and related guidance, as described in the <Link href="/privacy" className="font-bold text-indigo-600 underline dark:text-cyan-300">Privacy Policy</Link>. This does not authorize selling or sharing my data with partners.</span>
               </label>
@@ -419,7 +419,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           <button
             disabled={loading || (mode === "signup" ? !signupComplete || !passwordSetupComplete : !loginComplete)}
             aria-disabled={loading || (mode === "signup" ? !signupComplete || !passwordSetupComplete : !loginComplete)}
-            className="btn-primary w-full py-3.5 text-sm font-extrabold shadow-lg shadow-indigo-500/25 mt-2 cursor-pointer"
+            className={`btn-primary w-full ${mode === "signup" ? "py-3" : "py-3.5"} text-sm font-extrabold shadow-lg shadow-indigo-500/25 mt-1 cursor-pointer`}
           >
             {loading
               ? "Authenticating…"
@@ -429,7 +429,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <p className={`${mode === "signup" ? "mt-3" : "mt-6"} text-center text-xs font-semibold text-slate-600 dark:text-slate-300`}>
           {mode === "signup" ? (
             <a href="/login" className="text-indigo-600 dark:text-cyan-400 hover:underline">
               Pehle se account hai? Login karein
