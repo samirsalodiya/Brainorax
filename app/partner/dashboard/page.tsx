@@ -9,6 +9,8 @@ import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
 import { InstitutionVideoGallery } from "@/components/institution-video-gallery";
 import { PartnerCommissionOverview } from "@/components/partner-commission-overview";
+import { SupportInbox } from "@/components/support-inbox";
+import { SupportBell } from "@/components/support-bell";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
@@ -482,6 +484,7 @@ export default function PartnerDashboard() {
             <p className="text-xs text-slate-500 dark:text-slate-400">{tab}</p>
           </div>
           <div className="flex items-center gap-2">
+            <SupportBell audience="partner" />
             <span className="hidden sm:inline text-sm font-bold text-slate-700 dark:text-slate-200">{partner.company}</span>
             <button onClick={logout} className="md:hidden text-xs text-slate-500 hover:text-red-500 font-medium">Logout</button>
           </div>
@@ -545,6 +548,8 @@ export default function PartnerDashboard() {
                 </span>
               </div>
             </div>}
+
+            <SupportInbox audience="partner" />
 
             {/* Recent schools */}
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60">
@@ -902,3 +907,7 @@ export default function PartnerDashboard() {
     </div>
   );
 }
+
+
+
+

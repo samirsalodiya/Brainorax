@@ -55,7 +55,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Reply must be 3,000 characters or fewer." }, { status: 400 });
   }
 
-  const update: { status: TicketStatus; response?: string | null; user_read_at?: string | null; school_read_at?: string | null; updated_at: string } = {
+  const update: { status: TicketStatus; response?: string | null; user_read_at?: string | null; school_read_at?: string | null; partner_read_at?: string | null; updated_at: string } = {
     status: status as TicketStatus,
     updated_at: new Date().toISOString(),
   };
@@ -66,7 +66,7 @@ export async function PATCH(request: NextRequest) {
   if (currentError) return NextResponse.json({ error: "Could not check the current ticket reply." }, { status: 503 });
   if (!current) return NextResponse.json({ error: "Support ticket not found." }, { status: 404 });
   if ((current?.status ?? null) !== status || (response !== undefined && (current?.response ?? null) !== (response || null))) {
-    if (response !== undefined) update.user_read_at = null;
+    if (response !== undefined) { update.user_read_at = null; update.school_read_at = null; update.partner_read_at = null; }
     const { data: requester, error: requesterError } = current?.user_id
       ? await supabase.from("users").select("school_id,role").eq("id", current.user_id).maybeSingle()
       : { data: null, error: null };
@@ -78,10 +78,11 @@ export async function PATCH(request: NextRequest) {
     .from("support_requests")
     .update(update)
     .eq("id", id)
-    .select("id,user_id,ticket_code,category,subject,message,status,response,user_read_at,school_read_at,created_at,updated_at")
+    .select("id,user_id,ticket_code,category,subject,message,status,response,user_read_at,school_read_at,partner_read_at,created_at,updated_at")
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update this support ticket." }, { status: 503 });
   if (!data) return NextResponse.json({ error: "Support ticket not found." }, { status: 404 });
 
   return NextResponse.json({ request: data });
 }
+

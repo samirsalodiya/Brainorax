@@ -8,6 +8,7 @@ import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SchoolStudentAccess } from "@/components/school-student-access";
+import { SupportBell } from "@/components/support-bell";
 
 
 export function AppShell({
@@ -158,6 +159,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {role === "student" || role === "teacher" || role === "school" ? <SupportBell audience="account" /> : null}
             <ThemeToggle />
             <button
               onClick={logout}
@@ -177,3 +179,5 @@ export function AppShell({
     </div>
   );
 }
+
+

@@ -84,8 +84,9 @@ export function AccountTools() {
       <label className="mt-3 block text-xs font-bold text-slate-600 dark:text-slate-300">Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Describe the issue or question" /></label>
       <button disabled={busy || !subject.trim() || !message.trim()} onClick={() => void submitSupportRequest()} className="mt-3 rounded-full bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Create support ticket</button>
       <button type="button" onClick={() => void load()} className="ml-3 mt-3 rounded-full border border-indigo-200 px-4 py-2 text-sm font-bold text-indigo-700 dark:border-indigo-800 dark:text-cyan-300">Refresh ticket replies</button>
-      <p className="mt-2 text-xs text-slate-500">Admin replies and ticket status appear here. Refresh to check for an update.</p>
+      <p className="mt-2 text-xs text-slate-500">Brainorax support aims to reply within 24 hours, Monday–Saturday. Admin replies and ticket status appear here.</p>
       {data?.supportRequests?.length ? <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs font-bold text-slate-600 dark:text-slate-300">Recent requests</p>{data.supportRequests.map((ticket) => <article key={ticket.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700"><div className="flex flex-wrap justify-between gap-2"><strong>{ticket.ticket_code} · {ticket.subject}</strong><span className="capitalize text-indigo-600 dark:text-cyan-400">{ticket.status.replaceAll("_", " ")}</span></div><p className="mt-2 whitespace-pre-wrap text-slate-600 dark:text-slate-300">{ticket.message}</p>{ticket.response ? <p className="mt-2 whitespace-pre-wrap rounded-lg bg-emerald-50 p-2 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"><strong>Brainorax support:</strong> {ticket.response}</p> : null}</article>)}</div> : null}
     </div>
   </section>;
 }
+

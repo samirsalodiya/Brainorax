@@ -1,4 +1,4 @@
-﻿import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -131,10 +131,17 @@ export async function POST(request: NextRequest) {
     if (!message || message.length < 8) return NextResponse.json({ error: "Please add a little more detail (at least 8 characters)." }, { status: 400 });
     const ticket = `BRX-${new Date().toISOString().slice(2, 10).replaceAll("-", "")}-${randomBytes(3).toString("hex").toUpperCase()}`;
     const category = body.action === "delete_request" ? "account_deletion" : String(body.category ?? "general").slice(0, 40);
-    const { data, error } = await supabase.from("support_requests").insert({ id: randomUUID(), user_id: user.id, ticket_code: ticket, category, subject, message }).select("id,ticket_code,category,subject,message,status,response,created_at,updated_at").single();
+    let schoolId: string | null = null; let partnerId: string | null = null;
+    if (user.role === "student" && user.schoolId) {
+      const { data: school, error: schoolError } = await supabase.from("schools").select("id,partner_id").eq("id", user.schoolId).maybeSingle();
+      if (schoolError) return NextResponse.json({ error: "Could not link your support request to your school. Please try again." }, { status: 503 });
+      schoolId = school?.id ?? user.schoolId; partnerId = school?.partner_id ?? null;
+    }
+    const { data, error } = await supabase.from("support_requests").insert({ id: randomUUID(), user_id: user.id, school_id: schoolId, partner_id: partnerId, ticket_code: ticket, category, subject, message }).select("id,ticket_code,category,subject,message,status,response,created_at,updated_at").single();
     if (error) return NextResponse.json({ error: "Could not submit your request. Please apply the account tools migration and try again." }, { status: 503 });
     return NextResponse.json({ request: data }, { status: 201 });
   }
 
   return NextResponse.json({ error: "Unknown account action." }, { status: 400 });
 }
+
