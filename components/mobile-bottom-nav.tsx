@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "@/lib/auth-client";
-import { getGuidePrice } from "@/lib/referral";
 
 type MobileTab = {
   id: string;
@@ -123,7 +122,7 @@ export function MobileBottomNav() {
       id: "book",
       label: "Booklet",
       href: "/guide",
-      badge: `₹${getGuidePrice()}`,
+      badge: "FREE",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
