@@ -3,8 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PARTNER_PLANS } from "@/lib/partner-plans";
-import { PartnerCommissionOverview } from "@/components/partner-commission-overview";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -157,13 +155,7 @@ const LANG_OPTIONS: { code: Lang; label: string }[] = [
   { code: "hi", label: "हिन्दी" },
 ];
 
-function CheckIcon() {
-  return (
-    <svg className="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-  );
-}
+
 
 function Step({ n, title, desc }: { n: string; title: string; desc: string }) {
   return (
@@ -278,33 +270,24 @@ export default function PartnerPage() {
         </div>
       </section>
 
-      {/* Plans */}
+      {/* Partner licence and school plan prices */}
       <section className="py-16 px-4 bg-white/50 dark:bg-slate-900/30" id="plans">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white text-center mb-2">{t.plansTitle}</h2>
-          <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-10">{t.plansSub}</p>
-          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-            {PARTNER_PLANS.map((plan) => (
-              <div key={plan.code} className={`relative rounded-2xl border p-6 flex flex-col gap-4 hover:-translate-y-1 transition-transform ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl shadow-indigo-500/10" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
-                {plan.highlight && <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-indigo-600 text-white text-[10px] font-black rounded-full tracking-widest uppercase">{t.popular}</div>}
-                <div>
-                  <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
-                  <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">/month</span></p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{plan.commissionPercent}% commission per successful school sale</p>
-                </div>
-                <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 flex-1">
-                  {t.feat(plan.commissionPercent).map((f) => (
-                    <li key={f} className="flex items-center gap-2"><CheckIcon />{f}</li>
-                  ))}
-                </ul>
-                <a href="#apply" className={`text-center py-2.5 rounded-xl text-sm font-bold transition-colors ${plan.highlight ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600"}`}>{t.applyShort}</a>
-              </div>
-            ))}
+        <div className="mx-auto max-w-5xl space-y-8">
+          <div className="mx-auto max-w-xl rounded-3xl border border-indigo-300 bg-white p-7 text-center shadow-xl dark:border-indigo-700 dark:bg-slate-900">
+            <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">Partner licence</p>
+            <h2 className="mt-3 text-4xl font-black text-slate-950 dark:text-white">₹3,000 <span className="text-base font-semibold text-slate-500">+ 18% GST</span></h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Valid for 2 months · Total ₹3,540</p>
+            <a href="#apply" className="mt-5 inline-flex rounded-xl bg-indigo-600 px-7 py-3 text-sm font-bold text-white hover:bg-indigo-700">Apply as Partner →</a>
           </div>
-          <PartnerCommissionOverview language={lang} />
+          <div>
+            <h2 className="text-center text-2xl font-black text-slate-900 dark:text-white">School plan prices</h2>
+            <p className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">Base price plus 18% GST. Partners can set their own selling prices and connect their domain and payment gateway.</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {[[100,2500],[300,5000],[500,10000]].map(([students,base]) => <article key={students} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"><h3 className="font-black text-slate-900 dark:text-white">{students} students</h3><p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Base price <strong className="float-right text-slate-900 dark:text-white">₹{base.toLocaleString("en-IN")}</strong></p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">18% GST <strong className="float-right">₹{(base*0.18).toLocaleString("en-IN")}</strong></p><p className="mt-3 border-t border-slate-100 pt-3 text-sm font-black text-indigo-700 dark:border-slate-700 dark:text-cyan-300">Total <strong className="float-right">₹{(base*1.18).toLocaleString("en-IN")}</strong></p></article>)}
+            </div>
+          </div>
         </div>
       </section>
-
       {/* Demo plan note */}
       <section className="py-10 px-4">
         <div className="mx-auto max-w-3xl bg-gradient-to-r from-cyan-50 to-indigo-50 dark:from-cyan-900/20 dark:to-indigo-900/20 rounded-2xl border border-cyan-200 dark:border-cyan-700/40 p-6 flex gap-4">
@@ -427,3 +410,5 @@ export default function PartnerPage() {
     </div>
   );
 }
+
+
