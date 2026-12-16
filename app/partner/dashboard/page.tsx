@@ -3,12 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getPartnerCommissionRate, isCommissionPartnerPlan, PARTNER_PLANS } from "@/lib/partner-plans";
+import { getPartnerCommissionRate, isCommissionPartnerPlan } from "@/lib/partner-plans";
 import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount } from "@/lib/b2b-plans";
 import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
 import { InstitutionVideoGallery } from "@/components/institution-video-gallery";
-import { PartnerCommissionOverview } from "@/components/partner-commission-overview";
 import { SupportInbox } from "@/components/support-inbox";
 import { SupportBell } from "@/components/support-bell";
 
@@ -243,8 +242,6 @@ export default function PartnerDashboard() {
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
 
   // Plan checkout state
-  const [planLoading, setPlanLoading] = useState(false);
-  const [planError, setPlanError] = useState("");
 
   // Settings state
   const [settForm, setSettForm] = useState({ keyId: "", keySecret: "", p100: "", p300: "", p500: "" });
@@ -313,42 +310,6 @@ export default function PartnerDashboard() {
   async function logout() {
     await fetch("/api/partner/logout", { method: "POST" });
     router.push("/partner/login");
-  }
-
-  async function buyPlan(planCode: string) {
-    setPlanError(""); setPlanLoading(true);
-    try {
-      const res = await fetch("/api/partner/plan/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planCode }) });
-      const orderData = await res.json();
-      if (!res.ok) { setPlanError(orderData.error || "Order failed."); return; }
-
-      // Load Razorpay checkout script dynamically
-      if (!getSchoolCheckoutConstructor()) {
-        await new Promise<void>((resolve) => {
-          const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => resolve(); document.head.appendChild(s);
-        });
-      }
-      const PartnerCheckout = getSchoolCheckoutConstructor();
-      if (!PartnerCheckout) throw new Error("Razorpay checkout did not load.");
-      const rzp = new PartnerCheckout({
-        key: orderData.keyId,
-        order_id: orderData.orderId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: "Brainorax",
-        description: `Partner Plan: ${orderData.planName}`,
-        prefill: { name: orderData.partnerName, email: orderData.email, contact: orderData.phone },
-        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
-          const vRes = await fetch("/api/partner/plan/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
-          const vData = await vRes.json();
-          if (vRes.ok) { await fetchMe(); setTab("Overview"); alert("Plan activated successfully! 🎉"); }
-          else { setPlanError(vData.error || "Payment verification failed."); }
-        },
-        modal: { ondismiss: () => setPlanLoading(false) },
-      });
-      rzp.open();
-    } catch { setPlanError("Could not start payment."); }
-    finally { setPlanLoading(false); }
   }
 
   async function saveSettings(e: React.FormEvent) {
@@ -651,35 +612,36 @@ export default function PartnerDashboard() {
         {/* ── BUY PLAN ─────────────────────────────────────────────────── */}
         {tab === "Buy Plan" && (
           <div className="space-y-6">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">Buy / Renew Plan</h2>
-            {planError && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-400">{planError}</div>}
-            <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
-              {PARTNER_PLANS.map((plan) => (
-                <div key={plan.code} className={`rounded-2xl border p-6 flex flex-col gap-5 ${plan.highlight ? "border-indigo-500 bg-gradient-to-b from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800/60 shadow-xl" : "border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60"}`}>
-                  <div>
-                    <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{plan.name}</p>
-                    <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{plan.amount.toLocaleString("en-IN")}<span className="text-sm font-medium text-slate-500">/month</span></p>
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Partner license & school plan prices</h2>
+            <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-cyan-50 p-6 shadow-sm dark:border-indigo-800 dark:from-indigo-950/40 dark:via-slate-800 dark:to-cyan-950/20">
+              <div className="grid gap-6 lg:grid-cols-[minmax(250px,0.8fr)_1.2fr]">
+                <div className="rounded-xl border border-indigo-200 bg-white p-5 dark:border-indigo-700 dark:bg-slate-900/70">
+                  <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Partner license · 2 months</p>
+                  <p className="mt-3 text-3xl font-black text-slate-900 dark:text-white">₹3,000 <span className="text-base font-semibold text-slate-500">+ 18% GST</span></p>
+                  <div className="mt-4 border-t border-slate-100 pt-3 text-sm dark:border-slate-700">
+                    <p className="text-slate-600 dark:text-slate-300">GST (18%) <span className="float-right font-semibold">₹540</span></p>
+                    <p className="mt-2 font-bold text-slate-900 dark:text-white">Total for 2 months <span className="float-right text-indigo-700 dark:text-indigo-300">₹3,540</span></p>
                   </div>
-                  <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-300 flex-1">
-                    <li>✅ {plan.commissionPercent}% commission per paid sale</li>
-                    <li>✅ No monthly school-sales quota</li>
-                    <li>✅ Brainorax collects school-plan payments</li>
-                    <li>✅ Payout on the fourth working day (after 3 full working days)</li>
-                  </ul>
-                  <button
-                    onClick={() => buyPlan(plan.code)}
-                    disabled={planLoading}
-                    className={`py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-60 ${plan.highlight ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600"}`}
-                  >
-                    {planLoading ? "Opening…" : `Join for ₹${plan.amount.toLocaleString("en-IN")}/month →`}
-                  </button>
                 </div>
-              ))}
-            </div>
-
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800/60">
-              <PartnerCommissionOverview />
-              <div className="mt-5 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm text-slate-700 dark:border-cyan-800 dark:bg-cyan-950/20 dark:text-slate-300"><strong>Custom partnership:</strong> Use your own payment gateway and school prices. Contact Brainorax to agree custom terms; standard commission rates and payment flow do not apply to custom accounts. <a className="ml-1 font-bold text-indigo-700 underline dark:text-cyan-300" href="mailto:support@brainorax.com?subject=Custom%20Partner%20Plan">Request custom terms</a>.</div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices</h3>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Base price, 18% GST, and total payable for each student capacity.</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    {[
+                      { seats: 100, base: "₹2,500", gst: "₹450", total: "₹2,950" },
+                      { seats: 300, base: "₹5,000", gst: "₹900", total: "₹5,900" },
+                      { seats: 500, base: "₹10,000", gst: "₹1,800", total: "₹11,800" },
+                    ].map((plan) => (
+                      <div key={plan.seats} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900/70">
+                        <p className="font-bold text-slate-900 dark:text-white">{plan.seats} students</p>
+                        <p className="mt-3 text-slate-600 dark:text-slate-300">Base price <span className="float-right font-semibold">{plan.base}</span></p>
+                        <p className="mt-1 text-slate-600 dark:text-slate-300">18% GST <span className="float-right font-semibold">{plan.gst}</span></p>
+                        <p className="mt-3 border-t border-slate-100 pt-2 font-black text-indigo-700 dark:border-slate-700 dark:text-indigo-300">Total <span className="float-right">{plan.total}</span></p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </section>
 
           </div>
