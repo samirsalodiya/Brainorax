@@ -442,6 +442,8 @@ function ReportInner() {
     const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${lang}.pdf`;
 
     try {
+      const cached = await fetch(`/api/report-pdf?assessmentId=${encodeURIComponent(assessment.id)}&lang=${encodeURIComponent(lang)}`, { cache: "no-store" });
+      if (cached.ok) { const saved = await cached.json(); if (saved.exists && saved.url) { window.location.assign(saved.url); return; } }
       // Capture the translated report that the student is currently viewing.
       // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
@@ -494,14 +496,11 @@ function ReportInner() {
         }
         canvas.width = canvas.height = 0;
       }
-      const blobUrl = URL.createObjectURL(pdf.output("blob"));
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+      const generated = pdf.output("blob");
+      const form = new FormData(); form.set("assessmentId", assessment.id); form.set("lang", lang); form.set("file", generated, filename);
+      const savedResponse = await fetch("/api/report-pdf", { method: "POST", body: form });
+      if (!savedResponse.ok) throw new Error("Could not save report PDF.");
+      const saved = await savedResponse.json(); window.location.assign(saved.url);
     } catch (error) {
       console.error("Translated report PDF generation failed:", error);
       window.alert("The PDF could not be generated. Please try again.");
@@ -912,3 +911,4 @@ export default function ReportPage() {
     </Suspense>
   );
 }
+
