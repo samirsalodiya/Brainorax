@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getPartnerCommissionRate, isCommissionPartnerPlan } from "@/lib/partner-plans";
+import { getPartnerCommissionRate, hasUnlimitedPartnerCapacity, isCommissionPartnerPlan, PARTNER_LICENSE_PLAN } from "@/lib/partner-plans";
 import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount } from "@/lib/b2b-plans";
 import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
@@ -14,7 +14,7 @@ import { SupportBell } from "@/components/support-bell";
 // ── Types ────────────────────────────────────────────────────────────────────
 type Partner = {
   id: string; name: string; company: string; email: string; phone: string;
-  status: "active" | "blocked"; planCode: "demo" | "starter" | "growth" | "pro" | "commission_30" | "commission_50" | "custom";
+  status: "active" | "blocked"; planCode: "demo" | "starter" | "growth" | "pro" | "license_2m" | "commission_30" | "commission_50" | "custom";
   seatsTotal: number; maxSchools: number;
   planStartedAt: string | null; planExpiresAt: string | null;
   demoExpiresAt: string; logoUrl: string | null; brandName: string | null;
@@ -75,6 +75,7 @@ function PlanBadge({ code }: { code: string }) {
     pro: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
     commission_30: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
     commission_50: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+    license_2m: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300",
     partner_demo: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
     partner_managed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
   };
@@ -154,14 +155,14 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices, commissionRatePercent, onClose, onDone }: { school: School; availableSeats: number; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionRatePercent: number; onClose: () => void; onDone: () => void }) {
+function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId, brandName, prices, commissionRatePercent, onClose, onDone }: { school: School; availableSeats: number; unlimitedCapacity: boolean; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionRatePercent: number; onClose: () => void; onDone: () => void }) {
   const [seats, setSeats] = useState<100 | 300 | 500>(100);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function activate() {
     const commissionPlan = commissionRatePercent > 0;
-    if (!commissionPlan && seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
+    if (!commissionPlan && !unlimitedCapacity && seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
     const price = commissionPlan ? getInstitutionPlanAmount(`students_${seats}`, "school") : prices[seats];
     if (!commissionPlan && (!gatewayKeyId || !price)) { setError("Connect your Razorpay gateway and set this school plan price in Settings first."); return; }
     setError(""); setLoading(true);
@@ -222,9 +223,9 @@ function ActivateModal({ school, availableSeats, gatewayKeyId, brandName, prices
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
-          {commissionPlan ? <><p>School plan (before GST): ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%, rounded): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">School pays: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Your {commissionRatePercent}% commission (before GST): ₹{commissionAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · paid after 3 full working days</p></> : <><p>School plan price: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Available partner seats: {availableSeats} → after: {Math.max(0, availableSeats - seats)}</p></>}
+          {commissionPlan ? <><p>School plan (before GST): ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%, rounded): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">School pays: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Your {commissionRatePercent}% commission (before GST): ₹{commissionAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · paid after 3 full working days</p></> : <><p>School plan price: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Available partner seats: {unlimitedCapacity ? "Unlimited" : `${availableSeats} → after: ${Math.max(0, availableSeats - seats)}`}</p></>}
         </div>
-        <button onClick={activate} disabled={loading || (!commissionPlan && seats > availableSeats)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
+        <button onClick={activate} disabled={loading || (!commissionPlan && !unlimitedCapacity && seats > availableSeats)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
           {loading ? "Opening checkout…" : `Pay ₹${totalAmount.toLocaleString("en-IN")} & activate →`}
         </button>
       </div>
@@ -241,7 +242,9 @@ export default function PartnerDashboard() {
   const [showCreate, setShowCreate] = useState(false);
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
 
-  // Plan checkout state
+  // Partner license checkout state
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState("");
 
   // Settings state
   const [settForm, setSettForm] = useState({ keyId: "", keySecret: "", p100: "", p300: "", p500: "" });
@@ -310,6 +313,59 @@ export default function PartnerDashboard() {
   async function logout() {
     await fetch("/api/partner/logout", { method: "POST" });
     router.push("/partner/login");
+  }
+
+  async function buyPartnerLicense() {
+    setPlanError("");
+    setPlanLoading(true);
+    try {
+      const res = await fetch("/api/partner/plan/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planCode: PARTNER_LICENSE_PLAN.code }),
+      });
+      const orderData = await res.json();
+      if (!res.ok) { setPlanError(orderData.error || "Could not start license checkout."); return; }
+
+      if (!getSchoolCheckoutConstructor()) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("Could not load Razorpay checkout."));
+          document.head.appendChild(script);
+        });
+      }
+      const RazorpayCheckout = getSchoolCheckoutConstructor();
+      if (!RazorpayCheckout) throw new Error("Razorpay checkout did not load.");
+      const checkout = new RazorpayCheckout({
+        key: orderData.keyId,
+        order_id: orderData.orderId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Brainorax",
+        description: "Partner License · 2 months (including GST)",
+        prefill: { name: orderData.partnerName, email: orderData.email, contact: orderData.phone },
+        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          const verify = await fetch("/api/partner/plan/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response),
+          });
+          const result = await verify.json();
+          if (!verify.ok) { setPlanError(result.error || "Payment verification failed."); return; }
+          await fetchMe();
+          setTab("Overview");
+          if (result.inviteError) window.alert(`Partner license activated. ${result.inviteError}`);
+        },
+        modal: { ondismiss: () => setPlanLoading(false) },
+      });
+      checkout.open();
+    } catch (error) {
+      setPlanError(error instanceof Error ? error.message : "Could not start payment.");
+    } finally {
+      setPlanLoading(false);
+    }
   }
 
   async function saveSettings(e: React.FormEvent) {
@@ -490,12 +546,14 @@ export default function PartnerDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard label="Total Schools" value={stats.totalSchools} />
               <StatCard label="Active Schools" value={stats.activeSchools} color="text-emerald-600 dark:text-emerald-400" />
-              <StatCard label="Used Seats" value={stats.usedSeats} sub={isCommissionPartnerPlan(partner.planCode) ? "Across active school plans" : `of ${partner.seatsTotal} total`} />
-              <StatCard label={isCommissionPartnerPlan(partner.planCode) ? "School sales" : "Available Seats"} value={isCommissionPartnerPlan(partner.planCode) ? stats.activeSchools : stats.availableSeats} color={stats.availableSeats < 100 && !isCommissionPartnerPlan(partner.planCode) ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
+              <StatCard label="Used Seats" value={stats.usedSeats} sub={hasUnlimitedPartnerCapacity(partner.planCode) ? "Across active school plans" : `of ${partner.seatsTotal} total`} />
+              <StatCard label={hasUnlimitedPartnerCapacity(partner.planCode) ? "School sales" : "Available Seats"} value={hasUnlimitedPartnerCapacity(partner.planCode) ? stats.activeSchools : stats.availableSeats} color={stats.availableSeats < 100 && !hasUnlimitedPartnerCapacity(partner.planCode) ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
             </div>
 
+            <PartnerInvitePanel partnerName={partner.brandName || partner.company} />
+
             {/* Seat bar */}
-            {!isCommissionPartnerPlan(partner.planCode) && <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+            {!hasUnlimitedPartnerCapacity(partner.planCode) && <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
               <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Seat Usage</p>
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -536,8 +594,7 @@ export default function PartnerDashboard() {
 
         {/* ── SCHOOLS ──────────────────────────────────────────────────── */}
         {tab === "Schools" && (
-          <div className="grid lg:grid-cols-[minmax(0,420px)_1fr] gap-6 items-start">
-          <PartnerInvitePanel partnerName={partner.brandName || partner.company} />
+          <div className="grid gap-6 items-start">
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-black text-slate-900 dark:text-white">Schools ({stats.totalSchools})</h2>
@@ -613,6 +670,7 @@ export default function PartnerDashboard() {
         {tab === "Buy Plan" && (
           <div className="space-y-6">
             <h2 className="text-xl font-black text-slate-900 dark:text-white">Partner license & school plan prices</h2>
+            {planError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">{planError}</div>}
             <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-cyan-50 p-6 shadow-sm dark:border-indigo-800 dark:from-indigo-950/40 dark:via-slate-800 dark:to-cyan-950/20">
               <div className="grid gap-6 lg:grid-cols-[minmax(250px,0.8fr)_1.2fr]">
                 <div className="rounded-xl border border-indigo-200 bg-white p-5 dark:border-indigo-700 dark:bg-slate-900/70">
@@ -622,6 +680,9 @@ export default function PartnerDashboard() {
                     <p className="text-slate-600 dark:text-slate-300">GST (18%) <span className="float-right font-semibold">₹540</span></p>
                     <p className="mt-2 font-bold text-slate-900 dark:text-white">Total for 2 months <span className="float-right text-indigo-700 dark:text-indigo-300">₹3,540</span></p>
                   </div>
+                  <button type="button" onClick={() => void buyPartnerLicense()} disabled={planLoading} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+                    {planLoading ? "Opening secure checkout…" : "Pay Now for License · ₹3,540 →"}
+                  </button>
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices</h3>
@@ -858,6 +919,7 @@ export default function PartnerDashboard() {
         <ActivateModal
           school={activateSchool}
           availableSeats={stats.availableSeats}
+          unlimitedCapacity={hasUnlimitedPartnerCapacity(partner.planCode)}
           gatewayKeyId={partner.gatewayKeyId}
           brandName={partner.brandName || partner.company}
           prices={{ 100: partner.priceStudents100, 300: partner.priceStudents300, 500: partner.priceStudents500 }}

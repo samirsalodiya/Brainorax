@@ -1,5 +1,16 @@
-export type PartnerPlanCode = "commission_30" | "commission_50";
+export type PartnerPlanCode = "license_2m" | "commission_30" | "commission_50";
 export type PartnerTopupCode = "topup_500";
+
+/** One-time, two-month partner license. Amount includes 18% GST. */
+export const PARTNER_LICENSE_PLAN = {
+  code: "license_2m" as PartnerPlanCode,
+  name: "Partner License (2 months)",
+  amount: 3540,
+  baseAmount: 3000,
+  gstAmount: 540,
+  billingPeriod: "2 months",
+  description: "₹3,000 + 18% GST · total ₹3,540 for 2 months",
+};
 
 /** Current Brainorax-collected monthly commission subscriptions. */
 export const PARTNER_PLANS = [
@@ -33,11 +44,16 @@ export const PARTNER_TOPUP = {
 };
 
 export function getPartnerPlan(code: string) {
+  if (code === PARTNER_LICENSE_PLAN.code) return PARTNER_LICENSE_PLAN;
   return PARTNER_PLANS.find((plan) => plan.code === code);
 }
 
 export function isCommissionPartnerPlan(code: string) {
   return code === "commission_30" || code === "commission_50";
+}
+
+export function hasUnlimitedPartnerCapacity(code: string) {
+  return code === "license_2m" || isCommissionPartnerPlan(code);
 }
 
 export function getPartnerCommissionRate(code: string) {

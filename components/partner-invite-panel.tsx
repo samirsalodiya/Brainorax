@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Invite = { id: string; max_uses: number; used_count: number; expires_at: string; expired?: boolean; revoked_at: string | null; created_at: string; inviteUrl: string | null };
-type Slots = { isDemo: boolean; maxSchools: number; activeSchools: number; remaining: number };
+type Slots = { isDemo: boolean; unlimited?: boolean; maxSchools: number; activeSchools: number; remaining: number };
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -21,7 +21,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
     const d = await r.json();
     setInvites(d.invites || []);
     setSlots(d.slots);
-    setMaxUses((v) => v || String(d.slots?.remaining || ""));
+    setMaxUses((v) => v || (d.slots?.unlimited ? "" : String(d.slots?.remaining || "")));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -57,7 +57,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
       {slots && (
         <div className="rounded-xl border border-indigo-200 dark:border-indigo-700/50 bg-indigo-50/60 dark:bg-indigo-900/20 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-200 space-y-1">
           <p className="font-bold">
-            {slots.isDemo ? "Demo partner" : "Your plan"}: {slots.maxSchools} school{slots.maxSchools === 1 ? "" : "s"} · <span className="text-emerald-700 dark:text-emerald-400">{slots.remaining} slot{slots.remaining === 1 ? "" : "s"} left</span>
+            {slots.isDemo ? "Demo partner" : "Your plan"}: {slots.unlimited ? "No school cap" : `${slots.maxSchools} school${slots.maxSchools === 1 ? "" : "s"}`} · <span className="text-emerald-700 dark:text-emerald-400">{slots.unlimited ? "Unlimited slots" : `${slots.remaining} slot${slots.remaining === 1 ? "" : "s"} left`}</span>
           </p>
           <p className="text-xs opacity-80">
             Schools join as a 48-hour demo. A school uses one plan slot and seats only when you click <strong>Activate (Paid)</strong> after receiving payment.
@@ -68,13 +68,13 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
 
       <div>
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide">School registrations allowed on this link</label>
-        <input type="number" min={1} max={slots?.remaining || 1} className={inp} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} />
+        <input type="number" min={1} max={slots?.unlimited ? undefined : slots?.remaining || 1} placeholder={slots?.unlimited ? "No limit" : "School limit"} className={inp} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} />
       </div>
       {msg && <p className="text-sm text-red-600 dark:text-red-400">{msg}</p>}
       <button id="partner-create-invite" onClick={create} disabled={busy || !slots || slots.remaining <= 0} className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/20 hover:opacity-90 disabled:opacity-50">
         {busy ? "Creating…" : "Create school invitation link"}
       </button>
-      <p className="text-[11px] text-slate-400">Links expire after 30 days and are limited by your plan&apos;s remaining school slots.</p>
+      <p className="text-[11px] text-slate-400">License links stay active for up to 60 days. Manually created links expire after 30 days and follow your plan&apos;s school limit.</p>
 
       <div className="space-y-3">
         {invites.map((i) => {
@@ -88,7 +88,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="font-bold text-slate-900 dark:text-white">School invite</span>
-                <span className="text-slate-500">{i.used_count}/{i.max_uses} used</span>
+                <span className="text-slate-500">{i.max_uses >= 2_147_483_647 ? `${i.used_count} joined · No fixed cap` : `${i.used_count}/${i.max_uses} used`}</span>
               </div>
               {i.inviteUrl && !dead && (
                 <div className="flex gap-2">

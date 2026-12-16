@@ -32,7 +32,14 @@ export async function POST(request: NextRequest) {
       amount: plan.amount * 100,
       currency: "INR",
       receipt: `partner_${partner.id.slice(0, 12)}_${Date.now()}`,
-      notes: { product: "brainorax_partner_plan", partnerId: partner.id, planCode: plan.code, planAmount: String(plan.amount), commissionPercent: String("commissionPercent" in plan ? plan.commissionPercent : 0) },
+      notes: {
+        product: "brainorax_partner_plan",
+        partnerId: partner.id,
+        planCode: plan.code,
+        planAmount: String(plan.amount),
+        ...(plan.code === "license_2m" ? { baseAmount: "3000", gstRate: "18", gstAmount: "540", durationMonths: "2" } : {}),
+        commissionPercent: String("commissionPercent" in plan ? plan.commissionPercent : 0),
+      },
     });
   } catch (err) {
     console.error("Partner plan order creation failed:", err);
@@ -48,7 +55,10 @@ export async function POST(request: NextRequest) {
   });
   if (dbErr) {
     console.error("Could not save partner plan order:", dbErr.message);
-    return NextResponse.json({ error: "Order record failed. Please retry." }, { status: 503 });
+    const message = plan.code === "license_2m" && dbErr.code === "23514"
+      ? "License checkout setup is still being applied. No payment was started; please refresh and retry shortly."
+      : "Order record failed. Please retry.";
+    return NextResponse.json({ error: message }, { status: 503 });
   }
 
   return NextResponse.json({

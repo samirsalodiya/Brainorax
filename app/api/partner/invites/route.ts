@@ -5,19 +5,21 @@ import { DEMO_PARTNER_MAX_SCHOOLS } from "@/lib/partner-school-create";
 import { decryptSchoolInviteToken, encryptSchoolInviteToken } from "@/lib/school-invite-token";
 import { supabase } from "@/lib/supabase";
 import { isCommissionPartnerPlan } from "@/lib/partner-plans";
+import { ensurePartnerRegistrationInvite, getPartnerRegistrationOrigin } from "@/lib/partner-registration-invite";
 
 const INVITE_DAYS = 30;
 
 async function slotInfo(partner: { id: string; planCode: string; maxSchools: number }) {
   const isDemo = partner.planCode === "demo";
   const isCommission = isCommissionPartnerPlan(partner.planCode);
+  const unlimited = isCommission || partner.planCode === "license_2m";
   const [{ count: active }, { count: total }] = await Promise.all([
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("partner_id", partner.id).eq("demo_only", false),
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("partner_id", partner.id),
   ]);
-  const maxSchools = isCommission ? 2_147_483_647 : isDemo ? DEMO_PARTNER_MAX_SCHOOLS : partner.maxSchools;
+  const maxSchools = unlimited ? 2_147_483_647 : isDemo ? DEMO_PARTNER_MAX_SCHOOLS : partner.maxSchools;
   const used = isDemo ? total || 0 : active || 0;
-  return { isDemo, isCommission, maxSchools, activeSchools: active || 0, remaining: Math.max(0, maxSchools - used) };
+  return { isDemo, isCommission, unlimited, maxSchools, activeSchools: active || 0, remaining: Math.max(0, maxSchools - used) };
 }
 
 export async function GET(request: NextRequest) {
@@ -25,15 +27,24 @@ export async function GET(request: NextRequest) {
   try { partner = await requirePartner(); }
   catch { return NextResponse.json({ error: "Partner login required." }, { status: 401 }); }
 
+  // Keep one reusable registration link available for an active two-month license.
+  // Its URL is rebuilt from the verified custom domain on every dashboard refresh.
+  if (partner.planCode === "license_2m" && isPartnerPlanActive(partner)) {
+    try { await ensurePartnerRegistrationInvite(partner.id, request.nextUrl.origin); }
+    catch (error) { console.error("Partner registration link refresh failed:", error); }
+  }
+
   const [{ data, error }, slots] = await Promise.all([
     supabase.from("partner_school_invites").select("id,max_uses,used_count,expires_at,revoked_at,created_at,token_encrypted").eq("partner_id", partner.id).order("created_at", { ascending: false }),
     slotInfo(partner),
   ]);
   if (error) return NextResponse.json({ error: "Could not load invite links." }, { status: 503 });
 
+  const inviteOrigin = await getPartnerRegistrationOrigin(partner.id, request.nextUrl.origin);
+
   const invites = (data || []).map(({ token_encrypted, ...inv }) => {
     const token = decryptSchoolInviteToken(token_encrypted);
-    return { ...inv, expired: new Date(inv.expires_at).getTime() <= Date.now(), inviteUrl: token ? `${request.nextUrl.origin}/partner/join?token=${encodeURIComponent(token)}` : null };
+    return { ...inv, expired: new Date(inv.expires_at).getTime() <= Date.now(), inviteUrl: token ? `${inviteOrigin}/partner/join?token=${encodeURIComponent(token)}` : null };
   });
   return NextResponse.json({ invites, slots });
 }
@@ -71,5 +82,6 @@ export async function POST(request: NextRequest) {
     console.error("Partner invite create failed:", error.message);
     return NextResponse.json({ error: "Could not create invite link. Please retry." }, { status: 503 });
   }
-  return NextResponse.json({ ok: true, inviteUrl: `${request.nextUrl.origin}/partner/join?token=${encodeURIComponent(token)}`, maxUses, expiresAt }, { status: 201 });
+  const inviteOrigin = await getPartnerRegistrationOrigin(partner.id, request.nextUrl.origin);
+  return NextResponse.json({ ok: true, inviteUrl: `${inviteOrigin}/partner/join?token=${encodeURIComponent(token)}`, maxUses, expiresAt }, { status: 201 });
 }
