@@ -155,8 +155,8 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId, brandName, prices, commissionRatePercent, onClose, onDone }: { school: School; availableSeats: number; unlimitedCapacity: boolean; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionRatePercent: number; onClose: () => void; onDone: () => void }) {
-  const [seats, setSeats] = useState<100 | 300 | 500>(100);
+function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId, brandName, prices, commissionRatePercent, initialSeats, onClose, onDone }: { school: School; availableSeats: number; unlimitedCapacity: boolean; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionRatePercent: number; initialSeats: 100 | 300 | 500; onClose: () => void; onDone: () => void }) {
+  const [seats, setSeats] = useState<100 | 300 | 500>(initialSeats);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -241,6 +241,7 @@ export default function PartnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
+  const [selectedSchoolSeats, setSelectedSchoolSeats] = useState<100 | 300 | 500>(100);
 
   // Partner license checkout state
   const [planLoading, setPlanLoading] = useState(false);
@@ -452,6 +453,7 @@ export default function PartnerDashboard() {
   const schoolSales = data.schoolSales || [];
   const isDemo = partner.planCode === "demo";
   const planActive = isDemo ? !isExpired(partner.demoExpiresAt) : !isExpired(partner.planExpiresAt);
+  const canBuySchoolPlans = !isDemo && planActive;
 
   const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
   const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
@@ -689,7 +691,7 @@ export default function PartnerDashboard() {
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Base price, 18% GST, and total payable for each student capacity.</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     {[
-                      { seats: 100, base: "₹2,500", gst: "₹450", total: "₹2,950" },
+                      { seats: 100, base: "₹2,000", gst: "₹360", total: "₹2,360" },
                       { seats: 300, base: "₹5,000", gst: "₹900", total: "₹5,900" },
                       { seats: 500, base: "₹10,000", gst: "₹1,800", total: "₹11,800" },
                     ].map((plan) => (
@@ -698,6 +700,9 @@ export default function PartnerDashboard() {
                         <p className="mt-3 text-slate-600 dark:text-slate-300">Base price <span className="float-right font-semibold">{plan.base}</span></p>
                         <p className="mt-1 text-slate-600 dark:text-slate-300">18% GST <span className="float-right font-semibold">{plan.gst}</span></p>
                         <p className="mt-3 border-t border-slate-100 pt-2 font-black text-indigo-700 dark:border-slate-700 dark:text-indigo-300">Total <span className="float-right">{plan.total}</span></p>
+                        <button type="button" disabled={!canBuySchoolPlans} onClick={() => { setSelectedSchoolSeats(plan.seats as 100 | 300 | 500); setTab("Schools"); }} className="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
+                          Pay Now{!canBuySchoolPlans ? " · Buy license first" : " →"}
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -918,6 +923,7 @@ export default function PartnerDashboard() {
       {activateSchool && (
         <ActivateModal
           school={activateSchool}
+          initialSeats={selectedSchoolSeats}
           availableSeats={stats.availableSeats}
           unlimitedCapacity={hasUnlimitedPartnerCapacity(partner.planCode)}
           gatewayKeyId={partner.gatewayKeyId}
