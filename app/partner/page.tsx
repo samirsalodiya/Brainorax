@@ -57,7 +57,7 @@ const T = {
   },
   hinglish: {
     badge: "🤝 Brainorax Partner Program",
-    h1a: "Schools bechiye.", h1b: "Khud kamaiye.",
+    h1a: "Sirf digital products mat bechiye.", h1b: "Apna digital business banaiye.",
     sub: "₹3,000/month mein 30% commission ya ₹5,000/month mein 50% commission chunein. School payment Brainorax collect karega aur payout track hoga.",
     apply: "Partner Apply Karein →", login: "Partner Login",
     howTitle: "Kaise kaam karta hai?",
@@ -103,7 +103,7 @@ const T = {
   },
   hi: {
     badge: "🤝 ब्रेनोरैक्स पार्टनर प्रोग्राम",
-    h1a: "स्कूलों को बेचिए।", h1b: "खुद कमाइए।",
+    h1a: "सिर्फ डिजिटल उत्पाद मत बेचिए।", h1b: "अपना डिजिटल व्यवसाय बनाइए।",
     sub: "ब्रेनोरैक्स पार्टनर बनकर अपने क्षेत्र के स्कूलों और कॉलेजों को सबसे बेहतरीन करियर गाइडेंस टूल दीजिए। अपनी कीमत, अपना गेटवे, अपना ब्रांड।",
     apply: "पार्टनर के लिए आवेदन करें →", login: "पार्टनर लॉगिन",
     howTitle: "यह कैसे काम करता है?",
