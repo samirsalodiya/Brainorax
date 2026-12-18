@@ -104,26 +104,22 @@ export function SiteNav({
           <div className="shrink-0"><Logo size="responsive" href={accountDestination || "/"} /></div>
           {/* Desktop links */}
           {showDesktopLinks ? <div className={`hidden min-w-0 items-center gap-1.5 text-xs font-semibold xl:flex ${navText}`}>
-            <Link href="/demo#test-demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Test Demo</Link>
+            <Link href="/demo#test-demo" aria-current={pathname === "/demo" ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-extrabold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover} ${pathname === "/demo" ? "bg-indigo-600/15 text-indigo-700" : ""}`}>Demo</Link>
             <Link href={pricingHref} className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Pricing</Link>
             <Link href="/blog" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Blog</Link>
             <Link href="/#refer" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>Refer &amp; Earn</Link>
             <Link href="/reviews" className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 font-bold transition-all duration-200 motion-reduce:transform-none ${navSurface} ${navHover}`}>User Reviews</Link>
-          </div> : <div className="flex flex-1 justify-center"><span className="hidden rounded-full bg-indigo-600/10 px-4 py-2 text-sm font-black text-indigo-700 dark:text-cyan-300 sm:inline-flex">Test Demo</span></div>}
+          </div> : null}
           {/* Right side controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {(!focused || pathname === "/demo") ? <Link
               href="/demo#test-demo"
-              aria-label="Open the 10-question Test Demo"
-              title="Test Demo"
+              aria-label="Open the 10-question Demo"
+              title="Demo"
               aria-current={pathname === "/demo" ? "page" : undefined}
               className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[10px] font-extrabold transition-all duration-200 hover:scale-105 hover:border-[#14213d] hover:bg-[#14213d] hover:text-white motion-reduce:transform-none xl:hidden ${pathname === "/demo" ? "border-indigo-500 bg-indigo-600 text-white" : "border-slate-200 bg-slate-100 text-slate-900"} ${navText}`}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 3.75h6.75l4.5 4.5v11.25A1.5 1.5 0 0 1 17.25 21h-9a1.5 1.5 0 0 1-1.5-1.5v-14A1.75 1.75 0 0 1 8.5 3.75Z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 3.75v4.5h4.5M9.5 12h5M9.5 15h5" />
-              </svg>
-              <span className={focused ? "" : "hidden"}>Test Demo</span>
+              Demo
             </Link> : null}
             {!focused && pathname !== "/demo" ? <div className="hidden sm:block"><LanguageSelector /></div> : null}
             {!focused && pathname !== "/demo" ? <div className="sm:hidden"><LanguageSelector compact /></div> : null}

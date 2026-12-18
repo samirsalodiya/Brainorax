@@ -57,7 +57,7 @@ export default function DemoPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
-      <SiteNav ctaHref={signupForBundle} registerHref={signupForBundle} loginHref={loginForBundle} ctaLabel={`Get the ₹${bundlePrice} bundle`} focused />
+      <SiteNav registerHref={signupForBundle} loginHref={loginForBundle} focused />
       <main className="w-full flex-1">
         <section id="test-demo" className="scroll-mt-20 border-y border-slate-200 bg-white/70 px-2 py-10 dark:border-slate-800 dark:bg-slate-950/40 sm:px-5 sm:py-14">
           <div className="mx-auto mb-5 max-w-4xl px-2 text-center">
