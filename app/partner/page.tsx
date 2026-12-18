@@ -341,7 +341,7 @@ export default function PartnerPage() {
                 <div><label className={labelCls}>{t.f.name}</label><input className={inputCls} value={form.name} onChange={set("name")} placeholder="Ravi Sharma" required /></div>
                 <div><label className={labelCls}>{t.f.company}</label><input className={inputCls} value={form.company} onChange={set("company")} placeholder="Sharma Education Pvt Ltd" required /></div>
                 <div><label className={labelCls}>{lang === "hi" ? "WhatsApp नंबर *" : "WhatsApp Number *"}</label><input type="tel" className={inputCls} value={form.phone} onChange={set("phone")} placeholder="9879298792" maxLength={10} required /></div>
-                <div><label className={labelCls}>{t.f.email}</label><input type="email" className={inputCls} value={form.email} onChange={set("email")} placeholder="ravi@sharma.com" required /></div>
+                <div><label className={labelCls}>{t.f.email}</label><input type="email" className={inputCls} value={form.email} onChange={set("email")} placeholder="youeemail@gmail.com" required /></div>
               </div>
               <hr className="border-slate-200 dark:border-slate-700" />
               <div>
