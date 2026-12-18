@@ -337,17 +337,11 @@ export default function PartnerPage() {
           ) : (
             <form id="partner-apply-form" onSubmit={handleApply} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-8 space-y-5 shadow-sm">
               {error && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 px-4 py-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div><label className={labelCls}>{t.f.name}</label><input className={inputCls} value={form.name} onChange={set("name")} placeholder="Ravi Sharma" required /></div>
                 <div><label className={labelCls}>{t.f.company}</label><input className={inputCls} value={form.company} onChange={set("company")} placeholder="Sharma Education Pvt Ltd" required /></div>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
+                <div><label className={labelCls}>{lang === "hi" ? "WhatsApp नंबर *" : "WhatsApp Number *"}</label><input type="tel" className={inputCls} value={form.phone} onChange={set("phone")} placeholder="9879298792" maxLength={10} required /></div>
                 <div><label className={labelCls}>{t.f.email}</label><input type="email" className={inputCls} value={form.email} onChange={set("email")} placeholder="ravi@sharma.com" required /></div>
-                <div><label className={labelCls}>{t.f.phone}</label><input className={inputCls} value={form.phone} onChange={set("phone")} placeholder="9876543210" maxLength={10} required /></div>
-              </div>
-              <div>
-                <label className={labelCls}>{t.f.schools}</label>
-                <input type="number" className={inputCls} value={form.expectedSchools} onChange={set("expectedSchools")} placeholder="10" min={1} />
               </div>
               <hr className="border-slate-200 dark:border-slate-700" />
               <div>
