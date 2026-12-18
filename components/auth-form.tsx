@@ -361,7 +361,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                 setError("");
               }}
               className={`w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 ${mode === "login" ? "pl-14 pr-4" : "px-4"} ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
-              placeholder="10-digit WhatsApp number"
+              placeholder="9879298792"
               required
               />
             </span>
