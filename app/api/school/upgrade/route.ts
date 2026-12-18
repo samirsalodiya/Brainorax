@@ -8,13 +8,33 @@ import { lookupSchoolCoupon, reserveSchoolCoupon } from "@/lib/school-coupons";
 export async function GET() {
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
-  const { data: school, error } = await supabase.from("schools").select("id,name,email,institution_type,status,plan_code,plan_amount,seat_limit,demo_only,demo_expires_at,payment_status,subscription_ends_at").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error } = await supabase.from("schools").select("id,name,email,institution_type,status,plan_code,plan_amount,seat_limit,demo_only,demo_expires_at,payment_status,subscription_ends_at,partner_id").eq("id", user.schoolId).maybeSingle();
   if (error || !school) return NextResponse.json({ error: "Could not load this institution workspace." }, { status: 503 });
   const demoExpired = Boolean(school.demo_only && (school.status !== "active" || !school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()));
   const subscriptionEnd = school.subscription_ends_at ? new Date(school.subscription_ends_at).getTime() : null;
   const termExpired = Boolean(!school.demo_only && ["paid", "pending", "complimentary"].includes(school.payment_status) && subscriptionEnd !== null && subscriptionEnd <= Date.now());
   if (!school.demo_only && !termExpired) return NextResponse.json({ error: "This institution workspace does not currently need an upgrade or renewal." }, { status: 409 });
-  return NextResponse.json({ school: { name: school.name, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only, canManagePlan: user.role === "school" } });
+  let partnerPricing: { name: string; active: boolean; gatewayReady: boolean; prices: { 100: number | null; 300: number | null; 500: number | null } } | null = null;
+  if (school.partner_id) {
+    partnerPricing = { name: "School partner", active: false, gatewayReady: false, prices: { 100: null, 300: null, 500: null } };
+    const { data: partner } = await supabase.from("partners")
+      .select("name,company,plan_code,plan_expires_at,gateway_key_id,price_students_100,price_students_300,price_students_500")
+      .eq("id", school.partner_id).maybeSingle();
+    if (partner) {
+      const active = partner.plan_code !== "demo" && Boolean(partner.plan_expires_at && Date.parse(partner.plan_expires_at) > Date.now());
+      partnerPricing = {
+        name: partner.company || partner.name,
+        active,
+        gatewayReady: active && Boolean(partner.gateway_key_id),
+        prices: {
+          100: partner.price_students_100 ?? null,
+          300: partner.price_students_300 ?? null,
+          500: partner.price_students_500 ?? null,
+        },
+      };
+    }
+  }
+  return NextResponse.json({ school: { name: school.name, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only, canManagePlan: user.role === "school", partnerPricing } });
 }
 
 export async function POST(request: NextRequest) {
@@ -24,8 +44,9 @@ export async function POST(request: NextRequest) {
   const couponCode = String(body.couponCode || "");
   const plan = getSchoolPlan(String(body.planCode || ""));
   if (!plan || plan.code === "custom" || !plan.seats) return NextResponse.json({ error: "Choose a standard annual plan. Contact Brainorax for a custom-capacity quote." }, { status: 400 });
-  const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,payment_status,payment_order_id,subscription_ends_at").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,payment_status,payment_order_id,subscription_ends_at,partner_id").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not load this institution workspace." }, { status: 503 });
+  if (school.partner_id) return NextResponse.json({ error: "This workspace is managed by its partner. Contact the partner to arrange the school plan and payment." }, { status: 403 });
   const planAmount = getInstitutionPlanAmount(plan.code, school.institution_type);
   if (!planAmount) return NextResponse.json({ error: "This institution type does not have a valid annual price." }, { status: 400 });
   const demoEligible = school.demo_only && ["active", "paused"].includes(school.status);
