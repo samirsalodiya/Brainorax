@@ -10,7 +10,6 @@ type MobileTab = {
   id: string;
   label: string;
   href?: string;
-  badge?: string;
   isPrimary?: boolean;
   isActive: boolean;
   icon: (active: boolean) => ReactNode;
@@ -98,7 +97,6 @@ export function MobileBottomNav() {
       id: "test",
       label: "Start Test",
       href: "/assessment",
-      badge: "Free",
       isPrimary: true,
       icon: () => (
         <svg
@@ -122,7 +120,6 @@ export function MobileBottomNav() {
       id: "book",
       label: "Booklet",
       href: "/guide",
-      badge: "FREE",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -145,7 +142,6 @@ export function MobileBottomNav() {
       id: "reviews",
       label: "Reviews",
       href: "/reviews",
-      badge: "Reviews",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -168,7 +164,6 @@ export function MobileBottomNav() {
       id: "wallet",
       label: "Wallet",
       href: "/wallet",
-      badge: "₹11",
       icon: (active: boolean) => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -302,21 +297,6 @@ export function MobileBottomNav() {
                   : "text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400 font-medium"
               }`}
             >
-              {/* Micro-badge */}
-              {tab.badge && (
-                <span
-                  className={`absolute -top-1.5 right-1 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tight shadow leading-none ring-1 ring-white dark:ring-slate-900 ${
-                    tab.id === "test" || tab.id === "reviews"
-                      ? "bg-amber-400 text-slate-950"
-                      : tab.id === "book"
-                      ? "bg-emerald-500 text-white"
-                      : "bg-rose-500 text-white"
-                  }`}
-                >
-                  {tab.badge}
-                </span>
-              )}
-
               {/* Icon Container with prominent styling */}
               <div
                 className={`p-1.5 rounded-xl transition-all ${

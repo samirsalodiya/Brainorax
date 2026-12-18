@@ -287,11 +287,11 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           {mode === "signup" ? "Start your Mind Capture" : "Welcome Back"}
         </h1>
 
-        <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          {mode === "login"
-            ? "Enter your WhatsApp number and password. Leave the password blank if your account uses phone-only sign-in."
-            : "Enter your details to create an account and open the assessment for your category."}
-        </p>
+        {mode === "signup" ? (
+          <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Enter your details to create an account and open the assessment for your category.
+          </p>
+        ) : null}
 
         {error ? (
           <p className="mt-4 rounded-2xl bg-red-500/10 border border-red-500/20 px-4 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400">
@@ -345,7 +345,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
               </svg>
               WhatsApp number
             </span>
-            <input
+            <span className="relative mt-1.5 block">
+              {mode === "login" ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-slate-600 dark:text-slate-300">+91</span> : null}
+              <input
               type="tel"
               inputMode="numeric"
               pattern="[0-9]{10}"
@@ -358,10 +360,11 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                 setPin("");
                 setError("");
               }}
-              className={`mt-1.5 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
+              className={`w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 ${mode === "login" ? "pl-14 pr-4" : "px-4"} ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
               placeholder="10-digit WhatsApp number"
               required
-            />
+              />
+            </span>
           </label>
 
           {mode === "signup" ? (
@@ -425,7 +428,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
               ? "Authenticating…"
               : mode === "signup"
               ? "Create Account & Login →"
-              : "Login to Dashboard →"}
+              : "Login"}
           </button>
         </form>
 
