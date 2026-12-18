@@ -267,7 +267,7 @@ export function MobileBottomNav() {
           })}
         </div>
       ) : null}
-      <div className={`grid ${accountRole === "student" ? "grid-cols-4" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
+      <div className="flex w-full max-w-md mx-auto items-center [&>a]:flex-1 [&>button]:flex-1 [&>a]:min-w-0 [&>button]:min-w-0">
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
           if (tab.id === "book") return <InstallAppShortcut key={tab.id} placement="nav" />;
