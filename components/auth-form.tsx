@@ -369,7 +369,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
           {mode === "signup" ? (
             <label className={labelClass}>
-              Create your password
+              Password
               <div className="relative mt-1.5">
                 <input
                   type={showNewPassword ? "text" : "password"}
@@ -394,7 +394,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
 
           {mode === "login" ? (
             <label className={labelClass}>
-              Password or Security PIN
+              Password 
               <div className="relative mt-1.5">
                 <input
                   type={showLoginPassword ? "text" : "password"}
