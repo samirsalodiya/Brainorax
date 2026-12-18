@@ -133,7 +133,7 @@ export function SiteNav({
                 Login
               </Link>
             ) : null}
-            <Link href={accountDestination || registerHref} className="hidden shrink-0 whitespace-nowrap rounded-full bg-indigo-950 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-all duration-200 hover:scale-105 hover:bg-[#14213d] hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] motion-reduce:transform-none sm:inline-flex md:text-xs">
+            <Link href={accountDestination || registerHref} className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-indigo-950 px-2 py-1.5 text-[10px] font-bold text-white shadow-sm transition-all duration-200 hover:scale-105 hover:bg-[#14213d] hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] motion-reduce:transform-none sm:px-3 sm:text-[11px] md:text-xs">
               {accountDestination ? "Dashboard" : "Register"}
             </Link>
             {focused && ctaLabel ? (
