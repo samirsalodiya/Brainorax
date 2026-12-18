@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
 import { getComboPrice } from "@/lib/referral";
-import { InstallAppShortcut } from "@/components/install-app-shortcut";
 
 export function SiteNav({
   ctaHref = "/signup",
@@ -123,7 +122,6 @@ export function SiteNav({
             </Link> : null}
             {!focused && pathname !== "/demo" ? <div className="hidden sm:block"><LanguageSelector /></div> : null}
             {!focused && pathname !== "/demo" ? <div className="sm:hidden"><LanguageSelector compact /></div> : null}
-            {pathname === "/" ? <InstallAppShortcut placement="header" className="md:hidden" /> : null}
             {!accountDestination ? (
               <Link href={loginHref} className="inline-flex shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white/70 px-2 py-1.5 text-[10px] font-extrabold text-slate-800 shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#14213d] hover:bg-[#14213d] hover:text-white hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 motion-reduce:transform-none sm:px-3 sm:text-xs md:text-xs">
                 Login

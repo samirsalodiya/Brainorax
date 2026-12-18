@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "@/lib/auth-client";
+import { InstallAppShortcut } from "@/components/install-app-shortcut";
 
 type MobileTab = {
   id: string;
@@ -269,6 +270,7 @@ export function MobileBottomNav() {
       <div className={`grid ${accountRole === "student" ? "grid-cols-4" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
+          if (tab.id === "book") return <InstallAppShortcut key={tab.id} placement="nav" />;
           if (tab.id === "more") {
             return (
               <button key={tab.id} type="button" aria-label="More navigation" aria-expanded={moreOpen} aria-controls={moreOpen ? "mobile-more-menu" : undefined} onClick={() => setMoreOpen((open) => !open)} className={`group relative flex flex-col items-center justify-center py-1 transition-all rounded-xl select-none ${active || moreOpen ? "text-indigo-600 dark:text-cyan-400 font-extrabold" : "text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400 font-medium"}`}>
