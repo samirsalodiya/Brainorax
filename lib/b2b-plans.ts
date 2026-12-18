@@ -43,5 +43,7 @@ export function getInstitutionPlanBaseAmount(code: string, institutionType: stri
 }
 
 export function getInstitutionPlanTaxAmount(baseAmount: number) {
-  return Math.round(baseAmount * INSTITUTION_GST_RATE_PERCENT) / 100;
+  // School plan amounts are stored as whole rupees in the database, and
+  // Razorpay checkout is configured to charge GST rounded to the nearest rupee.
+  return Math.round(baseAmount * INSTITUTION_GST_RATE_PERCENT / 100);
 }
