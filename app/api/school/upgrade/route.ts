@@ -83,11 +83,19 @@ export async function POST(request: NextRequest) {
     seat_limit: plan.seats,
     payment_status: "pending",
     payment_order_id: order.id,
-  }).eq("id", school.id).eq("demo_only", school.demo_only).eq("payment_status", school.payment_status);
+  }).eq("id", school.id);
+  // Keep the order-id compare-and-swap so a concurrent checkout cannot
+  // overwrite a newer order, but don't reject checkout because unrelated
+  // school status fields changed while Razorpay was creating the order.
   saveQuery = school.payment_order_id ? saveQuery.eq("payment_order_id", school.payment_order_id) : saveQuery.is("payment_order_id", null);
   const { data: saved, error: saveError } = await saveQuery.select("id").maybeSingle();
   if (saveError || !saved) {
-    console.error("Could not save the school upgrade order:", saveError?.message);
+    console.error("Could not save the school upgrade order:", {
+      schoolId: school.id,
+      orderId: order.id,
+      message: saveError?.message ?? "School row changed before the order could be linked.",
+      code: saveError?.code,
+    });
     return NextResponse.json({ error: "The checkout order could not be linked to this workspace. Please retry." }, { status: 503 });
   }
   return NextResponse.json({
