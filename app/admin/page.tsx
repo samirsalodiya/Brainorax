@@ -807,9 +807,14 @@ export default function AdminPage() {
         {/* ============================================================== */}
         <div className="mt-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-black text-white font-heading tracking-tight">
-              SaaS Dedicated Modules
-            </h3>
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="text-lg font-black text-white font-heading tracking-tight">
+                SaaS Dedicated Modules
+              </h3>
+              <Link href="/admin/schools" className="rounded-full border border-indigo-200 bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+                School Admin →
+              </Link>
+            </div>
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-bold py-1">
               {[
                 { id: "overview", label: "Overview" },
