@@ -7,9 +7,9 @@ import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionP
 const plans = [
   ...SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => {
     const base = getInstitutionPlanBaseAmount(plan.code, "school") || 0;
-    return { seats: `${plan.seats} students`, base, gst: getInstitutionPlanTaxAmount(base), total: getInstitutionPlanAmount(plan.code, "school") || 0, detail: "Annual school workspace access", featured: plan.seats === 300 };
+    return { seats: `${plan.seats} students`, base, gst: getInstitutionPlanTaxAmount(base), total: getInstitutionPlanAmount(plan.code, "school") || 0, detail: "Annual school workspace access", featured: plan.code === "students_400" };
   }),
-  { seats: "600+ students", base: null, gst: null, total: null, detail: "Custom capacity quote; applicable GST shown separately in the final quote", featured: false },
+  { seats: "700+ students", base: null, gst: null, total: null, detail: "Custom capacity quote; applicable GST shown separately in the final quote", featured: false },
 ];
 
 const benefits = [
