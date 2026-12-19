@@ -1,10 +1,10 @@
 export const INSTITUTION_GST_RATE_PERCENT = 18;
 
 export const SCHOOL_PLANS = [
-  { code: "students_150", name: "150 students", seats: 150, amount: 3999, schoolAmount: 3999, description: "Annual institution access for up to 100 enrolled learners." },
-  { code: "students_400", name: "400 students", seats: 400, amount: 9999, schoolAmount: 9999, description: "Annual institution access for up to 300 enrolled learners." },
-  { code: "students_500", name: "600 students", seats: 600, amount: 19999, schoolAmount: 19999, description: "Annual institution access for up to 500 enrolled learners." },
-  { code: "custom", name: "700+ · Custom", seats: null, amount: null, description: "Custom annual capacity and quote for 600+ learners or multiple campuses." },
+  { code: "students_150", name: "150 students", seats: 150, amount: 3999, schoolAmount: 3999, description: "Annual institution access for up to 150 enrolled learners." },
+  { code: "students_400", name: "400 students", seats: 400, amount: 9999, schoolAmount: 9999, description: "Annual institution access for up to 400 enrolled learners." },
+  { code: "students_500", name: "600 students", seats: 600, amount: 19999, schoolAmount: 19999, description: "Annual institution access for up to 600 enrolled learners." },
+  { code: "custom", name: "700+ · Custom", seats: null, amount: null, description: "Custom annual capacity and quote for 700+ learners or multiple campuses." },
 ] as const;
 
 /** Add calendar months in UTC, clamping month-end dates (e.g. Aug 31 → Feb 28). */
