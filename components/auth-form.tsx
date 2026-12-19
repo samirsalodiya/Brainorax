@@ -381,11 +381,9 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                   required
                   className={passwordInputClass + " px-3 py-2.5 pr-12"}
                   placeholder="At least 8 characters"
-                  aria-describedby="signup-password-hint"
                 />
                 <PasswordVisibilityButton visible={showNewPassword} onToggle={() => setShowNewPassword((visible) => !visible)} />
               </div>
-              <span id="signup-password-hint" className="mt-1 block text-[10px] font-normal text-slate-500">Use this password with your WhatsApp number to sign in.</span>
               {newPassword.length > 0 && newPassword.length < 8 ? (
                 <span role="status" className="mt-1 block text-[10px] font-semibold text-amber-700">Use at least 8 characters.</span>
               ) : null}
