@@ -303,14 +303,14 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
           {mode === "signup" ? (
             <div className="grid grid-cols-1 gap-y-2.5 sm:gap-y-3">
               {/* Full Name */}
-              <label className={labelClass}>
+              <label className={labelClass + " font-bold"}>
                 Full name
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={inputClass + " px-3 py-2"}
-                  placeholder="E.g. Samir Kumar"
+                  placeholder="Mr. Samir Kumar"
                   required
                 />
               </label>
@@ -346,7 +346,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
               WhatsApp number
             </span>
             <span className="relative mt-1.5 block">
-              {mode === "login" ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-slate-600 dark:text-slate-300">+91</span> : null}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-slate-600 dark:text-slate-300">+91</span>
               <input
               type="tel"
               inputMode="numeric"
@@ -360,7 +360,7 @@ export function AuthForm({ mode, query = {}, embedded = false, redirectAuthentic
                 setPin("");
                 setError("");
               }}
-              className={`w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 ${mode === "login" ? "pl-14 pr-4" : "px-4"} ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
+              className={`w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 pl-14 pr-4 ${mode === "signup" ? "py-2.5" : "py-3"} text-sm font-semibold tracking-wider text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 transition-all`}
               placeholder="9879298792"
               required
               />
