@@ -811,7 +811,7 @@ export default function AdminPage() {
               <h3 className="text-lg font-black text-white font-heading tracking-tight">
                 SaaS Dedicated Modules
               </h3>
-              <Link href="/admin/schools" className="rounded-full border border-indigo-200 bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+              <Link href="/admin/schools" target="_blank" rel="noopener noreferrer" className="rounded-full border border-indigo-200 bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
                 School Admin →
               </Link>
             </div>
