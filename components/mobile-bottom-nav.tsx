@@ -228,7 +228,8 @@ export function MobileBottomNav() {
   const staffArea = pathname?.startsWith("/school/");
   if (staffArea && !identityChecked) return null;
   if (staffArea && accountRole !== "student" && !staffRole) return null;
-  const visibleTabs = accountRole === "student" ? studentTabs : staffRole ? staffTabs : tabs;
+  const baseVisibleTabs = accountRole === "student" ? studentTabs : staffRole ? staffTabs : tabs;
+  const visibleTabs = pathname === "/" ? baseVisibleTabs.filter((tab) => tab.id !== "book") : baseVisibleTabs;
 
   return (
     <nav
