@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
@@ -25,6 +25,7 @@ export function AppShell({
   guideNavigation?: (variant: "sidebar" | "mobile") => React.ReactNode;
 }) {
   const router = useRouter();
+  const path = usePathname();
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
