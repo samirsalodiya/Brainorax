@@ -55,16 +55,16 @@ export async function GET(request: NextRequest) {
   const linkToken = decryptSchoolInviteToken(record.token_encrypted);
   if (!linkToken) return NextResponse.json({ error: "This secure link cannot be recovered; contact support." }, { status: 503 });
   const inheritance = await getPartnerSchoolInheritance(user.schoolId);
-  let domain = inheritance?.customDomain || null;
-  let verified = Boolean(inheritance?.domainVerified && domain);
+  let customDomain = inheritance?.customDomain || null;
+  let verified = Boolean(inheritance?.domainVerified && customDomain);
   if (!inheritance) {
     const { data: school } = await supabase.from("schools").select("custom_domain,domain_verified,tenant_slug").eq("id", user.schoolId).maybeSingle();
-    domain = school?.custom_domain || null;
-    verified = Boolean(school?.domain_verified && domain);
+    customDomain = school?.custom_domain || null;
+    verified = Boolean(school?.domain_verified && customDomain);
   }
   let origin = request.nextUrl.origin;
-  if (domain && verified) {
-    try { await fetch(`https://${domain}/`, { method:"HEAD", redirect:"manual", cache:"no-store", signal:AbortSignal.timeout(4000) }); origin = `https://${domain}`; }
+  if (customDomain && verified) {
+    try { await fetch(`https://${customDomain}/`, { method:"HEAD", redirect:"manual", cache:"no-store", signal:AbortSignal.timeout(4000) }); origin = `https://${customDomain}`; }
     catch { /* Keep the previous Brainorax host usable until the custom hostname serves HTTPS. */ }
   }
   const { data: currentSchool } = await supabase.from("schools").select("tenant_slug").eq("id", user.schoolId).maybeSingle();
