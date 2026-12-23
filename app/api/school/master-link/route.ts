@@ -44,7 +44,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ school: { name: school.name, slug: school.tenant_slug, demoOnly: school.demo_only }, categories: school.enabled_categories || [], sectionsByCategory, teacherSectionsByCategory, studentsRemaining: Math.max(0, (school.demo_only ? 3 : Number(school.seat_limit || 0)) - (studentCount || 0) - reserved) });
   }
   const user = await getSessionUser();
-  if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal sign-in required." }, { status: 401 });
+  if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "School staff sign-in required." }, { status: 401 });
+  const domain = await getSchoolCustomDomainContext(request);
+  if (domain.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
+  if (domain.school && (!domain.school.domain_verified || domain.school.id !== user.schoolId)) return NextResponse.json({ error: "School staff access is not valid on this domain." }, { status: 403 });
   const { data: schoolMode } = await supabase.from("schools").select("demo_only").eq("id", user.schoolId).maybeSingle();
   const { data: record, error } = await supabase.from("school_master_links").select("token_encrypted,expires_at,revoked_at").eq("school_id", user.schoolId).eq("access_mode", schoolMode?.demo_only ? "demo" : "paid").is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (error) return NextResponse.json({ error: "Master-link migration missing. Apply migration 202612090001_school_master_registration_link.sql." }, { status: 503 });
@@ -73,7 +76,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
-  if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Only the principal can create the master link." }, { status: user ? 403 : 401 });
+  if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "School staff sign-in required." }, { status: user ? 403 : 401 });
+  const domain = await getSchoolCustomDomainContext(request);
+  if (domain.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
+  if (domain.school && (!domain.school.domain_verified || domain.school.id !== user.schoolId)) return NextResponse.json({ error: "School staff access is not valid on this domain." }, { status: 403 });
   const token = randomBytes(32).toString("base64url");
   let encrypted: string;
   try { encrypted = encryptSchoolInviteToken(token); }
