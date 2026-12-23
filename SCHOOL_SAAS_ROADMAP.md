@@ -11,7 +11,6 @@ Extend Brainorax's existing career assessment and guidance product into a tenant
 - Each student can complete **one full category assessment**. Students can view the result and career guidebook; principal and teachers can review each student's result and tailored guidebook in the school workspace.
 - Trial reports and guidebooks carry a Brainorax watermark. Trial PDF download, print, export, and student payment collection are disabled.
 - Existing school, principal, teacher, student accounts, and completed assessment data remain attached to the same workspace after an upgrade. At 48 hours, trial access freezes until the principal activates a plan.
-- Keep existing Habit Tracker and Weekly Challenge access available during the trial.
 
 ## Learner payment rules
 

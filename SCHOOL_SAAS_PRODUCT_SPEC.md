@@ -2,7 +2,7 @@
 
 ## Product direction
 
-Extend Brainorax's existing career assessment and guidance product into a school-partner SaaS for schools, colleges, and universities. Keep institution access connected to the current student assessment, report, career guidebook, Habit Tracker, and Weekly Challenge. This is not a general school ERP.
+Extend Brainorax's existing career assessment and guidance product into a school-partner SaaS for schools, colleges, and universities. Keep institution access connected to the current student assessment, report, and career guidebook. This is not a general school ERP.
 
 ## Owner-approved requirements
 
@@ -15,7 +15,6 @@ Extend Brainorax's existing career assessment and guidance product into a school
 5. Students can view their completed result and career guidebook. Principal and teachers can review individual student results and the full guidebook from the school workspace.
 6. Trial result and guidebook pages include a Brainorax watermark. PDF download, print, export, and school collection of student payments are disabled for trial workspaces.
 7. Keep the same institution, principal, teacher/student accounts, roster, and completed data when the principal upgrades. At 48 hours, freeze trial access until the school activates a plan.
-8. Keep current Habit Tracker and Weekly Challenge access available during trial.
 
 ### School plans, branding, and learner fees
 
