@@ -31,8 +31,6 @@ const MILESTONE_DATA: Record<
     title: string;
     appreciation: string;
     drinkWater: string;
-    nextRound: string;
-    nextTopic: string;
     btn: string;
   }
 > = {
@@ -44,9 +42,6 @@ const MILESTONE_DATA: Record<
       "Aap bohot soch-samajhkar aur honesty ke sath aage badh rahe ho. Yahi ek future leader aur smart student ki sabse badi pehchan hai!",
     drinkWater:
       "1 minute ka pause lo, ek ghoont paani piyo aur gehri saans lo!",
-    nextRound: "Next Section: Creativity & Design Thinking",
-    nextTopic:
-      "🎨 Agle 20 questions aapki Creative Thinking, Original Ideas aur Imagination ko test karenge. Dekhte hain aapka creative instinct kitna unique hai!",
     btn: "🥤 Paani Pi Liya, Aage Badhein 🚀",
   },
   40: {
@@ -57,9 +52,6 @@ const MILESTONE_DATA: Record<
       "Aapka decision-making aur focus sach me impressive hai. Dimag ko bilkul relax aur stress-free rakhkar aage badhein.",
     drinkWater:
       "1 minute ka break lein, paani piyo aur aankhon ko 30 second rest do!",
-    nextRound: "Next Section: Logical & Analytical Mind",
-    nextTopic:
-      "🔬 Agle 20 questions aapki Reasoning, Logic aur Complex Problem-Solving abilities ko test karenge. Pure analytical confidence ke sath solve karein!",
     btn: "Full Energy Ke Sath Continue 🚀",
   },
   60: {
@@ -70,9 +62,6 @@ const MILESTONE_DATA: Record<
       "Aapki natural core strengths aur subconscious aptitude patterns ab hamare AI engine me clear hona shuru ho chuke hain.",
     drinkWater:
       "1 minute me paani pi lo, body ko stretch karo aur positive raho!",
-    nextRound: "Next Section: Social Leadership & People Skills",
-    nextTopic:
-      "🤝 Agle 20 questions aapke Communication, Empathy, Teamwork aur Real-World Leadership aptitude ko assess karenge!",
     btn: "Ready For Leadership Round 🚀",
   },
   80: {
@@ -83,9 +72,6 @@ const MILESTONE_DATA: Record<
       "Bas aakhri 20 questions bache hain! Aapki personalized AI Career Report & Stream Fitment index bas generate hone hi wali hai.",
     drinkWater:
       "Paani ka ek aakhri sip lo, full confidence ke sath aakhri padav complete karein!",
-    nextRound: "Final Round: Career Vision & Big Decision-Making",
-    nextTopic:
-      "⚡ Aakhri 20 questions aapke Ambition, Work Style aur Future Dream Career pathways ko final shape denge!",
     btn: "Let's Finish Strong 🚀",
   },
 };
@@ -405,7 +391,7 @@ function AssessmentInner() {
         const moduleNumber = Math.max(0, Math.min(Math.ceil(milestone / 10) - 1, 5));
         const moduleMeta = PARENTS_MODULE_META[moduleNumber];
         const nextModule = PARENTS_MODULE_META[moduleNumber + 1];
-        return { step: `Module ${moduleNumber + 1} complete · ${milestone}/60`, emoji: "💬", title: moduleMeta.completionTitle, appreciation: `${moduleMeta.completionMessage} This is a family-support reflection, not a rating or diagnosis.`, drinkWater: "Pause and continue when you are ready.", nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete", nextTopic: nextModule ? `The next module explores ${nextModule.title.toLowerCase()}.` : "Your complete family reflection report is ready.", btn: nextModule ? "Continue to next module →" : "View completion summary →" };
+        return { step: `Module ${moduleNumber + 1} complete · ${milestone}/60`, emoji: "💬", title: moduleMeta.completionTitle, appreciation: `${moduleMeta.completionMessage} This is a family-support reflection, not a rating or diagnosis.`, drinkWater: "Pause and continue when you are ready.", btn: nextModule ? "Continue to next module →" : "View completion summary →" };
       })()
     : assessment?.track === "jobseeker" && milestone !== null
     ? (() => {
@@ -417,8 +403,6 @@ function AssessmentInner() {
           title: moduleMeta.completionTitle,
           appreciation: `${moduleMeta.completionMessage} Your answers are reflections, not a score or fixed label.`,
           drinkWater: "Take a short break, stretch, and continue when you feel ready.",
-          nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete",
-          nextTopic: nextModule ? "The next module explores another part of your job search planning." : "Your Job Seeker reflection report is ready.",
           btn: nextModule ? "Continue to next module →" : "View completion summary →",
         };
       })()
@@ -433,8 +417,6 @@ function AssessmentInner() {
           title: moduleMeta.completionTitle,
           appreciation: `${moduleMeta.completionMessage} Your answers are reflections for exploration, not a score or fixed label.`,
           drinkWater: "Take a short break, stretch, and continue when you feel ready.",
-          nextRound: nextModule ? `Next: Module ${nextModule.number} · ${nextModule.title}` : "All six modules complete",
-          nextTopic: nextModule ? "The next module explores another part of your career planning and professional readiness." : "Your After Graduate reflection report is ready.",
           btn: nextModule ? "Continue to next module →" : "View completion summary →",
         };
       })()
@@ -1040,16 +1022,6 @@ function AssessmentInner() {
             <div className="rounded-2xl p-3.5 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/60 dark:to-blue-950/60 border border-cyan-300 dark:border-cyan-700/60 text-xs md:text-sm font-bold text-cyan-800 dark:text-cyan-300 flex items-center justify-center gap-2 shadow-inner">
               <span className="text-xl">🥤</span>
               <span>{milestoneData.drinkWater}</span>
-            </div>
-
-            {/* Upcoming Section Teaser */}
-            <div className="rounded-2xl p-4 bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/50 text-left space-y-1">
-              <p className="text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                {milestoneData.nextRound}
-              </p>
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                {milestoneData.nextTopic}
-              </p>
             </div>
 
           </div>
