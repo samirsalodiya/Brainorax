@@ -21,6 +21,7 @@ type Partner = {
 };
 
 type GrantForm = { planCode: string; seats: string; maxSchools: string };
+type PartnerPass = { id: string; partner_id: string; is_active: boolean; expires_at: string; created_at: string; redeemed_at: string | null; redeemed_by: string | null; expired: boolean };
 
 export function PartnerProgramPanel() {
   const [partners, setPartners] = useState<Partner[]>([]);
@@ -29,6 +30,8 @@ export function PartnerProgramPanel() {
   const [msg, setMsg] = useState("");
   const [grantId, setGrantId] = useState<string | null>(null);
   const [grantForm, setGrantForm] = useState<GrantForm>({ planCode: "commission_50", seats: "100", maxSchools: "2147483647" });
+  const [passes, setPasses] = useState<PartnerPass[]>([]);
+  const [issuedPass, setIssuedPass] = useState<{ code: string; partner: string; expiresAt: string } | null>(null);
 
   async function load() {
     setLoading(true);
@@ -36,6 +39,9 @@ export function PartnerProgramPanel() {
       const r = await fetch("/api/admin/partners");
       const d = await r.json();
       setPartners(d.partners || []);
+      const passResponse = await fetch("/api/admin/partner-passes");
+      const passData = await passResponse.json();
+      if (passResponse.ok) setPasses(passData.passes || []);
     } catch { setMsg("Could not load partners."); }
     finally { setLoading(false); }
   }
@@ -69,6 +75,31 @@ export function PartnerProgramPanel() {
     finally { setActionLoading(null); }
   }
 
+  async function generatePass(partner: Partner) {
+    setActionLoading(partner.id + "pass"); setMsg(""); setIssuedPass(null);
+    try {
+      const response = await fetch("/api/admin/partner-passes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ partnerId: partner.id }) });
+      const body = await response.json();
+      if (!response.ok) { setMsg(body.error || "Could not generate pass."); return; }
+      setIssuedPass({ code: body.code, partner: partner.company, expiresAt: body.expiresAt });
+      setMsg("Partner pass generated. Copy it now; the full code is only shown once. ✅");
+      await load();
+    } catch { setMsg("Network error while generating partner pass."); }
+    finally { setActionLoading(null); }
+  }
+
+  async function revokePass(id: string) {
+    setActionLoading(id + "revoke"); setMsg("");
+    try {
+      const response = await fetch("/api/admin/partner-passes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, isActive: false }) });
+      const body = await response.json();
+      if (!response.ok) { setMsg(body.error || "Could not revoke pass."); return; }
+      setMsg("Unused pass revoked. ✅");
+      await load();
+    } catch { setMsg("Network error while revoking partner pass."); }
+    finally { setActionLoading(null); }
+  }
+
   const planBadgeStyle = (code: string) => {
     if (code === "pro") return "bg-violet-900/60 text-violet-300 border border-violet-700";
     if (code === "growth") return "bg-cyan-900/60 text-cyan-300 border border-cyan-700";
@@ -92,6 +123,7 @@ export function PartnerProgramPanel() {
 
       <PartnerCommissionPayouts />
       {msg && <div className={`rounded-xl px-4 py-2 text-xs font-bold border ${msg.includes("✅") ? "bg-emerald-900/30 border-emerald-700 text-emerald-300" : "bg-red-900/30 border-red-700 text-red-300"}`}>{msg}</div>}
+      {issuedPass && <div className="rounded-xl border border-amber-500/50 bg-amber-950/30 p-4 text-xs text-amber-100"><p className="font-black">One-time pass for {issuedPass.partner} · expires {new Date(issuedPass.expiresAt).toLocaleDateString("en-IN")}</p><code className="mt-2 block select-all rounded-lg bg-slate-950 px-3 py-2 font-mono text-lg tracking-widest">{issuedPass.code}</code><button type="button" onClick={() => navigator.clipboard.writeText(issuedPass.code).then(() => setMsg("Pass copied to clipboard. ✅")).catch(() => setMsg("Select and copy the pass code above."))} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1.5 font-bold">Copy pass</button></div>}
 
       {loading ? (
         <div className="py-10 text-center text-slate-500 text-xs animate-pulse">Loading partners…</div>
@@ -157,6 +189,7 @@ export function PartnerProgramPanel() {
                           ? <button disabled={!!actionLoading} onClick={() => action(p.id, "block")} className="px-2.5 py-1 rounded-lg bg-red-900/40 text-red-300 border border-red-800 text-[10px] font-bold hover:bg-red-900/60 disabled:opacity-50">Block</button>
                           : <button disabled={!!actionLoading} onClick={() => action(p.id, "activate")} className="px-2.5 py-1 rounded-lg bg-emerald-900/40 text-emerald-300 border border-emerald-800 text-[10px] font-bold hover:bg-emerald-900/60 disabled:opacity-50">Activate</button>
                         }
+                        <button disabled={!!actionLoading} onClick={() => generatePass(p)} className="px-2.5 py-1 rounded-lg bg-amber-900/40 text-amber-200 border border-amber-800 text-[10px] font-bold hover:bg-amber-900/60 disabled:opacity-50">{actionLoading === p.id + "pass" ? "Generating…" : "Generate 2-Month Pass"}</button>
                         <button disabled={!!actionLoading} onClick={() => setGrantId(grantId === p.id ? null : p.id)} className="px-2.5 py-1 rounded-lg bg-indigo-900/40 text-indigo-300 border border-indigo-800 text-[10px] font-bold hover:bg-indigo-900/60">
                           {grantId === p.id ? "Cancel" : "Grant Plan"}
                         </button>
@@ -187,6 +220,7 @@ export function PartnerProgramPanel() {
           </table>
         </div>
       )}
+      {passes.length > 0 && <section className="rounded-xl border border-slate-700 p-4"><h5 className="mb-3 text-xs font-black uppercase tracking-wide text-slate-300">Partner pass history</h5><div className="space-y-2">{passes.map(pass => {const partner = partners.find(item => item.id === pass.partner_id); const redeemed = Boolean(pass.redeemed_at); return <div key={pass.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-800/60 px-3 py-2 text-[11px]"><div><span className="font-bold text-white">{partner?.company || "Partner"}</span><span className="ml-2 text-slate-400">{redeemed ? `Redeemed ${new Date(pass.redeemed_at!).toLocaleDateString("en-IN")}` : pass.expired ? "Expired" : pass.is_active ? "Unused · active" : "Revoked"} · expires {new Date(pass.expires_at).toLocaleDateString("en-IN")}</span></div>{pass.is_active && !redeemed && !pass.expired && <button disabled={!!actionLoading} onClick={() => revokePass(pass.id)} className="rounded-lg border border-red-800 px-2.5 py-1 font-bold text-red-300 disabled:opacity-50">{actionLoading === pass.id + "revoke" ? "Revoking…" : "Revoke"}</button>}</div>;})}</div></section>}
     </div>
   );
 }

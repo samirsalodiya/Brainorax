@@ -246,6 +246,7 @@ export default function PartnerDashboard() {
   // Partner license checkout state
   const [planLoading, setPlanLoading] = useState(false);
   const [planError, setPlanError] = useState("");
+  const [partnerPassCode, setPartnerPassCode] = useState("");
 
   // Settings state
   const [settForm, setSettForm] = useState({ keyId: "", keySecret: "", p100: "", p300: "", p500: "" });
@@ -364,6 +365,29 @@ export default function PartnerDashboard() {
       checkout.open();
     } catch (error) {
       setPlanError(error instanceof Error ? error.message : "Could not start payment.");
+    } finally {
+      setPlanLoading(false);
+    }
+  }
+
+  async function redeemPartnerPass(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPlanError("");
+    setPlanLoading(true);
+    try {
+      const response = await fetch("/api/partner/plan/redeem-pass", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: partnerPassCode }),
+      });
+      const result = await response.json();
+      if (!response.ok) { setPlanError(result.error || "Could not redeem partner pass."); return; }
+      setPartnerPassCode("");
+      await fetchMe();
+      setTab("Overview");
+      window.alert("Partner licence activated. Your two-month pass has been redeemed.");
+    } catch {
+      setPlanError("Could not redeem this pass right now. Please retry.");
     } finally {
       setPlanLoading(false);
     }
@@ -685,6 +709,15 @@ export default function PartnerDashboard() {
                   <button type="button" onClick={() => void buyPartnerLicense()} disabled={planLoading} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
                     {planLoading ? "Opening secure checkout…" : "Pay Now for License · ₹3,540 →"}
                   </button>
+                  <div className="my-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /><span>or redeem an admin pass</span><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
+                  <form onSubmit={redeemPartnerPass} className="space-y-2">
+                    <label htmlFor="partner-license-pass" className="block text-xs font-bold text-slate-700 dark:text-slate-300">Complimentary partner pass</label>
+                    <input id="partner-license-pass" value={partnerPassCode} onChange={(event) => setPartnerPassCode(event.target.value.toUpperCase())} placeholder="BP-XXXXXXXXXXXXXXXXXXXXXXXX" maxLength={27} autoComplete="off" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono text-sm tracking-wider text-slate-900 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                    <button type="submit" disabled={planLoading || partnerPassCode.trim().length !== 27} className="w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
+                      {planLoading ? "Checking pass…" : "Redeem Free Partner Pass →"}
+                    </button>
+                    <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Passes are single-use, linked to the partner account selected by Brainorax Admin, and activate the two-month licence.</p>
+                  </form>
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices</h3>
