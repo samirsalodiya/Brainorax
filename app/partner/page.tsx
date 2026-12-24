@@ -13,7 +13,7 @@ const T = {
   en: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Don't Just Sell Digital Products.", h1b: "Build Your Digital Business.",
-    sub: "Choose ₹3,000/month for 30% commission or ₹5,000/month for 50%. Brainorax collects school-plan payments and tracks partner payouts.",
+    sub: "",
     apply: "Apply as Partner →", login: "Partner Login",
     howTitle: "How does it work?",
     steps: [
@@ -58,7 +58,7 @@ const T = {
   hinglish: {
     badge: "🤝 Brainorax Partner Program",
     h1a: "Sirf digital products mat bechiye.", h1b: "Apna digital business banaiye.",
-    sub: "₹3,000/month mein 30% commission ya ₹5,000/month mein 50% commission chunein. School payment Brainorax collect karega aur payout track hoga.",
+    sub: "",
     apply: "Partner Apply Karein →", login: "Partner Login",
     howTitle: "Kaise kaam karta hai?",
     steps: [
@@ -248,7 +248,7 @@ export default function PartnerPage() {
           <h1 className={`font-black text-slate-900 dark:text-white leading-tight tracking-tight ${lang === "en" ? "text-3xl sm:text-4xl lg:whitespace-nowrap lg:text-[clamp(1.35rem,3vw,2.7rem)]" : "text-4xl md:text-5xl"}`}>
             {lang === "en" ? <>{t.h1a} <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{t.h1b}</span></> : <>{t.h1a}<br /><span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{t.h1b}</span></>}
           </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">{t.sub}</p>
+          {t.sub && <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">{t.sub}</p>}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a href="#apply" className="px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 transition-opacity">{t.apply}</a>
             <Link href="/partner/login" className="px-7 py-3.5 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 rounded-xl font-bold text-sm hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors">{t.login}</Link>
