@@ -23,6 +23,77 @@ type Partner = {
 type GrantForm = { planCode: string; seats: string; maxSchools: string };
 type PartnerPass = { id: string; partner_id: string; is_active: boolean; expires_at: string; created_at: string; redeemed_at: string | null; redeemed_by: string | null; expired: boolean };
 
+export function PartnerPassCodeGenerator() {
+  const [partners, setPartners] = useState<Array<{ id: string; company: string; name: string; email: string }>>([]);
+  const [passes, setPasses] = useState<PartnerPass[]>([]);
+  const [partnerId, setPartnerId] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function load() {
+    try {
+      const [partnersResponse, passesResponse] = await Promise.all([
+        fetch("/api/admin/partners"),
+        fetch("/api/admin/partner-passes"),
+      ]);
+      const partnersBody = await partnersResponse.json();
+      const passesBody = await passesResponse.json();
+      if (!partnersResponse.ok) throw new Error(partnersBody.error || "Could not load partner accounts.");
+      if (!passesResponse.ok) throw new Error(passesBody.error || "Could not load partner passes.");
+      const partnerRows = (partnersBody.partners || []) as Array<{ id: string; company: string; name: string; email: string }>;
+      setPartners(partnerRows);
+      setPasses((passesBody.passes || []) as PartnerPass[]);
+      setPartnerId((current) => current || partnerRows[0]?.id || "");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load partner pass data.");
+    }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function generate() {
+    setBusy(true); setMessage(""); setCode("");
+    try {
+      const response = await fetch("/api/admin/partner-passes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ partnerId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not generate partner pass.");
+      setCode(result.code);
+      setMessage(`Two-month partner licence pass created. Expires ${new Date(result.expiresAt).toLocaleDateString("en-IN")}. Copy and share it now; the code is shown only once.`);
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not generate partner pass.");
+    } finally { setBusy(false); }
+  }
+
+  async function revoke(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/admin/partner-passes", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, isActive: false }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not revoke pass.");
+      setMessage("Unused partner pass revoked.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not revoke pass.");
+    } finally { setBusy(false); }
+  }
+
+  return <section className="rounded-2xl border border-violet-500/30 bg-violet-950/20 p-5 space-y-3">
+    <div><h5 className="text-sm font-black text-violet-200">🤝 Partner licence pass</h5><p className="mt-1 text-xs text-slate-400">Generate a one-time, two-month licence pass for a specific partner. The pass can only be redeemed by that partner&apos;s account.</p></div>
+    {partners.length ? <div className="flex flex-wrap items-end gap-3"><label className="min-w-64 flex-1 text-[10px] font-bold uppercase text-slate-400">Partner account<select value={partnerId} onChange={(event) => setPartnerId(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-bold text-white">{partners.map((partner) => <option key={partner.id} value={partner.id}>{partner.company} · {partner.name} · {partner.email}</option>)}</select></label><button type="button" disabled={busy || !partnerId} onClick={() => void generate()} className="rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-black text-white hover:bg-violet-500 disabled:opacity-50">{busy ? "Working…" : "Generate Partner Pass"}</button></div> : <p className="text-xs text-slate-500">No partner accounts are available yet.</p>}
+    {message && <p role="status" className="rounded-lg border border-violet-500/30 bg-violet-950/40 p-3 text-xs text-violet-100">{message}</p>}
+    {code && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4"><code className="select-all font-mono text-xl font-black tracking-widest text-emerald-100">{code}</code><button type="button" onClick={() => navigator.clipboard.writeText(code).then(() => setMessage("Partner pass copied to clipboard." )).catch(() => setMessage("Select and copy the pass code above."))} className="rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200">📋 Copy pass</button></div>}
+    {passes.length > 0 && <div className="space-y-2 pt-1"><p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Recent partner passes</p>{passes.slice(0, 8).map((pass) => { const partner = partners.find((item) => item.id === pass.partner_id); const redeemed = Boolean(pass.redeemed_at); const state = redeemed ? "Redeemed" : pass.expired ? "Expired" : pass.is_active ? "Unused · active" : "Revoked"; return <div key={pass.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px]"><div><span className="font-bold text-slate-200">{partner?.company || "Partner"}</span><span className="ml-2 text-slate-500">{state} · expires {new Date(pass.expires_at).toLocaleDateString("en-IN")}</span></div>{pass.is_active && !redeemed && !pass.expired && <button type="button" disabled={busy} onClick={() => void revoke(pass.id)} className="rounded-md border border-rose-800 px-2 py-1 font-bold text-rose-300 disabled:opacity-50">Revoke</button>}</div>; })}</div>}
+  </section>;
+}
+
 export function PartnerProgramPanel() {
   const [partners, setPartners] = useState<Partner[]>([]);
   const [loading, setLoading] = useState(true);

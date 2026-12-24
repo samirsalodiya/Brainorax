@@ -9,7 +9,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
 import { api } from "@/lib/auth-client";
 import { AdminBlogManager } from "@/components/admin-blog-manager";
-import { PartnerProgramPanel } from "@/components/admin-partner-panel";
+import { PartnerPassCodeGenerator, PartnerProgramPanel } from "@/components/admin-partner-panel";
 import { AdminPartnerProposals } from "@/components/admin-partner-proposals";
 import type { FraudFlag, FreeCode, Payment, Payout, Referral, Review, School, Track, User } from "@/lib/types";
 
@@ -1603,6 +1603,8 @@ export default function AdminPage() {
                   Generate learner assessment codes, learner coupons, and complimentary institution plans. School registrations receive their 48-hour demo automatically.
                 </p>
               </div>
+
+              <PartnerPassCodeGenerator />
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-4">
                 <div>
