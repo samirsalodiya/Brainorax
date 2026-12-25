@@ -27,7 +27,7 @@ type School = {
   planCode: string; partnerStudentSeats: number | null; subscriptionEndsAt: string | null;
   seatLimit: number; logoUrl: string | null;
   institutionType: string;
-  planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string; activationCode: string | null };
+  planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string };
 };
 type Stats = { totalSchools: number; activeSchools: number; demoSchools: number; usedSeats: number; availableSeats: number };
 type SchoolSale = { orderId: string; schoolName: string; seats: number; amountPaise: number; status: string; paymentId: string | null; createdAt: string; paidAt: string | null; commissionAmountPaise: number; payoutDueAt: string | null; payoutStatus: "pending" | "paid" | null; payoutReference: string | null };
@@ -161,15 +161,14 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
   const [seats, setSeats] = useState<150 | 400 | 600>(initialSeats);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [activationCode, setActivationCode] = useState("");
-  const [requestCode, setRequestCode] = useState("");
+  const [notice, setNotice] = useState("");
 
   async function activate() {
     const price = getInstitutionPlanAmount(`students_${seats}`, "school");
     if (!price) { setError("This plan price is not available."); return; }
     setError(""); setLoading(true);
     try {
-      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats, requestId, requestCode }) });
+      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId }) });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Could not start checkout."); return; }
       if (!getSchoolCheckoutConstructor()) {
@@ -189,7 +188,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           const verified = await fetch("/api/partner/schools/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
           const result = await verified.json();
           if (!verified.ok) { setError(result.error || "Payment verification failed."); return; }
-          setActivationCode(String(result.activationCode || ""));
+          setNotice("Brainorax payment verified. This school's selected plan is funded and the school's partner checkout is unlocked.");
         },
         modal: { ondismiss: () => setLoading(false) },
       });
@@ -211,11 +210,10 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> requested {initialSeats} student plan. Brainorax ko prepaid amount jama karne ke baad school-bound one-time activation code milega.
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> requested {initialSeats} student plan. Brainorax payment verify hone ke baad isi school ke liye partner checkout unlock hoga; koi code generate ya share nahi hoga.
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
-        {!activationCode ? <label className="mb-4 block text-xs font-bold text-slate-600">School's 12-digit request code<input value={requestCode} onChange={(event) => setRequestCode(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" maxLength={12} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-mono text-base tracking-[.2em] dark:border-slate-700 dark:bg-slate-950" placeholder="000000000000" /></label> : null}
-        {activationCode ? <div className="mb-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4"><p className="text-xs font-bold text-emerald-900">One-time code for {school.name} · {initialSeats} students</p><p className="mt-2 break-all font-mono text-xl font-black tracking-wider text-emerald-800">{activationCode}</p><p className="mt-2 text-xs text-emerald-800">Give this code only to this school. It unlocks payment through your connected gateway; the school is activated only after that payment is confirmed.</p><button onClick={() => { void navigator.clipboard?.writeText(activationCode); }} className="mt-3 rounded-lg border border-emerald-400 px-3 py-1.5 text-xs font-bold text-emerald-900">Copy code</button></div> : null}
+        {notice && <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
           {([150, 400, 600] as const).map((s) => (
             <button key={s} disabled={s !== initialSeats} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 opacity-50"}`}>
@@ -227,12 +225,49 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           <p>+ 20 teacher accounts included</p>
           <><p>Plan before GST: ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">Partner pays Brainorax: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Then the school pays your connected gateway separately.</p></>
         </div>
-        <button onClick={activate} disabled={loading || Boolean(activationCode) || requestCode.length !== 12} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
-          {activationCode ? "Code issued · give it to school" : loading ? "Opening Brainorax checkout…" : `Pay Brainorax ₹${totalAmount.toLocaleString("en-IN")} →`}
-        </button>
+        {!notice ? <button onClick={activate} disabled={loading} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
+          {loading ? "Opening Brainorax checkout…" : `Pay Brainorax ₹${totalAmount.toLocaleString("en-IN")} →`}
+        </button> : <button onClick={onClose} className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white">Done · refresh school status</button>}
       </div>
     </div>
   );
+}
+
+type PartnerSchoolDetails = {
+  school: {
+    name: string; institutionType: string; status: string; demoOnly: boolean; demoExpiresAt: string | null;
+    planCode: string; seatLimit: number; partnerStudentSeats: number | null; subscriptionEndsAt: string | null;
+    principal: { name: string | null; email: string | null; phone: string | null };
+    planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string };
+    teachers: Array<{ id: string; name: string; email: string | null; phone: string | null }>;
+    students: Array<{ id: string; name: string; email: string | null; phone: string | null; classGrade: string | null }>;
+    rosterCount: number; linkedAccounts: number;
+  };
+};
+
+function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClose: () => void; onFund: (request: NonNullable<School["planRequest"]>) => void }) {
+  const [details, setDetails] = useState<PartnerSchoolDetails["school"] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/partner/schools/${school.id}`).then(async (res) => {
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || "Could not load school details.");
+      return body as PartnerSchoolDetails;
+    }).then((body) => { if (active) setDetails(body.school); }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Could not load school details."); });
+    return () => { active = false; };
+  }, [school.id]);
+  const requestedSeats = details?.planRequest?.seats;
+  const planBase = requestedSeats ? getInstitutionPlanBaseAmount(`students_${requestedSeats}`, details?.institutionType || "school") || 0 : 0;
+  const planTax = getInstitutionPlanTaxAmount(planBase);
+  const planTotal = requestedSeats ? getInstitutionPlanAmount(`students_${requestedSeats}`, details?.institutionType || "school") || 0 : 0;
+  const peopleBlock = (title: string, people: Array<{ id: string; name: string; email: string | null; phone: string | null; classGrade?: string | null }>) => <section className="mt-4"><h4 className="text-sm font-black">{title} ({people.length})</h4>{people.length ? <div className="mt-2 max-h-48 space-y-2 overflow-auto">{people.map((person) => <div key={person.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700"><p className="font-bold">{person.name || "Name unavailable"}{person.classGrade ? ` · ${person.classGrade}` : ""}</p><p className="mt-1 text-slate-500">{person.email || "No email"} · {person.phone || "No phone"}</p></div>)}</div> : <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">No {title.toLowerCase()} are linked yet.</p>}</section>;
+  return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"><div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">School details</p><h3 className="mt-1 text-xl font-black">{school.name}</h3></div><button onClick={onClose} className="text-xl font-bold text-slate-400">✕</button></div>
+    {error ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : !details ? <p className="mt-5 text-sm text-slate-500">Loading principal, teacher and student details…</p> : <>
+      <section className="mt-4 rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700"><p className="font-black">Principal</p><p className="mt-1">{details.principal.name || "Name unavailable"}</p><p className="text-xs text-slate-500">{details.principal.email || "No email"} · {details.principal.phone || "No phone"}</p><p className="mt-2 text-xs text-slate-500">Workspace: {details.demoOnly ? `Demo · expires ${fmtDate(details.demoExpiresAt)}` : `${details.partnerStudentSeats || details.seatLimit || 0} seats · until ${fmtDate(details.subscriptionEndsAt)}`}</p></section>
+      {details.planRequest ? <section className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="font-black">Selected school plan · {details.planRequest.seats} students</p><p className="mt-1 text-xs">Status: {details.planRequest.status.replaceAll("_", " ")}</p><p className="mt-2 text-xs">Brainorax plan fee ₹{planBase.toLocaleString("en-IN")} + GST ₹{planTax.toLocaleString("en-IN")} = <strong>₹{planTotal.toLocaleString("en-IN")}</strong></p>{details.planRequest.status === "requested" ? <button onClick={() => onFund(details.planRequest!)} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Prepay Brainorax & unlock school payment →</button> : null}</section> : <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">This school has not submitted a plan request.</p>}
+      {peopleBlock("Teachers", details.teachers)}{peopleBlock("Students", details.students)}
+    </>}</div></div>;
 }
 
 // ── Main Dashboard ────────────────────────────────────────────────────────────
@@ -243,6 +278,7 @@ export default function PartnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
+  const [viewSchool, setViewSchool] = useState<School | null>(null);
   const [selectedSchoolSeats, setSelectedSchoolSeats] = useState<150 | 400 | 600>(150);
 
   // Partner license checkout state
@@ -662,12 +698,13 @@ export default function PartnerDashboard() {
                         </p>
                       </div>
                       <div className="flex flex-col gap-2 items-end">
-                        {s.planRequest && <div className="text-xs text-indigo-700 dark:text-indigo-300"><p>Requested plan: {s.planRequest.seats} students · {s.planRequest.status}</p>{s.planRequest.activationCode && <p className="mt-1 font-mono font-bold tracking-wide">School activation code: {s.planRequest.activationCode}</p>}</div>}
+                        {s.planRequest && <div className="text-xs text-indigo-700 dark:text-indigo-300"><p>{s.planRequest.seats}-student plan · {s.planRequest.status.replaceAll("_", " ")}</p></div>}
                         {canActivate && (
                           <button onClick={() => { setSelectedSchoolSeats(s.planRequest!.seats); setActivateSchool(s); }} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                            Pay Brainorax & issue code →
+                            Prepay Brainorax →
                           </button>
                         )}
+                        <button onClick={() => setViewSchool(s)} className="rounded-xl border border-indigo-300 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300 dark:hover:bg-indigo-950/40">View school & roster →</button>
                         {s.demoOnly && expired && (
                           <span className="text-xs text-slate-400 italic">Demo expired — activate after payment</span>
                         )}
@@ -954,9 +991,10 @@ export default function PartnerDashboard() {
           school={activateSchool}
           initialSeats={selectedSchoolSeats}
           requestId={activateSchool.planRequest?.id || ""}
-          onClose={() => setActivateSchool(null)}
+          onClose={() => { setActivateSchool(null); void fetchMe(); }}
         />
       )}
+      {viewSchool && <SchoolDetailsModal school={viewSchool} onClose={() => setViewSchool(null)} onFund={(request) => { setViewSchool(null); setSelectedSchoolSeats(request.seats); setActivateSchool({ ...viewSchool, planRequest: request }); }} />}
     </div>
   );
 }

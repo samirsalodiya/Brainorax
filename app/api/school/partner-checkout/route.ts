@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { getSessionUser } from "@/lib/session";
@@ -11,11 +10,10 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
-  const code = String(body.code || "").trim().toUpperCase();
-  if (!/^[0-9A-F]{16}$/.test(code)) return NextResponse.json({ error: "Enter the 16-character school activation code from your partner." }, { status: 400 });
-  const hash = crypto.createHash("sha256").update(code).digest("hex");
-  const { data: entitlement } = await supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at,activation_code_hash").eq("school_id", user.schoolId).eq("activation_code_hash", hash).maybeSingle();
-  if (!entitlement || !["funded", "checkout_pending"].includes(entitlement.status) || Date.parse(entitlement.request_expires_at) <= Date.now()) return NextResponse.json({ error: "This code is invalid, expired, already used, or belongs to another school." }, { status: 409 });
+  const requestId = String(body.requestId || "");
+  if (!requestId) return NextResponse.json({ error: "A funded school plan request is required." }, { status: 400 });
+  const { data: entitlement } = await supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at").eq("id", requestId).eq("school_id", user.schoolId).maybeSingle();
+  if (!entitlement || !["funded", "checkout_pending"].includes(entitlement.status) || Date.parse(entitlement.request_expires_at) <= Date.now()) return NextResponse.json({ error: "This school plan has not been funded by the partner, has expired, or is already used." }, { status: 409 });
   const column = priceColumns[entitlement.plan_code as keyof typeof priceColumns];
   if (!column) return NextResponse.json({ error: "This code contains an unsupported school plan." }, { status: 409 });
   const [{ data: school }, { data: partner }] = await Promise.all([
@@ -32,7 +30,7 @@ export async function POST(request: NextRequest) {
     const { error: saveError } = await supabase.from("partner_school_retail_orders").insert({ order_id: order.id, request_id: entitlement.id, partner_id: partner.id, school_id: school.id, seats: entitlement.seats, amount_paise: amount * 100 });
     if (saveError) return NextResponse.json({ error: "Could not save the school checkout. Retry or contact your partner." }, { status: 503 });
     const { error } = await supabase.rpc("partner_start_school_plan_checkout", { p_request_id: entitlement.id, p_school_id: school.id, p_order_id: order.id });
-    if (error) return NextResponse.json({ error: "Could not reserve this activation code for checkout." }, { status: 409 });
+    if (error) return NextResponse.json({ error: "Could not reserve this funded school plan for checkout." }, { status: 409 });
     return NextResponse.json({ requestId: entitlement.id, orderId: order.id, amount: order.amount, currency: order.currency, keyId: partner.gateway_key_id, checkoutName: partner.company || partner.name, schoolName: school.name, schoolEmail: school.email, schoolPhone: school.phone, seats: entitlement.seats });
   } catch (cause) { console.error("Partner school retail order failed", cause); return NextResponse.json({ error: "Could not open the partner's Razorpay checkout." }, { status: 502 }); }
 }

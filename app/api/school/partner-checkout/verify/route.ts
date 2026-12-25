@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     supabase.from("partners").select("gateway_key_id,gateway_secret_encrypted").eq("id", sale.partner_id).maybeSingle(),
     supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status").eq("id", sale.request_id).eq("school_id", user.schoolId).maybeSingle(),
   ]);
-  if (!partner?.gateway_key_id || !partner.gateway_secret_encrypted || !planRequest) return NextResponse.json({ error: "Partner checkout could not be verified." }, { status: 409 });
+  if (!partner?.gateway_key_id || !partner.gateway_secret_encrypted || !planRequest || planRequest.status !== "checkout_pending" || planRequest.partner_id !== sale.partner_id || planRequest.seats !== sale.seats) return NextResponse.json({ error: "Partner checkout could not be verified." }, { status: 409 });
   try {
     const secret = decryptSchoolGatewaySecret(partner.gateway_secret_encrypted);
     const expected = crypto.createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest(); const supplied = Buffer.from(signature, "hex");

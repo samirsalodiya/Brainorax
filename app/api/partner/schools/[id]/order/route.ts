@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { requirePartner } from "@/lib/partner-session";
@@ -12,18 +11,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { id: schoolId } = await params;
   const body = await request.json().catch(() => ({}));
   const requestId = String(body.requestId || "");
-  const requestCode = String(body.requestCode || "").trim();
-  if (!/^\d{12}$/.test(requestCode)) return NextResponse.json({ error: "Enter the school's 12-digit plan request code." }, { status: 400 });
   const [{ data: school }, { data: planRequest, error }, { data: billing }] = await Promise.all([
     supabase.from("schools").select("id,name,email,phone,institution_type,partner_id").eq("id", schoolId).eq("partner_id", partner.id).maybeSingle(),
-    supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at,request_code_hash").eq("id", requestId).eq("school_id", schoolId).eq("partner_id", partner.id).maybeSingle(),
+    supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at").eq("id", requestId).eq("school_id", schoolId).eq("partner_id", partner.id).maybeSingle(),
     supabase.from("partners").select("gateway_key_id,gateway_secret_encrypted,price_students_150,price_students_400,price_students_600").eq("id", partner.id).maybeSingle(),
   ]);
   if (!school) return NextResponse.json({ error: "School is not linked to this partner." }, { status: 404 });
   if (error || !planRequest || planRequest.status !== "requested" || Date.parse(planRequest.request_expires_at) <= Date.now()) return NextResponse.json({ error: "This school plan request is missing, expired, or already funded." }, { status: 409 });
-  if (crypto.createHash("sha256").update(requestCode).digest("hex") !== planRequest.request_code_hash) return NextResponse.json({ error: "The 12-digit code does not match this school plan request." }, { status: 403 });
   const plan = getSchoolPlan(planRequest.plan_code);
-  if (Number(body.seats) !== planRequest.seats) return NextResponse.json({ error: "Partner can only pay for the plan selected in this school request." }, { status: 409 });
   const priceColumn = planRequest.seats === 150 ? "price_students_150" : planRequest.seats === 400 ? "price_students_400" : "price_students_600";
   if (!billing?.gateway_key_id || !billing.gateway_secret_encrypted || !Number.isSafeInteger(Number(billing[priceColumn])) || Number(billing[priceColumn]) < 1) return NextResponse.json({ error: "Connect your Razorpay gateway and set this school plan's price before paying Brainorax." }, { status: 409 });
   const amount = plan ? getInstitutionPlanAmount(plan.code, school.institution_type) : null;

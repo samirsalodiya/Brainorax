@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "node:crypto";
 import Razorpay from "razorpay";
 import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { getSessionUser } from "@/lib/session";
@@ -16,11 +15,15 @@ export async function GET() {
   const termExpired = Boolean(!school.demo_only && ["paid", "pending", "complimentary"].includes(school.payment_status) && subscriptionEnd !== null && subscriptionEnd <= Date.now());
   if (!school.demo_only && !termExpired) return NextResponse.json({ error: "This institution workspace does not currently need an upgrade or renewal." }, { status: 409 });
   let partnerPricing: { name: string; active: boolean; gatewayReady: boolean; prices: { 150: number | null; 400: number | null; 600: number | null } } | null = null;
+  let partnerPlanRequest: { id: string; planCode: string; seats: number; status: string; expiresAt: string } | null = null;
   if (school.partner_id) {
     const demoEnded = school.demo_only && (school.status !== "active" || !school.demo_expires_at || Date.parse(school.demo_expires_at) <= Date.now());
     const planEnded = !school.demo_only && Boolean(school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now());
-    if (!demoEnded && !planEnded) return NextResponse.json({ error: "A plan request is available after the school demo or paid plan ends." }, { status: 409 });
-    await supabase.from("partner_school_plan_requests").update({ status: "expired" }).eq("school_id", school.id).in("status", ["requested", "funded", "checkout_pending"]).lt("request_expires_at", new Date().toISOString());
+    if (demoEnded || planEnded) {
+      await supabase.from("partner_school_plan_requests").update({ status: "expired" }).eq("school_id", school.id).in("status", ["requested", "funded", "checkout_pending"]).lt("request_expires_at", new Date().toISOString());
+      const { data: requestRow } = await supabase.from("partner_school_plan_requests").select("id,plan_code,seats,status,request_expires_at").eq("school_id", school.id).in("status", ["requested", "funded", "checkout_pending"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (requestRow) partnerPlanRequest = { id: requestRow.id, planCode: requestRow.plan_code, seats: requestRow.seats, status: requestRow.status, expiresAt: requestRow.request_expires_at };
+    }
     partnerPricing = { name: "School partner", active: false, gatewayReady: false, prices: { 150: null, 400: null, 600: null } };
     const { data: partner } = await supabase.from("partners")
       .select("name,company,plan_code,plan_expires_at,gateway_key_id,price_students_150,price_students_400,price_students_600")
@@ -39,7 +42,7 @@ export async function GET() {
       };
     }
   }
-  return NextResponse.json({ school: { name: school.name, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only, canManagePlan: user.role === "school", partnerPricing } });
+  return NextResponse.json({ school: { id: school.id, name: school.name, institutionType: school.institution_type, status: school.status, demoExpiresAt: school.demo_expires_at, subscriptionEndsAt: school.subscription_ends_at, demoExpired, subscriptionExpired: termExpired, renewal: !school.demo_only, canManagePlan: user.role === "school", partnerPricing, partnerPlanRequest } });
 }
 
 export async function POST(request: NextRequest) {
@@ -52,13 +55,17 @@ export async function POST(request: NextRequest) {
   const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,demo_expires_at,payment_status,payment_order_id,subscription_ends_at,partner_id").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not load this institution workspace." }, { status: 503 });
   if (school.partner_id) {
-    const code = String(crypto.randomInt(0, 1_000_000_000_000)).padStart(12, "0");
-    const { data: requestRow, error } = await supabase.from("partner_school_plan_requests").insert({
-      school_id: school.id, partner_id: school.partner_id, plan_code: plan.code, seats: plan.seats,
-      request_code_hash: crypto.createHash("sha256").update(code).digest("hex"),
-    }).select("id").single();
-    if (error || !requestRow) return NextResponse.json({ error: error?.code === "23505" ? "A plan request is already open for this school. Share that request code with your partner or wait for it to expire." : "Could not create this school plan request." }, { status: error?.code === "23505" ? 409 : 503 });
-    return NextResponse.json({ ok: true, requestId: requestRow.id, requestCode: code, planName: plan.name, seats: plan.seats, message: "Give this one-time request code to your partner. Your school plan stays inactive until both payments are verified." }, { status: 201 });
+    const demoEnded = school.demo_only && (school.status !== "active" || !school.demo_expires_at || Date.parse(school.demo_expires_at) <= Date.now());
+    const planEnded = !school.demo_only && Boolean(school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now());
+    if (!demoEnded && !planEnded) return NextResponse.json({ error: "Your partner plan request opens after the demo ends." }, { status: 409 });
+    const { data: existing, error: existingError } = await supabase.from("partner_school_plan_requests").select("id,status").eq("school_id", school.id).in("status", ["requested", "funded", "checkout_pending"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (existingError) return NextResponse.json({ error: "Could not check the current school plan request." }, { status: 503 });
+    if (existing && existing.status !== "requested") return NextResponse.json({ error: "This request is already funded or in checkout. Finish the current plan before changing it." }, { status: 409 });
+    const write = existing
+      ? await supabase.from("partner_school_plan_requests").update({ plan_code: plan.code, seats: plan.seats }).eq("id", existing.id).eq("status", "requested").select("id,request_expires_at").maybeSingle()
+      : await supabase.from("partner_school_plan_requests").insert({ school_id: school.id, partner_id: school.partner_id, plan_code: plan.code, seats: plan.seats }).select("id,request_expires_at").single();
+    if (write.error || !write.data) return NextResponse.json({ error: "Could not save this school plan request." }, { status: 503 });
+    return NextResponse.json({ ok: true, requestId: write.data.id, planCode: plan.code, planName: plan.name, seats: plan.seats, status: "requested", expiresAt: write.data.request_expires_at, message: "Your plan choice is saved. Your partner can review it from the Schools page." }, { status: existing ? 200 : 201 });
   }
   const planAmount = getInstitutionPlanAmount(plan.code, school.institution_type);
   if (!planAmount) return NextResponse.json({ error: "This institution type does not have a valid annual price." }, { status: 400 });
