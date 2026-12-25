@@ -56,9 +56,30 @@ export async function GET() {
       customDomain: (school as typeof school & { custom_domain?: string | null }).custom_domain || null,
       domainVerified: (school as typeof school & { domain_verified?: boolean }).domain_verified || false,
     }));
+    const schoolNames = new Map(schools.map((school) => [school.id, school.name]));
+    const rosters = db.schoolStudents.map((student) => ({
+      id: student.id,
+      schoolId: student.schoolId,
+      schoolName: schoolNames.get(student.schoolId) || "Institution",
+      name: student.name,
+      classGrade: student.classGrade,
+      phone: student.phone,
+      userId: student.userId || null,
+      userEmail: student.userId ? db.users.find((member) => member.id === student.userId)?.email || null : null,
+    }));
+    const teachers = db.users.filter((member) => member.role === "teacher" && member.schoolId).map((teacher) => ({
+      id: teacher.id,
+      schoolId: teacher.schoolId || "",
+      schoolName: schoolNames.get(teacher.schoolId || "") || "Institution",
+      name: teacher.name,
+      email: teacher.email || "",
+      phone: teacher.phone,
+    }));
 
     return {
       schools,
+      rosters,
+      teachers,
       summary: {
         instituteCount: schools.length,
         rosteredStudents: db.schoolStudents.length,
