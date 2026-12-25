@@ -214,6 +214,7 @@ export interface Payout {
 
 export interface School {
   id: string;
+  partnerId?: string;
   name: string;
   principalName: string;
   phone: string;

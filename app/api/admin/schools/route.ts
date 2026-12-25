@@ -14,8 +14,9 @@ export async function GET() {
     return NextResponse.json({ error: "Admin only" }, { status: 403 });
   }
 
-  const [{ data: requests, error: requestError }, data] = await Promise.all([
+  const [{ data: requests, error: requestError }, { data: partnerRows, error: partnerError }, data] = await Promise.all([
     supabase.from("school_partner_requests").select("*").order("created_at", { ascending: false }),
+    supabase.from("partners").select("id,name,company,email,phone,status,plan_code,plan_expires_at,created_at").order("created_at", { ascending: false }),
     withDb((db) => {
     const studentsBySchool = new Map<string, number>();
     const linkedStudentsBySchool = new Map<string, number>();
@@ -28,6 +29,7 @@ export async function GET() {
 
     const schools = db.schools.map((school) => ({
       id: school.id,
+      partnerId: school.partnerId || null,
       name: school.name,
       principalName: school.principalName,
       email: school.email,
@@ -66,8 +68,9 @@ export async function GET() {
   })
   ]);
   if (requestError) return NextResponse.json({ error: "B2B setup is waiting for its Supabase migrations. In Supabase SQL Editor, run 202610300001_school_partner_onboarding.sql, then 202610300002_school_plan_pricing.sql, and refresh this page." }, { status: 503 });
+  if (partnerError) return NextResponse.json({ error: "Could not load partner accounts for this workspace." }, { status: 503 });
 
-  return NextResponse.json({ ...data, requests: requests || [] });
+  return NextResponse.json({ ...data, partners: partnerRows || [], requests: requests || [] });
 }
 
 export async function PATCH(request: Request) {

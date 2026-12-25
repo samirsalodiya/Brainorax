@@ -236,6 +236,7 @@ function fromPayout(p: Partial<Payout>): Row {
 function toSchool(r: Row): School {
   return {
     id: r.id,
+    partnerId: r.partner_id ?? undefined,
     name: r.name,
     principalName: r.principal_name ?? "",
     phone: r.phone,
@@ -266,6 +267,7 @@ function toSchool(r: Row): School {
 function fromSchool(s: Partial<School>): Row {
   return {
     id: s.id,
+    partner_id: s.partnerId ?? null,
     name: s.name,
     principal_name: s.principalName ?? null,
     phone: s.phone,
