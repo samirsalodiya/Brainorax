@@ -157,7 +157,7 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, initialSeats, requestId, onClose }: { school: School; initialSeats: 150 | 400 | 600; requestId: string; onClose: () => void }) {
+function ActivateModal({ school, initialSeats, requestId, onClose }: { school: School; initialSeats: 150 | 400 | 600; requestId?: string | null; onClose: () => void }) {
   const [seats, setSeats] = useState<150 | 400 | 600>(initialSeats);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -168,7 +168,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
     if (!price) { setError("This plan price is not available."); return; }
     setError(""); setLoading(true);
     try {
-      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId }) });
+      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId, seats }) });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Could not start checkout."); return; }
       if (!getSchoolCheckoutConstructor()) {
@@ -210,13 +210,13 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> requested {initialSeats} student plan. Brainorax payment verify hone ke baad isi school ke liye partner checkout unlock hoga; koi code generate ya share nahi hoga.
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student capacity choose karke Brainorax ko pay karein. Payment verify hote hi isi school ke plan ka partner checkout unlock hoga.
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
         {notice && <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
           {([150, 400, 600] as const).map((s) => (
-            <button key={s} disabled={s !== initialSeats} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 opacity-50"}`}>
+            <button key={s} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 opacity-50"}`}>
               {s}
             </button>
           ))}
@@ -245,27 +245,28 @@ type PartnerSchoolDetails = {
   };
 };
 
-function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClose: () => void; onFund: (request: NonNullable<School["planRequest"]>) => void }) {
+function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClose: () => void; onFund: (seats: 150 | 400 | 600, requestId?: string | null) => void }) {
   const [details, setDetails] = useState<PartnerSchoolDetails["school"] | null>(null);
   const [error, setError] = useState("");
+  const [selectedSeats, setSelectedSeats] = useState<150 | 400 | 600>(school.planRequest?.seats || 150);
   useEffect(() => {
     let active = true;
     fetch(`/api/partner/schools/${school.id}`).then(async (res) => {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || "Could not load school details.");
       return body as PartnerSchoolDetails;
-    }).then((body) => { if (active) setDetails(body.school); }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Could not load school details."); });
+    }).then((body) => { if (active) { setDetails(body.school); if (body.school.planRequest) setSelectedSeats(body.school.planRequest.seats); } }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Could not load school details."); });
     return () => { active = false; };
   }, [school.id]);
-  const requestedSeats = details?.planRequest?.seats;
-  const planBase = requestedSeats ? getInstitutionPlanBaseAmount(`students_${requestedSeats}`, details?.institutionType || "school") || 0 : 0;
+  const chosenSeats = details?.planRequest && details.planRequest.status !== "requested" ? details.planRequest.seats : selectedSeats;
+  const planBase = getInstitutionPlanBaseAmount(`students_${chosenSeats}`, details?.institutionType || "school") || 0;
   const planTax = getInstitutionPlanTaxAmount(planBase);
-  const planTotal = requestedSeats ? getInstitutionPlanAmount(`students_${requestedSeats}`, details?.institutionType || "school") || 0 : 0;
+  const planTotal = getInstitutionPlanAmount(`students_${chosenSeats}`, details?.institutionType || "school") || 0;
   const peopleBlock = (title: string, people: Array<{ id: string; name: string; email: string | null; phone: string | null; classGrade?: string | null }>) => <section className="mt-4"><h4 className="text-sm font-black">{title} ({people.length})</h4>{people.length ? <div className="mt-2 max-h-48 space-y-2 overflow-auto">{people.map((person) => <div key={person.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700"><p className="font-bold">{person.name || "Name unavailable"}{person.classGrade ? ` · ${person.classGrade}` : ""}</p><p className="mt-1 text-slate-500">{person.email || "No email"} · {person.phone || "No phone"}</p></div>)}</div> : <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">No {title.toLowerCase()} are linked yet.</p>}</section>;
   return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"><div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">School details</p><h3 className="mt-1 text-xl font-black">{school.name}</h3></div><button onClick={onClose} className="text-xl font-bold text-slate-400">✕</button></div>
     {error ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : !details ? <p className="mt-5 text-sm text-slate-500">Loading principal, teacher and student details…</p> : <>
       <section className="mt-4 rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700"><p className="font-black">Principal</p><p className="mt-1">{details.principal.name || "Name unavailable"}</p><p className="text-xs text-slate-500">{details.principal.email || "No email"} · {details.principal.phone || "No phone"}</p><p className="mt-2 text-xs text-slate-500">Workspace: {details.demoOnly ? `Demo · expires ${fmtDate(details.demoExpiresAt)}` : `${details.partnerStudentSeats || details.seatLimit || 0} seats · until ${fmtDate(details.subscriptionEndsAt)}`}</p></section>
-      {details.planRequest ? <section className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="font-black">Selected school plan · {details.planRequest.seats} students</p><p className="mt-1 text-xs">Status: {details.planRequest.status.replaceAll("_", " ")}</p><p className="mt-2 text-xs">Brainorax plan fee ₹{planBase.toLocaleString("en-IN")} + GST ₹{planTax.toLocaleString("en-IN")} = <strong>₹{planTotal.toLocaleString("en-IN")}</strong></p>{details.planRequest.status === "requested" ? <button onClick={() => onFund(details.planRequest!)} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Prepay Brainorax & unlock school payment →</button> : null}</section> : <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">This school has not submitted a plan request.</p>}
+      <section className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="font-black">{details.planRequest && details.planRequest.status !== "requested" ? `Funded school plan · ${details.planRequest.seats} students` : "Choose a school plan"}</p>{details.planRequest ? <p className="mt-1 text-xs">Status: {details.planRequest.status.replaceAll("_", " ")}</p> : null}{(!details.planRequest || details.planRequest.status === "requested") ? <div className="mt-3 grid grid-cols-3 gap-2">{([150, 400, 600] as const).map((seats) => <button key={seats} onClick={() => setSelectedSeats(seats)} className={`rounded-lg border px-2 py-2 text-xs font-bold ${selectedSeats === seats ? "border-indigo-600 bg-indigo-600 text-white" : "border-indigo-200 bg-white text-indigo-800"}`}>{seats} students</button>)}</div> : null}<p className="mt-2 text-xs">Brainorax plan fee ₹{planBase.toLocaleString("en-IN")} + GST ₹{planTax.toLocaleString("en-IN")} = <strong>₹{planTotal.toLocaleString("en-IN")}</strong></p>{(!details.planRequest || details.planRequest.status === "requested") ? <button onClick={() => onFund(chosenSeats, details.planRequest?.id)} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Pay Brainorax & unlock this plan →</button> : null}</section>
       {peopleBlock("Teachers", details.teachers)}{peopleBlock("Students", details.students)}
     </>}</div></div>;
 }
@@ -278,6 +279,7 @@ export default function PartnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
+  const [activateRequestId, setActivateRequestId] = useState<string | null>(null);
   const [viewSchool, setViewSchool] = useState<School | null>(null);
   const [selectedSchoolSeats, setSelectedSchoolSeats] = useState<150 | 400 | 600>(150);
 
@@ -700,7 +702,7 @@ export default function PartnerDashboard() {
                       <div className="flex flex-col gap-2 items-end">
                         {s.planRequest && <div className="text-xs text-indigo-700 dark:text-indigo-300"><p>{s.planRequest.seats}-student plan · {s.planRequest.status.replaceAll("_", " ")}</p></div>}
                         {canActivate && (
-                          <button onClick={() => { setSelectedSchoolSeats(s.planRequest!.seats); setActivateSchool(s); }} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                          <button onClick={() => { setSelectedSchoolSeats(s.planRequest!.seats); setActivateRequestId(s.planRequest!.id); setActivateSchool(s); }} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
                             Prepay Brainorax →
                           </button>
                         )}
@@ -990,11 +992,11 @@ export default function PartnerDashboard() {
         <ActivateModal
           school={activateSchool}
           initialSeats={selectedSchoolSeats}
-          requestId={activateSchool.planRequest?.id || ""}
-          onClose={() => { setActivateSchool(null); void fetchMe(); }}
+          requestId={activateRequestId}
+          onClose={() => { setActivateSchool(null); setActivateRequestId(null); void fetchMe(); }}
         />
       )}
-      {viewSchool && <SchoolDetailsModal school={viewSchool} onClose={() => setViewSchool(null)} onFund={(request) => { setViewSchool(null); setSelectedSchoolSeats(request.seats); setActivateSchool({ ...viewSchool, planRequest: request }); }} />}
+      {viewSchool && <SchoolDetailsModal school={viewSchool} onClose={() => setViewSchool(null)} onFund={(seats, requestId) => { setViewSchool(null); setSelectedSchoolSeats(seats); setActivateRequestId(requestId || null); setActivateSchool(viewSchool); }} />}
     </div>
   );
 }
