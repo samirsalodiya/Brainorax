@@ -6,18 +6,26 @@ alter table public.partners drop constraint if exists partners_price_students_50
 alter table public.partners add column if not exists price_students_150 integer;
 alter table public.partners add column if not exists price_students_400 integer;
 alter table public.partners add column if not exists price_students_600 integer;
-update public.partners set price_students_150=coalesce(price_students_150,price_students_100), price_students_400=coalesce(price_students_400,price_students_300), price_students_600=coalesce(price_students_600,price_students_500);
+do $$
+begin
+  if (select count(*) from information_schema.columns where table_schema='public' and table_name='partners' and column_name in ('price_students_100','price_students_300','price_students_500'))=3 then
+    execute 'update public.partners set price_students_150=coalesce(price_students_150,price_students_100), price_students_400=coalesce(price_students_400,price_students_300), price_students_600=coalesce(price_students_600,price_students_500)';
+  end if;
+end $$;
 alter table public.partners drop column if exists price_students_100;
 alter table public.partners drop column if exists price_students_300;
 alter table public.partners drop column if exists price_students_500;
+alter table public.partners drop constraint if exists partners_price_students_150_check;
 alter table public.partners add constraint partners_price_students_150_check check (price_students_150 is null or price_students_150 between 1 and 10000000);
+alter table public.partners drop constraint if exists partners_price_students_400_check;
 alter table public.partners add constraint partners_price_students_400_check check (price_students_400 is null or price_students_400 between 1 and 10000000);
+alter table public.partners drop constraint if exists partners_price_students_600_check;
 alter table public.partners add constraint partners_price_students_600_check check (price_students_600 is null or price_students_600 between 1 and 10000000);
 
 alter table public.partner_school_orders drop constraint if exists partner_school_orders_seats_check;
 alter table public.partner_school_orders add constraint partner_school_orders_seats_check check (seats in (100,150,300,400,500,600));
 alter table public.schools drop constraint if exists schools_plan_code_check;
-alter table public.schools add constraint schools_plan_code_check check (plan_code in ('students_100','students_300','students_500','students_150','students_400','students_600','custom'));
+alter table public.schools add constraint schools_plan_code_check check (plan_code in ('legacy','students_100','students_300','students_500','students_150','students_400','students_600','custom'));
 
 alter table public.school_plan_coupons drop constraint if exists school_plan_coupons_plan_codes_check;
 alter table public.school_plan_coupons add constraint school_plan_coupons_plan_codes_check check (cardinality(eligible_plan_codes)>0 and eligible_plan_codes <@ array['students_100','students_300','students_500','students_150','students_400','students_600']::text[]);
@@ -67,6 +75,7 @@ alter table public.partner_school_retail_orders enable row level security;
 revoke all on public.partner_school_retail_orders from public,anon,authenticated;
 grant select,insert,update,delete on public.partner_school_retail_orders to service_role;
 
+drop function if exists public.partner_fund_school_plan_request(uuid,text,text,text);
 create or replace function public.partner_fund_school_plan_request(p_request_id uuid,p_order_id text,p_payment_id text,p_activation_hash text,p_activation_encrypted text)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_req public.partner_school_plan_requests%rowtype;
