@@ -61,5 +61,5 @@ export function getPartnerCommissionRate(code: string) {
 }
 
 /** Per-school tiers available to partners. */
-export const PARTNER_SCHOOL_SEAT_OPTIONS = [100, 300, 500] as const;
+export const PARTNER_SCHOOL_SEAT_OPTIONS = [150, 400, 600] as const;
 export type PartnerSchoolSeats = (typeof PARTNER_SCHOOL_SEAT_OPTIONS)[number];

@@ -4,7 +4,7 @@ import { getSessionUser } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { recordSchoolAdminAction } from "@/lib/school-admin-audit";
 
-const ELIGIBLE = new Set(["students_100", "students_300", "students_500"]);
+const ELIGIBLE = new Set(["students_150", "students_400", "students_600"]);
 
 export async function GET() {
   const user = await getSessionUser();

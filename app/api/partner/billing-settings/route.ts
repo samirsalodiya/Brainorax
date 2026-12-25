@@ -13,9 +13,9 @@ export async function GET() {
     hasGateway: Boolean(partner.gatewayKeyId),
     keyId: partner.gatewayKeyId ?? null,
     prices: {
-      students100: partner.priceStudents100,
-      students300: partner.priceStudents300,
-      students500: partner.priceStudents500,
+      students150: partner.priceStudents150,
+      students400: partner.priceStudents400,
+      students600: partner.priceStudents600,
     },
   });
 }
@@ -32,11 +32,11 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const keyId = String(body.keyId || "").trim();
   const keySecret = String(body.keySecret || "").trim();
-  const p100 = Number(body.price100) || null;
-  const p300 = Number(body.price300) || null;
-  const p500 = Number(body.price500) || null;
+  const p150 = Number(body.price150) || null;
+  const p400 = Number(body.price400) || null;
+  const p600 = Number(body.price600) || null;
 
-  for (const price of [p100, p300, p500]) {
+  for (const price of [p150, p400, p600]) {
     if (price !== null && (!Number.isSafeInteger(price) || price < 1 || price > 10_000_000)) {
       return NextResponse.json({ error: "School plan prices must be whole rupee amounts between ₹1 and ₹10,000,000." }, { status: 400 });
     }
@@ -47,9 +47,9 @@ export async function POST(request: NextRequest) {
   if (keySecret && keySecret.length < 8) return NextResponse.json({ error: "Razorpay Key Secret is too short." }, { status: 400 });
 
   const updateData: Record<string, unknown> = {
-    price_students_100: p100,
-    price_students_300: p300,
-    price_students_500: p500,
+    price_students_150: p150,
+    price_students_400: p400,
+    price_students_600: p600,
   };
 
   if (keyId && keySecret) {

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   }
   if (couponCode && plan.code === "custom") return NextResponse.json({ error: "Institution coupons apply to fixed-capacity plans; request a custom quote without a coupon." }, { status: 400 });
   if (plan.code === "custom") {
-    if (expectedStudents < 600) return NextResponse.json({ error: "The custom plan is for 600 or more students." }, { status: 400 });
+    if (expectedStudents < 601) return NextResponse.json({ error: "The custom plan is for more than 600 students." }, { status: 400 });
     const { error } = await supabase.from("school_partner_requests").insert({
       institution_name: institutionName, contact_name: contactName, email, phone,
       institution_type: institutionType, requested_categories: categoriesRequested,

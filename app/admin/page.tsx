@@ -130,7 +130,7 @@ export default function AdminPage() {
   const [freeCodeCreating, setFreeCodeCreating] = useState(false);
   const [freeCodeError, setFreeCodeError] = useState("");
   const [freeCodeDetail, setFreeCodeDetail] = useState("");
-  const [schoolCompPlans, setSchoolCompPlans] = useState<string[]>(["students_100"]);
+  const [schoolCompPlans, setSchoolCompPlans] = useState<string[]>(["students_150"]);
   const [schoolCompUseLimit, setSchoolCompUseLimit] = useState("1");
   const [newCode, setNewCode] = useState("");
   const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
@@ -1639,7 +1639,7 @@ export default function AdminPage() {
                       </select>
                     </> : <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3">
                       <label className="text-[10px] font-bold uppercase text-emerald-200">Eligible seat plans</label>
-                      <div className="flex flex-wrap gap-3 text-xs text-white">{[{ code: "students_100", label: "100 seats" }, { code: "students_300", label: "300 seats" }, { code: "students_500", label: "500 seats" }].map((plan) => <label key={plan.code} className="flex items-center gap-1.5"><input type="checkbox" checked={schoolCompPlans.includes(plan.code)} onChange={(event) => setSchoolCompPlans((current) => event.target.checked ? [...current, plan.code] : current.filter((item) => item !== plan.code))} />{plan.label}</label>)}</div>
+                      <div className="flex flex-wrap gap-3 text-xs text-white">{[{ code: "students_150", label: "150 seats" }, { code: "students_400", label: "400 seats" }, { code: "students_600", label: "600 seats" }].map((plan) => <label key={plan.code} className="flex items-center gap-1.5"><input type="checkbox" checked={schoolCompPlans.includes(plan.code)} onChange={(event) => setSchoolCompPlans((current) => event.target.checked ? [...current, plan.code] : current.filter((item) => item !== plan.code))} />{plan.label}</label>)}</div>
                       <label className="block text-[10px] font-bold uppercase text-emerald-200">Maximum redemptions<input type="number" min={1} max={100000} value={schoolCompUseLimit} onChange={(event) => setSchoolCompUseLimit(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white" /></label>
                     </div>}
                   </div>

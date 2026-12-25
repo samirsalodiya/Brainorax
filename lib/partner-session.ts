@@ -19,9 +19,9 @@ export type PartnerSession = {
   logoUrl: string | null;
   brandName: string | null;
   gatewayKeyId: string | null;
-  priceStudents100: number | null;
-  priceStudents300: number | null;
-  priceStudents500: number | null;
+  priceStudents150: number | null;
+  priceStudents400: number | null;
+  priceStudents600: number | null;
 };
 
 export async function setPartnerSession(partnerId: string) {
@@ -47,7 +47,7 @@ export async function getPartnerSession(): Promise<PartnerSession | null> {
   const { data, error } = await supabase
     .from("partners")
     .select(
-      "id,name,company,email,phone,status,plan_code,seats_total,max_schools,plan_started_at,plan_expires_at,demo_expires_at,logo_url,brand_name,gateway_key_id,price_students_100,price_students_300,price_students_500"
+      "id,name,company,email,phone,status,plan_code,seats_total,max_schools,plan_started_at,plan_expires_at,demo_expires_at,logo_url,brand_name,gateway_key_id,price_students_150,price_students_400,price_students_600"
     )
     .eq("id", id)
     .maybeSingle();
@@ -68,9 +68,9 @@ export async function getPartnerSession(): Promise<PartnerSession | null> {
     logoUrl: data.logo_url ?? null,
     brandName: data.brand_name ?? null,
     gatewayKeyId: data.gateway_key_id ?? null,
-    priceStudents100: data.price_students_100 ?? null,
-    priceStudents300: data.price_students_300 ?? null,
-    priceStudents500: data.price_students_500 ?? null,
+    priceStudents150: data.price_students_150 ?? null,
+    priceStudents400: data.price_students_400 ?? null,
+    priceStudents600: data.price_students_600 ?? null,
   };
 }
 

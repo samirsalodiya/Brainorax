@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "node:crypto";
 import Razorpay from "razorpay";
 import { getInstitutionPlanAmount, getSchoolPlan } from "@/lib/b2b-plans";
 import { getSessionUser } from "@/lib/session";
@@ -14,11 +15,15 @@ export async function GET() {
   const subscriptionEnd = school.subscription_ends_at ? new Date(school.subscription_ends_at).getTime() : null;
   const termExpired = Boolean(!school.demo_only && ["paid", "pending", "complimentary"].includes(school.payment_status) && subscriptionEnd !== null && subscriptionEnd <= Date.now());
   if (!school.demo_only && !termExpired) return NextResponse.json({ error: "This institution workspace does not currently need an upgrade or renewal." }, { status: 409 });
-  let partnerPricing: { name: string; active: boolean; gatewayReady: boolean; prices: { 100: number | null; 300: number | null; 500: number | null } } | null = null;
+  let partnerPricing: { name: string; active: boolean; gatewayReady: boolean; prices: { 150: number | null; 400: number | null; 600: number | null } } | null = null;
   if (school.partner_id) {
-    partnerPricing = { name: "School partner", active: false, gatewayReady: false, prices: { 100: null, 300: null, 500: null } };
+    const demoEnded = school.demo_only && (school.status !== "active" || !school.demo_expires_at || Date.parse(school.demo_expires_at) <= Date.now());
+    const planEnded = !school.demo_only && Boolean(school.subscription_ends_at && Date.parse(school.subscription_ends_at) <= Date.now());
+    if (!demoEnded && !planEnded) return NextResponse.json({ error: "A plan request is available after the school demo or paid plan ends." }, { status: 409 });
+    await supabase.from("partner_school_plan_requests").update({ status: "expired" }).eq("school_id", school.id).in("status", ["requested", "funded", "checkout_pending"]).lt("request_expires_at", new Date().toISOString());
+    partnerPricing = { name: "School partner", active: false, gatewayReady: false, prices: { 150: null, 400: null, 600: null } };
     const { data: partner } = await supabase.from("partners")
-      .select("name,company,plan_code,plan_expires_at,gateway_key_id,price_students_100,price_students_300,price_students_500")
+      .select("name,company,plan_code,plan_expires_at,gateway_key_id,price_students_150,price_students_400,price_students_600")
       .eq("id", school.partner_id).maybeSingle();
     if (partner) {
       const active = partner.plan_code !== "demo" && Boolean(partner.plan_expires_at && Date.parse(partner.plan_expires_at) > Date.now());
@@ -27,9 +32,9 @@ export async function GET() {
         active,
         gatewayReady: active && Boolean(partner.gateway_key_id),
         prices: {
-          100: partner.price_students_100 ?? null,
-          300: partner.price_students_300 ?? null,
-          500: partner.price_students_500 ?? null,
+          150: partner.price_students_150 ?? null,
+          400: partner.price_students_400 ?? null,
+          600: partner.price_students_600 ?? null,
         },
       };
     }
@@ -44,9 +49,17 @@ export async function POST(request: NextRequest) {
   const couponCode = String(body.couponCode || "");
   const plan = getSchoolPlan(String(body.planCode || ""));
   if (!plan || plan.code === "custom" || !plan.seats) return NextResponse.json({ error: "Choose a standard annual plan. Contact Brainorax for a custom-capacity quote." }, { status: 400 });
-  const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,payment_status,payment_order_id,subscription_ends_at,partner_id").eq("id", user.schoolId).maybeSingle();
+  const { data: school, error: schoolError } = await supabase.from("schools").select("id,name,email,phone,institution_type,status,demo_only,demo_expires_at,payment_status,payment_order_id,subscription_ends_at,partner_id").eq("id", user.schoolId).maybeSingle();
   if (schoolError || !school) return NextResponse.json({ error: "Could not load this institution workspace." }, { status: 503 });
-  if (school.partner_id) return NextResponse.json({ error: "This workspace is managed by its partner. Contact the partner to arrange the school plan and payment." }, { status: 403 });
+  if (school.partner_id) {
+    const code = String(crypto.randomInt(0, 1_000_000_000_000)).padStart(12, "0");
+    const { data: requestRow, error } = await supabase.from("partner_school_plan_requests").insert({
+      school_id: school.id, partner_id: school.partner_id, plan_code: plan.code, seats: plan.seats,
+      request_code_hash: crypto.createHash("sha256").update(code).digest("hex"),
+    }).select("id").single();
+    if (error || !requestRow) return NextResponse.json({ error: error?.code === "23505" ? "A plan request is already open for this school. Share that request code with your partner or wait for it to expire." : "Could not create this school plan request." }, { status: error?.code === "23505" ? 409 : 503 });
+    return NextResponse.json({ ok: true, requestId: requestRow.id, requestCode: code, planName: plan.name, seats: plan.seats, message: "Give this one-time request code to your partner. Your school plan stays inactive until both payments are verified." }, { status: 201 });
+  }
   const planAmount = getInstitutionPlanAmount(plan.code, school.institution_type);
   if (!planAmount) return NextResponse.json({ error: "This institution type does not have a valid annual price." }, { status: 400 });
   const demoEligible = school.demo_only && ["active", "paused"].includes(school.status);

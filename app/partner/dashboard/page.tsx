@@ -19,13 +19,15 @@ type Partner = {
   planStartedAt: string | null; planExpiresAt: string | null;
   demoExpiresAt: string; logoUrl: string | null; brandName: string | null;
   gatewayKeyId: string | null;
-  priceStudents100: number | null; priceStudents300: number | null; priceStudents500: number | null;
+  priceStudents150: number | null; priceStudents400: number | null; priceStudents600: number | null;
 };
 type School = {
   id: string; name: string; email: string; phone: string; principalName: string;
   status: string; demoOnly: boolean; demoExpiresAt: string | null;
   planCode: string; partnerStudentSeats: number | null; subscriptionEndsAt: string | null;
   seatLimit: number; logoUrl: string | null;
+  institutionType: string;
+  planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string; activationCode: string | null };
 };
 type Stats = { totalSchools: number; activeSchools: number; demoSchools: number; usedSeats: number; availableSeats: number };
 type SchoolSale = { orderId: string; schoolName: string; seats: number; amountPaise: number; status: string; paymentId: string | null; createdAt: string; paidAt: string | null; commissionAmountPaise: number; payoutDueAt: string | null; payoutStatus: "pending" | "paid" | null; payoutReference: string | null };
@@ -155,19 +157,19 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
 }
 
 // ── Activate School Modal ─────────────────────────────────────────────────────
-function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId, brandName, prices, commissionRatePercent, initialSeats, onClose, onDone }: { school: School; availableSeats: number; unlimitedCapacity: boolean; gatewayKeyId: string | null; brandName: string; prices: Record<100 | 300 | 500, number | null>; commissionRatePercent: number; initialSeats: 100 | 300 | 500; onClose: () => void; onDone: () => void }) {
-  const [seats, setSeats] = useState<100 | 300 | 500>(initialSeats);
+function ActivateModal({ school, initialSeats, requestId, onClose }: { school: School; initialSeats: 150 | 400 | 600; requestId: string; onClose: () => void }) {
+  const [seats, setSeats] = useState<150 | 400 | 600>(initialSeats);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activationCode, setActivationCode] = useState("");
+  const [requestCode, setRequestCode] = useState("");
 
   async function activate() {
-    const commissionPlan = commissionRatePercent > 0;
-    if (!commissionPlan && !unlimitedCapacity && seats > availableSeats) { setError(`Only ${availableSeats} seats available. Buy top-up first.`); return; }
-    const price = commissionPlan ? getInstitutionPlanAmount(`students_${seats}`, "school") : prices[seats];
-    if (!commissionPlan && (!gatewayKeyId || !price)) { setError("Connect your Razorpay gateway and set this school plan price in Settings first."); return; }
+    const price = getInstitutionPlanAmount(`students_${seats}`, "school");
+    if (!price) { setError("This plan price is not available."); return; }
     setError(""); setLoading(true);
     try {
-      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats }) });
+      const res = await fetch(`/api/partner/schools/${school.id}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seats, requestId, requestCode }) });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Could not start checkout."); return; }
       if (!getSchoolCheckoutConstructor()) {
@@ -180,14 +182,14 @@ function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId
       if (!RazorpayCheckout) throw new Error("Razorpay checkout did not load.");
       const checkout = new RazorpayCheckout({
         key: data.keyId, order_id: data.orderId, amount: data.amount, currency: data.currency,
-        name: data.checkoutName || brandName, description: `School plan · ${data.seats} students`,
+        name: "Brainorax", description: `Prepay school plan · ${data.seats} students`,
         prefill: { name: data.schoolName, email: data.schoolEmail, contact: data.schoolPhone },
         notes: { school: data.schoolName, seats: String(data.seats) },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           const verified = await fetch("/api/partner/schools/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
           const result = await verified.json();
           if (!verified.ok) { setError(result.error || "Payment verification failed."); return; }
-          onDone();
+          setActivationCode(String(result.activationCode || ""));
         },
         modal: { ondismiss: () => setLoading(false) },
       });
@@ -196,12 +198,10 @@ function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId
     finally { setLoading(false); }
   }
 
-  const commissionPlan = commissionRatePercent > 0;
   const planCode = `students_${seats}`;
-  const baseAmount = commissionPlan ? getInstitutionPlanBaseAmount(planCode, "school") || 0 : prices[seats] || 0;
-  const taxAmount = commissionPlan ? getInstitutionPlanTaxAmount(baseAmount) : 0;
-  const totalAmount = commissionPlan ? getInstitutionPlanAmount(planCode, "school") || 0 : prices[seats] || 0;
-  const commissionAmount = Math.round(baseAmount * 100 * commissionRatePercent) / 100;
+  const baseAmount = getInstitutionPlanBaseAmount(planCode, school.institutionType) || 0;
+  const taxAmount = getInstitutionPlanTaxAmount(baseAmount);
+  const totalAmount = getInstitutionPlanAmount(planCode, school.institutionType) || 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -211,22 +211,24 @@ function ActivateModal({ school, availableSeats, unlimitedCapacity, gatewayKeyId
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">✕</button>
         </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
-          <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student package choose karein. {commissionPlan ? `School ka payment Brainorax ko milega; aapki ${commissionRatePercent}% commission GST ke bina plan price par calculate hogi aur 3 poore working days ke baad, agle working day par payout hogi.` : "School payment aapke connected gateway par collect hoga."}
+          <strong className="text-slate-900 dark:text-white">{school.name}</strong> requested {initialSeats} student plan. Brainorax ko prepaid amount jama karne ke baad school-bound one-time activation code milega.
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
+        {!activationCode ? <label className="mb-4 block text-xs font-bold text-slate-600">School's 12-digit request code<input value={requestCode} onChange={(event) => setRequestCode(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" maxLength={12} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-mono text-base tracking-[.2em] dark:border-slate-700 dark:bg-slate-950" placeholder="000000000000" /></label> : null}
+        {activationCode ? <div className="mb-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4"><p className="text-xs font-bold text-emerald-900">One-time code for {school.name} · {initialSeats} students</p><p className="mt-2 break-all font-mono text-xl font-black tracking-wider text-emerald-800">{activationCode}</p><p className="mt-2 text-xs text-emerald-800">Give this code only to this school. It unlocks payment through your connected gateway; the school is activated only after that payment is confirmed.</p><button onClick={() => { void navigator.clipboard?.writeText(activationCode); }} className="mt-3 rounded-lg border border-emerald-400 px-3 py-1.5 text-xs font-bold text-emerald-900">Copy code</button></div> : null}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
-          {([100, 300, 500] as const).map((s) => (
-            <button key={s} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500"}`}>
+          {([150, 400, 600] as const).map((s) => (
+            <button key={s} disabled={s !== initialSeats} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 opacity-50"}`}>
               {s}
             </button>
           ))}
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
-          {commissionPlan ? <><p>School plan (before GST): ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%, rounded): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">School pays: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Your {commissionRatePercent}% commission (before GST): ₹{commissionAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · paid after 3 full working days</p></> : <><p>School plan price: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Available partner seats: {unlimitedCapacity ? "Unlimited" : `${availableSeats} → after: ${Math.max(0, availableSeats - seats)}`}</p></>}
+          <><p>Plan before GST: ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">Partner pays Brainorax: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Then the school pays your connected gateway separately.</p></>
         </div>
-        <button onClick={activate} disabled={loading || (!commissionPlan && !unlimitedCapacity && seats > availableSeats)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
-          {loading ? "Opening checkout…" : `Pay ₹${totalAmount.toLocaleString("en-IN")} & activate →`}
+        <button onClick={activate} disabled={loading || Boolean(activationCode) || requestCode.length !== 12} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
+          {activationCode ? "Code issued · give it to school" : loading ? "Opening Brainorax checkout…" : `Pay Brainorax ₹${totalAmount.toLocaleString("en-IN")} →`}
         </button>
       </div>
     </div>
@@ -241,7 +243,7 @@ export default function PartnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [activateSchool, setActivateSchool] = useState<School | null>(null);
-  const [selectedSchoolSeats, setSelectedSchoolSeats] = useState<100 | 300 | 500>(100);
+  const [selectedSchoolSeats, setSelectedSchoolSeats] = useState<150 | 400 | 600>(150);
 
   // Partner license checkout state
   const [planLoading, setPlanLoading] = useState(false);
@@ -279,9 +281,9 @@ export default function PartnerDashboard() {
       setSettForm(f => ({
         ...f,
         keyId: d.partner.gatewayKeyId || "",
-        p100: d.partner.priceStudents100?.toString() || "",
-        p300: d.partner.priceStudents300?.toString() || "",
-        p500: d.partner.priceStudents500?.toString() || "",
+        p100: d.partner.priceStudents150?.toString() || "",
+        p300: d.partner.priceStudents400?.toString() || "",
+        p500: d.partner.priceStudents600?.toString() || "",
       }));
     } catch { router.push("/partner/login"); }
     finally { setLoading(false); }
@@ -398,7 +400,7 @@ export default function PartnerDashboard() {
     try {
       const res = await fetch("/api/partner/billing-settings", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keyId: settForm.keyId, keySecret: settForm.keySecret, price100: Number(settForm.p100) || null, price300: Number(settForm.p300) || null, price500: Number(settForm.p500) || null }),
+        body: JSON.stringify({ keyId: settForm.keyId, keySecret: settForm.keySecret, price150: Number(settForm.p100) || null, price400: Number(settForm.p300) || null, price600: Number(settForm.p500) || null }),
       });
       const d = await res.json();
       if (!res.ok) { setSettMsg(d.error || "Failed."); return; }
@@ -477,7 +479,6 @@ export default function PartnerDashboard() {
   const schoolSales = data.schoolSales || [];
   const isDemo = partner.planCode === "demo";
   const planActive = isDemo ? !isExpired(partner.demoExpiresAt) : !isExpired(partner.planExpiresAt);
-  const canBuySchoolPlans = !isDemo && planActive;
 
   const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
   const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
@@ -642,7 +643,7 @@ export default function PartnerDashboard() {
               )
               : schools.map((s) => {
                 const expired = s.demoOnly ? isExpired(s.demoExpiresAt) : isExpired(s.subscriptionEndsAt);
-                const canActivate = s.demoOnly && planActive && partner.planCode !== "demo";
+                const canActivate = Boolean(s.planRequest?.status === "requested" && planActive && partner.planCode !== "demo");
                 return (
                   <div key={s.id} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 justify-between">
@@ -661,9 +662,10 @@ export default function PartnerDashboard() {
                         </p>
                       </div>
                       <div className="flex flex-col gap-2 items-end">
+                        {s.planRequest && <div className="text-xs text-indigo-700 dark:text-indigo-300"><p>Requested plan: {s.planRequest.seats} students · {s.planRequest.status}</p>{s.planRequest.activationCode && <p className="mt-1 font-mono font-bold tracking-wide">School activation code: {s.planRequest.activationCode}</p>}</div>}
                         {canActivate && (
-                          <button onClick={() => setActivateSchool(s)} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                            Activate (Paid) →
+                          <button onClick={() => { setSelectedSchoolSeats(s.planRequest!.seats); setActivateSchool(s); }} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                            Pay Brainorax & issue code →
                           </button>
                         )}
                         {s.demoOnly && expired && (
@@ -723,21 +725,15 @@ export default function PartnerDashboard() {
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Base price, 18% GST, and total payable for each student capacity.</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {[
-                      { seats: 100, base: "₹2,000", gst: "₹360", total: "₹2,360" },
-                      { seats: 300, base: "₹5,000", gst: "₹900", total: "₹5,900" },
-                      { seats: 500, base: "₹10,000", gst: "₹1,800", total: "₹11,800" },
-                    ].map((plan) => (
-                      <div key={plan.seats} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900/70">
-                        <p className="font-bold text-slate-900 dark:text-white">{plan.seats} students</p>
-                        <p className="mt-3 text-slate-600 dark:text-slate-300">Base price <span className="float-right font-semibold">{plan.base}</span></p>
-                        <p className="mt-1 text-slate-600 dark:text-slate-300">18% GST <span className="float-right font-semibold">{plan.gst}</span></p>
-                        <p className="mt-3 border-t border-slate-100 pt-2 font-black text-indigo-700 dark:border-slate-700 dark:text-indigo-300">Total <span className="float-right">{plan.total}</span></p>
-                        <button type="button" disabled={!canBuySchoolPlans} onClick={() => { setSelectedSchoolSeats(plan.seats as 100 | 300 | 500); setTab("Schools"); }} className="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
-                          Pay Now{!canBuySchoolPlans ? " · Buy license first" : " →"}
-                        </button>
+                    {([150, 400, 600] as const).map((seats) => { const base = getInstitutionPlanBaseAmount(`students_${seats}`, "school") || 0; const gst = getInstitutionPlanTaxAmount(base); const total = getInstitutionPlanAmount(`students_${seats}`, "school") || 0; return (
+                      <div key={seats} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900/70">
+                        <p className="font-bold text-slate-900 dark:text-white">{seats} students</p>
+                        <p className="mt-3 text-slate-600 dark:text-slate-300">Base price <span className="float-right font-semibold">₹{base.toLocaleString("en-IN")}</span></p>
+                        <p className="mt-1 text-slate-600 dark:text-slate-300">18% GST <span className="float-right font-semibold">₹{gst.toLocaleString("en-IN")}</span></p>
+                        <p className="mt-3 border-t border-slate-100 pt-2 font-black text-indigo-700 dark:border-slate-700 dark:text-indigo-300">Partner prepays Brainorax <span className="float-right">₹{total.toLocaleString("en-IN")}</span></p>
+                        <button type="button" onClick={() => setTab("Schools")} className="mt-3 w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white">View school requests →</button>
                       </div>
-                    ))}
+                    ); })}
                   </div>
                 </div>
               </div>
@@ -784,7 +780,7 @@ export default function PartnerDashboard() {
                 <p className="text-sm font-black text-slate-900 dark:text-white mb-1">Price for schools (₹)</p>
                 <p className="text-xs text-slate-400 mb-4">Set a price for each student package. Payments go to your connected Razorpay account.</p>
                 <div className="grid grid-cols-3 gap-3">
-                  {[{ k: "p100" as const, label: "100 students" }, { k: "p300" as const, label: "300 students" }, { k: "p500" as const, label: "500 students" }].map(({ k, label }) => (
+                  {[{ k: "p100" as const, label: "150 students" }, { k: "p300" as const, label: "400 students" }, { k: "p500" as const, label: "600 students" }].map(({ k, label }) => (
                     <div key={k}>
                       <label className={lbl}>{label}</label>
                       <input type="number" className={inp} value={settForm[k]} onChange={(e) => setSettForm(f => ({ ...f, [k]: e.target.value }))} placeholder="eg 4999" min={1} />
@@ -957,14 +953,8 @@ export default function PartnerDashboard() {
         <ActivateModal
           school={activateSchool}
           initialSeats={selectedSchoolSeats}
-          availableSeats={stats.availableSeats}
-          unlimitedCapacity={hasUnlimitedPartnerCapacity(partner.planCode)}
-          gatewayKeyId={partner.gatewayKeyId}
-          brandName={partner.brandName || partner.company}
-          prices={{ 100: partner.priceStudents100, 300: partner.priceStudents300, 500: partner.priceStudents500 }}
-          commissionRatePercent={getPartnerCommissionRate(partner.planCode)}
+          requestId={activateSchool.planRequest?.id || ""}
           onClose={() => setActivateSchool(null)}
-          onDone={() => { setActivateSchool(null); fetchMe(); }}
         />
       )}
     </div>

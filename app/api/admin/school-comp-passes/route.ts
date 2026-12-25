@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { recordSchoolAdminAction } from "@/lib/school-admin-audit";
 import { decryptSchoolGatewaySecret, encryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 
-const ELIGIBLE = new Set(["students_100", "students_300", "students_500"]);
+const ELIGIBLE = new Set(["students_150", "students_400", "students_600"]);
 const normalize = (code: string) => code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 export async function GET() {
