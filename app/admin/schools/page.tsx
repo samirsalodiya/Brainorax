@@ -365,8 +365,9 @@ export default function SchoolWorkspacePage() {
             {error ? <div role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</div> : null}
 
             {tab === "overview" ? <>
-              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <MetricCard label="Institutions" value={summary.instituteCount} note="School and college records" accent="border-indigo-300/40 text-indigo-600 dark:border-indigo-500/30 dark:text-indigo-300" />
+                <MetricCard label="Partner accounts" value={data?.partners.length || 0} note="Registered Brainorax partners" accent="border-violet-300/40 text-violet-700 dark:border-violet-500/30 dark:text-violet-300" />
                 <MetricCard label="Rostered students" value={summary.rosteredStudents} note="Learners in institution rosters" accent="border-cyan-300/40 text-cyan-700 dark:border-cyan-500/30 dark:text-cyan-300" />
                 <MetricCard label="Linked accounts" value={summary.linkedStudents} note="Roster entries linked to Brainorax accounts" accent="border-emerald-300/40 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300" />
                 <MetricCard label="Assessment tracks" value="3" note="Class 9–10 · Class 11–12 · After Graduate" accent="border-amber-300/40 text-amber-700 dark:border-amber-500/30 dark:text-amber-300" />
