@@ -103,7 +103,13 @@ function CreateSchoolModal({ onClose, onCreated }: { onClose: () => void; onCrea
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Failed."); return; }
       onCreated();
-    } catch { setError("Network error."); }
+    } catch (cause) {
+      console.error("Partner school Brainorax checkout could not be opened:", cause);
+      const message = cause instanceof Error ? cause.message : "";
+      setError(message.toLowerCase().includes("razorpay checkout") || message.toLowerCase().includes("load razorpay")
+        ? "Razorpay checkout could not load. Check the network and retry."
+        : "Could not reach the Brainorax payment service. Check the Razorpay keys in the production environment and the deployment logs.");
+    }
     finally { setLoading(false); }
   }
 
