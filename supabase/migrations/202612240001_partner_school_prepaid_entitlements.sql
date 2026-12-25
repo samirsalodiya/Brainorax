@@ -25,7 +25,19 @@ alter table public.partners add constraint partners_price_students_600_check che
 alter table public.partner_school_orders drop constraint if exists partner_school_orders_seats_check;
 alter table public.partner_school_orders add constraint partner_school_orders_seats_check check (seats in (100,150,300,400,500,600));
 alter table public.schools drop constraint if exists schools_plan_code_check;
-alter table public.schools add constraint schools_plan_code_check check (plan_code in ('legacy','students_100','students_300','students_500','students_150','students_400','students_600','custom'));
+-- Preserve old plan labels already in use while restricting future writes to
+-- those existing values plus the current/legacy catalogue.
+do $$
+declare v_plan_codes text;
+begin
+  select string_agg(quote_literal(plan_code), ',') into v_plan_codes
+  from (
+    select distinct plan_code from public.schools where plan_code is not null
+    union
+    select unnest(array['legacy','students_100','students_300','students_500','students_150','students_400','students_600','custom'])
+  ) codes;
+  execute format('alter table public.schools add constraint schools_plan_code_check check (plan_code is null or plan_code in (%s))', v_plan_codes);
+end $$;
 
 alter table public.school_plan_coupons drop constraint if exists school_plan_coupons_plan_codes_check;
 alter table public.school_plan_coupons add constraint school_plan_coupons_plan_codes_check check (cardinality(eligible_plan_codes)>0 and eligible_plan_codes <@ array['students_100','students_300','students_500','students_150','students_400','students_600']::text[]);
