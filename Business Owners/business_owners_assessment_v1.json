@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "category": "Business Owners",
+  "category": "Business Owners", 
   "track": "businessowner",
   "languagePolicy": "Source Hinglish/Roman-script wording is preserved. Question prompts and answer options are served verbatim.",
   "assessmentNotice": "Reflective self-report for business and personal reflection. Not a clinical diagnosis, validated psychometric score, business-performance assessment, or prediction.",
