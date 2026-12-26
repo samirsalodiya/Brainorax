@@ -1,4 +1,4 @@
--- Preserve the deployed plan-code rules while allowing the 48-hour demo.
+-- Preserve the deployed plan-code rules while allowing the 48-hour demo. 
 do $$
 declare
   existing_expression text;
