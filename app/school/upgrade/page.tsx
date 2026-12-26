@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/auth-client";
@@ -29,6 +29,7 @@ function loadRazorpay() {
 
 export default function SchoolUpgradePage() {
   const router = useRouter();
+  const customPlanDialog = useRef<HTMLDialogElement>(null);
   const [info, setInfo] = useState<UpgradeInfo["school"] | null>(null);
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [planCode, setPlanCode] = useState<string>(SCHOOL_PLANS[0].code);
@@ -150,11 +151,17 @@ export default function SchoolUpgradePage() {
       {!partnerPricing.active || !partnerPricing.gatewayReady ? <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">Partner has not completed an active licence and gateway setup. Offline payment is unavailable.</p> : null}
     </> : <>
       <p className="mt-5 text-xs leading-5 text-slate-500">GST at 18% is added to each annual plan fee. Tax is rounded to the nearest rupee at checkout.</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => { const institutionType = info?.institutionType || "school"; const base = getInstitutionPlanBaseAmount(plan.code, institutionType) || 0; const gst = getInstitutionPlanTaxAmount(base); const amount = getInstitutionPlanAmount(plan.code, institutionType) || 0; return <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); }} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-xs text-slate-500">Plan fee · ₹{base.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">GST 18% · + ₹{gst.toLocaleString("en-IN")}</span><span className="mt-3 block border-t border-slate-200 pt-3 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-700">Total payable · annual</span><span className="mt-0.5 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{amount.toLocaleString("en-IN")}</span><span className="mt-2 block text-xs leading-5 text-slate-500">{plan.description}</span></button>; })}<Link href="/school/register/apply?plan=custom" className="rounded-2xl border border-indigo-200 p-4 text-left transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:hover:bg-slate-900"><span className="font-black">601+ students · Custom</span><span className="mt-3 block text-xl font-black text-indigo-700 dark:text-cyan-300">Request a quote</span><span className="mt-2 block text-xs leading-5 text-slate-500">For more than 600 students; GST will be shown separately in the quote.</span></Link></div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => { const institutionType = info?.institutionType || "school"; const base = getInstitutionPlanBaseAmount(plan.code, institutionType) || 0; const gst = getInstitutionPlanTaxAmount(base); const amount = getInstitutionPlanAmount(plan.code, institutionType) || 0; return <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); }} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-xs text-slate-500">Plan fee · ₹{base.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">GST 18% · + ₹{gst.toLocaleString("en-IN")}</span><span className="mt-3 block border-t border-slate-200 pt-3 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-700">Total payable · annual</span><span className="mt-0.5 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{amount.toLocaleString("en-IN")}</span><span className="mt-2 block text-xs leading-5 text-slate-500">{plan.description}</span></button>; })}<button type="button" onClick={() => customPlanDialog.current?.showModal()} className="rounded-2xl border border-indigo-200 p-4 text-left transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:hover:bg-slate-900"><span className="font-black">601+ students · Custom</span><span className="mt-3 block text-xl font-black text-indigo-700 dark:text-cyan-300">Request a quote</span><span className="mt-2 block text-xs leading-5 text-slate-500">For more than 600 students; GST will be shown separately in the quote.</span></button></div>
     </>}
     {info && !info.canManagePlan ? <p className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm leading-6 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-100">You can review the institution plan proposal here. Ask your principal to sign in to select a plan.</p> : null}
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
     {!partnerPricing ? <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"><button type="button" disabled={loading || !info?.canManagePlan} onClick={() => void pay()} className="btn-primary px-6 py-3 text-sm font-bold disabled:opacity-50">{loading ? "Opening secure checkout…" : `Pay ₹${payableAmount?.toLocaleString("en-IN")} (GST included in total) & activate workspace`}</button></div> : null}
+    <dialog ref={customPlanDialog} aria-labelledby="custom-plan-title" className="m-auto h-[min(3in,90vh)] w-[min(2in,90vw)] rounded-2xl border border-slate-200 bg-white p-4 text-slate-950 shadow-xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+      <div className="flex h-full flex-col justify-center gap-4 text-center">
+        <h2 id="custom-plan-title" className="text-lg font-bold">Contact your administrator</h2>
+        <button type="button" autoFocus onClick={() => customPlanDialog.current?.close()} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700">Back</button>
+      </div>
+    </dialog>
   </section></main>;
 }
