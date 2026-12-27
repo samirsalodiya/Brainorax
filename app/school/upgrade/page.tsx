@@ -37,6 +37,8 @@ export default function SchoolUpgradePage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [partnerBusy, setPartnerBusy] = useState(false);
+  const [complimentaryCode, setComplimentaryCode] = useState("");
+  const [complimentaryBusy, setComplimentaryBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +58,16 @@ export default function SchoolUpgradePage() {
     });
     return () => { active = false; };
   }, [router]);
+
+  async function applyComplimentaryPass() {
+    setComplimentaryBusy(true); setError(""); setNotice("");
+    try {
+      const result = await api<{ redirect: string }>("/api/school/complimentary/apply", { method: "POST", body: JSON.stringify({ planCode, code: complimentaryCode }) });
+      router.replace(result.redirect || "/school/dashboard");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not activate this complimentary school pass.");
+    } finally { setComplimentaryBusy(false); }
+  }
 
   async function pay() {
     setLoading(true); setError(""); setNotice("");
@@ -153,6 +165,17 @@ export default function SchoolUpgradePage() {
       <p className="mt-5 text-xs leading-5 text-slate-500">GST at 18% is added to each annual plan fee. Tax is rounded to the nearest rupee at checkout.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{SCHOOL_PLANS.filter((plan) => plan.code !== "custom").map((plan) => { const institutionType = info?.institutionType || "school"; const base = getInstitutionPlanBaseAmount(plan.code, institutionType) || 0; const gst = getInstitutionPlanTaxAmount(base); const amount = getInstitutionPlanAmount(plan.code, institutionType) || 0; return <button type="button" key={plan.code} onClick={() => { setPlanCode(plan.code); }} className={`rounded-2xl border p-4 text-left ${planCode === plan.code ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300 dark:bg-indigo-500/10" : "border-slate-200 dark:border-slate-700"}`}><span className="font-black">{plan.name}</span><span className="mt-3 block text-xs text-slate-500">Plan fee · ₹{base.toLocaleString("en-IN")}</span><span className="mt-1 block text-xs text-slate-500">GST 18% · + ₹{gst.toLocaleString("en-IN")}</span><span className="mt-3 block border-t border-slate-200 pt-3 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-700">Total payable · annual</span><span className="mt-0.5 block text-2xl font-black text-indigo-700 dark:text-cyan-300">₹{amount.toLocaleString("en-IN")}</span><span className="mt-2 block text-xs leading-5 text-slate-500">{plan.description}</span></button>; })}<button type="button" onClick={() => customPlanDialog.current?.showModal()} className="rounded-2xl border border-indigo-200 p-4 text-left transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:hover:bg-slate-900"><span className="font-black">601+ students · Custom</span><span className="mt-3 block text-xl font-black text-indigo-700 dark:text-cyan-300">Request a quote</span><span className="mt-2 block text-xs leading-5 text-slate-500">For more than 600 students; GST will be shown separately in the quote.</span></button></div>
     </>}
+    {info?.canManagePlan && !partnerPricing ? <div className="mt-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
+      <h2 className="text-sm font-black text-emerald-950 dark:text-emerald-100">Have a free school access pass?</h2>
+      <p className="mt-1 text-xs leading-5 text-emerald-900 dark:text-emerald-200">Paste the complete Brainorax SCHFREE pass to activate the selected plan without payment.</p>
+      <form onSubmit={(event) => { event.preventDefault(); void applyComplimentaryPass(); }}>
+        <label className="mt-3 block text-xs font-bold">SCHFREE complimentary pass
+          <input value={complimentaryCode} onChange={(event) => setComplimentaryCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 19))} maxLength={19} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="SCHFREE + 12 characters" className="mt-2 block w-full rounded-xl border border-emerald-400 bg-white px-3 py-3 text-sm font-bold uppercase tracking-wider dark:border-emerald-800 dark:bg-slate-950 sm:max-w-md" />
+        </label>
+        <p className="mt-1 text-[11px] text-emerald-800 dark:text-emerald-300">Use the full 19-character complimentary pass.</p>
+        <button type="submit" disabled={complimentaryBusy || complimentaryCode.length !== 19} className="mt-3 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">{complimentaryBusy ? "Activating pass…" : "Activate free school access"}</button>
+      </form>
+    </div> : null}
     {info && !info.canManagePlan ? <p className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm leading-6 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-100">You can review the institution plan proposal here. Ask your principal to sign in to select a plan.</p> : null}
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
     {notice ? <p role="status" className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">{notice}</p> : null}
