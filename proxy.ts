@@ -11,6 +11,9 @@ const studentPages = new Set([
   "/school/join",
   "/dashboard",
   "/assessment",
+  // The dashboard assessment CTA uses this redirect route before opening
+  // the student question page. Keep it inside the authenticated school portal.
+  "/assessment/select",
   "/report",
   "/guide",
   "/pay",
