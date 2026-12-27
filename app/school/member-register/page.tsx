@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/auth-client";
 
 type InviteInfo = {
@@ -16,7 +16,6 @@ export default function SchoolMemberRegisterPage() {
 }
 
 function SchoolMemberRegisterForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const schoolSlug = searchParams.get("school")?.trim().toLowerCase() || "";
   const token = searchParams.get("token")?.trim() || "";
@@ -65,7 +64,10 @@ function SchoolMemberRegisterForm() {
         method: "POST",
         body: JSON.stringify({ token, name, phone, password, activationCode: activationCode.trim().toUpperCase(), dataUseConsent: consent, schoolSlug }),
       });
-      router.replace(result.redirect || "/dashboard");
+      setRegistered(true);
+      // The registration API sets the session cookie. Use a document
+      // navigation so the first authenticated page request always includes it.
+      window.location.replace(result.redirect || "/dashboard");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the student account.");
       setBusy(false);

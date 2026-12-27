@@ -64,6 +64,13 @@ export default function DashboardPage() {
       setRetestOpen(true);
       return;
     }
+    if (u.schoolId) {
+      // School students should enter the question page with a fresh request
+      // carrying their institution session cookie.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/assessment?track=student");
+      return;
+    }
     router.push("/assessment");
   }
 
