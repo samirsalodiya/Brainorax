@@ -87,17 +87,24 @@ export default function DashboardPage() {
     router.push(u.schoolId ? "/assessment/select" : "/assessment");
   }
 
-  function startSchoolAssessment() {
+  async function startSchoolAssessment() {
     if (retiredTrack) return;
-    if (me?.pendingApproval) {
+    let current = me;
+    try {
+      const refreshed = await api<Me>("/api/me?view=dashboard", { cache: "no-store" });
+      if (refreshed.user?.id === u.id) {
+        current = refreshed;
+        setMe(refreshed);
+      }
+    } catch {
+      // The assessment route performs its own authorization check if this
+      // dashboard refresh fails; keep the student's current state as fallback.
+    }
+    if (current?.pendingApproval) {
       setApprovalNoticeOpen(true);
       return;
     }
-    if (done) {
-      router.push("/assessment/select");
-      return;
-    }
-    router.push("/assessment/select");
+    router.push("/assessment?track=student");
   }
 
   return (

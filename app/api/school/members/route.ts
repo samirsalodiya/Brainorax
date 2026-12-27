@@ -95,7 +95,8 @@ export async function POST(request: Request) {
   const { data: student, error } = await supabase.from("users").select("id,role,school_id").eq("id", body.studentId).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not verify this student." }, { status: 503 });
   if (!student || student.role !== "student" || student.school_id !== staff.schoolId) return NextResponse.json({ error: "This student is not in your school roster." }, { status: 404 });
-  const { error: approvalError } = await supabase.rpc("approve_school_student", { p_school_id: staff.schoolId, p_student_user_id: student.id, p_staff_id: staff.id });
+  const { data: approved, error: approvalError } = await supabase.rpc("approve_school_student", { p_school_id: staff.schoolId, p_student_user_id: student.id, p_staff_id: staff.id });
   if (approvalError) return NextResponse.json({ error: "Could not activate student access. Confirm the school approval migration has been applied." }, { status: 503 });
-  return NextResponse.json({ ok: true });
+  if (approved !== true) return NextResponse.json({ error: "The school did not activate this student's assessment access. Refresh the roster and try again." }, { status: 409 });
+  return NextResponse.json({ ok: true, accessActive: true });
 }

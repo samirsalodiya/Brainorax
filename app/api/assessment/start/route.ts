@@ -31,6 +31,7 @@ export const POST = withRouteTiming("assessment.start", async (req: NextRequest,
   if (user.schoolId && !body.track) return NextResponse.json({ user: clientUser, chooseAssessment: true });
   const institutionAccess = await timer.measure("school_access", () => getInstitutionAssessmentAccess(user));
   if (institutionAccess.error) return NextResponse.json({ user: clientUser, error: "Could not verify your institution assessment access." }, { status: 503 });
+  if (user.schoolId && institutionAccess.pendingApproval) return NextResponse.json({ user: clientUser, error: "Your teacher has not approved your assessment access yet. Ask them to allow your test, then retry." }, { status: 403 });
   if (user.schoolId && !institutionAccess.allowed) return NextResponse.json({ user: clientUser, error: institutionAccess.paymentRequired ? "Pay your school's student access fee from your dashboard to unlock this assessment." : "This assessment category is not enabled for your institution, or its workspace is paused." }, { status: 403 });
   const track = trackFromClass(user.classGrade);
   if (track === "parents" || track === "jobseeker") return NextResponse.json({ error: "This assessment is no longer available." }, { status: 410 });
