@@ -33,6 +33,7 @@ export default function SchoolDash() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [memberSummary, setMemberSummary] = useState<MemberSummary | null>(null);
+  const [studentFeePaise, setStudentFeePaise] = useState<number | null>(null);
   const [category, setCategory] = useState("");
   const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
   const [maxUses, setMaxUses] = useState("1");
@@ -61,8 +62,8 @@ export default function SchoolDash() {
     if (!user || (user.role !== "school" && user.role !== "teacher")) return;
     let active = true;
     const refreshMembers = () => {
-      void api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members")
-        .then((result) => { if (active) { setMembers(result.members); setMemberSummary(result.summary || null); } })
+      void api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members")
+        .then((result) => { if (active) { setMembers(result.members); setMemberSummary(result.summary || null); setStudentFeePaise(result.studentFeePaise ?? null); } })
         .catch(() => undefined);
     };
     const onVisibility = () => { if (document.visibilityState === "visible") refreshMembers(); };
@@ -96,7 +97,7 @@ export default function SchoolDash() {
       setUser(me.user);
       const [statsResult, membersResult, invitesResult] = await Promise.allSettled([
         api<Stats>("/api/school/stats"),
-        api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members"),
+        api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members"),
         api<{ invites: Invite[]; domainStatus?: InviteDomainStatus; studentSeatsRemaining?: number }>("/api/school/invites"),
       ]);
       if (!alive) return;
@@ -115,6 +116,7 @@ export default function SchoolDash() {
       if (membersResult.status === "fulfilled") {
         setMembers(membersResult.value.members);
         setMemberSummary(membersResult.value.summary || null);
+        setStudentFeePaise(membersResult.value.studentFeePaise ?? null);
       }
       if (invitesResult.status === "fulfilled") {
         setInvites(invitesResult.value.invites);
@@ -185,9 +187,10 @@ export default function SchoolDash() {
     setMemberMessage("");
     try {
       await api("/api/school/members", { method: "POST", body: JSON.stringify({ action: "allow", studentId }) });
-      const result = await api<{ members: Member[]; summary?: MemberSummary }>("/api/school/members");
+      const result = await api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members");
       setMembers(result.members);
       setMemberSummary(result.summary || null);
+      setStudentFeePaise(result.studentFeePaise ?? null);
       setMemberMessage("Student approved. Assessment access is now active.");
     } catch (cause) {
       setMemberMessage(cause instanceof Error ? cause.message : "Could not approve this student.");
@@ -214,7 +217,7 @@ export default function SchoolDash() {
   const renewalDaysLeft = subscriptionEndsAt ? Math.ceil((subscriptionEndsAt.getTime() - nowMs) / 86_400_000) : null;
 
   const inviteForm = <SchoolMasterLinkPanel schoolName={stats.school?.name || "School workspace"} demoOnly={Boolean(stats.school?.demoOnly)} />;
-  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Institution accounts</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">All authorized school teachers see the same roster and pending student approvals.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div>{memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}<div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}</p></div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" onClick={() => void allowStudent(member.id)} className="btn-primary px-3 py-2 text-xs">Allow test</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div></section>;
+  const accountList = <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-slate-900 dark:text-white">Institution accounts</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">All authorized school teachers see the same roster and pending student approvals.</p></div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">{members.length} accounts</span></div>{studentFeePaise !== null ? <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-sm font-bold text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">Configured student fee · {studentFeePaise > 0 ? `₹${(studentFeePaise / 100).toLocaleString("en-IN")}` : "Free"}</p> : null}{memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}<div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} · {member.category}</p></div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment?.top_career || (member.assessment ? "Assessment completed" : "Assessment not completed") : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" onClick={() => void allowStudent(member.id)} className="btn-primary px-3 py-2 text-xs">Allow test</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div></section>;
 
   return <AppShell name={user.name} role={user.role}>
     <div className="space-y-5 text-slate-900 dark:text-slate-100">
