@@ -185,7 +185,7 @@ export default function DashboardPage() {
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">Career Guidebook</h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Open your personalized career guidance after your assessment result is ready.</p>
               </Link>
-              <button type="button" onClick={() => setApprovalNoticeOpen(true)} className="glass rounded-2xl border border-indigo-100 p-4 text-left transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
+              <button id="student-help" type="button" onClick={() => setApprovalNoticeOpen(true)} className="glass rounded-2xl border border-indigo-100 p-4 text-left transition hover:border-indigo-300 dark:border-indigo-900/50 dark:hover:border-cyan-800">
                 <h3 className="font-heading font-black text-slate-900 dark:text-white">Help</h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Questions about access or your school test? See what to ask your teacher.</p>
               </button>

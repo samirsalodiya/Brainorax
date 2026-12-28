@@ -199,8 +199,16 @@ export function MobileBottomNav() {
       icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m-6-12 6-6 6 6M6 15l6 6 6-6" /></svg>,
     },
     {
-      id: "more", label: "More", isActive: ["/guide", "/reviews", "/wallet", "/report"].some((root) => pathname === root || pathname?.startsWith(`${root}/`)),
-      icon: () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>,
+      id: "report", label: "My Report", href: "/report", isActive: pathname === "/report" || pathname?.startsWith("/report/"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M6 3.75h8.25L18 7.5v12.75H6zM14 3.75V8h4M9 12h6m-6 3h6" /></svg>,
+    },
+    {
+      id: "guide", label: "Guidebook", href: "/guide", isActive: pathname?.startsWith("/guide"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5c-2.2-1.6-5-2-8-1.2v13c3-.8 5.8-.4 8 1.2m0-13c2.2-1.6 5-2 8-1.2v13c-3-.8-5.8-.4-8 1.2m0-13v13" /></svg>,
+    },
+    {
+      id: "help", label: "Help", href: "/dashboard#student-help", isActive: false,
+      icon: () => <span className="text-base font-black leading-none">?</span>,
     },
   ];
 
