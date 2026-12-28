@@ -57,15 +57,20 @@ export const GET = withRouteTiming("school.members", async () => {
   const offlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "offline" && visibleStudentIdSet.has(payment.student_user_id)).map((payment) => payment.student_user_id));
   const onlinePaidStudents = new Set((paidPayments || []).filter((payment) => payment.payment_source === "razorpay" && visibleStudentIdSet.has(payment.student_user_id)).map((payment) => payment.student_user_id));
   const studentCount = studentIds.length;
+  const pendingApprovalCount = (enrollments || []).filter((row) => row.status === "pending" && visibleStudentIdSet.has(row.student_user_id)).length;
+  const approvedStudentCount = Math.max(0, studentCount - pendingApprovalCount);
+  const studentFeePaise = Number(billing?.student_fee_paise || 0);
   const summary = {
     studentCount,
+    approvedStudentCount,
+    pendingApprovalCount,
+    approvedStudentFeesPaise: approvedStudentCount * studentFeePaise,
     offlinePaidCount: offlinePaidStudents.size,
     onlinePaidCount: onlinePaidStudents.size,
     assessmentCompletedCount: completedByStudent.size,
     assessmentPendingCount: Math.max(0, studentCount - completedByStudent.size),
-    pendingApprovalCount: (enrollments || []).filter((row) => row.status === "pending").length,
   };
-  return NextResponse.json({ summary, studentFeePaise: Number(billing?.student_fee_paise || 0), members: (members || []).map((member) => ({
+  return NextResponse.json({ summary, studentFeePaise, members: (members || []).map((member) => ({
     id: member.id,
     name: member.name,
     phone: member.phone,

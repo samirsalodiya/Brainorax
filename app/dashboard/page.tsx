@@ -66,6 +66,36 @@ export default function DashboardPage() {
     return () => { active = false; window.clearTimeout(hydrateTimer); };
   }, [router]);
 
+  useEffect(() => {
+    const userId = me?.user?.id;
+    if (!userId || !me?.user?.schoolId || !me.pendingApproval) return;
+    let active = true;
+    const refreshApproval = async () => {
+      try {
+        const result = await api<{ pendingApproval?: boolean }>("/api/account/institution?approvalStatus=1", { cache: "no-store" });
+        if (active && typeof result.pendingApproval === "boolean") {
+          setMe((current) => current?.user?.id === userId
+            ? { ...current, pendingApproval: result.pendingApproval }
+            : current);
+        }
+      } catch {
+        // Keep the current dashboard state if a background refresh is unavailable.
+      }
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshApproval();
+    };
+    const timer = window.setInterval(() => void refreshApproval(), 15_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [me?.pendingApproval, me?.user?.id, me?.user?.schoolId]);
+
   if (!me?.user) return <main aria-busy="true" aria-label="Loading student dashboard" className="min-h-screen aptora-grid p-4 sm:p-6"><div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-[220px_1fr]"><aside className="hidden space-y-3 md:block"><div className="h-20 animate-pulse rounded-2xl bg-white/70 dark:bg-slate-900/70"/><div className="h-64 animate-pulse rounded-2xl bg-white/70 dark:bg-slate-900/70"/></aside><section className="space-y-5"><div className="h-14 animate-pulse rounded-xl bg-white/70 dark:bg-slate-900/70"/><div className="h-44 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/><div className="grid gap-4 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/><div className="h-36 animate-pulse rounded-3xl bg-white/70 dark:bg-slate-900/70"/></div></section></div></main>;
   const u = me.user;
   const a = me.assessment;

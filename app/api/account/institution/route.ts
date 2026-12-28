@@ -19,10 +19,19 @@ async function isHttpsReady(domain: string | null | undefined): Promise<boolean>
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user?.schoolId || !["school", "teacher", "student"].includes(user.role)) {
     return NextResponse.json({ institution: null });
+  }
+  if (user.role === "student" && new URL(request.url).searchParams.get("approvalStatus") === "1") {
+    const { data: studentEnrollment, error } = await supabase.from("school_student_enrollments")
+      .select("status")
+      .eq("school_id", user.schoolId)
+      .eq("student_user_id", user.id)
+      .maybeSingle();
+    if (error) return NextResponse.json({ error: "Could not refresh student approval." }, { status: 503 });
+    return NextResponse.json({ pendingApproval: studentEnrollment?.status === "pending" });
   }
   const { data, error } = await supabase
     .from("schools")
