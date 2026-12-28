@@ -306,5 +306,10 @@
     if (payload.language) document.getElementById("lang").value = payload.language === "hinglish" ? "hing" : payload.language === "hindi" ? "hi" : "en";
     renderLive(livePayload);
   });
-  document.getElementById("lang").addEventListener("change", () => { if (livePayload) renderLive(livePayload); });
+  document.getElementById("lang").addEventListener("change", (event) => {
+    const selected = event.currentTarget.value;
+    const language = selected === "hing" ? "hinglish" : selected === "hi" ? "hi" : "en";
+    if (embedded) window.parent.postMessage({ type: "brainorax-report-language-changed", language }, window.location.origin);
+    if (livePayload) renderLive(livePayload);
+  });
 })();

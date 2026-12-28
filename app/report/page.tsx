@@ -342,7 +342,7 @@ function GraduateReportView({
   );
 }
 
-function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, onDownload }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean; pdfLoading: boolean; onDownload: () => void }) {
+function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, onDownload, setLang }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean; pdfLoading: boolean; onDownload: () => void; setLang: (code: "en" | "hi" | "hinglish") => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frameHeight, setFrameHeight] = useState(900);
   useEffect(() => {
@@ -391,6 +391,11 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
     };
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === "brainorax-report-language-changed") {
+        const nextLanguage = event.data.language;
+        if ((nextLanguage === "en" || nextLanguage === "hi" || nextLanguage === "hinglish") && nextLanguage !== lang) setLang(nextLanguage);
+        return;
+      }
       if (event.data?.type === "brainorax-download-result-pdf") {
         onDownload();
         return;
@@ -409,7 +414,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
       window.removeEventListener("scroll", revealVisibleSections);
       window.removeEventListener("resize", revealVisibleSections);
     };
-  }, [onDownload]);
+  }, [lang, onDownload, setLang]);
 
   return <AppShell name={user.name} role={user.role}>
     <div className="w-full">
@@ -426,7 +431,7 @@ function ReportInner() {
   const router = useRouter();
   const params = useSearchParams();
   const assessmentId = params.get("assessmentId")?.trim() || "";
-  const { lang } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [trialDemo, setTrialDemo] = useState(false);
@@ -476,13 +481,27 @@ function ReportInner() {
     const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${lang}.pdf`;
 
     try {
-      const cached = await fetch(`/api/report-pdf?assessmentId=${encodeURIComponent(assessment.id)}&lang=${encodeURIComponent(lang)}`, { cache: "no-store" });
-      if (cached.ok) { const saved = await cached.json(); if (saved.exists && saved.url) { window.location.assign(saved.url); return; } }
       // Capture the translated report that the student is currently viewing.
       // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
-      const premiumReport = document.querySelector<HTMLIFrameElement>('iframe[title="Personalized Class 9–12 human potential report"]')
-        ?.contentDocument?.querySelector<HTMLElement>(".wrap");
+      const premiumFrame = document.querySelector<HTMLIFrameElement>('iframe[title="Personalized Class 9–12 human potential report"]');
+      if (premiumFrame) {
+        const expectedLanguage = lang === "hinglish" ? "hing" : lang === "hi" ? "hi" : "en";
+        const deadline = Date.now() + 45000;
+        let premiumReportReady = false;
+        while (Date.now() < deadline) {
+          const frameDocument = premiumFrame.contentDocument;
+          const frameLanguage = frameDocument?.getElementById("lang") as HTMLSelectElement | null;
+          const frameReport = frameDocument?.querySelector<HTMLElement>(".wrap");
+          if (frameLanguage?.value === expectedLanguage && frameReport && !frameDocument?.getElementById("report-language-status") && frameReport.style.visibility !== "hidden") {
+            premiumReportReady = true;
+            break;
+          }
+          await new Promise((resolve) => window.setTimeout(resolve, 100));
+        }
+        if (!premiumReportReady) throw new Error("The selected report language is still preparing. Please try the download again.");
+      }
+      const premiumReport = premiumFrame?.contentDocument?.querySelector<HTMLElement>(".wrap");
       const reportContent = report || premiumReport;
       if (!reportContent) throw new Error("Report content is unavailable");
       if (report) await waitForTranslationIdle(lang, [report]);
@@ -530,11 +549,7 @@ function ReportInner() {
         }
         canvas.width = canvas.height = 0;
       }
-      const generated = pdf.output("blob");
-      const form = new FormData(); form.set("assessmentId", assessment.id); form.set("lang", lang); form.set("file", generated, filename);
-      const savedResponse = await fetch("/api/report-pdf", { method: "POST", body: form });
-      if (!savedResponse.ok) throw new Error("Could not save report PDF.");
-      const saved = await savedResponse.json(); window.location.assign(saved.url);
+      pdf.save(filename);
     } catch (error) {
       console.error("Translated report PDF generation failed:", error);
       window.alert("The PDF could not be generated. Please try again.");
@@ -663,7 +678,7 @@ function ReportInner() {
   }
 
   if (user.role === "student" && (assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
-    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} pdfLoading={pdfLoading} onDownload={handlePdfDownload} />;
+    return <PremiumSchoolReport user={user} assessment={assessment} lang={lang} trialDemo={trialDemo} pdfLoading={pdfLoading} onDownload={handlePdfDownload} setLang={setLang} />;
   }
 
   if ((assessment.track === "junior" || assessment.track === "senior") && assessment.report) {
