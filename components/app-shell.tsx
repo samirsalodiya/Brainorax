@@ -26,7 +26,7 @@ export function AppShell({
 }) {
   const router = useRouter();
   const path = usePathname();
-  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null>(null);
+  const [institutionBrand, setInstitutionBrand] = useState<{ name: string; schoolName?: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; classGrade?: string | null; classSection?: string | null; assignedTeacherName?: string | null; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
 
 
@@ -37,7 +37,7 @@ export function AppShell({
     }
     setInstitutionBrandLoaded(false);
     try {
-      const result = await api<{ institution: { name: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
+      const result = await api<{ institution: { name: string; schoolName?: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; classGrade?: string | null; classSection?: string | null; assignedTeacherName?: string | null; phone?: string | null; email?: string | null } | null }>("/api/account/institution", { cache: "no-store" });
       setInstitutionBrand(result.institution);
       document.body.classList.toggle("trial-full-access", Boolean(result.institution?.demoOnly));
     } catch {
@@ -60,7 +60,9 @@ export function AppShell({
 
 
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
-  const whiteLabeledInstitution = Boolean(institutionBrand?.name && institutionBrand.name !== "Brainorax" && role === "student");
+  const institutionWorkspaceTitle = role === "teacher" ? "Teacher workspace" : role === "student" && institutionBrand?.schoolStudent ? "Student workspace" : null;
+  const institutionClassDetails = [institutionBrand?.classGrade, institutionBrand?.classSection].filter(Boolean).join(" · ");
+  const institutionMember = role === "school" || role === "teacher" || role === "student";
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/assessment", label: "Assessment" },
@@ -133,14 +135,16 @@ export function AppShell({
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {whiteLabeledInstitution ? <span title={institutionBrand?.name || undefined} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-base">{institutionBrand?.name}</span> : <>
-              {institutionBrand?.demoOnly ? <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} /> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl && !["school", "teacher"].includes(role || "") ? (
-                <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
-                  <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
-                </Link>
-              ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : null}
-              {institutionBrand?.name && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
-            </>}
+            {institutionBrand?.demoOnly ? <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} /> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
+              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
+                <img src={institutionBrand.logoUrl} alt={institutionBrand.schoolName || institutionBrand.name} title={institutionBrand.schoolName || institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
+              </Link>
+            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : null}
+            <div className="min-w-0 leading-tight">
+              {institutionMember && (institutionBrand?.schoolName || (institutionBrand?.name && institutionBrand.name !== "Brainorax")) ? <p title={institutionBrand?.schoolName || institutionBrand?.name} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-sm">{institutionBrand?.schoolName || institutionBrand?.name}</p> : null}
+              {institutionWorkspaceTitle ? <p className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300 sm:text-xs">{institutionWorkspaceTitle}</p> : null}
+              {institutionWorkspaceTitle && name ? <p className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-[10px] text-slate-600 dark:text-slate-300 sm:text-xs">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</p> : null}
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -149,7 +153,7 @@ export function AppShell({
               onClick={logout}
               className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
-              <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span>
+              {!institutionMember ? <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span> : null}
               Logout
             </button>
           </div>

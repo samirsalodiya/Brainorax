@@ -61,11 +61,18 @@ export async function GET(request: Request) {
   // alone is not enough for student browsers or invite links to use it safely.
   const customDomain = await isHttpsReady(verifiedDomain) ? verifiedDomain : null;
   const { data: studentEnrollment } = user.role === "student"
-    ? await supabase.from("school_student_enrollments").select("status").eq("school_id", user.schoolId).eq("student_user_id", user.id).maybeSingle()
+    ? await supabase.from("school_student_enrollments").select("status,assigned_teacher_id,class_section").eq("school_id", user.schoolId).eq("student_user_id", user.id).maybeSingle()
+    : { data: null };
+  const { data: assignedTeacher } = studentEnrollment?.assigned_teacher_id
+    ? await supabase.from("users").select("name").eq("id", studentEnrollment.assigned_teacher_id).eq("school_id", user.schoolId).eq("role", "teacher").maybeSingle()
     : { data: null };
   return NextResponse.json({ institution: {
     name: paidAccess ? data.name : "Brainorax",
+    schoolName: data.name,
     logoUrl: paidAccess ? branding?.logo_url || null : "/brainorax-network-icon.webp",
+    classGrade: user.classGrade || null,
+    classSection: studentEnrollment?.class_section || null,
+    assignedTeacherName: assignedTeacher?.name || null,
     schoolStudent: user.role === "student",
     pendingApproval: studentEnrollment?.status === "pending",
     slug: data.tenant_slug || null,
