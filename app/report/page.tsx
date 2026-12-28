@@ -374,6 +374,10 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
   useEffect(() => { sendReportData(); }, [sendReportData]);
 
   useEffect(() => {
+    frameRef.current?.contentWindow?.postMessage({ type: "brainorax-report-pdf-status", pdfLoading }, window.location.origin);
+  }, [pdfLoading]);
+
+  useEffect(() => {
     const revealVisibleSections = () => {
       const frame = frameRef.current;
       const frameDocument = frame?.contentDocument;
@@ -387,6 +391,10 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
     };
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === "brainorax-download-result-pdf") {
+        onDownload();
+        return;
+      }
       if (event.data?.type === "brainorax-report-height") {
         setFrameHeight(Math.max(600, Math.ceil(Number(event.data.height) || 0)));
         requestAnimationFrame(revealVisibleSections);
@@ -401,14 +409,9 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
       window.removeEventListener("scroll", revealVisibleSections);
       window.removeEventListener("resize", revealVisibleSections);
     };
-  }, []);
+  }, [onDownload]);
 
   return <AppShell name={user.name} role={user.role}>
-    <div className="no-print mb-4 flex justify-end">
-      <button onClick={onDownload} disabled={pdfLoading} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">
-        {pdfLoading ? "Generating…" : "Download Test Result (PDF)"}
-      </button>
-    </div>
     <div className="w-full">
       <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_Live_58ec666.html?embedded=1" onLoad={() => {
         sendReportData();

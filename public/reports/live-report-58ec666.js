@@ -246,7 +246,13 @@
     const standard = /^class\s/i.test(standardValue) ? standardValue : `Class ${standardValue}`;
     const identityHeader = document.getElementById("identity-header");
     if (identityHeader) {
-      identityHeader.innerHTML = `<div><span class="identity-label">SCHOOL</span><div class="identity-school">${escapeHtml(user.schoolName || "School details unavailable")}</div></div><div class="identity-student"><span class="identity-label">STUDENT NAME</span>${escapeHtml(user.name)}<span class="identity-standard">${escapeHtml(standard)}</span></div>`;
+      const languageSelect = document.getElementById("lang");
+      identityHeader.innerHTML = `<div><span class="identity-label">SCHOOL</span><div class="identity-school">${escapeHtml(user.schoolName || "School details unavailable")}</div></div><div class="identity-actions"><button type="button" id="report-download-action">Download Test Result (PDF)</button><div class="identity-language"><label for="lang">Language</label><div id="report-language-select-slot"></div></div></div><div class="identity-student"><span class="identity-label">STUDENT NAME</span>${escapeHtml(user.name)}<span class="identity-standard">${escapeHtml(standard)}</span></div>`;
+      const languageSlot = identityHeader.querySelector("#report-language-select-slot");
+      if (languageSelect && languageSlot) languageSlot.append(languageSelect);
+      identityHeader.querySelector("#report-download-action")?.addEventListener("click", () => {
+        window.parent.postMessage({ type: "brainorax-download-result-pdf" }, window.location.origin);
+      });
       identityHeader.style.display = "flex";
     }
     document.querySelector(".hero h1").textContent = hindi ? "आपकी क्षमता और रुचियों की खोज" : language === "hing" ? "Aapki strengths aur interests ki discovery" : "Your Human Potential Report";
@@ -277,7 +283,19 @@
   }
 
   window.addEventListener("message", (event) => {
-    if (event.origin !== window.location.origin || event.data?.type !== "brainorax-premium-report-data") return;
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.type === "brainorax-report-pdf-status") {
+      const downloadButton = document.getElementById("report-download-action");
+      if (downloadButton) {
+        const selectedLanguage = document.getElementById("lang")?.value || "en";
+        downloadButton.disabled = Boolean(event.data.pdfLoading);
+        downloadButton.textContent = event.data.pdfLoading
+          ? selectedLanguage === "hi" ? "PDF तैयार हो रही है…" : selectedLanguage === "hing" ? "PDF taiyar ho rahi hai…" : "Preparing PDF…"
+          : selectedLanguage === "hi" ? "परिणाम PDF डाउनलोड करें" : selectedLanguage === "hing" ? "Result PDF download karein" : "Download Test Result (PDF)";
+      }
+      return;
+    }
+    if (event.data?.type !== "brainorax-premium-report-data") return;
     const payload = event.data.payload;
     if (payload?.user?.role !== "student" || !["junior", "senior"].includes(payload?.assessment?.track) || !payload?.assessment?.report) {
       const loading = document.getElementById("live-report-loading");
