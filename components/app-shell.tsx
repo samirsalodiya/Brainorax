@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Logo } from "./logo";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SchoolStudentAccess } from "@/components/school-student-access";
@@ -139,24 +138,22 @@ export function AppShell({
       <div className={`min-w-0 flex-1 ${fullHeight ? "flex min-h-0 flex-col overflow-hidden" : ""}`}>
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {institutionBrand?.demoOnly ? <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} /> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
-              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
-                <img src={institutionBrand.logoUrl} alt={institutionBrand.schoolName || institutionBrand.name} title={institutionBrand.schoolName || institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-base sm:gap-3">
+            {institutionBrand?.demoOnly ? <Link href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} aria-label="Brainorax" className="flex h-5 w-5 shrink-0 items-center justify-center"><img src="/brainorax-network-icon.webp" alt="Brainorax logo" className="h-5 w-5 object-contain" /></Link> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
+              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} aria-label={institutionBrand.schoolName || institutionBrand.name} className="flex h-5 w-5 shrink-0 items-center justify-center">
+                <img src={institutionBrand.logoUrl} alt={`${institutionBrand.schoolName || institutionBrand.name} logo`} title={institutionBrand.schoolName || institutionBrand.name} className="h-5 w-5 object-contain" />
               </Link>
-            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : null}
-            <div className="min-w-0 leading-tight">
-              {institutionMember && workspaceSchoolName ? <p title={workspaceSchoolName} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-sm">{workspaceSchoolName}</p> : null}
-              {institutionWorkspaceTitle ? <p className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300 sm:text-xs">{institutionWorkspaceTitle}</p> : null}
-              {institutionWorkspaceTitle && name ? <p className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-[10px] text-slate-600 dark:text-slate-300 sm:text-xs">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</p> : null}
-            </div>
+            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-5 w-5 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" /> : null}
+            {institutionMember && workspaceSchoolName ? <span title={workspaceSchoolName} className="min-w-0 max-w-[32vw] truncate font-extrabold text-slate-800 dark:text-slate-100">{workspaceSchoolName}</span> : null}
+            {institutionWorkspaceTitle ? <span className="shrink-0 font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">{institutionWorkspaceTitle}</span> : null}
+            {institutionWorkspaceTitle && name ? <span title={`${name}${institutionClassDetails ? ` · ${institutionClassDetails}` : ""}${role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}`} className="min-w-0 truncate text-slate-600 dark:text-slate-300">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</span> : null}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             <ThemeToggle />
             <button
               onClick={logout}
-              className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="text-base font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {!institutionMember ? <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span> : null}
               Logout
