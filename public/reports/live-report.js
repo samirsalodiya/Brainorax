@@ -31,6 +31,75 @@
     },
   };
   let livePayload = null;
+  let translationRequest = 0;
+
+  function notifyParentOfHeight() {
+    if (!embedded || !wrap) return;
+    requestAnimationFrame(() => window.parent.postMessage({
+      type: "brainorax-report-height",
+      height: Math.max(document.documentElement.scrollHeight, wrap.scrollHeight),
+    }, window.location.origin));
+  }
+
+  async function translateRenderedReport(language) {
+    const requestId = ++translationRequest;
+    if (language === "en") {
+      wrap.style.visibility = "visible";
+      document.getElementById("report-language-status")?.remove();
+      notifyParentOfHeight();
+      return;
+    }
+
+    let status = document.getElementById("report-language-status");
+    if (!status) {
+      status = document.createElement("div");
+      status.id = "report-language-status";
+      status.setAttribute("role", "status");
+      status.style.cssText = "position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#f3f5fb;color:#17213a;font:700 15px/1.5 system-ui;text-align:center;padding:24px";
+      document.body.append(status);
+    }
+    status.textContent = language === "hi" ? "आपकी रिपोर्ट चुनी हुई भाषा में तैयार हो रही है…" : "Aapki report chuni hui language mein taiyar ho rahi hai…";
+    wrap.style.visibility = "hidden";
+
+    const walker = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        const value = node.nodeValue || "";
+        if (!parent || !value.trim() || parent.closest("script,style,select,option,[aria-hidden='true']")) return NodeFilter.FILTER_REJECT;
+        if (/^[\d\s/|·.,%₹:–—+()-]+$/u.test(value.trim())) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    try {
+      const target = language === "hing" ? "hinglish" : "hi";
+      for (let offset = 0; offset < textNodes.length; offset += 35) {
+        if (requestId !== translationRequest) return;
+        const batch = textNodes.slice(offset, offset + 35);
+        const response = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texts: batch.map((node) => node.nodeValue || ""), target }),
+        });
+        if (!response.ok) throw new Error("Could not translate the report.");
+        const result = await response.json();
+        if (!Array.isArray(result.translations) || result.translations.length !== batch.length) throw new Error("The report translation was incomplete.");
+        batch.forEach((node, index) => { node.nodeValue = result.translations[index]; });
+      }
+      if (requestId !== translationRequest) return;
+      document.documentElement.lang = language === "hi" ? "hi" : "en-Latn";
+      status.remove();
+      wrap.style.visibility = "visible";
+      window.parent.postMessage({ type: "brainorax-report-rendered" }, window.location.origin);
+      notifyParentOfHeight();
+    } catch {
+      if (requestId !== translationRequest) return;
+      status.textContent = "Language translation could not finish. Please choose the language again.";
+      wrap.style.visibility = "visible";
+    }
+  }
 
   if (embedded && wrap) {
     document.body.classList.add("student-report");
@@ -72,6 +141,8 @@
   };
 
   function renderLive(payload) {
+    translationRequest += 1;
+    wrap.style.visibility = "hidden";
     sectionNumber = 0;
     const { user, assessment } = payload;
     const answerCount = assessment.answeredCount;
@@ -190,10 +261,19 @@
     document.querySelector(".kpis").innerHTML = `<div class="kpi"><small>${hindi ? "पूरा किए उत्तर" : "Responses answered"}</small><b>${score(answerCount)} / ${score(responseTotal)}</b><small>${hindi ? "आपके assessment से" : "From your assessment"}</small></div><div class="kpi"><small>${hindi ? "रुचि के क्षेत्र" : "Interest areas"}</small><b>${interests.length}</b><small>${hindi ? "उत्तर संकेत" : "Response indicators"}</small></div><div class="kpi"><small>${hindi ? "उपयोगी साधन" : "Useful tools"}</small><b>2</b><small>${hindi ? "Guidebook और LIFE365" : "Guidebook & LIFE365"}</small></div><div class="kpi"><small>${hindi ? "प्रोफ़ाइल स्थिति" : "Profile status"}</small><b>${hindi ? "खोजपरक" : "Exploratory"}</b><small>${hindi ? "कोई fixed label नहीं" : "Not a fixed label"}</small></div>`;
     reportNode.innerHTML = areas.join("");
     document.querySelector("footer").innerHTML = `${hindi ? "खोज का साथी, कोई स्थायी लेबल नहीं।" : "A discovery companion, not a label."}<br>${escapeHtml(hindi ? report.disclaimerHi || report.disclaimer : report.disclaimer || "Exploratory educational guidance only.")}`;
-    document.querySelectorAll(".reveal").forEach((element) => element.classList.add("on"));
     document.getElementById("live-report-loading")?.remove();
     wrap.style.display = "block";
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (embedded) {
+      window.parent.postMessage({ type: "brainorax-report-rendered" }, window.location.origin);
+    } else {
+      wrap.style.visibility = "visible";
+      const observer = new IntersectionObserver((entries, currentObserver) => entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add("on"); currentObserver.unobserve(entry.target); }
+      }), { threshold: 0.1 });
+      document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+    }
+    void translateRenderedReport(language);
+    notifyParentOfHeight();
   }
 
   window.addEventListener("message", (event) => {

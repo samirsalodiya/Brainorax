@@ -344,6 +344,7 @@ function GraduateReportView({
 
 function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, onDownload }: { user: User; assessment: Assessment; lang: string; trialDemo: boolean; pdfLoading: boolean; onDownload: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [frameHeight, setFrameHeight] = useState(900);
   useEffect(() => {
     const previousTitle = document.title;
     const completedAt = assessment.completedAt || assessment.createdAt;
@@ -372,18 +373,48 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
 
   useEffect(() => { sendReportData(); }, [sendReportData]);
 
+  useEffect(() => {
+    const revealVisibleSections = () => {
+      const frame = frameRef.current;
+      const frameDocument = frame?.contentDocument;
+      if (!frame || !frameDocument) return;
+      const frameTop = frame.getBoundingClientRect().top;
+      frameDocument.querySelectorAll<HTMLElement>(".reveal:not(.on)").forEach((section) => {
+        const sectionTop = frameTop + section.getBoundingClientRect().top;
+        const sectionBottom = sectionTop + section.getBoundingClientRect().height;
+        if (sectionTop < window.innerHeight * 0.9 && sectionBottom > 64) section.classList.add("on");
+      });
+    };
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === "brainorax-report-height") {
+        setFrameHeight(Math.max(600, Math.ceil(Number(event.data.height) || 0)));
+        requestAnimationFrame(revealVisibleSections);
+      }
+      if (event.data?.type === "brainorax-report-rendered") requestAnimationFrame(revealVisibleSections);
+    };
+    window.addEventListener("message", handleMessage);
+    window.addEventListener("scroll", revealVisibleSections, { passive: true });
+    window.addEventListener("resize", revealVisibleSections);
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      window.removeEventListener("scroll", revealVisibleSections);
+      window.removeEventListener("resize", revealVisibleSections);
+    };
+  }, []);
+
   return <AppShell name={user.name} role={user.role}>
     <div className="no-print mb-4 flex justify-end">
       <button onClick={onDownload} disabled={pdfLoading} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">
         {pdfLoading ? "Generating…" : "Download Test Result (PDF)"}
       </button>
     </div>
-    <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
+    <div className="w-full">
       <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={() => {
         sendReportData();
         const printButton = frameRef.current?.contentDocument?.querySelector<HTMLButtonElement>(".tools .hot");
         if (printButton) printButton.hidden = true;
-      }} className="block h-[calc(100dvh-5rem)] min-h-[760px] w-full border-0 bg-[#f3f5fb]" />
+      }} style={{ height: frameHeight }} className="block w-full border-0 bg-[#f3f5fb]" />
     </div>
   </AppShell>;
 }
