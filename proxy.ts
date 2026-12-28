@@ -16,6 +16,7 @@ const studentPages = new Set([
   "/assessment/select",
   "/report",
   "/guide",
+  "/ai-career-guidebook",
   "/pay",
 ]);
 

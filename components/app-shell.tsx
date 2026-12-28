@@ -17,6 +17,7 @@ export function AppShell({
   schoolMember,
   fullHeight = false,
   guideNavigation,
+  aiGuideNavigation,
 }: {
   children: React.ReactNode;
   name?: string;
@@ -26,6 +27,7 @@ export function AppShell({
   schoolMember?: boolean;
   fullHeight?: boolean;
   guideNavigation?: (variant: "sidebar" | "mobile") => React.ReactNode;
+  aiGuideNavigation?: (variant: "sidebar" | "mobile") => React.ReactNode;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -72,7 +74,7 @@ export function AppShell({
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guidebook" },
-    ...(institutionBrand?.schoolStudent && workspaceSchoolName ? [{ href: `/ai-career-guidebook-60.html?school=${encodeURIComponent(workspaceSchoolName)}`, label: "AI Career Guidebook" }] : []),
+    ...(institutionBrand?.schoolStudent ? [{ href: "/ai-career-guidebook", label: "AI Career Guidebook" }] : []),
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
@@ -104,7 +106,7 @@ export function AppShell({
           <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
           <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
-              const active = path === link.href || (link.label === "AI Career Guidebook" && path === "/ai-career-guidebook-60.html") || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
+              const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
               return (
                 <div key={link.href}>
                   <Link
@@ -119,6 +121,7 @@ export function AppShell({
                     {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
                   </Link>
                   {link.href === "/guide" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
+                  {link.href === "/ai-career-guidebook" && active && aiGuideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{aiGuideNavigation("sidebar")}</div> : null}
                 </div>
               );
             })}
