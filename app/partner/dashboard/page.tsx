@@ -621,7 +621,7 @@ export default function PartnerDashboard() {
               <StatCard label={hasUnlimitedPartnerCapacity(partner.planCode) ? "School sales" : "Available Seats"} value={hasUnlimitedPartnerCapacity(partner.planCode) ? stats.activeSchools : stats.availableSeats} color={stats.availableSeats < 100 && !hasUnlimitedPartnerCapacity(partner.planCode) ? "text-amber-600 dark:text-amber-400" : "text-indigo-600 dark:text-indigo-400"} />
             </div>
 
-            <PartnerInvitePanel partnerName={partner.brandName || partner.company} />
+            <PartnerInvitePanel partnerName={partner.brandName || partner.company} isDemo={partner.planCode === "demo"} />
 
             {/* Seat bar */}
             {!hasUnlimitedPartnerCapacity(partner.planCode) && <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">

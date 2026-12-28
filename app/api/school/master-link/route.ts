@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { encryptSchoolInviteToken, decryptSchoolInviteToken } from "@/lib/school-invite-token";
 import { getPartnerSchoolInheritance } from "@/lib/partner-school-inheritance";
 import { getSchoolCustomDomainContext } from "@/lib/school-custom-domain-context";
+import { schoolPlanGraceEndsAt } from "@/lib/school-access";
 
 const hash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 
@@ -18,11 +19,14 @@ export async function GET(request: NextRequest) {
     if (!link || link.revoked_at || new Date(link.expires_at).getTime() <= Date.now()) return NextResponse.json({ error: "This school link has expired or was disabled." }, { status: 410 });
     if (domain.school && (domain.school.id !== link.school_id || !domain.school.domain_verified)) return NextResponse.json({ error: "This link does not belong to this school domain." }, { status: 404 });
     const [{ data: school }, { data: assignments }] = await Promise.all([
-      supabase.from("schools").select("id,name,tenant_slug,enabled_categories,demo_only,demo_expires_at,seat_limit,status").eq("id", link.school_id).maybeSingle(),
+      supabase.from("schools").select("id,name,tenant_slug,enabled_categories,demo_only,demo_expires_at,seat_limit,status,payment_status,subscription_ends_at,logo_url").eq("id", link.school_id).maybeSingle(),
       supabase.from("school_teacher_assignments").select("category,class_sections").eq("school_id", link.school_id),
     ]);
     if (!school || school.status !== "active" || (school.demo_only && (!school.demo_expires_at || new Date(school.demo_expires_at).getTime() <= Date.now()))) return NextResponse.json({ error: "This institution workspace is inactive." }, { status: 410 });
     if (link.access_mode !== (school.demo_only ? "demo" : "paid")) return NextResponse.json({ error: "This demo or subscription link is no longer current. Ask the school principal for its active link." }, { status: 410 });
+    const graceEnd = schoolPlanGraceEndsAt(school.subscription_ends_at);
+    const paidBranding = !school.demo_only && ["paid", "complimentary"].includes(school.payment_status || "")
+      && (!school.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
     const classOptions = (category:string) => {
       const grades = category === "Class 9–10" ? ["9","10"] : category === "Class 11–12" ? ["11","12"] : ["After Graduate"];
       return grades.flatMap((grade) => Array.from({length:7},(_,i) => grade === "After Graduate" ? `${grade} ${String.fromCharCode(65+i)}` : `${grade}${String.fromCharCode(65+i)}`));
@@ -41,17 +45,21 @@ export async function GET(request: NextRequest) {
       supabase.from("school_invites").select("max_uses,used_count").eq("school_id", link.school_id).eq("role", "student").is("revoked_at", null).gt("expires_at", new Date().toISOString()),
     ]);
     const reserved = (studentInvites || []).reduce((sum,invite) => sum + Math.max(0,Number(invite.max_uses)-Number(invite.used_count)),0);
-    return NextResponse.json({ school: { name: school.name, slug: school.tenant_slug, demoOnly: school.demo_only }, categories: school.enabled_categories || [], sectionsByCategory, teacherSectionsByCategory, studentsRemaining: Math.max(0, (school.demo_only ? 3 : Number(school.seat_limit || 0)) - (studentCount || 0) - reserved) });
+    return NextResponse.json({ school: { name: paidBranding ? school.name : "Brainorax", slug: school.tenant_slug, demoOnly: Boolean(school.demo_only), logoUrl: paidBranding ? school.logo_url || null : null }, categories: school.enabled_categories || [], sectionsByCategory, teacherSectionsByCategory, studentsRemaining: Math.max(0, (school.demo_only ? 3 : Number(school.seat_limit || 0)) - (studentCount || 0) - reserved) });
   }
   const user = await getSessionUser();
   if (!user || !["school", "teacher"].includes(user.role) || !user.schoolId) return NextResponse.json({ error: "School staff sign-in required." }, { status: 401 });
   const domain = await getSchoolCustomDomainContext(request);
   if (domain.error) return NextResponse.json({ error: "Could not verify this school domain." }, { status: 503 });
   if (domain.school && (!domain.school.domain_verified || domain.school.id !== user.schoolId)) return NextResponse.json({ error: "School staff access is not valid on this domain." }, { status: 403 });
-  const { data: schoolMode } = await supabase.from("schools").select("demo_only").eq("id", user.schoolId).maybeSingle();
+  const { data: schoolMode } = await supabase.from("schools").select("name,demo_only,payment_status,subscription_ends_at,logo_url,tenant_slug").eq("id", user.schoolId).maybeSingle();
+  const graceEnd = schoolPlanGraceEndsAt(schoolMode?.subscription_ends_at);
+  const paidBranding = !schoolMode?.demo_only && ["paid", "complimentary"].includes(schoolMode?.payment_status || "")
+    && (!schoolMode?.subscription_ends_at || (graceEnd !== null && graceEnd > Date.now()));
+  const branding = { logoUrl: paidBranding ? schoolMode?.logo_url || null : null, demoOnly: Boolean(schoolMode?.demo_only) };
   const { data: record, error } = await supabase.from("school_master_links").select("token_encrypted,expires_at,revoked_at").eq("school_id", user.schoolId).eq("access_mode", schoolMode?.demo_only ? "demo" : "paid").is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (error) return NextResponse.json({ error: "Master-link migration missing. Apply migration 202612090001_school_master_registration_link.sql." }, { status: 503 });
-  if (!record) return NextResponse.json({ link: null });
+  if (!record) return NextResponse.json({ link: null, ...branding });
   const linkToken = decryptSchoolInviteToken(record.token_encrypted);
   if (!linkToken) return NextResponse.json({ error: "This secure link cannot be recovered; contact support." }, { status: 503 });
   const inheritance = await getPartnerSchoolInheritance(user.schoolId);
@@ -67,11 +75,10 @@ export async function GET(request: NextRequest) {
     try { await fetch(`https://${customDomain}/`, { method:"HEAD", redirect:"manual", cache:"no-store", signal:AbortSignal.timeout(4000) }); origin = `https://${customDomain}`; }
     catch { /* Keep the previous Brainorax host usable until the custom hostname serves HTTPS. */ }
   }
-  const { data: currentSchool } = await supabase.from("schools").select("tenant_slug").eq("id", user.schoolId).maybeSingle();
   const url = new URL("/school/access", origin);
   url.searchParams.set("token", linkToken);
-  if (currentSchool?.tenant_slug) url.searchParams.set("school", currentSchool.tenant_slug);
-  return NextResponse.json({ link: url.toString(), expiresAt: record.expires_at, usesCustomDomain: origin !== request.nextUrl.origin });
+  if (schoolMode?.tenant_slug) url.searchParams.set("school", schoolMode.tenant_slug);
+  return NextResponse.json({ link: url.toString(), expiresAt: record.expires_at, usesCustomDomain: origin !== request.nextUrl.origin, ...branding });
 }
 
 export async function POST(request: NextRequest) {

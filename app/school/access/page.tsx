@@ -2,9 +2,11 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { api } from "@/lib/auth-client";
+import { Logo } from "@/components/logo";
 
-type LinkInfo = { school:{name:string;slug:string|null;demoOnly:boolean}; categories:string[]; sectionsByCategory:Record<string,string[]>; teacherSectionsByCategory:Record<string,string[]>; studentsRemaining:number };
+type LinkInfo = { school:{name:string;slug:string|null;demoOnly:boolean;logoUrl?:string|null}; categories:string[]; sectionsByCategory:Record<string,string[]>; teacherSectionsByCategory:Record<string,string[]>; studentsRemaining:number };
 
 export default function SchoolAccessPage(){return <Suspense fallback={<main className="min-h-screen bg-slate-50 dark:bg-slate-950"/>}><SchoolAccessForm/></Suspense>}
 function SchoolAccessForm(){
@@ -15,6 +17,7 @@ function SchoolAccessForm(){
   const sections=useMemo(()=>role==="student"?(info?.sectionsByCategory[category]||[]):(info?.teacherSectionsByCategory[category]||[]),[info,role,category]);
   async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");try{if(mode==="login"){const result=await api<{redirect?:string}>("/api/school/member-login",{method:"POST",body:JSON.stringify({schoolSlug:info?.school.slug||slug,phone,password})});window.dispatchEvent(new Event("brainorax:authenticated"));router.replace(result.redirect||"/dashboard");return}const result=await api<{redirect:string}>("/api/school/master-register",{method:"POST",body:JSON.stringify({token,schoolSlug:slug,role,category,classSection:section,name,phone,password,dataUseConsent:consent})});router.replace(result.redirect)}catch(reason){setError(reason instanceof Error?reason.message:mode==="login"?"Could not sign in. Check your details and try again.":"Registration failed. Please try again.");setBusy(false)}}
   return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white"><section className="w-full max-w-xl rounded-[30px] border border-violet-100 bg-white p-7 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">{info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="h-14 max-w-52 rounded-xl object-contain" /> : <Logo size="md" href="/" />}{info?.school.demoOnly ? <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">This is a demo account</span> : null}</div>
     <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">{info?.school.name||"School access"}</p><h1 className="mt-2 text-2xl font-extrabold">School access</h1><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Use this one school link to register or sign in as a teacher or student.</p>
     {info&&mode==="register"?<div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 dark:border-indigo-900 dark:bg-indigo-950/30"><span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Already registered?</span><button type="button" onClick={()=>{setMode("login");setError("")}} className="rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:text-cyan-300 dark:hover:bg-slate-800">Sign in</button></div>:null}
     {error?<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p>:null}{loading?<p className="mt-5 text-sm text-slate-500">Checking this school link…</p>:null}

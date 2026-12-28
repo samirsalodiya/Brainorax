@@ -162,14 +162,14 @@ export default function DashboardPage() {
         {u.schoolId ? <section className="mt-5 space-y-5" aria-label="School learning steps">
           <div role="status" className={`rounded-2xl border p-4 text-sm ${me.pendingApproval ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100" : "border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100"}`}>
             <strong>{me.pendingApproval ? "Waiting for teacher approval" : done ? "Assessment complete — your result is ready" : inProgress ? "Your assessment is in progress" : "Teacher approved your assessment"}</strong>
-            <p className="mt-1 text-xs leading-5">{me.pendingApproval ? "Your account is ready. Your teacher needs to confirm the school payment and allow test access. You can see what each section does below." : done ? "Open My Report to review your result, then open Career Guidebook for your personalized guidance." : inProgress ? "Choose Quick test start to continue from where you stopped." : "Choose Quick test start to begin your school assessment."}</p>
+            <p className="mt-1 text-xs leading-5">{me.pendingApproval ? "Your account is ready. Your teacher needs to allow your test access. You can see what each section does below." : done ? "Open My Report to review your result, then open Career Guidebook for your personalized guidance." : inProgress ? "Choose Quick test start to continue from where you stopped." : "Choose Quick test start to begin your school assessment."}</p>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-600/20">
               <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-200">{me.pendingApproval ? "Next step" : "School assessment"}</p>
               <h2 className="mt-2 text-2xl font-black font-heading">{me.pendingApproval ? "Ask your teacher to allow the test" : done ? "Your test is complete" : inProgress ? "Continue your assessment" : "Quick test start"}</h2>
-              <p className="mt-2 text-sm leading-6 text-indigo-50">{me.pendingApproval ? "The test opens after your teacher confirms your school payment and approves your account." : done ? "Your one-time assessment is finished. Go to My Report to see your result." : "Start or continue the assessment assigned by your school."}</p>
+              <p className="mt-2 text-sm leading-6 text-indigo-50">{me.pendingApproval ? "The test opens after your teacher approves your account." : done ? "Your one-time assessment is finished. Go to My Report to see your result." : "Start or continue the assessment assigned by your school."}</p>
               <button type="button" onClick={startSchoolAssessment} className="mt-5 inline-flex rounded-full bg-white px-6 py-2.5 text-sm font-extrabold text-indigo-700 shadow-md hover:bg-cyan-50">
                 {me.pendingApproval ? "Contact your teacher" : done ? "Open My Report" : inProgress ? "Continue test" : "Quick test start"}
               </button>
@@ -369,7 +369,7 @@ export default function DashboardPage() {
           onBack={() => router.push("/dashboard")}
         />
       </div>
-      {approvalNoticeOpen ? <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setApprovalNoticeOpen(false)}><section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Contact your teacher</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{me.pendingApproval ? "Your account is waiting for approval. Ask your school teacher to confirm payment and allow your test access." : "For help with your school assessment, report, or guidebook, please contact your school teacher."}</p><button type="button" className="btn-primary mt-4 w-full py-2.5" onClick={() => setApprovalNoticeOpen(false)}>Got it</button></section></div> : null}
+      {approvalNoticeOpen ? <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setApprovalNoticeOpen(false)}><section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Contact your teacher</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{me.pendingApproval ? "Your account is waiting for approval. Ask your school teacher to allow your test access." : "For help with your school assessment, report, or guidebook, please contact your school teacher."}</p><button type="button" className="btn-primary mt-4 w-full py-2.5" onClick={() => setApprovalNoticeOpen(false)}>Got it</button></section></div> : null}
     </AppShell>
   );
 }

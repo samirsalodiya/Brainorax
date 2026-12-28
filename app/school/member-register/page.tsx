@@ -5,10 +5,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/auth-client";
+import { Logo } from "@/components/logo";
 
 type InviteInfo = {
   invite: { role: "teacher" | "student"; category: string | null; categories: string[]; sectionsByCategory?: Record<string, string[]>; schoolWide: boolean; paymentMethod?: "free" | "razorpay" | "offline"; approvalRequired?: boolean };
-  school: { name: string; logoUrl?: string | null };
+  school: { name: string; logoUrl?: string | null; demoOnly?: boolean };
 };
 
 export default function SchoolMemberRegisterPage() {
@@ -78,10 +79,11 @@ function SchoolMemberRegisterForm() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-950 dark:bg-[#070b14] dark:text-white">
       <section className="w-full max-w-md rounded-[32px] border border-violet-100 bg-white p-8 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-        {info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : null}
+        {info?.school.logoUrl ? <Image src={info.school.logoUrl} alt={`${info.school.name} logo`} width={208} height={56} unoptimized className="mb-5 h-14 max-w-52 rounded-xl border border-slate-100 bg-white p-1.5 object-contain" /> : <div className="mb-5"><Logo size="md" href="/" /></div>}
+        {info?.school.demoOnly ? <div role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-black text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">This is a demo account</div> : null}
         <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-cyan-300">School student access</p>
         <h1 className="mt-2 text-2xl font-extrabold">{registered ? "Account ready" : "Your school creates your account"}</h1>
-        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your mobile number and 8-digit numeric password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.schoolWide ? "choose your category" : info.invite.category}. {info.invite.approvalRequired ? "Create your account with your name, mobile number, and 8-digit numeric password. Your assigned teacher will allow test access after confirming payment." : info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and create an 8-digit numeric password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
+        {registered ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Your student account is linked to {info?.school.name}. Sign in with your mobile number and 8-digit numeric password.</p> : info ? <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Student account · {info.invite.schoolWide ? "choose your category" : info.invite.category}. {info.invite.approvalRequired ? "Create your account with your name, mobile number, and 8-digit numeric password. Your assigned teacher will allow test access." : info.invite.paymentMethod === "offline" ? "Enter the one-time code printed on the receipt issued by your school." : "Enter your details and create an 8-digit numeric password to join the school."}</p> : <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Register through the student invitation shared by your school.</p>}
 
         {error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p> : null}
         {checkingInvite ? <p role="status" className="mt-5 text-sm text-slate-500">Checking your school invitation…</p> : null}

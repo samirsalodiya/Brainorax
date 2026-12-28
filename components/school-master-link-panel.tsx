@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { api } from "@/lib/auth-client";
+import { Logo } from "@/components/logo";
 
-type MasterLink = { link: string | null; expiresAt?: string; usesCustomDomain?: boolean };
+type MasterLink = { link: string | null; expiresAt?: string; usesCustomDomain?: boolean; logoUrl?: string | null; demoOnly?: boolean };
 
 export function SchoolMasterLinkPanel({ schoolName, demoOnly }: { schoolName: string; demoOnly: boolean }) {
   const [link, setLink] = useState("");
@@ -11,12 +13,14 @@ export function SchoolMasterLinkPanel({ schoolName, demoOnly }: { schoolName: st
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   async function load() {
     try {
       const result = await api<MasterLink>("/api/school/master-link");
       setLink(result.link || "");
       setExpiresAt(result.expiresAt || "");
+      setLogoUrl(result.logoUrl || null);
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Could not load the school link.");
     }
@@ -51,6 +55,10 @@ export function SchoolMasterLinkPanel({ schoolName, demoOnly }: { schoolName: st
   }
 
   return <section className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900 dark:bg-slate-950">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      {demoOnly || !logoUrl ? <Logo size="sm" href="/" /> : <Image src={logoUrl} alt={`${schoolName} logo`} width={160} height={40} unoptimized className="h-10 max-w-40 rounded-lg object-contain" />}
+      {demoOnly ? <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">This is a demo account</span> : null}
+    </div>
     <p className="text-[10px] font-black uppercase tracking-[.16em] text-indigo-700 dark:text-cyan-300">{demoOnly ? "Demo access link" : "School plan access link"}</p>
     <h2 className="mt-1 font-extrabold text-slate-900 dark:text-white">One link for teachers and students</h2>
     <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Share this link for new teacher or student registration and returning account sign-in. Students are assigned to an available teacher and wait for school approval before assessment access.</p>

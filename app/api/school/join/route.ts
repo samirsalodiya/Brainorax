@@ -67,7 +67,8 @@ export const GET = withRouteTiming("school.join.validate", async (request: NextR
     invite: { role: invite.role, category: invite.school_wide ? null : invite.default_category, categories: categoriesForInvite, sectionsByCategory, schoolWide: Boolean(invite.school_wide), assignedSections: invite.assigned_sections || [], paymentMethod: invite.payment_method || "free", approvalRequired: Boolean(invite.approval_required) },
     school: {
       name: paidBranding ? school.name : "Brainorax",
-      logoUrl: paidBranding ? branding?.logo_url || null : "/brainorax-network-icon.webp",
+      logoUrl: paidBranding ? branding?.logo_url || null : null,
+      demoOnly: Boolean(school.demo_only),
     },
   });
 });

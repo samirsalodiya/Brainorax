@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Logo } from "@/components/logo";
 
 type Invite = { id: string; max_uses: number; used_count: number; expires_at: string; expired?: boolean; revoked_at: string | null; created_at: string; inviteUrl: string | null };
 type Slots = { isDemo: boolean; unlimited?: boolean; maxSchools: number; activeSchools: number; remaining: number };
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
+export function PartnerInvitePanel({ partnerName, isDemo }: { partnerName: string; isDemo: boolean }) {
   const [invites, setInvites] = useState<Invite[]>([]);
   const [slots, setSlots] = useState<Slots | null>(null);
   const [maxUses, setMaxUses] = useState("");
@@ -50,6 +51,7 @@ export function PartnerInvitePanel({ partnerName }: { partnerName: string }) {
   return (
     <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-6 space-y-4 shadow-sm">
       <div>
+        {isDemo ? <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><Logo size="sm" href="/" /><span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">This is a demo account</span></div> : <p className="mb-1 text-xs font-bold text-indigo-700 dark:text-cyan-300">{partnerName}</p>}
         <h3 className="font-black text-slate-900 dark:text-white">Invite schools</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400">Create an invitation link. Each school enters its own details and sets a private password.</p>
       </div>

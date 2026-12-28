@@ -155,7 +155,7 @@ export default function SchoolDash() {
       setMemberMessage(result.domainStatus?.domain && result.domainStatus.dnsVerified && !result.domainStatus.httpsReady
         ? `Invitation created with the secure Brainorax link. ${result.domainStatus.domain} has DNS verified, but its HTTPS certificate is not ready yet.`
         : invite.role === "student"
-          ? `Reusable student registration link created for ${category}, up to ${requestedUses} students. Students set a six-digit password; a school teacher must allow each account after payment.`
+          ? `Reusable student registration link created for ${category}, up to ${requestedUses} students. Students set a six-digit password; a school teacher must allow each account before assessment access.`
           : "Teacher invitation link created. Share it with the teacher.");
     } catch (err) {
       setMemberMessage(err instanceof Error ? err.message : "Could not create the invitation link.");
