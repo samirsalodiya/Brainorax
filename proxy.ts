@@ -73,6 +73,7 @@ function isStaticAsset(pathname: string) {
     || pathname === "/favicon.ico"
     || pathname === "/manifest.webmanifest"
     || pathname === "/ai-career-guidebook-60.html"
+    || pathname === "/ai-career-guidebook-content-60-v2.html"
     // These public HTML documents are embedded in authenticated student
     // pages. The report iframe receives account-specific data from its
     // authenticated parent via postMessage; the documents themselves are
@@ -118,7 +119,8 @@ export async function proxy(request: NextRequest) {
   // Keep the legacy public URL from opening a standalone guidebook outside
   // the student's workspace. The authenticated workspace embeds this asset
   // with embed=1 and drives its pathway selector from the learning menu.
-  if (request.nextUrl.pathname === "/ai-career-guidebook-60.html" && request.nextUrl.searchParams.get("embed") !== "1") {
+  if (["/ai-career-guidebook-60.html", "/ai-career-guidebook-content-60-v2.html"].includes(request.nextUrl.pathname)
+    && request.nextUrl.searchParams.get("embed") !== "1") {
     const workspaceUrl = request.nextUrl.clone();
     workspaceUrl.pathname = "/ai-career-guidebook";
     workspaceUrl.searchParams.delete("embed");
