@@ -10,7 +10,6 @@ import { useLanguage } from "@/components/language-context";
 import { api } from "@/lib/auth-client";
 import { getGuidePrice, isLaunchOfferActive, GUIDE_REGULAR_PRICE } from "@/lib/referral";
 import type { Assessment, Payout, Referral, Track, User } from "@/lib/types";
-import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import { SavedRoadmaps } from "@/components/saved-roadmaps";
 import { MonthlyPersonalReports } from "@/components/monthly-personal-reports";
 
@@ -153,8 +152,6 @@ export default function DashboardPage() {
         <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
           {u.schoolId ? "Your school assessment, report, and personalized career guidebook are all in this dashboard." : t("dash_sub")}
         </p>
-
-        {u.schoolId ? <InstitutionSignInHelp installOnly /> : null}
 
         {!u.schoolId && !me.pendingApproval ? <SavedRoadmaps userId={u.id} /> : null}
         {!u.schoolId && !me.pendingApproval ? <MonthlyPersonalReports userId={u.id} /> : null}
