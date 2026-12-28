@@ -365,7 +365,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
           answeredCount: assessment.questionIds.filter((questionId) => Boolean(assessment.answers[questionId])).length,
           report: assessment.report,
         },
-        language: lang,
+        language: lang === "hi" ? "hi" : "en",
       },
     };
     frameRef.current?.contentWindow?.postMessage(payload, window.location.origin);
@@ -393,7 +393,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
       if (event.data?.type === "brainorax-report-language-changed") {
         const nextLanguage = event.data.language;
-        if ((nextLanguage === "en" || nextLanguage === "hi" || nextLanguage === "hinglish") && nextLanguage !== lang) setLang(nextLanguage);
+        if ((nextLanguage === "en" || nextLanguage === "hi") && nextLanguage !== lang) setLang(nextLanguage);
         return;
       }
       if (event.data?.type === "brainorax-download-result-pdf") {
@@ -418,7 +418,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
 
   return <AppShell name={user.name} role={user.role}>
     <div className="w-full">
-      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_Live_FastLang.html?embedded=1" onLoad={() => {
+      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_Live_EnHi.html?embedded=1" onLoad={() => {
         sendReportData();
         const printButton = frameRef.current?.contentDocument?.querySelector<HTMLButtonElement>(".tools .hot");
         if (printButton) printButton.hidden = true;
@@ -478,7 +478,8 @@ function ReportInner() {
         : assessment.track === "graduate" ? "Graduate_Test" : "Skill_Test";
     const completedAt = assessment.completedAt || assessment.createdAt;
     const dateStamp = new Date(completedAt).toISOString().slice(0, 10);
-    const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${lang}.pdf`;
+    const pdfLanguage = lang === "hi" ? "hi" : "en";
+    const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${pdfLanguage}.pdf`;
 
     try {
       // Capture the translated report that the student is currently viewing.
@@ -486,7 +487,7 @@ function ReportInner() {
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
       const premiumFrame = document.querySelector<HTMLIFrameElement>('iframe[title="Personalized Class 9–12 human potential report"]');
       if (premiumFrame) {
-        const expectedLanguage = lang === "hinglish" ? "hing" : lang === "hi" ? "hi" : "en";
+        const expectedLanguage = pdfLanguage;
         const deadline = Date.now() + 45000;
         let premiumReportReady = false;
         while (Date.now() < deadline) {
