@@ -4,6 +4,32 @@
   const reportNode = document.getElementById("report");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const score = (value) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  // Keys match the live report payload: MI/learningStyle keys and interestScores keys.
+  const indicatorDescriptions = {
+    learningThinking: {
+      intrapersonal: "Understanding your own thoughts, emotions, strengths, and personal goals.",
+      logical: "Enjoying numbers, patterns, logical reasoning, and solving problems step by step.",
+      creative_expression: "Expressing ideas through imagination, innovation, art, and original thinking.",
+      bodily: "Learning and expressing ideas through physical activities, movement, and hands-on experiences.",
+      linguistic: "Enjoying reading, writing, speaking, storytelling, and expressing ideas through words.",
+      naturalist: "Showing interest in nature, plants, animals, the environment, and the natural world.",
+      interpersonal: "Understanding others, communicating effectively, cooperating, and working with people.",
+      spatial: "Understanding images, shapes, designs, patterns, and how things relate in space.",
+    },
+    learningPreferences: {
+      visual: "Preferring to explore information through pictures, diagrams, charts, videos, and visual examples.",
+      kinesthetic: "Preferring to learn through practical activities, experiments, movement, and hands-on experiences.",
+      auditory: "Preferring to understand information through listening, discussions, explanations, and audio content.",
+    },
+    interestAreas: {
+      conventional: "Enjoying planning, organising tasks, managing details, and following systematic processes.",
+      enterprising: "Showing interest in starting new ideas, taking initiative, leading activities, and exploring business opportunities.",
+      realistic: "Enjoying real-world tasks, building things, using tools, and learning through practical experience.",
+      investigative: "Being curious about how things work, exploring scientific ideas, conducting experiments, and discovering new things.",
+      social: "Showing interest in people, communities, social issues, relationships, and understanding human behaviour.",
+      artistic: "Enjoying original ideas, creative projects, design, art, and different ways of expressing imagination.",
+    },
+  };
   let livePayload = null;
 
   if (embedded && wrap) {
@@ -19,7 +45,7 @@
     });
   }
 
-  const section = (title, description, body) => `<section class="section reveal"><div class="sh"><div><h2>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div></div>${body}</section>`;
+  const section = (title, description, body, className = "") => `<section class="section reveal ${className}"><div class="sh"><div><h2>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div></div>${body}</section>`;
   const bars = (entries) => entries.length
     ? `<div class="grid">${entries.map(([label, value], index) => `<div class="chartcard">${bar(escapeHtml(label), score(value), index)}</div>`).join("")}</div>`
     : `<p class="chartcard">No response indicators are available for this section.</p>`;
@@ -36,7 +62,7 @@
       const total = item.raw + bonus;
       const pct = Math.round((total / 130) * 100);
       const description = descriptions?.[item.key];
-      return `<article class="chartcard"><div class="bar"><div class="barline"><span>${escapeHtml(item.lbl)}</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div>${description ? `<p class="mi-description">${escapeHtml(description)}</p>` : ""}</article>`;
+      return `<article class="chartcard"><div class="bar"><div class="barline"><span>${escapeHtml(item.lbl)}</span><b>${total}</b></div>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.4;min-height:28px;margin:6px 0">${escapeHtml(description)}</p>` : ""}<div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></article>`;
     }).join("")}</div>`;
   };
 
@@ -51,37 +77,10 @@
     const interests = Object.entries(report.interestScores || {}).map(([key, value]) => [
       ({ realistic: "Practical & hands-on", investigative: "Science & discovery", artistic: "Creative expression", social: "People & society", enterprising: "Enterprise & initiative", conventional: "Structure & organisation" })[key] || key,
       value,
+      key,
     ]);
-    const miDescriptions = hindi ? {
-      intrapersonal: "अपने भावों, मूल्यों, लक्ष्यों और व्यक्तिगत चुनावों पर विचार करना।",
-      logical: "पैटर्न, संख्याओं और प्रमाण से व्यवस्थित समस्याओं को समझना।",
-      creative_expression: "शब्दों, चित्रों या निर्माण के माध्यम से नए विचार व्यक्त करना।",
-      bodily: "गतिविधि, हाथों से अभ्यास और कुछ बनाकर विचारों को खोजना।",
-      linguistic: "भाषा से विचारों को समझना, समझाना और दूसरों तक पहुँचाना।",
-      naturalist: "प्रकृति और जीव-जगत के पैटर्न देखना, तुलना करना और समूह बनाना।",
-      interpersonal: "दूसरों को सुनना, उनके नज़रिये समझना और साथ काम करना।",
-      spatial: "दृश्यों को समझना और आकृतियों, नक्शों या जगहों की कल्पना करना।",
-    } : language === "hing" ? {
-      intrapersonal: "Apne feelings, values, goals aur personal choices par sochna.",
-      logical: "Patterns, numbers aur evidence se structured problems samajhna.",
-      creative_expression: "Words, visuals ya making ke through naye ideas express karna.",
-      bodily: "Movement, hands-on practice aur kuch bana kar ideas explore karna.",
-      linguistic: "Language se ideas samajhna, explain karna aur share karna.",
-      naturalist: "Nature aur living systems ke patterns observe, compare aur group karna.",
-      interpersonal: "Dusron ko sunna, unke viewpoints samajhna aur saath kaam karna.",
-      spatial: "Visuals samajhna aur shapes, layouts ya spaces ko imagine karna.",
-    } : {
-      intrapersonal: "Reflecting on your feelings, values, goals and personal choices.",
-      logical: "Using patterns, numbers and evidence to work through structured problems.",
-      creative_expression: "Developing ideas and expressing them through words, images or making.",
-      bodily: "Exploring ideas through movement, hands-on practice and physical making.",
-      linguistic: "Using language to understand, explain, discuss and communicate ideas.",
-      naturalist: "Noticing and comparing patterns in nature and living systems.",
-      interpersonal: "Listening to others, considering viewpoints and working together.",
-      spatial: "Interpreting visuals and mentally arranging shapes, layouts and spaces.",
-    };
     const mi = (report.miScores || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value, item.key]);
-    const learning = (report.learningStyle || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
+    const learning = (report.learningStyle || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value, item.key]);
     const rawStreams = (report.streamScores || []).map((item) => ({
       label: hindi ? item.labelHi || item.label : item.label,
       value: score(item.value),
@@ -153,9 +152,9 @@
         : `Rule: +30 for the highest raw signal, +20 for second, +10 for third, and +0 for fourth. Tied raw scores share the points. Total = raw response signal + boost (maximum 130 exploration points). The original signals are only ${rawStreamSpread} points apart, so there is no clear winner or final recommendation. These are not exam marks.`;
     const areas = [
       section(hindi ? "आपकी खोज का सार" : "Your Discovery Snapshot", hindi ? "आपके पूरे किए गए assessment के उत्तरों से बने exploratory संकेत।" : "Exploratory indicators derived from your completed assessment responses.", `<div class="grid"><div class="chartcard"><h3>${hindi ? "उत्तर पूरे" : "Responses completed"}</h3><p style="font-size:25px;font-weight:900">${score(answerCount)} / ${score(responseTotal)}</p></div><div class="chartcard"><h3>${hindi ? "Mindset संकेत" : "Mindset indicator"}</h3>${gauge(mindset, pal[0])}</div><div class="chartcard"><h3>${hindi ? "Aptitude संकेत" : "Aptitude indicator"}</h3>${gauge(aptitude, pal[1])}</div><div class="chartcard"><h3>${hindi ? "अभी की दिशा" : "Current direction"}</h3><p style="font-size:11px;color:#68748b;margin-bottom:10px">${escapeHtml(summary || (hindi ? "आपके उत्तरों का सार उपलब्ध है।" : "Your answer-based summary is available."))}</p>${boostedStreams.slice(0, 2).map((item, i) => { const pct = Math.round((item.total / 130) * 100); return `<div class="bar" style="margin-top:6px"><div class="barline"><span style="font-size:11px">${escapeHtml(item.label)}</span><b style="font-size:12px">${item.total}</b></div><div class="track" style="height:7px"><div class="fill" style="--v:${pct}%;--a:${pal[i * 2 % 8]};--b:${pal[(i * 2 + 1) % 8]}"></div></div></div>`; }).join("")}</div></div>`),
-      section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", boostedBars(mi, miDescriptions)),
-      section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", boostedBars(learning)),
-      section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", boostedBars(interests)),
+      section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", boostedBars(mi, indicatorDescriptions.learningThinking), "indicator-section"),
+      section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", boostedBars(learning, indicatorDescriptions.learningPreferences), "indicator-section"),
+      section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", boostedBars(interests, indicatorDescriptions.interestAreas), "indicator-section"),
       section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career, index) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
       section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", streamBars),
       section(hindi ? "आपकी ताकत के संकेत" : "Strengths to Build On", hindi ? "ये आपके उत्तरों से निकले संभावित themes हैं—इन्हें वास्तविक गतिविधियों से परखें।" : "Potential themes from your responses; explore them through real activities.", strengths.length ? `<ul class="chartcard" style="padding-left:34px;list-style:disc">${strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p class="chartcard">${hindi ? "ताकत के संकेत उपलब्ध नहीं हैं।" : "No strength indicators are available."}</p>`),
