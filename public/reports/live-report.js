@@ -4,6 +4,32 @@
   const reportNode = document.getElementById("report");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const score = (value) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  // Keys match the live report payload: MI/learningStyle keys and interestScores keys.
+  const indicatorDescriptions = {
+    learningThinking: {
+      intrapersonal: "Understanding your own thoughts, emotions, strengths, and personal goals.",
+      logical: "Enjoying numbers, patterns, logical reasoning, and solving problems step by step.",
+      creative_expression: "Expressing ideas through imagination, innovation, art, and original thinking.",
+      bodily: "Learning and expressing ideas through physical activities, movement, and hands-on experiences.",
+      linguistic: "Enjoying reading, writing, speaking, storytelling, and expressing ideas through words.",
+      naturalist: "Showing interest in nature, plants, animals, the environment, and the natural world.",
+      interpersonal: "Understanding others, communicating effectively, cooperating, and working with people.",
+      spatial: "Understanding images, shapes, designs, patterns, and how things relate in space.",
+    },
+    learningPreferences: {
+      visual: "Preferring to explore information through pictures, diagrams, charts, videos, and visual examples.",
+      kinesthetic: "Preferring to learn through practical activities, experiments, movement, and hands-on experiences.",
+      auditory: "Preferring to understand information through listening, discussions, explanations, and audio content.",
+    },
+    interestAreas: {
+      conventional: "Enjoying planning, organising tasks, managing details, and following systematic processes.",
+      enterprising: "Showing interest in starting new ideas, taking initiative, leading activities, and exploring business opportunities.",
+      realistic: "Enjoying real-world tasks, building things, using tools, and learning through practical experience.",
+      investigative: "Being curious about how things work, exploring scientific ideas, conducting experiments, and discovering new things.",
+      social: "Showing interest in people, communities, social issues, relationships, and understanding human behaviour.",
+      artistic: "Enjoying original ideas, creative projects, design, art, and different ways of expressing imagination.",
+    },
+  };
   let livePayload = null;
 
   if (embedded && wrap) {
@@ -19,38 +45,48 @@
     });
   }
 
-  const section = (title, description, body) => `<section class="section reveal"><div class="sh"><div><h2>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div></div>${body}</section>`;
+  let sectionNumber = 0;
+  const section = (title, description, body, className = "") => {
+    sectionNumber += 1;
+    const tags = ["RESPONSE SNAPSHOT", "INDIVIDUAL INDICATORS", "LEARNING PREFERENCES", "INTEREST PROFILE", "EXPLORE OPTIONS", "DIRECTION INDICATORS", "GROWTH OPPORTUNITIES", "NEXT OPPORTUNITIES", "LEARNING ACTIONS", "DAILY SUPPORT", "NEXT STEPS", "SUPPORTIVE DISCUSSION"];
+    return `<section class="section reveal ${className}"><div class="sh"><div><h2><span class="num">${String(sectionNumber).padStart(2, "0")}</span>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div><span class="tag">${tags[sectionNumber - 1] || "ASSESSMENT INSIGHT"}</span></div>${body}</section>`;
+  };
+  const bars = (entries) => entries.length
+    ? `<div class="grid">${entries.map(([label, value], index) => `<div class="chartcard">${bar(escapeHtml(label), score(value), index)}</div>`).join("")}</div>`
+    : `<p class="chartcard">No response indicators are available for this section.</p>`;
+
   // Rank entries by value and apply +30/+15/+5/+0 bonus; show total on bar
-  const boostedBars = (entries) => {
+  const boostedBars = (entries, descriptions = null) => {
     if (!entries.length) return `<p class="chartcard">No response indicators are available for this section.</p>`;
     const bonusMap = [30, 15, 5, 0];
     const ranked = [...entries]
-      .map(([lbl, val]) => ({ lbl, raw: score(val) }))
+      .map(([lbl, val, key]) => ({ lbl, key, raw: score(val) }))
       .sort((a, b) => b.raw - a.raw);
     return `<div class="grid">${ranked.map((item, rank) => {
       const bonus = bonusMap[Math.min(rank, bonusMap.length - 1)];
       const total = item.raw + bonus;
       const pct = Math.round((total / 130) * 100);
-      return `<article class="chartcard"><div class="bar"><div class="barline"><span>${escapeHtml(item.lbl)}</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></article>`;
+      const description = descriptions?.[item.key];
+      return `<article class="chartcard mi">${gauge(item.raw, pal[rank % 8])}<div><h3>${escapeHtml(item.lbl)}</h3>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.45;margin:6px 0">${escapeHtml(description)}</p>` : ""}<p style="font-size:10px;color:#68748b;margin:5px 0">${item.raw}/100 response indicator</p><div class="bar"><div class="barline"><span>Exploration points</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></div></article>`;
     }).join("")}</div>`;
   };
 
   function renderLive(payload) {
+    sectionNumber = 0;
     const { user, assessment } = payload;
     const answerCount = assessment.answeredCount;
     const report = assessment.report;
     const language = document.getElementById("lang").value;
     const hindi = language === "hi";
     const date = assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { year: "numeric", month: "long", day: "numeric" }) : "—";
-    const dateStamp = assessment.completedAt ? new Date(assessment.completedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
-    document.title = `${user.name} - Skill Test - ${dateStamp}`;
     const responseTotal = Array.isArray(assessment.questionIds) ? assessment.questionIds.length : answerCount;
     const interests = Object.entries(report.interestScores || {}).map(([key, value]) => [
       ({ realistic: "Practical & hands-on", investigative: "Science & discovery", artistic: "Creative expression", social: "People & society", enterprising: "Enterprise & initiative", conventional: "Structure & organisation" })[key] || key,
       value,
+      key,
     ]);
-    const mi = (report.miScores || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
-    const learning = (report.learningStyle || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value]);
+    const mi = (report.miScores || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value, item.key]);
+    const learning = (report.learningStyle || []).map((item) => [hindi ? item.labelHi || item.label : item.label, item.value, item.key]);
     const rawStreams = (report.streamScores || []).map((item) => ({
       label: hindi ? item.labelHi || item.label : item.label,
       value: score(item.value),
@@ -108,6 +144,7 @@
     const maxRawStream = Math.max(0, ...rawStreams.map((item) => item.value));
     const minRawStream = rawStreams.length ? Math.min(...rawStreams.map((item) => item.value)) : 0;
     const rawStreamSpread = maxRawStream - minRawStream;
+    const topStream = rawStreams.find((item) => item.value === maxRawStream);
     const streamBars = boostedStreams.length
       ? `<div class="grid">${boostedStreams.map((item, index) => {
         const barPercent = Math.round((item.total / 130) * 100);
@@ -121,16 +158,19 @@
         : `Rule: +30 for the highest raw signal, +20 for second, +10 for third, and +0 for fourth. Tied raw scores share the points. Total = raw response signal + boost (maximum 130 exploration points). The original signals are only ${rawStreamSpread} points apart, so there is no clear winner or final recommendation. These are not exam marks.`;
     const areas = [
       section(hindi ? "आपकी खोज का सार" : "Your Discovery Snapshot", hindi ? "आपके पूरे किए गए assessment के उत्तरों से बने exploratory संकेत।" : "Exploratory indicators derived from your completed assessment responses.", `<div class="grid"><div class="chartcard"><h3>${hindi ? "उत्तर पूरे" : "Responses completed"}</h3><p style="font-size:25px;font-weight:900">${score(answerCount)} / ${score(responseTotal)}</p></div><div class="chartcard"><h3>${hindi ? "Mindset संकेत" : "Mindset indicator"}</h3>${gauge(mindset, pal[0])}</div><div class="chartcard"><h3>${hindi ? "Aptitude संकेत" : "Aptitude indicator"}</h3>${gauge(aptitude, pal[1])}</div><div class="chartcard"><h3>${hindi ? "अभी की दिशा" : "Current direction"}</h3><p style="font-size:11px;color:#68748b;margin-bottom:10px">${escapeHtml(summary || (hindi ? "आपके उत्तरों का सार उपलब्ध है।" : "Your answer-based summary is available."))}</p>${boostedStreams.slice(0, 2).map((item, i) => { const pct = Math.round((item.total / 130) * 100); return `<div class="bar" style="margin-top:6px"><div class="barline"><span style="font-size:11px">${escapeHtml(item.label)}</span><b style="font-size:12px">${item.total}</b></div><div class="track" style="height:7px"><div class="fill" style="--v:${pct}%;--a:${pal[i * 2 % 8]};--b:${pal[(i * 2 + 1) % 8]}"></div></div></div>`; }).join("")}</div></div>`),
-      section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", boostedBars(mi)),
-      section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", boostedBars(learning)),
-      section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", boostedBars(interests)),
-      section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
-      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", `<p class="callout">${escapeHtml(streamBoostNote)}</p>${streamBars}`),
+      section(hindi ? "सीखने और सोचने के संकेत" : "Learning & Thinking Indicators", hindi ? "ये उत्तर-आधारित संकेत हैं, स्थायी क्षमता या diagnosis नहीं।" : "These answer-based indicators are prompts for exploration, not fixed abilities or a diagnosis.", boostedBars(mi, indicatorDescriptions.learningThinking), "indicator-section"),
+      section(hindi ? "सीखने की पसंद" : "Learning Preferences", hindi ? "अलग-अलग तरीकों को आज़माएँ; कोई एक तरीका सभी विषयों के लिए तय नहीं होता।" : "Try different approaches; one style does not define how you can learn.", boostedBars(learning, indicatorDescriptions.learningPreferences), "indicator-section"),
+      section(hindi ? "रुचि के क्षेत्र" : "Interest Areas", hindi ? "आपके चुने गए उत्तर किन विषयों की खोज का संकेत देते हैं।" : "Areas suggested by your selected assessment responses.", boostedBars(interests, indicatorDescriptions.interestAreas), "indicator-section"),
+      section(hindi ? "Career exploration" : "Career Exploration", hindi ? "ये आगे खोजने के विकल्प हैं, नौकरी या सफलता की भविष्यवाणी नहीं।" : "These are directions to explore, not job-fit or success predictions.", careers.length ? `<div class="grid3">${careers.map((career, index) => `<article class="chartcard career"><b>${score(career.match)}<small style="font-size:10px;color:#68748b"> · ${hindi ? "संकेत" : "response indicator"}</small></b><h3>${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><p>${escapeHtml((hindi ? career.subjectsHi : career.subjects)?.join(" · ") || career.subjects?.join(" · ") || "")}</p></article>`).join("")}</div>` : `<p class="chartcard">${hindi ? "Career suggestions उपलब्ध नहीं हैं।" : "Career suggestions are not available."}</p>`),
+      section(hindi ? "विषय और stream की खोज" : "Subject & Stream Exploration", hindi ? "स्कूल में उपलब्ध विषय और प्रवेश नियम counsellor के साथ जाँचें।" : "Check subject availability and current eligibility with your school or counsellor.", streamBars),
       section(hindi ? "आपकी ताकत के संकेत" : "Strengths to Build On", hindi ? "ये आपके उत्तरों से निकले संभावित themes हैं—इन्हें वास्तविक गतिविधियों से परखें।" : "Potential themes from your responses; explore them through real activities.", strengths.length ? `<ul class="chartcard" style="padding-left:34px;list-style:disc">${strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p class="chartcard">${hindi ? "ताकत के संकेत उपलब्ध नहीं हैं।" : "No strength indicators are available."}</p>`),
       section(hindi ? "अगली खोज के अवसर" : "Areas to Explore Next", hindi ? "कम score कमजोरी नहीं है। इन विषयों को अभ्यास और feedback से जाँचें।" : "A lower indicator is not a weakness. Use practice and feedback to explore these topics.", boostedBars(lowerInterests)),
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),
       section(dailyTools.title, dailyTools.description, "<div class=\"grid\">" + dailyToolCard(dailyTools.guideTitle, dailyTools.guideText, dailyTools.guideDetail) + dailyToolCard(dailyTools.challengeTitle, dailyTools.challengeText, dailyTools.challengeDetail) + "</div><p class=\"callout\">" + escapeHtml(dailyTools.routine) + "</p>"),
+      section(hindi ? "Your Growth Roadmap" : "Your Growth Roadmap", hindi ? "Next steps included in your assessment report." : "Next steps included in your assessment report.", (hindi ? report.roadmapHi : report.roadmap)?.length ? "<div class=\"steps\">" + (hindi ? report.roadmapHi : report.roadmap).slice(0, 8).map((step, index) => "<article class=\"step\"><b>STEP " + String(index + 1).padStart(2, "0") + "</b><strong>" + escapeHtml(step) + "</strong></article>").join("") + "</div>" : "<p class=\"chartcard\">A personalised roadmap is not available for this result.</p>"),
+      section("Parent & Teacher Guidance", "Use this exploratory report as a starting point for supportive discussion, not as a fixed label or decision.", "<div class=\"grid\"><article class=\"chartcard\"><h3>Discuss together</h3><p>" + escapeHtml(summary || report.disclaimer || "Explore the learner's interests through conversation and real activities.") + "</p></article><article class=\"chartcard\"><h3>A useful next step</h3><p>" + escapeHtml(strengths.slice(0, 3).join(" / ") || "Choose one interest and try a small, practical activity.") + "</p></article></div>"),
     ];
+    document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
     const standardValue = user.classGrade || (assessment.track === "junior" ? "9–10" : "11–12");
     const standard = /^class\s/i.test(standardValue) ? standardValue : `Class ${standardValue}`;
     const identityHeader = document.getElementById("identity-header");
