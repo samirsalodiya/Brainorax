@@ -8,7 +8,6 @@ import { api } from "@/lib/auth-client";
 import { SchoolBillingPanel } from "@/components/school-billing-panel";
 import { SchoolMasterLinkPanel } from "@/components/school-master-link-panel";
 import { SchoolVideoGallery } from "@/components/school-video-gallery";
-import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import { SchoolCustomDomain } from "@/components/school-custom-domain";
 import { SchoolTeacherFeesPanel } from "@/components/school-teacher-fees-panel";
 import type { SchoolStudent, User } from "@/lib/types";
@@ -245,21 +244,6 @@ export default function SchoolDash() {
   </section>;
   return <AppShell name={user.name} role={user.role}>
     <div className="space-y-5 text-slate-900 dark:text-slate-100">
-      <header className="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/80">
-        {isPrincipal ? <>
-          <p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-700 dark:text-cyan-300">Institution workspace</p>
-          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{stats.school?.name || "School"}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Manage people, assessments and school access.</p>
-        </> : <>
-          <p className="text-[10px] font-black uppercase tracking-[.18em] text-indigo-700 dark:text-cyan-300">Teacher workspace · {stats.school?.name || "Institution"}</p>
-          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Welcome, {user.name.split(" ")[0]}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200">{user.classGrade || "Teacher"}</span>
-          </div>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Review your students and assessment progress.</p>
-        </>}
-        <InstitutionSignInHelp principal />
-      </header>
 
       <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/90 lg:sticky lg:top-24">

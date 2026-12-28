@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { InstallAppShortcut } from "@/components/install-app-shortcut";
 
 const MobileBottomNav = dynamic(() => import("@/components/mobile-bottom-nav").then((module) => module.MobileBottomNav));
 const LoginReminder = dynamic(() => import("@/components/login-reminder").then((module) => module.LoginReminder));
@@ -15,7 +14,6 @@ export function RouteGlobalWidgets() {
   const isAdmin = pathname?.startsWith("/admin");
   const isDemo = pathname === "/demo";
   const isOffer = pathname === "/offer";
-  const isHome = pathname === "/";
   const privateRoots = ["/dashboard", "/assessment", "/report", "/guide", "/wallet", "/pay", "/login", "/signup", "/school"];
   const isPrivate = Boolean(isAdmin || privateRoots.some((root) => pathname === root || pathname?.startsWith(`${root}/`)));
 
@@ -23,7 +21,6 @@ export function RouteGlobalWidgets() {
     <>
       {!isSignup && !isDemo && !isOffer && !isAdmin ? <MobileBottomNav /> : null}
       {pathname?.startsWith("/assessment") ? <LoginReminder /> : null}
-      {!isSignup && !isDemo && !isOffer && !isAdmin && !isHome ? <InstallAppShortcut /> : null}
       {!isPrivate ? <BrainoraxGuideWidget /> : null}
     </>
   );
