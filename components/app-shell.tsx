@@ -72,6 +72,7 @@ export function AppShell({
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guidebook" },
+    ...(institutionBrand?.schoolStudent && workspaceSchoolName ? [{ href: `/ai-career-guidebook-60.html?school=${encodeURIComponent(workspaceSchoolName)}`, label: "AI Career Guidebook" }] : []),
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
@@ -103,7 +104,7 @@ export function AppShell({
           <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
           <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
-              const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
+              const active = path === link.href || (link.label === "AI Career Guidebook" && path === "/ai-career-guidebook-60.html") || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
               return (
                 <div key={link.href}>
                   <Link
