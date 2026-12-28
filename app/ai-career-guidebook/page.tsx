@@ -54,7 +54,7 @@ function AiCareerGuidebookContent() {
         <iframe
           key={category}
           title="AI Career Guidebook: Science, Commerce, Arts and Diploma"
-          src={`/ai-career-guidebook-content-60-v2.html?embed=1&school=${encodeURIComponent(schoolName)}&category=${category}`}
+          src={`/ai-career-guidebook-content-60-v3.html?embed=1&school=${encodeURIComponent(schoolName)}&category=${category}`}
           className="block h-[calc(100dvh-4rem)] min-h-[620px] w-full border-0 bg-[#f2f5fb]"
         />
       </section>
