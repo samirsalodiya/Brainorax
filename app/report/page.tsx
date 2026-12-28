@@ -410,7 +410,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
       </button>
     </div>
     <div className="w-full">
-      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_RECREATED_v2.html?embedded=1" onLoad={() => {
+      <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_Live_58ec666.html?embedded=1" onLoad={() => {
         sendReportData();
         const printButton = frameRef.current?.contentDocument?.querySelector<HTMLButtonElement>(".tools .hot");
         if (printButton) printButton.hidden = true;
