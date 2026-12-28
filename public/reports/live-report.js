@@ -45,7 +45,12 @@
     });
   }
 
-  const section = (title, description, body, className = "") => `<section class="section reveal ${className}"><div class="sh"><div><h2>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div></div>${body}</section>`;
+  let sectionNumber = 0;
+  const section = (title, description, body, className = "") => {
+    sectionNumber += 1;
+    const tags = ["RESPONSE SNAPSHOT", "INDIVIDUAL INDICATORS", "LEARNING PREFERENCES", "INTEREST PROFILE", "EXPLORE OPTIONS", "DIRECTION INDICATORS", "GROWTH OPPORTUNITIES", "NEXT OPPORTUNITIES", "LEARNING ACTIONS", "DAILY SUPPORT", "NEXT STEPS", "SUPPORTIVE DISCUSSION"];
+    return `<section class="section reveal ${className}"><div class="sh"><div><h2><span class="num">${String(sectionNumber).padStart(2, "0")}</span>${escapeHtml(title)}</h2><p class="sub">${escapeHtml(description)}</p></div><span class="tag">${tags[sectionNumber - 1] || "ASSESSMENT INSIGHT"}</span></div>${body}</section>`;
+  };
   const bars = (entries) => entries.length
     ? `<div class="grid">${entries.map(([label, value], index) => `<div class="chartcard">${bar(escapeHtml(label), score(value), index)}</div>`).join("")}</div>`
     : `<p class="chartcard">No response indicators are available for this section.</p>`;
@@ -62,11 +67,12 @@
       const total = item.raw + bonus;
       const pct = Math.round((total / 130) * 100);
       const description = descriptions?.[item.key];
-      return `<article class="chartcard"><div class="bar"><div class="barline"><span>${escapeHtml(item.lbl)}</span><b>${total}</b></div>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.4;min-height:28px;margin:6px 0">${escapeHtml(description)}</p>` : ""}<div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></article>`;
+      return `<article class="chartcard mi">${gauge(item.raw, pal[rank % 8])}<div><h3>${escapeHtml(item.lbl)}</h3>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.45;margin:6px 0">${escapeHtml(description)}</p>` : ""}<p style="font-size:10px;color:#68748b;margin:5px 0">${item.raw}/100 response indicator</p><div class="bar"><div class="barline"><span>Exploration points</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></div></article>`;
     }).join("")}</div>`;
   };
 
   function renderLive(payload) {
+    sectionNumber = 0;
     const { user, assessment } = payload;
     const answerCount = assessment.answeredCount;
     const report = assessment.report;
@@ -161,6 +167,8 @@
       section(hindi ? "अगली खोज के अवसर" : "Areas to Explore Next", hindi ? "कम score कमजोरी नहीं है। इन विषयों को अभ्यास और feedback से जाँचें।" : "A lower indicator is not a weakness. Use practice and feedback to explore these topics.", boostedBars(lowerInterests)),
       section(hindi ? "व्यावहारिक गतिविधियाँ" : "Practical Activities", hindi ? "अपनी रुचि को छोटे, कम-जोखिम वाले अभ्यास में बदलें।" : "Turn an interest into a small, low-pressure experiment.", `<div class="grid">${careers.slice(0, 4).map((career, index) => `<article class="chartcard"><h3>${index + 1}. ${escapeHtml(hindi ? career.titleHi || career.title : career.title)}</h3><p>${escapeHtml(hindi ? career.reasonHi || career.reason : career.reason)}</p><div class="callout">${hindi ? "अगला कदम:" : "Try next:"} ${escapeHtml((hindi ? career.learnHi : career.learn)?.join(" · ") || career.learn?.join(" · ") || (hindi ? "एक छोटा project बनाएँ और feedback लें।" : "Complete a small project and ask for feedback."))}</div></article>`).join("")}</div>`),
       section(dailyTools.title, dailyTools.description, "<div class=\"grid\">" + dailyToolCard(dailyTools.guideTitle, dailyTools.guideText, dailyTools.guideDetail) + dailyToolCard(dailyTools.challengeTitle, dailyTools.challengeText, dailyTools.challengeDetail) + "</div><p class=\"callout\">" + escapeHtml(dailyTools.routine) + "</p>"),
+      section(hindi ? "Your Growth Roadmap" : "Your Growth Roadmap", hindi ? "Next steps included in your assessment report." : "Next steps included in your assessment report.", (hindi ? report.roadmapHi : report.roadmap)?.length ? "<div class=\"steps\">" + (hindi ? report.roadmapHi : report.roadmap).slice(0, 8).map((step, index) => "<article class=\"step\"><b>STEP " + String(index + 1).padStart(2, "0") + "</b><strong>" + escapeHtml(step) + "</strong></article>").join("") + "</div>" : "<p class=\"chartcard\">A personalised roadmap is not available for this result.</p>"),
+      section("Parent & Teacher Guidance", "Use this exploratory report as a starting point for supportive discussion, not as a fixed label or decision.", "<div class=\"grid\"><article class=\"chartcard\"><h3>Discuss together</h3><p>" + escapeHtml(summary || report.disclaimer || "Explore the learner's interests through conversation and real activities.") + "</p></article><article class=\"chartcard\"><h3>A useful next step</h3><p>" + escapeHtml(strengths.slice(0, 3).join(" / ") || "Choose one interest and try a small, practical activity.") + "</p></article></div>"),
     ];
     document.title = `${user.name} — Class 9-12 Stream & Career Discovery`;
     const standardValue = user.classGrade || (assessment.track === "junior" ? "9–10" : "11–12");
