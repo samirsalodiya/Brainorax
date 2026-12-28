@@ -71,6 +71,7 @@ function isStaticAsset(pathname: string) {
   return pathname.startsWith("/_next/")
     || pathname === "/favicon.ico"
     || pathname === "/manifest.webmanifest"
+    || pathname === "/ai-career-guidebook-60.html"
     // These public HTML documents are embedded in authenticated student
     // pages. The report iframe receives account-specific data from its
     // authenticated parent via postMessage; the documents themselves are
