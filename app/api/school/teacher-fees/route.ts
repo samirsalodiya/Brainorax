@@ -6,7 +6,7 @@ import { withRouteTiming } from "@/lib/route-timing";
 
 type FeeEntry = { teacher_user_id: string; student_user_id: string; amount_paise: number; settlement_id: string | null; recorded_at: string };
 type Settlement = { id: string; teacher_user_id: string; principal_user_id: string; amount_paise: number; paid_at: string };
-type ApprovedEnrollment = { approved_by: string | null };
+type ApprovedEnrollment = { student_user_id: string; approved_by: string | null };
 
 async function authorizedStaff() {
   const user = await getSessionUser();
@@ -41,7 +41,7 @@ export const GET = withRouteTiming("school.teacher_fees", async () => {
     supabase.from("school_teacher_fee_entries").select("teacher_user_id,student_user_id,amount_paise,settlement_id,recorded_at").eq("school_id", user.schoolId).in("teacher_user_id", ids),
     supabase.from("school_teacher_fee_settlements").select("id,teacher_user_id,principal_user_id,amount_paise,paid_at").eq("school_id", user.schoolId).in("teacher_user_id", ids).order("paid_at", { ascending: false }),
     supabase.from("users").select("id,name").eq("school_id", user.schoolId).eq("role", "school"),
-    supabase.from("school_student_enrollments").select("approved_by").eq("school_id", user.schoolId).eq("status", "approved").in("approved_by", ids),
+    supabase.from("school_student_enrollments").select("student_user_id,approved_by").eq("school_id", user.schoolId).eq("status", "approved").in("approved_by", ids),
     user.role === "school"
       ? supabase.from("school_student_access_payments").select("student_user_id,amount_paise").eq("school_id", user.schoolId).eq("status", "paid").eq("payment_reference", "principal-collected")
       : Promise.resolve({ data: [], error: null }),
@@ -54,14 +54,19 @@ export const GET = withRouteTiming("school.teacher_fees", async () => {
   const principalName = new Map((students || []).map((row) => [row.id, row.name]));
   const balances = visibleTeachers.map((teacher) => {
     const ownEntries = rows.filter((entry) => entry.teacher_user_id === teacher.id);
+    const ownApprovals = approvedRows.filter((row) => row.approved_by === teacher.id);
+    const entryStudentIds = new Set(ownEntries.map((entry) => entry.student_user_id));
+    const missingApprovalEntries = ownApprovals.filter((row) => !entryStudentIds.has(row.student_user_id)).length;
+    const unsettledEntries = ownEntries.filter((entry) => !entry.settlement_id);
+    const paidEntries = ownEntries.filter((entry) => Boolean(entry.settlement_id));
     return {
       teacherId: teacher.id,
       teacherName: teacher.name,
-      approvedStudents: approvedRows.filter((row) => row.approved_by === teacher.id).length,
-      pendingAmountPaise: ownEntries.filter((entry) => !entry.settlement_id).reduce((sum, entry) => sum + Number(entry.amount_paise), 0),
-      paidAmountPaise: ownEntries.filter((entry) => entry.settlement_id).reduce((sum, entry) => sum + Number(entry.amount_paise), 0),
-      pendingStudents: ownEntries.filter((entry) => !entry.settlement_id).length,
-      paidStudents: ownEntries.filter((entry) => Boolean(entry.settlement_id)).length,
+      approvedStudents: ownApprovals.length,
+      pendingAmountPaise: unsettledEntries.reduce((sum, entry) => sum + Number(entry.amount_paise), 0) + missingApprovalEntries * base.studentFeePaise,
+      paidAmountPaise: paidEntries.reduce((sum, entry) => sum + Number(entry.amount_paise), 0),
+      pendingStudents: unsettledEntries.length + missingApprovalEntries,
+      paidStudents: paidEntries.length,
     };
   });
   return NextResponse.json({
@@ -81,6 +86,21 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const teacherId = typeof body.teacherId === "string" ? body.teacherId : "";
   if (!teacherId) return NextResponse.json({ error: "Choose a teacher." }, { status: 400 });
+  const [{ data: approvals, error: approvalError }, { data: existingEntries, error: entriesError }, { data: billing, error: billingError }] = await Promise.all([
+    supabase.from("school_student_enrollments").select("student_user_id").eq("school_id", user.schoolId).eq("approved_by", teacherId).eq("status", "approved"),
+    supabase.from("school_teacher_fee_entries").select("student_user_id").eq("school_id", user.schoolId).eq("teacher_user_id", teacherId),
+    supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise").eq("school_id", user.schoolId).maybeSingle(),
+  ]);
+  if (approvalError || entriesError || billingError) return NextResponse.json({ error: "Could not verify this teacher's approved students and fee balance." }, { status: 503 });
+  const feePaise = Number(billing?.student_fee_paise || 0);
+  const recordedStudentIds = new Set((existingEntries || []).map((entry) => entry.student_user_id));
+  const missingFeeRows = billing?.student_access_mode === "paid" && feePaise > 0
+    ? (approvals || []).filter((approval) => !recordedStudentIds.has(approval.student_user_id)).map((approval) => ({ school_id: user.schoolId!, teacher_user_id: teacherId, student_user_id: approval.student_user_id, amount_paise: feePaise }))
+    : [];
+  if (missingFeeRows.length) {
+    const { error: backfillError } = await supabase.from("school_teacher_fee_entries").upsert(missingFeeRows, { onConflict: "school_id,student_user_id", ignoreDuplicates: true });
+    if (backfillError) return NextResponse.json({ error: "Could not reconcile approved students with this teacher's deposit balance." }, { status: 503 });
+  }
   const { data, error } = await supabase.rpc("settle_school_teacher_fees", { p_school_id: user.schoolId, p_teacher_user_id: teacherId, p_principal_user_id: user.id });
   if (error) {
     const message = String(error.message || "").toLowerCase();
