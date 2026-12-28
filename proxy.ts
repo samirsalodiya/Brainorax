@@ -115,6 +115,16 @@ function portalResponseHeaders(customDomain: string, school: { id: string; name?
 }
 
 export async function proxy(request: NextRequest) {
+  // Keep the legacy public URL from opening a standalone guidebook outside
+  // the student's workspace. The authenticated workspace embeds this asset
+  // with embed=1 and drives its pathway selector from the learning menu.
+  if (request.nextUrl.pathname === "/ai-career-guidebook-60.html" && request.nextUrl.searchParams.get("embed") !== "1") {
+    const workspaceUrl = request.nextUrl.clone();
+    workspaceUrl.pathname = "/ai-career-guidebook";
+    workspaceUrl.searchParams.delete("embed");
+    return NextResponse.redirect(workspaceUrl);
+  }
+
   const customDomain = (request.headers.get("x-custom-domain") || request.headers.get("x-partner-domain") || "")
     .trim()
     .toLowerCase()

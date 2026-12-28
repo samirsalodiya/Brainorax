@@ -74,7 +74,9 @@ export function AppShell({
     { href: "/assessment", label: "Assessment" },
     { href: "/report", label: "My Report" },
     { href: "/guide", label: "Career Guidebook" },
-    ...(institutionBrand?.schoolStudent ? [{ href: "/ai-career-guidebook", label: "AI Career Guidebook" }] : []),
+    // schoolMember comes from the dashboard's first account snapshot, so the
+    // item appears immediately instead of waiting for the branding request.
+    ...(schoolMember || institutionBrand?.schoolStudent ? [{ href: "/ai-career-guidebook", label: "AI Career Guidebook" }] : []),
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
 
