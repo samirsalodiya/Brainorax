@@ -56,7 +56,17 @@ export async function getInstitutionAssessmentAccess(user: User) {
   }
   const enabledCategories = Array.isArray(school.enabled_categories) ? school.enabled_categories : [];
   const categoryAllowed = enabledCategories.includes(user.classGrade);
-  if (school.demo_only) return { allowed: school.status === "active" && !demoExpired && categoryAllowed, error: false, demoOnly: true, expired, demoExpired, paymentRequired: false, categoryAllowed, approvalRequired: Boolean(enrollment) };
+  const approvedBySchool = enrollment?.status === "approved";
+  if (school.demo_only || approvedBySchool) return {
+    allowed: school.status === "active" && !expired && categoryAllowed,
+    error: false,
+    demoOnly: Boolean(school.demo_only),
+    expired,
+    demoExpired,
+    paymentRequired: false,
+    categoryAllowed,
+    approvalRequired: Boolean(enrollment),
+  };
   const [{ data: billing, error: billingError }, initialPayment] = await Promise.all([
     supabase.from("school_billing_settings").select("student_access_mode").eq("school_id", user.schoolId).maybeSingle(),
     supabase.from("school_student_access_payments").select("id,expires_at").eq("school_id", user.schoolId).eq("student_user_id", user.id).eq("status", "paid").limit(10),

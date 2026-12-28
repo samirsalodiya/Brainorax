@@ -46,7 +46,6 @@ export default function SchoolDash() {
   const [memberMessage, setMemberMessage] = useState("");
   const [memberError, setMemberError] = useState("");
   const [approvingStudentId, setApprovingStudentId] = useState("");
-  const [approvalConfirmation, setApprovalConfirmation] = useState<Member | null>(null);
   const [copiedInviteId, setCopiedInviteId] = useState("");
   const [revokingInviteId, setRevokingInviteId] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
@@ -191,16 +190,14 @@ export default function SchoolDash() {
     setMemberError("");
     setApprovingStudentId(studentId);
     try {
-      const paymentReceived = studentFeePaise !== null && studentFeePaise > 0;
-      await api("/api/school/members", { method: "POST", body: JSON.stringify({ action: "allow", studentId, paymentReceived }) });
+      await api("/api/school/members", { method: "POST", body: JSON.stringify({ action: "allow", studentId }) });
       const result = await api<{ members: Member[]; summary?: MemberSummary; studentFeePaise?: number }>("/api/school/members");
       const approvedStudent = result.members.find((member) => member.id === studentId);
       if (approvedStudent?.approvalStatus !== "approved") throw new Error("Approval did not become active. Refresh the roster and try again.");
       setMembers(result.members);
       setMemberSummary(result.summary || null);
       setStudentFeePaise(result.studentFeePaise ?? null);
-      setApprovalConfirmation(null);
-      setMemberMessage("Student approved. Assessment access is active; ask the student to refresh their dashboard.");
+      setMemberMessage("Student approved. Assessment access is active.");
     } catch (cause) {
       setMemberError(cause instanceof Error ? cause.message : "Could not approve this student.");
     } finally {
@@ -211,10 +208,6 @@ export default function SchoolDash() {
   function requestStudentApproval(member: Member) {
     setMemberMessage("");
     setMemberError("");
-    if ((studentFeePaise || 0) > 0) {
-      setApprovalConfirmation(member);
-      return;
-    }
     void allowStudent(member.id);
   }
 
@@ -244,7 +237,7 @@ export default function SchoolDash() {
     <div className="mt-3 grid gap-2 sm:grid-cols-3">
       <article className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/30"><p className="text-xs font-bold text-emerald-800 dark:text-emerald-200">Allowed students</p><p className="mt-1 text-2xl font-extrabold text-emerald-950 dark:text-emerald-100">{memberSummary?.approvedStudentCount ?? 0}</p></article>
       <article className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30"><p className="text-xs font-bold text-amber-800 dark:text-amber-200">Pending approval</p><p className="mt-1 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{memberSummary?.pendingApprovalCount ?? 0}</p></article>
-      <article className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="text-xs font-bold text-indigo-800 dark:text-indigo-200">Allowed fee total</p><p className="mt-1 text-2xl font-extrabold text-indigo-950 dark:text-indigo-100">{"\u20B9" + ((memberSummary?.approvedStudentFeesPaise ?? 0) / 100).toLocaleString("en-IN")}</p></article>
+      <article className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="text-xs font-bold text-indigo-800 dark:text-indigo-200">Offline amount to school</p><p className="mt-1 text-2xl font-extrabold text-indigo-950 dark:text-indigo-100">{"\u20B9" + ((memberSummary?.approvedStudentFeesPaise ?? 0) / 100).toLocaleString("en-IN")}</p><p className="mt-1 text-[11px] text-indigo-700 dark:text-indigo-300">Configured fee × allowed students; payment is handled directly with the school.</p></article>
     </div>
     {memberError ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">{memberError}</p> : memberMessage ? <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{memberMessage}</p> : null}
     <div className="mt-4 max-h-[640px] space-y-2 overflow-auto">{members.length ? members.map((member) => <article key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800 dark:bg-slate-950"><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">{member.name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">{member.role}</span></p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{member.phone} &middot; {member.category}</p></div><div className="flex items-center gap-3 text-right text-xs text-slate-800 dark:text-slate-200"><div><p>{member.role === "student" ? member.approvalStatus === "pending" ? "Pending teacher approval" : member.assessment ? member.assessment.top_career || "Assessment completed" : member.approvalStatus === "approved" ? "Assessment access active" : "Assessment not completed" : "Staff access"}</p><p className="mt-1 text-slate-500 dark:text-slate-400">{new Date(member.createdAt).toLocaleDateString()}</p></div>{member.role === "student" && member.approvalStatus === "pending" ? <button type="button" disabled={Boolean(approvingStudentId)} onClick={() => requestStudentApproval(member)} className="btn-primary px-3 py-2 text-xs disabled:cursor-wait disabled:opacity-60">{approvingStudentId === member.id ? "Activating..." : "Allow test"}</button> : null}</div></article>) : <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">No linked teacher or student accounts yet.</p>}</div>
@@ -299,7 +292,6 @@ export default function SchoolDash() {
           {activeSection === "school-settings" && isPrincipal ? <div className="space-y-5">{accountList}{hasActivePlan ? <><SchoolBillingPanel /><SchoolCustomDomain isPaid={true} /></> : <><section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/30"><h2 className="font-extrabold text-amber-950 dark:text-amber-100">Student payment settings are locked</h2><p className="mt-2 text-sm leading-6 text-amber-950/80 dark:text-amber-100/80">Activate a paid plan or complimentary school pass before confirming student fees. The school demo does not collect student fees.</p>{isTrial ? <Link href="/school/upgrade" className="btn-primary mt-4 inline-flex px-4 py-2 text-xs font-bold">View school plans →</Link> : null}</section><SchoolCustomDomain isPaid={false} /></>}</div> : null}
         </div>
       </div>
-      {approvalConfirmation ? <div className="fixed inset-0 z-[240] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => { if (!approvingStudentId) setApprovalConfirmation(null); }}><section role="dialog" aria-modal="true" aria-labelledby="allow-student-title" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={(event) => event.stopPropagation()}><p className="text-xs font-black uppercase tracking-widest text-indigo-700 dark:text-cyan-300">Offline student fee</p><h2 id="allow-student-title" className="mt-2 text-xl font-extrabold text-slate-950 dark:text-white">Confirm payment before allowing the test</h2><p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">Confirm that you personally received <strong>₹{((studentFeePaise || 0) / 100).toLocaleString("en-IN")}</strong> from {approvalConfirmation.name}. This will activate their assessment access.</p>{memberError ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">{memberError}</p> : null}<div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" disabled={Boolean(approvingStudentId)} onClick={() => setApprovalConfirmation(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200">Cancel</button><button type="button" disabled={Boolean(approvingStudentId)} onClick={() => void allowStudent(approvalConfirmation.id)} className="btn-primary px-4 py-2.5 text-sm font-bold disabled:cursor-wait disabled:opacity-60">{approvingStudentId === approvalConfirmation.id ? "Activating access…" : "Confirm payment & allow test"}</button></div></section></div> : null}
     </div>
   </AppShell>;
 }

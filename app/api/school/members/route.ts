@@ -92,16 +92,35 @@ export async function POST(request: Request) {
   if (!workspaceAccess.allowed) return NextResponse.json({ error: workspaceAccess.error ? "Could not verify institution access." : "This institution workspace is inactive or expired." }, { status: workspaceAccess.error ? 503 : 403 });
   const body = await request.json().catch(() => ({}));
   if (body.action !== "allow" || typeof body.studentId !== "string") return NextResponse.json({ error: "Choose a pending student to allow." }, { status: 400 });
-  const { data: billing, error: billingError } = await supabase.from("school_billing_settings").select("student_access_mode,student_fee_paise").eq("school_id", staff.schoolId).maybeSingle();
-  if (billingError) return NextResponse.json({ error: "Could not verify the school fee setting." }, { status: 503 });
-  if (billing?.student_access_mode === "paid" && Number(billing.student_fee_paise || 0) > 0 && body.paymentReceived !== true) {
-    return NextResponse.json({ error: "Confirm that you personally received the configured student fee before allowing the test." }, { status: 400 });
-  }
   const { data: student, error } = await supabase.from("users").select("id,role,school_id").eq("id", body.studentId).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not verify this student." }, { status: 503 });
   if (!student || student.role !== "student" || student.school_id !== staff.schoolId) return NextResponse.json({ error: "This student is not in your school roster." }, { status: 404 });
-  const { data: approved, error: approvalError } = await supabase.rpc("approve_school_student", { p_school_id: staff.schoolId, p_student_user_id: student.id, p_staff_id: staff.id });
-  if (approvalError) return NextResponse.json({ error: "Could not activate student access. Confirm the school approval migration has been applied." }, { status: 503 });
-  if (approved !== true) return NextResponse.json({ error: "The school did not activate this student's assessment access. Refresh the roster and try again." }, { status: 409 });
+  const { data: enrollment, error: enrollmentError } = await supabase.from("school_student_enrollments")
+    .select("status,assigned_teacher_id")
+    .eq("school_id", staff.schoolId)
+    .eq("student_user_id", student.id)
+    .maybeSingle();
+  if (enrollmentError) return NextResponse.json({ error: "Could not load this student's school approval." }, { status: 503 });
+  if (!enrollment) return NextResponse.json({ error: "This student does not have a school enrollment to approve." }, { status: 404 });
+  if (staff.role === "teacher" && enrollment.assigned_teacher_id !== staff.id) return NextResponse.json({ error: "This student is not assigned to your teacher account." }, { status: 403 });
+  if (enrollment.status !== "approved") {
+    const { data: updated, error: approvalError } = await supabase.from("school_student_enrollments")
+      .update({ status: "approved", approved_by: staff.id, approved_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq("school_id", staff.schoolId)
+      .eq("student_user_id", student.id)
+      .eq("status", "pending")
+      .select("status")
+      .maybeSingle();
+    if (approvalError) return NextResponse.json({ error: "Could not activate this student's assessment access." }, { status: 503 });
+    if (!updated) {
+      const { data: latest, error: latestError } = await supabase.from("school_student_enrollments")
+        .select("status")
+        .eq("school_id", staff.schoolId)
+        .eq("student_user_id", student.id)
+        .maybeSingle();
+      if (latestError) return NextResponse.json({ error: "Could not verify the student's approval status." }, { status: 503 });
+      if (latest?.status !== "approved") return NextResponse.json({ error: "The student was not activated. Refresh the roster and try again." }, { status: 409 });
+    }
+  }
   return NextResponse.json({ ok: true, accessActive: true });
 }
