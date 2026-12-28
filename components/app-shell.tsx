@@ -33,7 +33,9 @@ export function AppShell({
   const path = usePathname();
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; schoolName?: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; classGrade?: string | null; classSection?: string | null; assignedTeacherName?: string | null; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
-  const [aiGuideOpen, setAiGuideOpen] = useState(false);
+  // Keep the AI pathway choices visible immediately, just like an expanded
+  // guide menu; this avoids hiding them behind an unreliable first-click state.
+  const [aiGuideOpen, setAiGuideOpen] = useState(true);
 
 
   const refreshInstitutionBrand = useCallback(async () => {
@@ -116,7 +118,7 @@ export function AppShell({
                 <div key={link.href}>
                   <Link
                     href={link.href}
-                    onClick={isAiGuide ? (event) => { event.preventDefault(); setAiGuideOpen((open) => !open); } : undefined}
+                    onClick={isAiGuide ? (event) => { event.preventDefault(); setAiGuideOpen(true); } : undefined}
                     aria-expanded={isAiGuide ? expanded : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
