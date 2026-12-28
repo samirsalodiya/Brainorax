@@ -52,7 +52,16 @@ export default function SchoolDash() {
 
   useEffect(() => {
     const requestedSection = new URLSearchParams(window.location.search).get("section");
-    if (["members", "results", "school-settings"].includes(requestedSection || "")) setActiveSection(requestedSection || "overview");
+    if (["members", "results", "school-settings", "help"].includes(requestedSection || "")) setActiveSection(requestedSection || "overview");
+  }, []);
+
+  useEffect(() => {
+    const onMobileSectionChange = (event: Event) => {
+      const requestedSection = (event as CustomEvent<string>).detail;
+      if (["overview", "members", "results", "school-settings", "help"].includes(requestedSection)) setActiveSection(requestedSection);
+    };
+    window.addEventListener("school-dashboard-section-change", onMobileSectionChange);
+    return () => window.removeEventListener("school-dashboard-section-change", onMobileSectionChange);
   }, []);
 
   useEffect(() => {
