@@ -138,12 +138,12 @@ export function AppShell({
       <div className={`min-w-0 flex-1 ${fullHeight ? "flex min-h-0 flex-col overflow-hidden" : ""}`}>
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-base sm:gap-3">
-            {institutionBrand?.demoOnly ? <Link href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} aria-label="Brainorax" className="flex h-5 w-5 shrink-0 items-center justify-center"><img src="/brainorax-network-icon.webp" alt="Brainorax logo" className="h-5 w-5 object-contain" /></Link> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
-              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} aria-label={institutionBrand.schoolName || institutionBrand.name} className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <img src={institutionBrand.logoUrl} alt={`${institutionBrand.schoolName || institutionBrand.name} logo`} title={institutionBrand.schoolName || institutionBrand.name} className="h-5 w-5 object-contain" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-xs sm:gap-3">
+            {institutionBrand?.demoOnly ? <Link href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} aria-label="Brainorax" className="flex h-10 w-10 shrink-0 items-center justify-center"><img src="/brainorax-network-icon.webp" alt="Brainorax logo" className="h-10 w-10 object-contain" /></Link> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
+              <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} aria-label={institutionBrand.schoolName || institutionBrand.name} className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <img src={institutionBrand.logoUrl} alt={`${institutionBrand.schoolName || institutionBrand.name} logo`} title={institutionBrand.schoolName || institutionBrand.name} className="h-10 w-10 object-contain" />
               </Link>
-            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-5 w-5 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" /> : null}
+            ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" /> : null}
             {institutionMember && workspaceSchoolName ? <span title={workspaceSchoolName} className="min-w-0 max-w-[32vw] truncate font-extrabold text-slate-800 dark:text-slate-100">{workspaceSchoolName}</span> : null}
             {institutionWorkspaceTitle ? <span className="shrink-0 font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">{institutionWorkspaceTitle}</span> : null}
             {institutionWorkspaceTitle && name ? <span title={`${name}${institutionClassDetails ? ` · ${institutionClassDetails}` : ""}${role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}`} className="min-w-0 truncate text-slate-600 dark:text-slate-300">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</span> : null}
@@ -153,7 +153,7 @@ export function AppShell({
             <ThemeToggle />
             <button
               onClick={logout}
-              className="text-base font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {!institutionMember ? <span translate="no" className="hidden sm:inline notranslate">{name ? `${name.split(" ")[0]} · ` : ""}</span> : null}
               Logout
