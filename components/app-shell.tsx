@@ -33,6 +33,7 @@ export function AppShell({
   const path = usePathname();
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; schoolName?: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; classGrade?: string | null; classSection?: string | null; assignedTeacherName?: string | null; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
+  const [aiGuideOpen, setAiGuideOpen] = useState(false);
 
 
   const refreshInstitutionBrand = useCallback(async () => {
@@ -108,11 +109,15 @@ export function AppShell({
           <p className="mb-2 mt-6 px-2 text-[10px] font-black uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Learning menu</p>
           <nav aria-label="Student dashboard" className="min-h-0 flex-1 space-y-2 overflow-y-auto">
             {studentLinks.map((link) => {
+              const isAiGuide = link.href === "/ai-career-guidebook";
               const active = path === link.href || (link.href !== "/dashboard" && path.startsWith(`${link.href}/`));
+              const expanded = isAiGuide && (active || aiGuideOpen);
               return (
                 <div key={link.href}>
                   <Link
                     href={link.href}
+                    onClick={isAiGuide ? (event) => { event.preventDefault(); setAiGuideOpen((open) => !open); } : undefined}
+                    aria-expanded={isAiGuide ? expanded : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
                       ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-sm dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200"
@@ -123,7 +128,7 @@ export function AppShell({
                     {active ? <span className="ml-auto h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-300" aria-hidden="true" /> : null}
                   </Link>
                   {link.href === "/guide" && active && guideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{guideNavigation("sidebar")}</div> : null}
-                  {link.href === "/ai-career-guidebook" && active && aiGuideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{aiGuideNavigation("sidebar")}</div> : null}
+                  {isAiGuide && expanded && aiGuideNavigation ? <div className="ml-4 mt-1 border-l border-indigo-200 pl-2 dark:border-slate-700">{aiGuideNavigation("sidebar")}</div> : null}
                 </div>
               );
             })}
