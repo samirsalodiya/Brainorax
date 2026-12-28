@@ -137,7 +137,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <AppShell name={u.name} role={u.role} schoolMember={Boolean(u.schoolId)}>
+    <AppShell name={u.name} role={u.role} schoolName={u.schoolName} classGrade={u.classGrade} schoolMember={Boolean(u.schoolId)}>
       <div className="pop-in">
         <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-heading">
           {t("dash_greeting")} · Student Dashboard

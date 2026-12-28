@@ -13,6 +13,8 @@ export function AppShell({
   children,
   name,
   role,
+  schoolName,
+  classGrade,
   schoolMember,
   fullHeight = false,
   guideNavigation,
@@ -20,6 +22,8 @@ export function AppShell({
   children: React.ReactNode;
   name?: string;
   role?: string;
+  schoolName?: string;
+  classGrade?: string | null;
   schoolMember?: boolean;
   fullHeight?: boolean;
   guideNavigation?: (variant: "sidebar" | "mobile") => React.ReactNode;
@@ -61,7 +65,8 @@ export function AppShell({
 
   const waitingForInstitutionBrand = Boolean(name && ["school", "teacher", "student"].includes(role || "") && !institutionBrandLoaded);
   const institutionWorkspaceTitle = role === "teacher" ? "Teacher workspace" : role === "student" && institutionBrand?.schoolStudent ? "Student workspace" : null;
-  const institutionClassDetails = [institutionBrand?.classGrade, institutionBrand?.classSection].filter(Boolean).join(" · ");
+  const workspaceSchoolName = institutionBrand?.schoolName || schoolName || (institutionBrand?.name && institutionBrand.name !== "Brainorax" ? institutionBrand.name : null);
+  const institutionClassDetails = [institutionBrand?.classGrade || classGrade, institutionBrand?.classSection].filter(Boolean).join(" · ");
   const institutionMember = role === "school" || role === "teacher" || role === "student";
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard" },
@@ -141,7 +146,7 @@ export function AppShell({
               </Link>
             ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : null}
             <div className="min-w-0 leading-tight">
-              {institutionMember && (institutionBrand?.schoolName || (institutionBrand?.name && institutionBrand.name !== "Brainorax")) ? <p title={institutionBrand?.schoolName || institutionBrand?.name} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-sm">{institutionBrand?.schoolName || institutionBrand?.name}</p> : null}
+              {institutionMember && workspaceSchoolName ? <p title={workspaceSchoolName} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-sm">{workspaceSchoolName}</p> : null}
               {institutionWorkspaceTitle ? <p className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300 sm:text-xs">{institutionWorkspaceTitle}</p> : null}
               {institutionWorkspaceTitle && name ? <p className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-[10px] text-slate-600 dark:text-slate-300 sm:text-xs">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</p> : null}
             </div>
