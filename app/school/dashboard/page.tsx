@@ -10,6 +10,7 @@ import { SchoolMasterLinkPanel } from "@/components/school-master-link-panel";
 import { SchoolVideoGallery } from "@/components/school-video-gallery";
 import { InstitutionSignInHelp } from "@/components/institution-signin-help";
 import { SchoolCustomDomain } from "@/components/school-custom-domain";
+import { SchoolTeacherFeesPanel } from "@/components/school-teacher-fees-panel";
 import type { SchoolStudent, User } from "@/lib/types";
 
 type SafeSchool = { id: string; name: string; principalName: string; institutionType: string; enabledCategories: string[]; seatLimit: number | null; status: string; demoOnly?: boolean; demoExpiresAt?: string | null; planCode?: string | null; planAmount?: number | null; paymentStatus?: string | null; subscriptionEndsAt?: string | null };
@@ -283,7 +284,7 @@ export default function SchoolDash() {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><h2 className="font-extrabold text-slate-900 dark:text-white">Top career clusters</h2>{Object.keys(stats.clusters).length ? <div className="mt-4 space-y-3">{Object.entries(stats.clusters).map(([key,value])=><div key={key}><div className="flex justify-between gap-3 text-sm text-slate-800 dark:text-slate-200"><span>{key}</span><span>{value}</span></div><div className="mt-1.5 h-2 rounded-full bg-violet-100 dark:bg-slate-800"><div className="h-full rounded-full bg-violet-600 dark:bg-cyan-500" style={{width:`${(value/maxCluster)*100}%`}}/></div></div>)}</div> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Career clusters appear after students complete assessments.</p>}</section>
           </> : null}
 
-          {activeSection === "members" ? <div className="grid min-w-0 items-start gap-5"><div className="min-w-0">{inviteForm}</div><div className="min-w-0">{accountList}</div></div> : null}
+          {activeSection === "members" ? <div className="grid min-w-0 items-start gap-5"><div className="min-w-0">{inviteForm}</div><div className="min-w-0 space-y-5">{accountList}<SchoolTeacherFeesPanel isPrincipal={isPrincipal} /></div></div> : null}
 
           {activeSection === "help" ? <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950"><div><p className="text-[10px] font-black uppercase tracking-[.16em] text-indigo-700 dark:text-cyan-300">School help center</p><h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">School walkthrough videos</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Watch the latest school setup and workspace guides.</p></div><SchoolVideoGallery /></section> : null}
 

@@ -46,7 +46,7 @@ export const GET = withRouteTiming("school.teacher_fees", async () => {
       ? supabase.from("school_student_access_payments").select("student_user_id,amount_paise").eq("school_id", user.schoolId).eq("status", "paid").eq("payment_reference", "principal-collected")
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (entryError || settlementError || studentError || approvalError || directPaymentError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612030001_school_teacher_assignments_and_fee_settlements.sql." }, { status: 503 });
+  if (entryError || settlementError || studentError || approvalError || directPaymentError) return NextResponse.json({ error: "Teacher fee settlement setup is incomplete. Apply migration 202612280001_school_teacher_fee_remittance.sql." }, { status: 503 });
   const rows = (entries || []) as FeeEntry[];
   const settlementRows = (settlements || []) as Settlement[];
   const approvedRows = (approvals || []) as ApprovedEnrollment[];
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   if (error) {
     const message = String(error.message || "").toLowerCase();
     if (message.includes("no_unsettled_fees")) return NextResponse.json({ error: "There are no unpaid recorded fees for this teacher." }, { status: 409 });
-    if (["PGRST202", "42883", "42P01", "42703"].includes(error.code || "")) return NextResponse.json({ error: "Apply Supabase migration 202612030001_school_teacher_assignments_and_fee_settlements.sql before using fee settlement." }, { status: 503 });
+    if (["PGRST202", "42883", "42P01", "42703"].includes(error.code || "")) return NextResponse.json({ error: "Apply Supabase migration 202612280001_school_teacher_fee_remittance.sql before using teacher fee settlement." }, { status: 503 });
     return NextResponse.json({ error: "Could not settle this teacher's recorded fees." }, { status: 503 });
   }
   return NextResponse.json({ ok: true, settlement: data });

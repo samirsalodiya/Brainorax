@@ -22,12 +22,12 @@ export function SchoolBillingPanel() {
   if (!settings) return <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950">Loading school billing controls…{message ? ` ${message}` : ""}</section>;
   return <form onSubmit={save} className="mt-5 rounded-2xl border border-indigo-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
     <h2 className="font-extrabold">Student fee · offline at school</h2>
-    <p className="mt-1 text-xs leading-5 text-slate-500">Students do not pay online here. The school records the offline payment, creates the student account, and gives the receipt with the student&apos;s login code.</p>
+    <p className="mt-1 text-xs leading-5 text-slate-500">Student fees are handled directly between the school and teacher. Each teacher&apos;s allowed-student total is tracked in Students &amp; teachers; the principal can mark deposits received there.</p>
     <div className="mt-4 grid gap-3 md:grid-cols-2">
       <label className="text-xs font-bold">Student access<select value={settings.studentAccessMode} onChange={(e) => setSettings({ ...settings, studentAccessMode: e.target.value as "free" | "paid" })} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900"><option value="free">Free access</option><option value="paid">Require student payment</option></select></label>
       {settings.studentAccessMode === "paid" ? <>
         <label className="text-xs font-bold">Student access fee (INR)<input type="number" min="1" max="1000000" step="1" required value={fee} onChange={(e) => setFee(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900" /></label>
-        <p className="self-end text-[11px] leading-5 text-slate-500">The student account is created after the school confirms payment. The SCH code on the receipt is the student&apos;s permanent password.</p>
+        <p className="self-end text-[11px] leading-5 text-slate-500">This amount is added to a teacher&apos;s school deposit balance when that teacher allows a student.</p>
       </> : null}
     </div>
     <button disabled={busy} className="btn-primary mt-4 px-4 py-2.5 text-xs font-bold disabled:opacity-50">{busy ? "Saving…" : "Save student access settings"}</button>
