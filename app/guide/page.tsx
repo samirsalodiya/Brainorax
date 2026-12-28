@@ -438,7 +438,7 @@ export default function GuidePage() {
   // If logged-in user visits guide without completing test, show AppShell + steps
   if (!hasCompletedGuide && !showSample && dbUser) {
     return (
-      <AppShell name={dbUser.name} role={dbUser.role}>
+      <AppShell name={dbUser.name} role={dbUser.role} schoolMember={Boolean(dbUser.schoolId)}>
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10 space-y-6">
           <div className="text-center space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
@@ -663,7 +663,7 @@ export default function GuidePage() {
   })();
 
   return (
-    <AppShell name={user.name} role={user.role}>
+    <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
       <style jsx global>{`
         @media print {
           @page {

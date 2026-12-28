@@ -243,7 +243,7 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
     {name}
   </button>) : undefined;
 
-  return <AppShell name={user.name} role={user.role} fullHeight guideNavigation={renderGuideNavigation}>
+  return <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)} fullHeight guideNavigation={renderGuideNavigation}>
     <div className="flex min-h-0 w-full flex-1 flex-col">
       {activeCategory ? <iframe
         ref={roadmapFrame}

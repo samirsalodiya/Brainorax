@@ -766,7 +766,7 @@ function AssessmentInner() {
   }
 
   if (accessError && user) {
-    return <AppShell name={user.name} role={user.role}>
+    return <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
       <section className="mx-auto max-w-2xl rounded-3xl border border-amber-200 bg-white p-6 shadow-lg dark:border-amber-900/60 dark:bg-slate-950 sm:p-9">
         <p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600">{user.schoolName || "Assessment access"}</p>
         <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Your assessment could not be opened</h1>
@@ -969,7 +969,7 @@ function AssessmentInner() {
   }
 
   return (
-    <AppShell name={user?.name} role={user?.role}>
+    <AppShell name={user?.name} role={user?.role} schoolMember={Boolean(user?.schoolId)}>
       <RetestModal
         open={retestOpen}
         schoolStudent={Boolean(user?.schoolId)}

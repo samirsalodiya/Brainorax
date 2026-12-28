@@ -132,7 +132,7 @@ function JobSeekerReportView({ user, assessment, profile, lang, pdfLoading, onDo
   const actionsStart = resourcesStart + profile.priorities.length;
   const supportStart = actionsStart + profile.nextActions.length;
 
-  return <AppShell name={user.name} role={user.role}>
+  return <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
     <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Job Seeker Career Discovery</p><h1 className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{user.name}</h1></div>
       <div className="flex flex-wrap items-center gap-3"><LanguageSelector shared /><ThemeToggle /><button onClick={onDownload} disabled={pdfLoading || !translationReady} className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{pdfLoading ? "Generating…" : !translationReady ? "Preparing selected language…" : "Download Result PDF"}</button><Link href={assessment.guideUnlocked ? "/guide" : "/pay?kind=guide"} className="btn-primary px-5 py-2.5 text-sm font-extrabold">{assessment.guideUnlocked ? "Open Job Seeker Guidebook →" : `Get Job Seeker Guidebook · ₹${getGuidePrice(Boolean(user.schoolId))} →`}</Link></div>
@@ -271,7 +271,7 @@ function GraduateReportView({
   ];
 
   return (
-    <AppShell name={user.name} role={user.role}>
+    <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">After Graduate Career Lab</p>
@@ -416,7 +416,7 @@ function PremiumSchoolReport({ user, assessment, lang, trialDemo, pdfLoading, on
     };
   }, [lang, onDownload, setLang]);
 
-  return <AppShell name={user.name} role={user.role}>
+  return <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
     <div className="w-full">
       <iframe ref={frameRef} title="Personalized Class 9–12 human potential report" src="/reports/Brainorax_Premium_Report_Live_EnHi.html?embedded=1" onLoad={() => {
         sendReportData();
@@ -691,7 +691,7 @@ function ReportInner() {
   const localizedHindi = (text: string) => lang === "hinglish" ? romanizeHindi(text) : text;
 
   return (
-    <AppShell name={user.name} role={user.role}>
+    <AppShell name={user.name} role={user.role} schoolMember={Boolean(user.schoolId)}>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 font-heading">
