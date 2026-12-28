@@ -133,13 +133,13 @@ export function AppShell({
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {whiteLabeledInstitution ? <span title={institutionBrand?.name || undefined} className="max-w-[48vw] truncate text-sm font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-base">{institutionBrand?.name}</span> : <>
+            {whiteLabeledInstitution ? <span title={institutionBrand?.name || undefined} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-72 sm:text-base">{institutionBrand?.name}</span> : <>
               {institutionBrand?.demoOnly ? <Logo size="responsive" href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} /> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl && !["school", "teacher"].includes(role || "") ? (
                 <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} className="flex shrink-0 items-center rounded-xl border border-indigo-100 bg-white/80 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900/80">
                   <img src={institutionBrand.logoUrl} alt={institutionBrand.name} title={institutionBrand.name} className="h-9 max-w-24 rounded-lg object-contain sm:h-10 sm:max-w-40" />
                 </Link>
               ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-36 shrink-0 animate-pulse rounded-xl border border-slate-200/70 bg-white/30 dark:border-slate-700 dark:bg-slate-900/30" /> : null}
-              {institutionBrand?.name && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[24vw] truncate text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
+              {institutionBrand?.name && institutionBrand.name !== "Brainorax" && ["school", "teacher", "student"].includes(role || "") ? <span title={institutionBrand.name} className="max-w-[calc(100vw-10rem)] whitespace-normal break-words text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-56 sm:text-sm">{institutionBrand.name}</span> : null}
             </>}
           </div>
 

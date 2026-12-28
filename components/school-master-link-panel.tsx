@@ -55,10 +55,10 @@ export function SchoolMasterLinkPanel({ schoolName, demoOnly }: { schoolName: st
   }
 
   return <section className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900 dark:bg-slate-950">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-      {demoOnly || !logoUrl ? <Logo size="sm" href="/" /> : <Image src={logoUrl} alt={`${schoolName} logo`} width={160} height={40} unoptimized className="h-10 max-w-40 rounded-lg object-contain" />}
+    {demoOnly || logoUrl ? <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      {demoOnly ? <Logo size="sm" href="/" /> : logoUrl ? <Image src={logoUrl} alt={`${schoolName} logo`} width={160} height={40} unoptimized className="h-10 max-w-40 rounded-lg object-contain" /> : null}
       {demoOnly ? <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">This is a demo account</span> : null}
-    </div>
+    </div> : null}
     <p className="text-[10px] font-black uppercase tracking-[.16em] text-indigo-700 dark:text-cyan-300">{demoOnly ? "Demo access link" : "School plan access link"}</p>
     <h2 className="mt-1 font-extrabold text-slate-900 dark:text-white">One link for teachers and students</h2>
     <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Share this link for new teacher or student registration and returning account sign-in. Students are assigned to an available teacher and wait for school approval before assessment access.</p>
