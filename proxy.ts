@@ -38,6 +38,7 @@ const studentApis = new Set([
   "/api/account/roadmap-pdfs",
   "/api/account/monthly-personal-reports",
   "/api/account/guide-worksheets",
+  "/api/report-pdf",
   "/api/translate",
   "/api/pdf",
   "/api/pay",
@@ -70,6 +71,11 @@ function isStaticAsset(pathname: string) {
   return pathname.startsWith("/_next/")
     || pathname === "/favicon.ico"
     || pathname === "/manifest.webmanifest"
+    // These public HTML documents are embedded in authenticated student
+    // pages. The report iframe receives account-specific data from its
+    // authenticated parent via postMessage; the documents themselves are
+    // static and contain no student data.
+    || ((pathname.startsWith("/reports/") || pathname.startsWith("/roadmaps/")) && /\.html$/i.test(pathname))
     || /\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|json|webmanifest|txt)$/i.test(pathname);
 }
 
