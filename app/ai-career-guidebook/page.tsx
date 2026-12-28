@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -13,7 +13,7 @@ const categories = [
   { id: "diploma", label: "Diploma" },
 ];
 
-export default function AiCareerGuidebookPage() {
+function AiCareerGuidebookContent() {
   const searchParams = useSearchParams();
   const category = categories.some((item) => item.id === searchParams.get("category"))
     ? searchParams.get("category")!
@@ -59,5 +59,13 @@ export default function AiCareerGuidebookPage() {
         />
       </section>
     </AppShell>
+  );
+}
+
+export default function AiCareerGuidebookPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f2f5fb]" aria-label="Loading AI Career Guidebook" />}>
+      <AiCareerGuidebookContent />
+    </Suspense>
   );
 }
