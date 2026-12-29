@@ -198,19 +198,19 @@ export function AppShell({
       ) : null}
       <div className={`min-w-0 flex-1 ${fullHeight ? "flex min-h-0 flex-col overflow-hidden" : ""}`}>
       <nav translate="no" className="notranslate sticky top-0 z-40 glass border-b border-indigo-100/60 dark:border-indigo-900/50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-2 sm:py-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-xs sm:gap-3">
+        <div className={`mx-auto max-w-6xl px-3 py-2 sm:flex sm:items-center sm:justify-between sm:px-4 sm:py-3 ${institutionMember ? "grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-2 gap-y-0.5" : "flex items-center justify-between"}`}>
+          <div className={`flex min-w-0 items-center gap-2 text-xs sm:gap-3 ${institutionMember ? "col-start-1 row-span-2 flex-wrap whitespace-normal" : "flex-1 overflow-hidden whitespace-nowrap"} sm:flex-1 sm:flex-nowrap sm:overflow-hidden sm:whitespace-nowrap`}>
             {institutionBrand?.demoOnly ? <Link href={role === "school" || role === "teacher" ? "/school/dashboard" : "/dashboard"} aria-label="Brainorax" className="flex h-10 w-10 shrink-0 items-center justify-center"><img src="/brainorax-network-icon.webp" alt="Brainorax logo" className="h-10 w-10 object-contain" /></Link> : institutionBrand?.showSchoolLogo && institutionBrand.logoUrl ? (
               <Link href={role === "student" ? "/dashboard" : "/school/dashboard"} aria-label={institutionBrand.schoolName || institutionBrand.name} className="flex h-10 w-10 shrink-0 items-center justify-center">
                 <img src={institutionBrand.logoUrl} alt={`${institutionBrand.schoolName || institutionBrand.name} logo`} title={institutionBrand.schoolName || institutionBrand.name} className="h-10 w-10 object-contain" />
               </Link>
             ) : waitingForInstitutionBrand ? <span aria-label="Loading institution branding" className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" /> : null}
-            {institutionMember && workspaceSchoolName ? <span title={workspaceSchoolName} className="min-w-0 max-w-[32vw] truncate font-extrabold text-slate-800 dark:text-slate-100">{workspaceSchoolName}</span> : null}
-            {institutionWorkspaceTitle ? <span className="shrink-0 font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">{institutionWorkspaceTitle}</span> : null}
-            {institutionWorkspaceTitle && name ? <span title={`${name}${institutionClassDetails ? ` · ${institutionClassDetails}` : ""}${role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}`} className="min-w-0 truncate text-slate-600 dark:text-slate-300">{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</span> : null}
+            {institutionMember && workspaceSchoolName ? <span title={workspaceSchoolName} className="min-w-0 max-w-[43vw] truncate text-[11px] font-extrabold text-slate-800 dark:text-slate-100 sm:max-w-[32vw] sm:text-xs">{workspaceSchoolName}</span> : null}
+            {institutionWorkspaceTitle ? <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-300 sm:text-xs">{institutionWorkspaceTitle}</span> : null}
+            {institutionWorkspaceTitle && name ? <span title={`${name}${institutionClassDetails ? ` · ${institutionClassDetails}` : ""}${role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}`} className={`min-w-0 truncate text-slate-600 dark:text-slate-300 ${institutionMember ? "w-full text-[10px] leading-4 sm:w-auto sm:text-xs" : ""}`}>{name}{institutionClassDetails ? ` · ${institutionClassDetails}` : ""}{role === "student" && institutionBrand?.assignedTeacherName ? ` · Teacher: ${institutionBrand.assignedTeacherName}` : ""}</span> : null}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className={`flex items-center gap-1.5 sm:gap-2.5 ${institutionMember ? "col-start-2 row-start-2 self-center sm:col-auto sm:row-auto sm:self-auto" : ""}`}>
             <ThemeToggle />
             <button
               onClick={logout}
