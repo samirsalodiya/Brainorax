@@ -24,6 +24,29 @@ html.workspace-embed .app{grid-template-rows:minmax(0,1fr);min-height:100vh}
 html.workspace-embed .left{min-height:100vh}
 html.workspace-embed .main{padding-bottom:20px}
 @media(max-width:760px){html.workspace-embed .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:start;min-height:0}html.workspace-embed .main{display:contents;padding:0}html.workspace-embed .university{grid-column:1;grid-row:1;margin:10px 12px 8px}html.workspace-embed .left{grid-column:1;grid-row:3;min-height:0;max-height:none;overflow:visible;padding:8px 12px 4px;border-right:0}html.workspace-embed .careers{max-height:160px}html.workspace-embed .leftnote{margin-top:8px}html.workspace-embed .main>*:not(.university){margin-left:12px;margin-right:12px}html.workspace-embed .banner{grid-column:1;grid-row:2;margin:0 12px 8px}html.workspace-embed .main{padding-bottom:20px}}
+</style>
+<style id="rainbow-guide-cards">
+:root{--guide-card-ink:#202a3d}
+.career,.info,.routebox,.stepbox,.month,.foundation,.caution{color:var(--guide-card-ink)}
+.career{border-color:#d8dfee;color:var(--guide-card-ink);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.career:hover{transform:translateY(-1px);box-shadow:0 5px 14px #465b8120}
+.career.active{border-width:1px;box-shadow:0 4px 12px #465b8122}
+.career:nth-child(8n+1),.info:nth-child(8n+1),.routebox:nth-child(8n+1),.step:nth-child(8n+1) .stepbox,.month:nth-child(8n+1){background:#fff0f1;border-color:#f1b8c0}
+.career:nth-child(8n+2),.info:nth-child(8n+2),.routebox:nth-child(8n+2),.step:nth-child(8n+2) .stepbox,.month:nth-child(8n+2){background:#fff4e8;border-color:#edc58f}
+.career:nth-child(8n+3),.info:nth-child(8n+3),.routebox:nth-child(8n+3),.step:nth-child(8n+3) .stepbox,.month:nth-child(8n+3){background:#fff9df;border-color:#e5d17e}
+.career:nth-child(8n+4),.info:nth-child(8n+4),.routebox:nth-child(8n+4),.step:nth-child(8n+4) .stepbox,.month:nth-child(8n+4){background:#ebf8ef;border-color:#aad8b2}
+.career:nth-child(8n+5),.info:nth-child(8n+5),.routebox:nth-child(8n+5),.step:nth-child(8n+5) .stepbox,.month:nth-child(8n+5){background:#eaf8fb;border-color:#9ed5df}
+.career:nth-child(8n+6),.info:nth-child(8n+6),.routebox:nth-child(8n+6),.step:nth-child(8n+6) .stepbox,.month:nth-child(8n+6){background:#edf3ff;border-color:#aabfee}
+.career:nth-child(8n+7),.info:nth-child(8n+7),.routebox:nth-child(8n+7),.step:nth-child(8n+7) .stepbox,.month:nth-child(8n+7){background:#f3efff;border-color:#c4b4ee}
+.career:nth-child(8n),.info:nth-child(8n),.routebox:nth-child(8n),.step:nth-child(8n) .stepbox,.month:nth-child(8n){background:#fff0f7;border-color:#eab4d1}
+.career .cname,.career .cdesc,.info h4,.info p,.routebox b,.routebox p,.stepbox b,.stepbox span,.month h4,.month p{color:var(--guide-card-ink)}
+.foundation{background:#eaf8f2;border-color:#a8d9c4;color:var(--guide-card-ink)}
+.foundation b,.monthhead{color:#315d68}
+.caution{background:#fff6e6;border-color:#ebcc91;color:var(--guide-card-ink)}
+.output{background:#edf3ff;color:var(--guide-card-ink)}
+.chip{color:#26334a;border:1px solid #d8dfee}
+.chip:nth-child(8n+1){background:#fff0f1;border-color:#f1b8c0}.chip:nth-child(8n+2){background:#fff4e8;border-color:#edc58f}.chip:nth-child(8n+3){background:#fff9df;border-color:#e5d17e}.chip:nth-child(8n+4){background:#ebf8ef;border-color:#aad8b2}.chip:nth-child(8n+5){background:#eaf8fb;border-color:#9ed5df}.chip:nth-child(8n+6){background:#edf3ff;border-color:#aabfee}.chip:nth-child(8n+7){background:#f3efff;border-color:#c4b4ee}.chip:nth-child(8n){background:#fff0f7;border-color:#eab4d1}
+.tab{color:var(--guide-card-ink)}.tab:nth-child(8n+1){background:#fff0f1;border-color:#f1b8c0}.tab:nth-child(8n+2){background:#fff4e8;border-color:#edc58f}.tab:nth-child(8n+3){background:#fff9df;border-color:#e5d17e}.tab:nth-child(8n+4){background:#ebf8ef;border-color:#aad8b2}.tab.active{color:#202a3d;box-shadow:0 3px 10px #465b8118}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><span id="school-brand-name">ZODARK UNIVERSITY</span> <span>AI CAREER GUIDEBOOK</span></div><div class="topright">60 FUTURE-READY CAREER AREAS<br>SCIENCE • COMMERCE • ARTS • DIPLOMA</div></header>
