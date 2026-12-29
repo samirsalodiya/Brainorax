@@ -15,7 +15,7 @@ const seniorRoadmaps: Record<string, { title: string; src: string }> = {
   Science: { title: "Class 11–12 Science career guide", src: "/roadmaps/class_11_12_science_career_guide_15_pathways_12_month_plan.html" },
   Commerce: { title: "Class 11–12 Commerce career guide", src: "/roadmaps/class_11_12_commerce_career_guide_15_pathways_12_month_plan_same_style.html" },
   Arts: { title: "Class 11–12 Arts and humanities career guide", src: "/roadmaps/class_11_12_arts_humanities_career_guide_15_pathways_12_month_plan_revised.html" },
-  "Vocational & Professional": { title: "Class 11–12 Vocational and Professional career guide", src: "/roadmaps/class_11_12_vocational_professional_career_guide_15_pathways_12_month_plan_same_style.html" },
+  Diploma: { title: "Class 11–12 Vocational and Professional career guide", src: "/roadmaps/class_11_12_vocational_professional_career_guide_15_pathways_12_month_plan_same_style.html" },
 };
 
 const graduateCareerCategories = [
@@ -52,6 +52,18 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
     window.document.title = guidePdfTitle;
     return () => { window.document.title = previousTitle; };
   }, [guidePdfTitle]);
+  useEffect(() => {
+    const requestedCategory = window.sessionStorage.getItem("brainorax-guide-category");
+    const validCategoryNames = assessment.track === "junior"
+      ? Object.keys(juniorRoadmaps)
+      : assessment.track === "senior"
+        ? Object.keys(seniorRoadmaps)
+        : graduateCareerCategories.map(({ name }) => name);
+    if (requestedCategory && validCategoryNames.includes(requestedCategory)) {
+      setSelectedCategory(requestedCategory);
+      window.sessionStorage.removeItem("brainorax-guide-category");
+    }
+  }, [assessment.track]);
   useEffect(() => {
     let active = true;
     fetch("/api/account/institution").then((response) => response.ok ? response.json() : null).then((data) => {

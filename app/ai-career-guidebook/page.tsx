@@ -43,7 +43,9 @@ function AiCareerGuidebookContent() {
     const handleDownload = async (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return;
       if (event.data?.type === "ai-career-guidebook-language") {
-        setLanguage(event.data.language === "hi" ? "hi" : "en");
+        const nextLanguage = event.data.language === "hi" ? "hi" : "en";
+        setLanguage(nextLanguage);
+        window.localStorage.setItem("brainorax-ai-career-guide-language", nextLanguage);
         return;
       }
       if (event.data?.type !== "ai-career-guidebook-download") return;

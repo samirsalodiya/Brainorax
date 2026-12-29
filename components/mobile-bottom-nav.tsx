@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "@/lib/auth-client";
@@ -30,25 +30,28 @@ function guideCategoriesForClass(classGrade: string) {
     "Creative, Media & Design",
     "International Careers & Study Abroad",
   ];
-  if (/class\s*11|class\s*12|11\s*[-–]\s*12/.test(grade)) return ["Science", "Commerce", "Arts", "Vocational & Professional"];
+  if (/class\s*11|class\s*12|11\s*[-–]\s*12/.test(grade)) return ["Science", "Commerce", "Arts", "Diploma"];
   return ["Science", "Commerce", "Arts", "Diploma"];
 }
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [accountRole, setAccountRole] = useState<string | null>(null);
   const [accountClassGrade, setAccountClassGrade] = useState("");
+  const [accountSchoolStudent, setAccountSchoolStudent] = useState(false);
   const [identityChecked, setIdentityChecked] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [staffSection, setStaffSection] = useState("overview");
   const [guideCategoriesOpen, setGuideCategoriesOpen] = useState(false);
   const [selectedGuideCategory, setSelectedGuideCategory] = useState<string | null>(null);
+  const [categoryMenu, setCategoryMenu] = useState<"guide" | "ai" | null>(null);
 
   useEffect(() => {
     let active = true;
-    api<{ user: { role: string; classGrade?: string } | null }>("/api/me?view=identity")
-      .then(({ user }) => { if (active) { setAccountRole(user?.role || null); setAccountClassGrade(user?.classGrade || ""); } })
-      .catch(() => { if (active) { setAccountRole(null); setAccountClassGrade(""); } })
+    api<{ user: { role: string; classGrade?: string; schoolId?: string } | null }>("/api/me?view=identity")
+      .then(({ user }) => { if (active) { setAccountRole(user?.role || null); setAccountClassGrade(user?.classGrade || ""); setAccountSchoolStudent(Boolean(user?.role === "student" && user.schoolId)); } })
+      .catch(() => { if (active) { setAccountRole(null); setAccountClassGrade(""); setAccountSchoolStudent(false); } })
       .finally(() => { if (active) setIdentityChecked(true); });
     return () => { active = false; };
   }, [pathname]);
@@ -65,10 +68,12 @@ export function MobileBottomNav() {
     setGuideCategoriesOpen(shouldOpenGuideCategories);
   }, [pathname]);
 
+  useEffect(() => { setCategoryMenu(null); }, [pathname]);
+
   // Don't show bottom dock in admin panel
   if (pathname?.startsWith("/admin") || pathname === "/signup") return null;
 
-  const studentArea = ["/dashboard", "/assessment", "/report", "/guide", "/wallet"].some((root) => pathname === root || pathname?.startsWith(`${root}/`));
+  const studentArea = ["/dashboard", "/assessment", "/report", "/guide", "/ai-career-guidebook", "/wallet"].some((root) => pathname === root || pathname?.startsWith(`${root}/`));
   if (studentArea && !identityChecked) return null;
 
   const tabs: MobileTab[] = [
@@ -206,6 +211,10 @@ export function MobileBottomNav() {
       id: "guide", label: "Guidebook", href: "/guide", isActive: pathname?.startsWith("/guide"),
       icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5c-2.2-1.6-5-2-8-1.2v13c3-.8 5.8-.4 8 1.2m0-13c2.2-1.6 5-2 8-1.2v13c-3-.8-5.8-.4-8 1.2m0-13v13" /></svg>,
     },
+    ...(accountSchoolStudent ? [{
+      id: "ai-guide", label: "AI Career Guidebook", href: "/ai-career-guidebook", isActive: pathname?.startsWith("/ai-career-guidebook"),
+      icon: (active: boolean) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M3 12h2m14 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M8 9.5a4 4 0 1 1 6.6 3L14 13v2h-4v-2l-.6-.5A4 4 0 0 1 8 9.5ZM10 18h4" /></svg>,
+    }] : []),
     {
       id: "help", label: "Help", href: "/dashboard#student-help", isActive: false,
       icon: () => <span className="text-base font-black leading-none">?</span>,
@@ -228,6 +237,26 @@ export function MobileBottomNav() {
     { label: "Career Guide", href: "/guide", icon: "➜" },
   ];
   const guideCategories = guideCategoriesForClass(accountClassGrade);
+  const aiCategories = ["Science", "Commerce", "Arts", "Diploma"];
+
+  function chooseGuideCategory(category: string) {
+    setSelectedGuideCategory(category);
+    setCategoryMenu(null);
+    if (pathname?.startsWith("/guide")) {
+      window.dispatchEvent(new CustomEvent("brainorax:select-guide-category", { detail: { name: category } }));
+      return;
+    }
+    window.sessionStorage.setItem("brainorax-guide-category", category);
+    router.push("/guide");
+  }
+
+  function chooseAiCategory(category: string) {
+    setCategoryMenu(null);
+    const id = category.toLowerCase();
+    const queryLanguage = new URLSearchParams(window.location.search).get("lang");
+    const currentLang = queryLanguage === "hi" || (!queryLanguage && window.localStorage.getItem("brainorax-ai-career-guide-language") === "hi") ? "hi" : "en";
+    router.push(`/ai-career-guidebook?category=${id}&lang=${currentLang}`);
+  }
 
   const staffRole = accountRole === "school" || accountRole === "teacher";
   const staffArea = pathname?.startsWith("/school/");
@@ -240,7 +269,21 @@ export function MobileBottomNav() {
       aria-label="Mobile Bottom App Navigation"
       className="mobile-bottom-dock fixed bottom-0 inset-x-0 z-[9999] md:hidden bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-indigo-950 shadow-[0_-8px_25px_rgba(0,0,0,0.12)] px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))]"
     >
-      {accountRole === "student" && moreOpen ? (
+      {accountRole === "student" && categoryMenu ? (
+        <div id="mobile-category-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
+          <div className="mb-2 flex items-center justify-between gap-2 px-1">
+            <p className="text-xs font-extrabold text-slate-900 dark:text-white">{categoryMenu === "guide" ? "Career Guidebook" : "AI Career Guidebook"} · choose a category</p>
+            <button type="button" aria-label="Close categories" onClick={() => setCategoryMenu(null)} className="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
+          </div>
+          <div className="grid grid-cols-2 gap-2" aria-label={`${categoryMenu === "guide" ? "Career" : "AI career"} guide categories`}>
+            {(categoryMenu === "guide" ? guideCategories : aiCategories).map((category) => (
+              <button key={category} type="button" onClick={() => categoryMenu === "guide" ? chooseGuideCategory(category) : chooseAiCategory(category)} className={`min-h-11 min-w-0 rounded-xl border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition ${selectedGuideCategory === category ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-100" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}>
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : accountRole === "student" && moreOpen ? (
         <div id="mobile-more-menu" className="absolute bottom-[calc(100%+0.65rem)] right-2 left-2 mx-auto grid max-h-[70dvh] max-w-md grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/95">
           {moreItems.map((item) => {
             const itemActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
@@ -273,9 +316,18 @@ export function MobileBottomNav() {
           })}
         </div>
       ) : null}
-      <div className={`grid ${staffRole ? accountRole === "school" ? "grid-cols-5" : "grid-cols-4" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
+      <div className={`grid ${staffRole ? accountRole === "school" ? "grid-cols-5" : "grid-cols-4" : accountRole === "student" && accountSchoolStudent ? "grid-cols-6" : "grid-cols-5"} items-center justify-around w-full max-w-md mx-auto`}>
         {visibleTabs.map((tab) => {
           const active = tab.isActive;
+          if (accountRole === "student" && (tab.id === "guide" || tab.id === "ai-guide")) {
+            const menu = tab.id === "guide" ? "guide" : "ai";
+            const expanded = categoryMenu === menu;
+            return <button key={tab.id} type="button" aria-label={tab.label} aria-expanded={expanded} aria-controls={expanded ? "mobile-category-menu" : undefined} onClick={() => setCategoryMenu((current) => current === menu ? null : menu)} className={`group relative flex min-w-0 flex-col items-center justify-center rounded-xl px-0 py-1 transition-all select-none ${active || expanded ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
+              <span className={`p-1.5 rounded-xl transition-all ${active || expanded ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>
+              <span className="mt-0.5 max-w-full break-words text-center text-[8px] font-bold leading-[10px]">{tab.label}</span>
+              {active || expanded ? <span className="absolute bottom-0 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400" aria-hidden="true" /> : null}
+            </button>;
+          }
           if (tab.id === "more") {
             return (
               <button key={tab.id} type="button" aria-label="More navigation" aria-expanded={moreOpen} aria-controls={moreOpen ? "mobile-more-menu" : undefined} onClick={() => setMoreOpen((open) => !open)} className={`group relative flex flex-col items-center justify-center py-1 transition-all rounded-xl select-none ${active || moreOpen ? "text-indigo-600 dark:text-cyan-400 font-extrabold" : "text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400 font-medium"}`}>
@@ -294,9 +346,9 @@ export function MobileBottomNav() {
           }
           if (accountRole === "student") {
             return (
-              <Link key={tab.id} href={tab.href!} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex flex-col items-center justify-center rounded-xl py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
+              <Link key={tab.id} href={tab.href!} aria-label={tab.label} aria-current={active ? "page" : undefined} className={`group relative flex min-w-0 flex-col items-center justify-center rounded-xl px-0 py-1 transition-all select-none ${active ? "font-extrabold text-indigo-600 dark:text-cyan-400" : "font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"}`}>
                 <span className={`p-1.5 rounded-xl transition-all ${active ? "bg-indigo-50 text-indigo-700 shadow-sm dark:bg-cyan-950/70 dark:text-cyan-300" : "group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50"}`}>{tab.icon(active)}</span>
-                <span className="mt-0.5 max-w-full text-center text-[8px] font-bold leading-[10px]">{tab.label}</span>
+                <span className="mt-0.5 max-w-full break-words text-center text-[8px] font-bold leading-[10px]">{tab.label}</span>
                 {active ? <span className="absolute bottom-0 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400" aria-hidden="true" /> : null}
               </Link>
             );
