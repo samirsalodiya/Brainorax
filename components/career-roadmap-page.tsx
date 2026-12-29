@@ -105,9 +105,10 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
         style.textContent = `
           .student-sheet-head { display: none !important; }
           .actions #preview { display: none !important; }
-          .guide-identity-school .guide-identity-name { font-size: 30px !important; }
+          .guide-identity-school .guide-identity-name { font-size: 40px !important; }
           .career-list-scroll-toggle { display: none; }
           @media (max-width: 767px) {
+            .guide-identity-school .guide-identity-name { font-size: 30px !important; }
             html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
             .pdf-download-bottom { display: none !important; }
             body { padding-bottom: 16px !important; }
