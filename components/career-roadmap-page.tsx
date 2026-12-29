@@ -107,9 +107,33 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
             html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
             .pdf-download-bottom { display: none !important; }
             body { padding-bottom: 16px !important; }
+            .route-list { position: relative; max-height: min(285px, 48vh) !important; overflow-x: hidden !important; overflow-y: auto !important; padding-bottom: 38px !important; }
+            .route { position: relative; color: #202a3d !important; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+            .route:nth-child(8n + 1) { background: #fff0f1 !important; border-color: #f1b8c0 !important; }
+            .route:nth-child(8n + 2) { background: #fff4e8 !important; border-color: #edc58f !important; }
+            .route:nth-child(8n + 3) { background: #fff9df !important; border-color: #e5d17e !important; }
+            .route:nth-child(8n + 4) { background: #ebf8ef !important; border-color: #aad8b2 !important; }
+            .route:nth-child(8n + 5) { background: #eaf8fb !important; border-color: #9ed5df !important; }
+            .route:nth-child(8n + 6) { background: #edf3ff !important; border-color: #aabfee !important; }
+            .route:nth-child(8n + 7) { background: #f3efff !important; border-color: #c4b4ee !important; }
+            .route:nth-child(8n) { background: #fff0f7 !important; border-color: #eab4d1 !important; }
+            .route.active { z-index: 2; transform: scale(1.04); box-shadow: 0 7px 16px #35456a2e, 0 0 0 2px #ffffffd9; filter: saturate(1.12); }
+            .route-list::after { content: "↓"; position: absolute; right: 10px; bottom: 8px; z-index: 4; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #aebcf4; border-radius: 50%; background: #ffffffed; color: #4858c9; font-size: 18px; font-weight: 800; animation: brainorax-route-scroll  .9s ease-in-out infinite; pointer-events: none; }
+            .career-title-band { scroll-margin-top: 68px; }
           }
+          @keyframes brainorax-route-scroll { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+          @media (prefers-reduced-motion: reduce) { .route-list::after { animation: none; } }
         `;
         document.head.appendChild(style);
+
+        document.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!target || typeof (target as Element).closest !== "function" || !window.matchMedia("(max-width: 767px)").matches) return;
+          if (!(target as Element).closest(".route")) return;
+          window.setTimeout(() => {
+            document.querySelector<HTMLElement>("#content .career-title-band, .career-title-band")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }, true);
       }
 
       // Chrome adds the page URL/date in the print margins when there is room.
