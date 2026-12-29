@@ -104,6 +104,7 @@ function AssessmentInner() {
   // Resolve the existing session before deciding whether to show onboarding.
   // Starting false briefly rendered the registration form for signed-in users.
   const [loading, setLoading] = useState(true);
+  const assessmentStartRequest = useRef<Promise<void> | null>(null);
   const [accessError, setAccessError] = useState("");
   const [freeCode, setFreeCode] = useState("");
   const [freeCodeError, setFreeCodeError] = useState("");
@@ -190,87 +191,99 @@ function AssessmentInner() {
     setLang(code);
   }
 
-  const startAssessmentFlow = useCallback(async () => {
-    if (requestedTrack === "parents") {
-      router.replace("/dashboard");
-      return;
-    }
-    setLoading(true);
-    setAccessError("");
-    questionChunkLoads.current.clear();
-    questionChunksLoaded.current.clear();
-    setQuestionLoadError("");
-    try {
-      const res = await fetch("/api/assessment/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceNew, ...(requestedTrack === "parents" || requestedTrack === "student" ? { track: requestedTrack } : {}) }),
-      });
-      const data = await res.json();
-
-      if (data.user) {
-        setUser(data.user as User);
-        if (data.user.role === "school" || data.user.role === "teacher") {
-          router.replace("/school/dashboard");
-          return;
-        }
-        if (["parents", "job seeker career discovery"].includes(String(data.user.classGrade || "").trim().toLowerCase())) {
-          router.replace("/dashboard");
-          return;
-        }
-      }
-
-      if (data.chooseAssessment) {
-        router.replace("/assessment/select");
+  const startAssessmentFlow = useCallback(() => {
+    // React Strict Mode can replay mount effects. Share the in-flight request so
+    // a stale 401 from a duplicate request cannot briefly expose onboarding
+    // while the authenticated school student's other request starts the test.
+    if (assessmentStartRequest.current) return assessmentStartRequest.current;
+    const request = (async () => {
+      if (requestedTrack === "parents") {
+        router.replace("/dashboard");
         return;
       }
+      setLoading(true);
+      setAccessError("");
+      questionChunkLoads.current.clear();
+      questionChunksLoaded.current.clear();
+      setQuestionLoadError("");
+      try {
+        const res = await fetch("/api/assessment/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ forceNew, ...(requestedTrack === "parents" || requestedTrack === "student" ? { track: requestedTrack } : {}) }),
+        });
+        const data = await res.json();
 
-      if (!res.ok) {
-        if (res.status === 401) {
-          setNeedAuth(true);
+        if (data.user) {
+          setUser(data.user as User);
+          if (data.user.role === "school" || data.user.role === "teacher") {
+            router.replace("/school/dashboard");
+            return;
+          }
+          if (["parents", "job seeker career discovery"].includes(String(data.user.classGrade || "").trim().toLowerCase())) {
+            router.replace("/dashboard");
+            return;
+          }
+        }
+
+        if (data.chooseAssessment) {
+          router.replace("/assessment/select");
           return;
         }
-        setAccessError(data.error || "We could not open your assessment. Please contact your institution administrator.");
-        setNeedAuth(false);
-        return;
-      }
 
-      if (data.alreadyDone || data.assessment?.status === "completed") {
-        if (requestedTrack === "parents" && data.assessment?.id) {
-          router.replace(`/report?assessmentId=${encodeURIComponent(data.assessment.id)}`);
+        if (!res.ok) {
+          if (res.status === 401) {
+            setNeedAuth(true);
+            return;
+          }
+          setAccessError(data.error || "We could not open your assessment. Please contact your institution administrator.");
+          setNeedAuth(false);
           return;
         }
-        setRetestOpen(true);
+
+        if (data.alreadyDone || data.assessment?.status === "completed") {
+          if (requestedTrack === "parents" && data.assessment?.id) {
+            router.replace(`/report?assessmentId=${encodeURIComponent(data.assessment.id)}`);
+            return;
+          }
+          setRetestOpen(true);
+          setNeedAuth(false);
+          setLoading(false);
+          return;
+        }
+
+        if (!data.assessment || !data.questions) {
+          setAccessError("We could not load your assessment. Please retry or contact your institution administrator.");
+          setNeedAuth(false);
+          return;
+        }
+
+        setAssessment(data.assessment);
+        const questionList = Array<Question>(data.assessment.questionIds.length);
+        const questionOffset = Number(data.questionOffset || 0);
+        (data.questions || []).forEach((question: Question, index: number) => { questionList[questionOffset + index] = question; });
+        setQuestions(questionList);
+        questionChunksLoaded.current.add(questionOffset);
+        const initialIdx = data.assessment?.currentIndex || 0;
+        setIdx(initialIdx);
+        if (data.assessment?.questionIds?.[initialIdx] && data.assessment?.answers) {
+          const qid = data.assessment.questionIds[initialIdx];
+          setSelectedOption(data.assessment.answers[qid] || "");
+        }
         setNeedAuth(false);
+      } catch (cause) {
+        setAccessError(cause instanceof Error ? cause.message : "We could not reach the assessment service. Please retry.");
+        setNeedAuth(false);
+      } finally {
         setLoading(false);
-        return;
       }
-
-      if (!data.assessment || !data.questions) {
-        setAccessError("We could not load your assessment. Please retry or contact your institution administrator.");
-        setNeedAuth(false);
-        return;
-      }
-
-      setAssessment(data.assessment);
-      const questionList = Array<Question>(data.assessment.questionIds.length);
-      const questionOffset = Number(data.questionOffset || 0);
-      (data.questions || []).forEach((question: Question, index: number) => { questionList[questionOffset + index] = question; });
-      setQuestions(questionList);
-      questionChunksLoaded.current.add(questionOffset);
-      const initialIdx = data.assessment?.currentIndex || 0;
-      setIdx(initialIdx);
-      if (data.assessment?.questionIds?.[initialIdx] && data.assessment?.answers) {
-        const qid = data.assessment.questionIds[initialIdx];
-        setSelectedOption(data.assessment.answers[qid] || "");
-      }
-      setNeedAuth(false);
-    } catch (cause) {
-      setAccessError(cause instanceof Error ? cause.message : "We could not reach the assessment service. Please retry.");
-      setNeedAuth(false);
-    } finally {
-      setLoading(false);
-    }
+    })();
+    assessmentStartRequest.current = request;
+    void request.then(
+      () => { if (assessmentStartRequest.current === request) assessmentStartRequest.current = null; },
+      () => { if (assessmentStartRequest.current === request) assessmentStartRequest.current = null; },
+    );
+    return request;
   }, [forceNew, requestedTrack, router]);
 
   useEffect(() => {
