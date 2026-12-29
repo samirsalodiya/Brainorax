@@ -612,32 +612,7 @@ function ReportInner() {
             >
               <span>🚀</span> Start / Continue Assessment →
             </Link>
-            <Link
-              href="/guide"
-              className="w-full py-3 px-6 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-400 transition-all"
-            >
-              <span>📘</span> Preview Career Guide Booklet
-            </Link>
           </div>
-
-          <section className="space-y-3 rounded-2xl border border-indigo-100 bg-white/90 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white">Sample result reports · Demo only</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">These examples use fictional sample scores. Your personal result will use your assessment answers.</p>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {[
-                ["Parents & Child Development", "/reports/demos/Brainorax_Parents_Child_Development_Report.html"],
-                ["Job Seeker · Human Potential", "/reports/demos/Brainorax_Job_Seeker_Human_Potential_Report.html"],
-                ["Working Professional · Human Potential", "/reports/demos/Brainorax_Working_Professional_Human_Potential_Report.html"],
-                ["Business Owner · Human Potential", "/reports/demos/Brainorax_Business_Owner_Human_Potential_Report.html"],
-              ].map(([label, href]) => (
-                <a key={href} href={href} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800">
-                  <span>{label}</span><span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          </section>
 
           {/* Reassurance */}
           <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
