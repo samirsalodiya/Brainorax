@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme";
 import { SchoolStudentAccess } from "@/components/school-student-access";
@@ -33,6 +33,11 @@ export function AppShell({
   const path = usePathname();
   const [institutionBrand, setInstitutionBrand] = useState<{ name: string; schoolName?: string; logoUrl: string | null; slug?: string | null; customDomain?: string | null; schoolStudent?: boolean; showSchoolLogo?: boolean; whiteLabelEnabled?: boolean; demoOnly?: boolean; demoActive?: boolean; freeMode?: boolean; classGrade?: string | null; classSection?: string | null; assignedTeacherName?: string | null; phone?: string | null; email?: string | null } | null>(null);
   const [institutionBrandLoaded, setInstitutionBrandLoaded] = useState(false);
+  const [assessmentComplete, setAssessmentComplete] = useState<boolean | null>(null);
+  const [assessmentGateOpen, setAssessmentGateOpen] = useState(false);
+  const [assessmentGateError, setAssessmentGateError] = useState("");
+  const assessmentCompleteRef = useRef<boolean | null>(null);
+  const assessmentCheckRef = useRef<Promise<boolean> | null>(null);
 
 
   const refreshInstitutionBrand = useCallback(async () => {
@@ -79,6 +84,52 @@ export function AppShell({
     ...(schoolMember || institutionBrand?.schoolStudent ? [{ href: "/ai-career-guidebook", label: "AI Career Guidebook" }] : []),
     { href: "/wallet", label: "Wallet" },
   ].filter((link) => !((schoolMember || institutionBrand?.schoolStudent || waitingForInstitutionBrand) && link.href === "/wallet"));
+  const isAssessmentGatedStudentRoute = role === "student" && (path === "/guide" || path === "/ai-career-guidebook");
+
+  const ensureAssessmentComplete = useCallback(() => {
+    if (assessmentCompleteRef.current !== null) return Promise.resolve(assessmentCompleteRef.current);
+    if (assessmentCheckRef.current) return assessmentCheckRef.current;
+    const request = api<{ hasCompletedAssessment?: boolean }>("/api/me?view=dashboard", { cache: "no-store" })
+      .then(({ hasCompletedAssessment }) => {
+        const completed = Boolean(hasCompletedAssessment);
+        assessmentCompleteRef.current = completed;
+        setAssessmentComplete(completed);
+        setAssessmentGateError("");
+        return completed;
+      })
+      .catch((error: unknown) => {
+        setAssessmentGateError(error instanceof Error ? error.message : "Could not verify assessment completion.");
+        throw error;
+      })
+      .finally(() => { assessmentCheckRef.current = null; });
+    assessmentCheckRef.current = request;
+    return request;
+  }, []);
+
+  useEffect(() => {
+    if (!isAssessmentGatedStudentRoute) return;
+    let active = true;
+    ensureAssessmentComplete()
+      .then((completed) => { if (active && !completed) setAssessmentGateOpen(true); })
+      .catch(() => { if (active) setAssessmentGateOpen(true); });
+    return () => { active = false; };
+  }, [ensureAssessmentComplete, isAssessmentGatedStudentRoute]);
+
+  async function openGuideWhenAssessmentComplete(href: string, event: React.MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    try {
+      const completed = await ensureAssessmentComplete();
+      if (completed) {
+        setAssessmentGateOpen(false);
+        router.push(href);
+      } else {
+        setAssessmentGateError("");
+        setAssessmentGateOpen(true);
+      }
+    } catch {
+      setAssessmentGateOpen(true);
+    }
+  }
 
   const studentIcons: Record<string, string> = {
     Dashboard: "⌂",
@@ -115,6 +166,7 @@ export function AppShell({
                 <div key={link.href}>
                   <Link
                     href={link.href}
+                    onClick={link.href === "/guide" || isAiGuide ? (event) => { void openGuideWhenAssessmentComplete(link.href, event); } : undefined}
                     aria-expanded={isAiGuide ? expanded : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`group flex items-center gap-3 rounded-2xl border p-3 text-sm font-bold transition-all ${active
@@ -171,8 +223,30 @@ export function AppShell({
         </div>
       </nav>
       {(role === "student" || role === "teacher" || role === "school") && institutionBrand?.freeMode ? <aside role="status" className="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-bold">⚠️ This demo account has expired.</p><p className="mt-1 text-xs leading-5">Contact your administrator to purchase a full plan. If you have already paid your administrator and your account is still not activated, please email Brainorax support at <a href="mailto:support@brainorax.com" className="underline font-bold">support@brainorax.com</a>.{institutionBrand.phone ? ` School contact: ${institutionBrand.phone}.` : ""}</p></aside> : null}
-      <main className={fullHeight ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden" : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""} ${role === "school" || role === "teacher" ? "pb-24 md:pb-8" : ""}`}>{children}</main>
+      <main className={fullHeight ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden" : `mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6 md:py-8 ${role === "student" ? "flex-1" : ""} ${role === "school" || role === "teacher" ? "pb-24 md:pb-8" : ""}`}>
+        {isAssessmentGatedStudentRoute && assessmentComplete !== true ? (
+          <section className="mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-amber-300 bg-white p-6 shadow-xl dark:border-amber-800 dark:bg-slate-950 sm:p-8" aria-live="polite">
+            <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300">Assessment required</p>
+            <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">{assessmentComplete === false ? "First complete your assessment" : "Checking assessment status…"}</h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{assessmentComplete === false ? "Complete your assessment first to unlock Career Guidebook and AI Career Guidebook." : assessmentGateError || "Please wait while we check your assessment."}</p>
+            <Link href="/assessment" className="btn-primary mt-5 inline-flex px-5 py-3 text-sm font-extrabold">Start / continue assessment →</Link>
+          </section>
+        ) : children}
+      </main>
       </div>
+      {assessmentGateOpen ? (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/55 p-4" onClick={() => setAssessmentGateOpen(false)}>
+          <section role="dialog" aria-modal="true" aria-labelledby="assessment-gate-title" className="w-full max-w-md rounded-3xl border border-indigo-100 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={(event) => event.stopPropagation()}>
+            <p className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-cyan-300">Career guide access</p>
+            <h2 id="assessment-gate-title" className="mt-2 text-xl font-black text-slate-900 dark:text-white">{assessmentGateError ? "We couldn’t verify your assessment" : "First complete your assessment"}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{assessmentGateError || "Complete your assessment first. Career Guidebook and AI Career Guidebook will unlock when your test is complete."}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/assessment" onClick={() => setAssessmentGateOpen(false)} className="btn-primary px-5 py-3 text-sm font-extrabold">Start / continue assessment →</Link>
+              <button type="button" onClick={() => setAssessmentGateOpen(false)} className="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Close</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
       {/* A completed report is already protected by the authenticated report API. Do not
           let the separate receipt-code gate cover saved results on this route. */}
       {role === "student" && path !== "/report" ? <SchoolStudentAccess schoolMember={schoolMember ?? (institutionBrandLoaded ? Boolean(institutionBrand?.schoolStudent) : true)} /> : null}
