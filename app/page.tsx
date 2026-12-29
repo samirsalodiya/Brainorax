@@ -6,13 +6,20 @@ import { CategoryCarouselSection } from "@/components/category-carousel-section"
 import { HomeSignupReminder } from "@/components/home-signup-reminder";
 import { getComboPrice } from "@/lib/referral";
 import { ENGLISH_DICTIONARY } from "@/lib/language-dictionary-en";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/session";
+import { getPartnerSession } from "@/lib/partner-session";
+import { sessionHomePath } from "@/lib/session-routing";
 
 const t = (key: string) => ENGLISH_DICTIONARY[key] || key;
 
 // Paste YouTube embed or Loom embed URL here when available.
 const GUIDE_VIDEO_URL = "";
 
-export default function Home() {
+export default async function Home() {
+  const user = await getSessionUser();
+  if (user) redirect(sessionHomePath(user.role));
+  if (await getPartnerSession()) redirect("/partner/dashboard");
   const bundlePrice = getComboPrice();
 
   const steps = [
