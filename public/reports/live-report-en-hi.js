@@ -158,7 +158,7 @@
       const total = item.raw + bonus;
       const pct = Math.round((total / 130) * 100);
       const description = descriptions?.[item.key];
-      return `<article class="chartcard mi">${gauge(item.raw, pal[rank % 8])}<div><h3>${escapeHtml(item.lbl)}</h3>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.45;margin:6px 0">${escapeHtml(description)}</p>` : ""}<p style="font-size:10px;color:#68748b;margin:5px 0">${item.raw}/100 response indicator</p><div class="bar"><div class="barline"><span>Exploration points</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></div></article>`;
+      return `<article class="chartcard mi">${gauge(total, pal[rank % 8])}<div><h3>${escapeHtml(item.lbl)}</h3>${description ? `<p class="indicator-description" style="font-size:10px;line-height:1.45;margin:6px 0">${escapeHtml(description)}</p>` : ""}<p style="font-size:10px;color:#68748b;margin:5px 0">${item.raw}/100 response indicator</p><div class="bar"><div class="barline"><span>Exploration points</span><b>${total}</b></div><div class="track"><div class="fill" style="--v:${pct}%;--a:${pal[rank % 8]};--b:${pal[(rank + 1) % 8]}"></div></div></div></div></article>`;
     }).join("")}</div>`;
   };
 

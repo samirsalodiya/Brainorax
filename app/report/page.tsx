@@ -482,6 +482,19 @@ function ReportInner() {
     const filename = `BrainOrax_${testLabel}_${safeName}_${dateStamp}_${pdfLanguage}.pdf`;
 
     try {
+      // Resolve the current server-side account mode at download time too, so a
+      // newly-created demo session cannot miss its PDF watermark during loading.
+      let isDemoAccount = trialDemo;
+      try {
+        const institutionResponse = await fetch("/api/account/institution", { cache: "no-store" });
+        if (institutionResponse.ok) {
+          const institutionData = await institutionResponse.json();
+          isDemoAccount = Boolean(institutionData?.institution?.demoOnly);
+        }
+      } catch {
+        // Keep the already-loaded account state as a safe fallback.
+      }
+
       // Capture the translated report that the student is currently viewing.
       // Keeping this client-side also preserves Hindi and other Unicode glyphs in the PDF.
       const report = document.querySelector<HTMLElement>("[data-report-pdf]");
@@ -516,6 +529,15 @@ function ReportInner() {
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
+      const addDemoWatermark = () => {
+        if (!isDemoAccount) return;
+        pdf.setTextColor(190, 198, 211);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(27);
+        pdf.text("Brainorax", pageW / 2, pageH / 2 - 3, { align: "center", angle: -28 });
+        pdf.setFontSize(12);
+        pdf.text("A career Guide Academy", pageW / 2, pageH / 2 + 7, { align: "center", angle: -28 });
+      };
       const resultPages = Array.from(reportContent.querySelectorAll<HTMLElement>("[data-result-page]"));
       if (resultPages.length) {
         for (const [index, pageElement] of resultPages.entries()) {
@@ -532,6 +554,7 @@ function ReportInner() {
           const imageW = canvas.width * fit;
           const imageH = canvas.height * fit;
           pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - imageW) / 2, (pageH - imageH) / 2, imageW, imageH);
+          addDemoWatermark();
           canvas.width = canvas.height = 0;
         }
       } else {
@@ -547,6 +570,7 @@ function ReportInner() {
         for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
           if (page > 0) pdf.addPage();
           pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+          addDemoWatermark();
         }
         canvas.width = canvas.height = 0;
       }
@@ -557,7 +581,7 @@ function ReportInner() {
     } finally {
       setPdfLoading(false);
     }
-  }, [user, assessment, lang]);
+  }, [user, assessment, lang, trialDemo]);
 
   if (loadError) {
     return <AppShell name={user?.name} role={user?.role}><main className="mx-auto max-w-2xl px-4 py-12"><section role="alert" className="rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-xl dark:border-rose-900 dark:bg-slate-900"><h1 className="text-2xl font-black text-slate-950 dark:text-white">Report could not load</h1><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{loadError}</p><button type="button" onClick={() => window.location.reload()} className="btn-primary mt-6 px-5 py-3 text-sm font-bold">Try again</button></section></main></AppShell>;
