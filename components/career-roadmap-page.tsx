@@ -103,10 +103,13 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
         const style = document.createElement("style");
         style.id = "brainorax-mobile-roadmap-layout";
         style.textContent = `
+          .student-sheet-head { display: none !important; }
+          .career-list-scroll-toggle { display: none; }
           @media (max-width: 767px) {
             html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
             .pdf-download-bottom { display: none !important; }
             body { padding-bottom: 16px !important; }
+            .brainorax-route-list-shell { position: relative; }
             .route-list { position: relative; max-height: min(285px, 48vh) !important; overflow-x: hidden !important; overflow-y: auto !important; padding-bottom: 38px !important; }
             .route { position: relative; color: #202a3d !important; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
             .route:nth-child(8n + 1) { background: #fff0f1 !important; border-color: #f1b8c0 !important; }
@@ -118,13 +121,45 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
             .route:nth-child(8n + 7) { background: #f3efff !important; border-color: #c4b4ee !important; }
             .route:nth-child(8n) { background: #fff0f7 !important; border-color: #eab4d1 !important; }
             .route.active { z-index: 2; transform: scale(1.04); box-shadow: 0 7px 16px #35456a2e, 0 0 0 2px #ffffffd9; filter: saturate(1.12); }
-            .route-list::after { content: "↓"; position: absolute; right: 10px; bottom: 8px; z-index: 4; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #aebcf4; border-radius: 50%; background: #ffffffed; color: #4858c9; font-size: 18px; font-weight: 800; animation: brainorax-route-scroll  .9s ease-in-out infinite; pointer-events: none; }
+            .career-list-scroll-toggle { position: absolute; right: 10px; bottom: 8px; z-index: 4; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #aebcf4; border-radius: 50%; background: #ffffffed; color: #4858c9; font-size: 19px; font-weight: 800; box-shadow: 0 3px 10px #35456a24; animation: brainorax-route-scroll-down .9s ease-in-out infinite; }
+            .career-list-scroll-toggle[data-direction="up"] { animation-name: brainorax-route-scroll-up; }
+            .career-list-scroll-toggle[hidden] { display: none !important; }
             .career-title-band { scroll-margin-top: 68px; }
           }
-          @keyframes brainorax-route-scroll { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-          @media (prefers-reduced-motion: reduce) { .route-list::after { animation: none; } }
+          @keyframes brainorax-route-scroll-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+          @keyframes brainorax-route-scroll-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+          @media (prefers-reduced-motion: reduce) { .career-list-scroll-toggle { animation: none; } }
         `;
         document.head.appendChild(style);
+
+        const routeList = document.querySelector<HTMLElement>(".route-list");
+        if (routeList) {
+          const listShell = document.createElement("div");
+          listShell.className = "brainorax-route-list-shell";
+          routeList.parentNode?.insertBefore(listShell, routeList);
+          listShell.appendChild(routeList);
+
+          const scrollToggle = document.createElement("button");
+          scrollToggle.type = "button";
+          scrollToggle.className = "career-list-scroll-toggle";
+          scrollToggle.setAttribute("aria-label", "Scroll down for more career options");
+          listShell.appendChild(scrollToggle);
+
+          const updateScrollToggle = () => {
+            const canScroll = routeList.scrollHeight > routeList.clientHeight + 2;
+            const atEnd = routeList.scrollTop + routeList.clientHeight >= routeList.scrollHeight - 8;
+            scrollToggle.hidden = !canScroll;
+            scrollToggle.dataset.direction = atEnd ? "up" : "down";
+            scrollToggle.textContent = atEnd ? "↑" : "↓";
+            scrollToggle.setAttribute("aria-label", atEnd ? "Scroll to the first career option" : "Scroll down for more career options");
+          };
+          routeList.addEventListener("scroll", updateScrollToggle, { passive: true });
+          scrollToggle.addEventListener("click", () => {
+            const atEnd = routeList.scrollTop + routeList.clientHeight >= routeList.scrollHeight - 8;
+            routeList.scrollTo({ top: atEnd ? 0 : routeList.scrollHeight, behavior: "smooth" });
+          });
+          window.setTimeout(updateScrollToggle, 0);
+        }
 
         document.addEventListener("click", (event) => {
           const target = event.target;
