@@ -561,9 +561,15 @@ function ReportInner() {
         // Fixed-height slicing of one long canvas cut cards and graphs in half.
         reportContent.querySelectorAll<HTMLElement>(".reveal").forEach((section) => section.classList.add("on"));
         const blocks = Array.from(reportContent.children).flatMap((child) => {
-          if (!(child instanceof HTMLElement)) return [];
-          return child.id === "report" ? Array.from(child.children).filter((item): item is HTMLElement => item instanceof HTMLElement) : [child];
+          // The premium report lives in an iframe, so its elements belong to a
+          // different JS realm and fail `instanceof HTMLElement` in this page.
+          if (child.nodeType !== 1) return [];
+          const element = child as HTMLElement;
+          return element.id === "report"
+            ? Array.from(element.children).filter((item) => item.nodeType === 1) as HTMLElement[]
+            : [element];
         });
+        if (!blocks.length) throw new Error("Report chapters could not be found. Refresh the report and try again.");
         const margin = 8;
         const contentWidth = pageW - margin * 2;
         const contentHeight = pageH - margin * 2;
@@ -578,6 +584,7 @@ function ReportInner() {
             logging: false,
             windowWidth: Math.max(900, reportContent.scrollWidth),
           });
+          if (!canvas.width || !canvas.height) throw new Error("A report section could not be rendered. Please refresh and try again.");
           const widthScale = contentWidth / canvas.width;
           const heightScale = contentHeight / canvas.height;
           const fit = Math.min(widthScale, heightScale);
