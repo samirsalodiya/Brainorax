@@ -21,6 +21,7 @@ function AiCareerGuidebookContent() {
   const [language, setLanguage] = useState(searchParams.get("lang") === "hi" ? "hi" : "en");
   const [schoolName, setSchoolName] = useState("Zodark University");
   const [studentName, setStudentName] = useState("Student");
+  const [classGrade, setClassGrade] = useState("");
   const [pdfLoading, setPdfLoading] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -28,12 +29,13 @@ function AiCareerGuidebookContent() {
     let active = true;
     Promise.all([
       api<{ institution?: { schoolName?: string; name?: string } | null }>("/api/account/institution", { cache: "no-store" }),
-      api<{ user?: { name?: string } | null }>("/api/me?view=identity", { cache: "no-store" }),
+      api<{ user?: { name?: string; classGrade?: string } | null }>("/api/me?view=identity", { cache: "no-store" }),
     ])
       .then(([{ institution }, { user }]) => {
         const name = institution?.schoolName || institution?.name;
         if (active && name && name !== "Brainorax") setSchoolName(name);
         if (active && user?.name) setStudentName(user.name);
+        if (active && user?.classGrade) setClassGrade(user.classGrade);
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -131,7 +133,7 @@ function AiCareerGuidebookContent() {
           ref={iframeRef}
           key={category}
           title="AI Career Guidebook: Science, Commerce, Arts and Diploma"
-          src={`/ai-career-guidebook-content-60-v6.html?embed=1&ui=selection-emphasis-v1&school=${encodeURIComponent(schoolName)}&student=${encodeURIComponent(studentName)}&category=${category}&lang=${searchParams.get("lang") === "hi" ? "hi" : "en"}`}
+          src={`/ai-career-guidebook-content-60-v6.html?embed=1&ui=selection-emphasis-v1&school=${encodeURIComponent(schoolName)}&student=${encodeURIComponent(studentName)}&class=${encodeURIComponent(classGrade)}&category=${category}&lang=${searchParams.get("lang") === "hi" ? "hi" : "en"}`}
           className="block h-[calc(100dvh-4rem)] min-h-[620px] w-full border-0 bg-[#f2f5fb]"
         />
       </section>

@@ -104,6 +104,8 @@ export function CareerRoadmapPage({ user, assessment }: { user: User; assessment
         style.id = "brainorax-mobile-roadmap-layout";
         style.textContent = `
           .student-sheet-head { display: none !important; }
+          .actions #preview { display: none !important; }
+          .guide-identity-school .guide-identity-name { font-size: 30px !important; }
           .career-list-scroll-toggle { display: none; }
           @media (max-width: 767px) {
             html, body { min-height: 100%; height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
