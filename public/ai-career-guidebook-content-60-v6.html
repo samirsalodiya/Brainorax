@@ -47,6 +47,14 @@ html.workspace-embed .main{padding-bottom:20px}
 .chip{color:#26334a;border:1px solid #d8dfee}
 .chip:nth-child(8n+1){background:#fff0f1;border-color:#f1b8c0}.chip:nth-child(8n+2){background:#fff4e8;border-color:#edc58f}.chip:nth-child(8n+3){background:#fff9df;border-color:#e5d17e}.chip:nth-child(8n+4){background:#ebf8ef;border-color:#aad8b2}.chip:nth-child(8n+5){background:#eaf8fb;border-color:#9ed5df}.chip:nth-child(8n+6){background:#edf3ff;border-color:#aabfee}.chip:nth-child(8n+7){background:#f3efff;border-color:#c4b4ee}.chip:nth-child(8n){background:#fff0f7;border-color:#eab4d1}
 .tab{color:var(--guide-card-ink)}.tab:nth-child(8n+1){background:#fff0f1;border-color:#f1b8c0}.tab:nth-child(8n+2){background:#fff4e8;border-color:#edc58f}.tab:nth-child(8n+3){background:#fff9df;border-color:#e5d17e}.tab:nth-child(8n+4){background:#ebf8ef;border-color:#aad8b2}.tab.active{color:#202a3d;box-shadow:0 3px 10px #465b8118}
+</style>
+<style id="career-selection-emphasis">
+.careers{margin-left:-8px;margin-right:-8px;padding:8px 12px 12px}
+.career{position:relative;z-index:0;transform:scale(1);transform-origin:center;transition:transform .18s cubic-bezier(.2,.75,.25,1),box-shadow .18s ease,border-color .18s ease,filter .18s ease}
+.career:hover,.career:focus-visible{z-index:2;transform:scale(1.05);box-shadow:0 7px 16px #34486b2b}
+.career.active{z-index:3;transform:scale(1.10);outline:2px solid #6b66d52e;outline-offset:1px;box-shadow:inset 0 2px 0 #ffffffd9,0 10px 22px #35456a35,0 0 0 3px #ffffffd9;filter:saturate(1.18)}
+.career.active:hover,.career.active:focus-visible{transform:scale(1.10)}
+@media(prefers-reduced-motion:reduce){.career{transition:none}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><span id="school-brand-name">ZODARK UNIVERSITY</span> <span>AI CAREER GUIDEBOOK</span></div><div class="topright">60 FUTURE-READY CAREER AREAS<br>SCIENCE • COMMERCE • ARTS • DIPLOMA</div></header>

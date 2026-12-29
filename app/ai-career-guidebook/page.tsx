@@ -131,7 +131,7 @@ function AiCareerGuidebookContent() {
           ref={iframeRef}
           key={category}
           title="AI Career Guidebook: Science, Commerce, Arts and Diploma"
-          src={`/ai-career-guidebook-content-60-v6.html?embed=1&ui=rainbow-cards-v1&school=${encodeURIComponent(schoolName)}&student=${encodeURIComponent(studentName)}&category=${category}&lang=${searchParams.get("lang") === "hi" ? "hi" : "en"}`}
+          src={`/ai-career-guidebook-content-60-v6.html?embed=1&ui=selection-emphasis-v1&school=${encodeURIComponent(schoolName)}&student=${encodeURIComponent(studentName)}&category=${category}&lang=${searchParams.get("lang") === "hi" ? "hi" : "en"}`}
           className="block h-[calc(100dvh-4rem)] min-h-[620px] w-full border-0 bg-[#f2f5fb]"
         />
       </section>
