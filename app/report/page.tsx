@@ -554,25 +554,52 @@ function ReportInner() {
           const imageW = canvas.width * fit;
           const imageH = canvas.height * fit;
           pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - imageW) / 2, (pageH - imageH) / 2, imageW, imageH);
-          addDemoWatermark();
           canvas.width = canvas.height = 0;
         }
       } else {
-        const canvas = await html2canvas(reportContent, {
-          scale: isMobile ? 1.3 : 2,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          logging: false,
-          windowWidth: Math.max(900, reportContent.scrollWidth),
+        // Capture complete report blocks independently and flow them onto pages.
+        // Fixed-height slicing of one long canvas cut cards and graphs in half.
+        reportContent.querySelectorAll<HTMLElement>(".reveal").forEach((section) => section.classList.add("on"));
+        const blocks = Array.from(reportContent.children).flatMap((child) => {
+          if (!(child instanceof HTMLElement)) return [];
+          return child.id === "report" ? Array.from(child.children).filter((item): item is HTMLElement => item instanceof HTMLElement) : [child];
         });
-        const imageH = (canvas.height * pageW) / canvas.width;
-        const image = canvas.toDataURL("image/jpeg", 0.88);
-        for (let offset = 0, page = 0; offset < imageH - 0.5; offset += pageH, page++) {
-          if (page > 0) pdf.addPage();
-          pdf.addImage(image, "JPEG", 0, -offset, pageW, imageH);
+        const margin = 8;
+        const contentWidth = pageW - margin * 2;
+        const contentHeight = pageH - margin * 2;
+        let cursorY = margin;
+        let hasContent = false;
+
+        for (const block of blocks) {
+          const canvas = await html2canvas(block, {
+            scale: isMobile ? 1.3 : 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            windowWidth: Math.max(900, reportContent.scrollWidth),
+          });
+          const widthScale = contentWidth / canvas.width;
+          const heightScale = contentHeight / canvas.height;
+          const fit = Math.min(widthScale, heightScale);
+          const imageW = canvas.width * fit;
+          const imageH = canvas.height * fit;
+          if (hasContent && cursorY + imageH > pageH - margin) {
+            pdf.addPage();
+            cursorY = margin;
+            hasContent = false;
+          }
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - imageW) / 2, cursorY, imageW, imageH);
+          cursorY += imageH + 4;
+          hasContent = true;
+          canvas.width = canvas.height = 0;
+        }
+      }
+
+      if (isDemoAccount) {
+        for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
+          pdf.setPage(page);
           addDemoWatermark();
         }
-        canvas.width = canvas.height = 0;
       }
       pdf.save(filename);
     } catch (error) {
