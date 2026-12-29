@@ -13,9 +13,13 @@ export async function POST(request: NextRequest) {
   const email = String(body.email || "").trim().toLowerCase().slice(0, 180);
   const phone = String(body.phone || "").replace(/\D/g, "");
   const password = String(body.password || "");
-  const institutionType = String(body.institutionType || "");
+  const submittedInstitutionType = String(body.institutionType || "");
+  // "Institute" is a registration-facing label; store it as the existing
+  // university type so older deployed database constraints/RPCs can create
+  // the account without a separate schema rollout.
+  const institutionType = submittedInstitutionType === "institute" ? "university" : submittedInstitutionType;
   const selected = Array.isArray(body.categories) ? [...new Set(body.categories.map(String).filter((item: string) => categories.has(item)))] : [];
-  if (!name || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || password.length < 8 || password.length > 128 || !["school", "college", "university", "institute"].includes(institutionType) || selected.length === 0) {
+  if (!name || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || password.length < 8 || password.length > 128 || !["school", "college", "university"].includes(institutionType) || selected.length === 0) {
     return NextResponse.json({ error: "Enter the institution and contact names, a valid work email, a 10-digit WhatsApp number, at least one assessment category, and a password of 8 or more characters." }, { status: 400 });
   }
 

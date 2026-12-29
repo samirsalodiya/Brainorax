@@ -15,7 +15,10 @@ export async function POST(request: NextRequest) {
   const contactName = String(body.contactName || "").trim().slice(0, 100);
   const email = String(body.email || "").trim().toLowerCase().slice(0, 180);
   const phone = String(body.phone || "").replace(/\D/g, "");
-  const institutionType = String(body.institutionType || "");
+  const submittedInstitutionType = String(body.institutionType || "");
+  // "Institute" is a registration-facing label; store it as the existing
+  // university type so older deployed database constraints can accept it.
+  const institutionType = submittedInstitutionType === "institute" ? "university" : submittedInstitutionType;
   const categoriesRequested = Array.isArray(body.categories)
     ? [...new Set(body.categories.map(String).filter((value: string) => categories.has(value)))]
     : [];
@@ -25,7 +28,7 @@ export async function POST(request: NextRequest) {
   const couponCode = String(body.couponCode || "");
   const note = String(body.message || "").trim().slice(0, 1000);
 
-  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university", "institute"].includes(institutionType)) {
+  if (!institutionName || !contactName || !/^\S+@\S+\.\S+$/.test(email) || phone.length !== 10 || !["school", "college", "university"].includes(institutionType)) {
     return NextResponse.json({ error: "Enter the institution, contact name, valid work email, institution type and 10-digit phone." }, { status: 400 });
   }
   const planAmount = getInstitutionPlanAmount(String(body.planCode || ""), institutionType);
