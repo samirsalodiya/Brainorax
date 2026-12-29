@@ -22,18 +22,20 @@ function AiCareerGuidebookContent() {
   const [schoolName, setSchoolName] = useState("Zodark University");
   const [studentName, setStudentName] = useState("Student");
   const [classGrade, setClassGrade] = useState("");
+  const [demoAccount, setDemoAccount] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      api<{ institution?: { schoolName?: string; name?: string } | null }>("/api/account/institution", { cache: "no-store" }),
+      api<{ institution?: { schoolName?: string; name?: string; demoOnly?: boolean; logoUrl?: string | null } | null }>("/api/account/institution", { cache: "no-store" }),
       api<{ user?: { name?: string; classGrade?: string } | null }>("/api/me?view=identity", { cache: "no-store" }),
     ])
       .then(([{ institution }, { user }]) => {
         const name = institution?.schoolName || institution?.name;
         if (active && name && name !== "Brainorax") setSchoolName(name);
+        if (active) setDemoAccount(Boolean(institution?.demoOnly));
         if (active && user?.name) setStudentName(user.name);
         if (active && user?.classGrade) setClassGrade(user.classGrade);
       })
@@ -63,41 +65,64 @@ function AiCareerGuidebookContent() {
           import("jspdf"),
         ]);
         const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const canvas = await html2canvas(guide, {
-          scale: mobile ? 1.35 : 1.8,
-          useCORS: true,
-          backgroundColor: "#f2f5fb",
-          logging: false,
-          windowWidth: Math.max(900, guide.scrollWidth),
-          windowHeight: guide.scrollHeight,
-          onclone: (clonedDocument) => {
-            clonedDocument.querySelectorAll(".language-control, .top-download").forEach((control) => control.remove());
-          },
-        });
+        const scale = mobile ? 1.25 : 1.7;
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
-        const pagePixels = (canvas.width * pageHeight) / pageWidth;
+        const margin = 9;
         const language = event.data.language === "hi" ? "hi" : "en";
         const title = String(documentInFrame.querySelector("#detailTitle")?.textContent || "Career_Pathway");
         const safePart = (value: string, fallback: string) => value.normalize("NFKC").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || fallback;
         const filename = `${safePart(schoolName, "School")}_${safePart(studentName, "Student")}_${safePart(title, "Career_Pathway")}_AI_Career_Guide_${language}.pdf`;
 
-        for (let top = 0; top < canvas.height; top += pagePixels) {
-          const sliceHeight = Math.min(pagePixels, canvas.height - top);
-          const pageCanvas = document.createElement("canvas");
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = Math.ceil(sliceHeight);
-          const context = pageCanvas.getContext("2d");
-          if (!context) throw new Error("Could not render the guide PDF page.");
-          context.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-          if (top > 0) pdf.addPage();
-          pdf.addImage(pageCanvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, pageWidth, (sliceHeight * pageWidth) / canvas.width);
-          pageCanvas.width = 0;
-          pageCanvas.height = 0;
+        const clonedStyle = (clonedDocument: Document) => {
+          clonedDocument.querySelectorAll(".language-control, .top-download").forEach((control) => control.remove());
+          if (!demoAccount) return;
+          const header = clonedDocument.querySelector<HTMLElement>(".university");
+          if (!header || header.querySelector(".pdf-brainorax-logo")) return;
+          const logo = clonedDocument.createElement("img");
+          logo.className = "pdf-brainorax-logo";
+          logo.src = "/brainorax-network-icon.webp";
+          logo.alt = "Brainorax";
+          logo.style.cssText = "width:36px;height:36px;object-fit:contain;flex:0 0 36px;margin-right:10px";
+          header.insertBefore(logo, header.firstChild);
+        };
+        const blocks: HTMLElement[] = [];
+        const university = guide.querySelector<HTMLElement>(":scope > .university");
+        if (university) blocks.push(university);
+        const detail = guide.querySelector<HTMLElement>(":scope > #career-detail");
+        if (detail) {
+          Array.from(detail.children).forEach((child) => {
+            if (child.nodeType === 1) blocks.push(child as HTMLElement);
+          });
         }
-        canvas.width = 0;
-        canvas.height = 0;
+        if (!blocks.length) throw new Error("No guide sections were found to export.");
+
+        const availableWidth = pageWidth - margin * 2;
+        const availableHeight = pageHeight - margin * 2;
+        let cursorY = margin;
+        for (let index = 0; index < blocks.length; index++) {
+          const block = blocks[index];
+          const canvas = await html2canvas(block, {
+            scale,
+            useCORS: true,
+            backgroundColor: "#f2f5fb",
+            logging: false,
+            windowWidth: Math.max(900, guide.scrollWidth),
+            onclone: clonedStyle,
+          });
+          const fit = Math.min(availableWidth / canvas.width, availableHeight / canvas.height);
+          const imageWidth = canvas.width * fit;
+          const imageHeight = canvas.height * fit;
+          if (cursorY > margin && cursorY + imageHeight > pageHeight - margin) {
+            pdf.addPage();
+            cursorY = margin;
+          }
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageWidth - imageWidth) / 2, cursorY, imageWidth, imageHeight);
+          cursorY += imageHeight + 3;
+          canvas.width = 0;
+          canvas.height = 0;
+        }
         pdf.save(filename);
       } catch (error) {
         console.error("Could not generate AI Career Guidebook PDF", error);
@@ -107,7 +132,7 @@ function AiCareerGuidebookContent() {
     };
     window.addEventListener("message", handleDownload);
     return () => window.removeEventListener("message", handleDownload);
-  }, [pdfLoading, schoolName, studentName]);
+  }, [pdfLoading, schoolName, studentName, demoAccount]);
 
   const navigation = () => (
     <div className="grid grid-cols-2 gap-1.5 py-1">

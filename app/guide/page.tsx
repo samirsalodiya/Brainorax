@@ -153,7 +153,7 @@ function safePdfFilenamePart(value: string, fallback: string) {
   return (value || fallback).normalize("NFKC").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || fallback;
 }
 
-async function downloadGuidePdf(lang: string, userName: string, track?: Assessment["track"]) {
+async function downloadGuidePdf(lang: string, userName: string, track?: Assessment["track"], demoAccount = false) {
   const safeName = safePdfFilenamePart(userName, "Student");
   const guideTitle = track === "parents" ? "Parent_Guidebook" : track === "jobseeker" ? "Job_Seeker_Guide" : "Career_Guide";
   const languageCode = ["en", "hi", "hinglish"].includes(lang) ? lang : "en";
@@ -185,18 +185,27 @@ async function downloadGuidePdf(lang: string, userName: string, track?: Assessme
         backgroundColor: "#ffffff",
         logging: false,
         windowWidth: Math.max(900, pages[i].scrollWidth),
+        onclone: (clonedDocument) => {
+          if (!demoAccount || i !== 0) return;
+          const mark = clonedDocument.getElementById("brainorax-cover-mark");
+          if (!mark) return;
+          const logo = clonedDocument.createElement("img");
+          logo.src = "/brainorax-network-icon.webp";
+          logo.alt = "Brainorax";
+          logo.style.cssText = "width:48px;height:48px;object-fit:contain;border-radius:16px";
+          mark.replaceChildren(logo);
+          mark.style.cssText = "width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:16px";
+        },
       });
-      const imgH = (canvas.height * pageW) / canvas.width;
+      const margin = 8;
+      const fit = Math.min((pageW - margin * 2) / canvas.width, (pageH - margin * 2) / canvas.height);
+      const imgW = canvas.width * fit;
+      const imgH = canvas.height * fit;
       const img = canvas.toDataURL("image/jpeg", 0.85);
-      // Tall pages are split across multiple A4 sheets
-      let y = 0;
-      let first = true;
-      while (y < imgH - 0.5) {
-        if (i > 0 || !first) pdf.addPage();
-        pdf.addImage(img, "JPEG", 0, -y, pageW, imgH);
-        y += pageH;
-        first = false;
-      }
+      // Each designed booklet page is kept intact on one A4 sheet. Never slice
+      // a page image at a fixed height: that cuts text and cards in half.
+      if (i > 0) pdf.addPage();
+      pdf.addImage(img, "JPEG", (pageW - imgW) / 2, (pageH - imgH) / 2, imgW, imgH);
       canvas.width = canvas.height = 0; // free memory
     }
 
@@ -221,6 +230,7 @@ export default function GuidePage() {
   const [showSample, setShowSample] = useState(false);
   const [guideAccessNotice, setGuideAccessNotice] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [demoAccount, setDemoAccount] = useState(false);
 
   useEffect(() => {
     const requestedAssessmentId = new URLSearchParams(window.location.search).get("assessmentId");
@@ -245,6 +255,12 @@ export default function GuidePage() {
       });
   }, []);
 
+  useEffect(() => {
+    api<{ institution?: { demoOnly?: boolean } | null }>("/api/account/institution", { cache: "no-store" })
+      .then(({ institution }) => setDemoAccount(Boolean(institution?.demoOnly)))
+      .catch(() => undefined);
+  }, []);
+
   // Language context — English is primary, translate only when user picks another language
   const { lang } = useLanguage();
 
@@ -252,7 +268,7 @@ export default function GuidePage() {
     if (downloading) return;
     setDownloading(true);
     try {
-      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student", assessment?.track);
+      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student", assessment?.track, demoAccount);
     } finally {
       setDownloading(false);
     }
@@ -773,7 +789,7 @@ export default function GuidePage() {
             {/* Top Corporate Strip */}
             <div className="flex items-center justify-between border-b-2 border-indigo-600 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-700 to-cyan-500 flex items-center justify-center font-black text-white text-2xl shadow-md">
+                <div id="brainorax-cover-mark" className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-700 to-cyan-500 flex items-center justify-center font-black text-white text-2xl shadow-md">
                   B
                 </div>
                 <div>
