@@ -10,6 +10,7 @@ import { JobSeekerGuidebook } from "@/components/jobseeker-guidebook";
 import { ParentsGuidebook } from "@/components/parents-guidebook";
 import { SchoolGuidebook } from "@/components/school-guidebook";
 import { waitForPdfImages } from "@/lib/pdf-assets";
+import { addDemoPdfWatermark, createDemoPdfWatermark } from "@/lib/pdf-branding";
 import { LanguageSelector } from "@/components/language-selector";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
@@ -177,6 +178,7 @@ async function downloadGuidePdf(lang: string, userName: string, track?: Assessme
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
+    const demoWatermark = demoAccount ? await createDemoPdfWatermark() : null;
 
     for (let i = 0; i < pages.length; i++) {
       const canvas = await html2canvas(pages[i], {
@@ -185,17 +187,6 @@ async function downloadGuidePdf(lang: string, userName: string, track?: Assessme
         backgroundColor: "#ffffff",
         logging: false,
         windowWidth: Math.max(900, pages[i].scrollWidth),
-        onclone: (clonedDocument) => {
-          if (!demoAccount || i !== 0) return;
-          const mark = clonedDocument.getElementById("brainorax-cover-mark");
-          if (!mark) return;
-          const logo = clonedDocument.createElement("img");
-          logo.src = "/brainorax-network-icon.webp";
-          logo.alt = "Brainorax";
-          logo.style.cssText = "width:48px;height:48px;object-fit:contain;border-radius:16px";
-          mark.replaceChildren(logo);
-          mark.style.cssText = "width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:16px";
-        },
       });
       const margin = 8;
       const fit = Math.min((pageW - margin * 2) / canvas.width, (pageH - margin * 2) / canvas.height);
@@ -209,6 +200,7 @@ async function downloadGuidePdf(lang: string, userName: string, track?: Assessme
       canvas.width = canvas.height = 0; // free memory
     }
 
+    if (demoWatermark) addDemoPdfWatermark(pdf, demoWatermark);
     triggerBlobDownload(pdf.output("blob"), filename);
     return;
   } catch (err) {
@@ -268,7 +260,17 @@ export default function GuidePage() {
     if (downloading) return;
     setDownloading(true);
     try {
-      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student", assessment?.track, demoAccount);
+      let isDemoAccount = demoAccount;
+      if (!isDemoAccount) {
+        try {
+          const { institution } = await api<{ institution?: { demoOnly?: boolean } | null }>("/api/account/institution", { cache: "no-store" });
+          isDemoAccount = Boolean(institution?.demoOnly);
+          if (isDemoAccount) setDemoAccount(true);
+        } catch {
+          // The page's already-loaded account status remains the fallback.
+        }
+      }
+      await downloadGuidePdf(outputLanguage, dbUser?.name || "Student", assessment?.track, isDemoAccount);
     } finally {
       setDownloading(false);
     }

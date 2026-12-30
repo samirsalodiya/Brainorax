@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/auth-client";
+import { addDemoPdfWatermark, createDemoPdfWatermark } from "@/lib/pdf-branding";
 
 const categories = [
   { id: "science", label: "Science" },
@@ -60,6 +61,16 @@ function AiCareerGuidebookContent() {
       setPdfLoading(true);
       const exportStaging: HTMLElement[] = [];
       try {
+        let isDemoAccount = demoAccount;
+        if (!isDemoAccount) {
+          try {
+            const { institution } = await api<{ institution?: { demoOnly?: boolean } | null }>("/api/account/institution", { cache: "no-store" });
+            isDemoAccount = Boolean(institution?.demoOnly);
+            if (isDemoAccount) setDemoAccount(true);
+          } catch {
+            // Use the account status already loaded for the page.
+          }
+        }
         await documentInFrame.fonts?.ready;
         const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
           import("html2canvas-pro"),
@@ -71,6 +82,7 @@ function AiCareerGuidebookContent() {
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
         const margin = 9;
+        const demoWatermark = isDemoAccount ? await createDemoPdfWatermark() : null;
         const language = event.data.language === "hi" ? "hi" : "en";
         const title = String(documentInFrame.querySelector("#detailTitle")?.textContent || "Career_Pathway");
         const safePart = (value: string, fallback: string) => value.normalize("NFKC").trim().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || fallback;
@@ -81,18 +93,6 @@ function AiCareerGuidebookContent() {
           const monthText = clonedDocument.createElement("style");
           monthText.textContent = ".months .monthhead,.months .month h4,.months .month p,.months .month .output{font-size:10px!important;line-height:1.45!important}";
           clonedDocument.head.appendChild(monthText);
-          if (!demoAccount) return;
-          const root = clonedDocument.body.firstElementChild;
-          const header = root?.matches(".university")
-            ? root as HTMLElement
-            : clonedDocument.querySelector<HTMLElement>(".university");
-          if (!header || header.querySelector(".pdf-brainorax-logo")) return;
-          const logo = clonedDocument.createElement("img");
-          logo.className = "pdf-brainorax-logo";
-          logo.src = new URL("/brainorax-network-icon.webp", window.location.href).href;
-          logo.alt = "Brainorax";
-          logo.style.cssText = "width:36px;height:36px;object-fit:contain;flex:0 0 36px;margin-right:10px";
-          header.insertBefore(logo, header.firstChild);
         };
         const blocks: Array<{ element: HTMLElement; dedicatedPage?: boolean }> = [];
         const university = guide.querySelector<HTMLElement>(":scope > .university");
@@ -167,6 +167,7 @@ function AiCareerGuidebookContent() {
             cursorY = margin;
           }
         }
+        if (demoWatermark) addDemoPdfWatermark(pdf, demoWatermark);
         pdf.save(filename);
       } catch (error) {
         console.error("Could not generate AI Career Guidebook PDF", error);
