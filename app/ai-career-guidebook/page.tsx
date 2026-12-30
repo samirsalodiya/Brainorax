@@ -58,6 +58,7 @@ function AiCareerGuidebookContent() {
       const guide = documentInFrame?.querySelector<HTMLElement>(".main");
       if (!documentInFrame || !guide) return;
       setPdfLoading(true);
+      const exportStaging: HTMLElement[] = [];
       try {
         await documentInFrame.fonts?.ready;
         const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
@@ -77,23 +78,58 @@ function AiCareerGuidebookContent() {
 
         const clonedStyle = (clonedDocument: Document) => {
           clonedDocument.querySelectorAll(".language-control, .top-download").forEach((control) => control.remove());
+          const monthText = clonedDocument.createElement("style");
+          monthText.textContent = ".months .monthhead,.months .month h4,.months .month p,.months .month .output{font-size:10px!important;line-height:1.45!important}";
+          clonedDocument.head.appendChild(monthText);
           if (!demoAccount) return;
-          const header = clonedDocument.querySelector<HTMLElement>(".university");
+          const root = clonedDocument.body.firstElementChild;
+          const header = root?.matches(".university")
+            ? root as HTMLElement
+            : clonedDocument.querySelector<HTMLElement>(".university");
           if (!header || header.querySelector(".pdf-brainorax-logo")) return;
           const logo = clonedDocument.createElement("img");
           logo.className = "pdf-brainorax-logo";
-          logo.src = "/brainorax-network-icon.webp";
+          logo.src = new URL("/brainorax-network-icon.webp", window.location.href).href;
           logo.alt = "Brainorax";
           logo.style.cssText = "width:36px;height:36px;object-fit:contain;flex:0 0 36px;margin-right:10px";
           header.insertBefore(logo, header.firstChild);
         };
-        const blocks: HTMLElement[] = [];
+        const blocks: Array<{ element: HTMLElement; dedicatedPage?: boolean }> = [];
         const university = guide.querySelector<HTMLElement>(":scope > .university");
-        if (university) blocks.push(university);
+        if (university) blocks.push({ element: university });
         const detail = guide.querySelector<HTMLElement>(":scope > #career-detail");
         if (detail) {
           Array.from(detail.children).forEach((child) => {
-            if (child.nodeType === 1) blocks.push(child as HTMLElement);
+            if (child.nodeType !== 1) return;
+            const element = child as HTMLElement;
+            const months = element.matches(".section") ? element.querySelector<HTMLElement>(".months") : null;
+            if (!months || months.children.length !== 12) {
+              blocks.push({ element });
+              return;
+            }
+
+            // Keep the 12 career-plan cards at a readable size: six complete
+            // month cards on each of two dedicated PDF pages.
+            const heading = element.querySelector<HTMLElement>("h3");
+            const intro = element.querySelector<HTMLElement>(".section-intro");
+            const monthCards = Array.from(months.children).filter((month): month is HTMLElement => month.nodeType === 1);
+            if (!exportStaging.length) {
+              const staging = documentInFrame.createElement("div");
+              staging.style.cssText = `position:fixed;left:-100000px;top:0;width:${Math.max(900, element.getBoundingClientRect().width)}px`;
+              documentInFrame.body.appendChild(staging);
+              exportStaging.push(staging);
+            }
+            for (let start = 0; start < monthCards.length; start += 6) {
+              const pageSection = documentInFrame.createElement("section");
+              pageSection.className = element.className;
+              if (heading) pageSection.appendChild(heading.cloneNode(true));
+              if (intro) pageSection.appendChild(intro.cloneNode(true));
+              const monthGrid = months.cloneNode(false) as HTMLElement;
+              monthCards.slice(start, start + 6).forEach((month) => monthGrid.appendChild(month.cloneNode(true)));
+              pageSection.appendChild(monthGrid);
+              exportStaging[0].appendChild(pageSection);
+              blocks.push({ element: pageSection, dedicatedPage: true });
+            }
           });
         }
         if (!blocks.length) throw new Error("No guide sections were found to export.");
@@ -102,7 +138,11 @@ function AiCareerGuidebookContent() {
         const availableHeight = pageHeight - margin * 2;
         let cursorY = margin;
         for (let index = 0; index < blocks.length; index++) {
-          const block = blocks[index];
+          const { element: block, dedicatedPage } = blocks[index];
+          if (dedicatedPage && cursorY > margin) {
+            pdf.addPage();
+            cursorY = margin;
+          }
           const canvas = await html2canvas(block, {
             scale,
             useCORS: true,
@@ -122,11 +162,16 @@ function AiCareerGuidebookContent() {
           cursorY += imageHeight + 3;
           canvas.width = 0;
           canvas.height = 0;
+          if (dedicatedPage && index < blocks.length - 1) {
+            pdf.addPage();
+            cursorY = margin;
+          }
         }
         pdf.save(filename);
       } catch (error) {
         console.error("Could not generate AI Career Guidebook PDF", error);
       } finally {
+        exportStaging.forEach((staging) => staging.remove());
         setPdfLoading(false);
       }
     };
