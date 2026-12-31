@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requirePartner } from "@/lib/partner-session";
 import { supabase } from "@/lib/supabase";
+import { decryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   let partner;
@@ -14,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const [{ data: users, error: usersError }, { data: roster, error: rosterError }, { data: requests, error: requestError }] = await Promise.all([
     supabase.from("users").select("id,name,email,phone,role,class_grade,created_at").eq("school_id", school.id).in("role", ["school", "teacher", "student"]).order("created_at", { ascending: true }),
     supabase.from("school_students").select("id,name,class_grade,phone,user_id").eq("school_id", school.id).order("name", { ascending: true }),
-    supabase.from("partner_school_plan_requests").select("id,plan_code,seats,status,request_expires_at,created_at").eq("school_id", school.id).eq("partner_id", partner.id).in("status", ["requested", "funded", "checkout_pending"]).order("created_at", { ascending: false }).limit(1),
+    supabase.from("partner_school_plan_requests").select("id,plan_code,seats,status,request_expires_at,created_at,activation_code_encrypted").eq("school_id", school.id).eq("partner_id", partner.id).in("status", ["requested", "funded", "checkout_pending"]).order("created_at", { ascending: false }).limit(1),
   ]);
   if (usersError || rosterError || requestError) return NextResponse.json({ error: "Could not load school roster details." }, { status: 503 });
 
@@ -31,6 +32,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const rosterStudentIds = new Set(rosterRows.map((student) => student.user_id).filter(Boolean));
   const linkedOnlyStudents = students.filter((student) => !rosterStudentIds.has(student.id)).map((student) => ({ id: student.id, name: student.name, email: student.email, phone: student.phone, classGrade: student.class_grade }));
   const request = requests?.[0] ?? null;
+  let activationCode: string | null = null;
+  if (request?.activation_code_encrypted && ["funded", "checkout_pending"].includes(request.status)) {
+    try {
+      const decrypted = decryptSchoolGatewaySecret(request.activation_code_encrypted);
+      if (/^\d{12}$/.test(decrypted)) activationCode = decrypted;
+    } catch { /* Do not expose malformed or undecryptable stored codes. */ }
+  }
   return NextResponse.json({
     school: {
       id: school.id, name: school.name, email: school.email, phone: school.phone,
@@ -38,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       institutionType: school.institution_type, status: school.status, demoOnly: school.demo_only,
       demoExpiresAt: school.demo_expires_at, planCode: school.plan_code, seatLimit: school.seat_limit,
       partnerStudentSeats: school.partner_student_seats, subscriptionEndsAt: school.subscription_ends_at,
-      planRequest: request ? { id: request.id, planCode: request.plan_code, seats: request.seats, status: request.status, expiresAt: request.request_expires_at } : null,
+      planRequest: request ? { id: request.id, planCode: request.plan_code, seats: request.seats, status: request.status, expiresAt: request.request_expires_at, activationCode } : null,
       teachers: teachers.map((teacher) => ({ id: teacher.id, name: teacher.name, email: teacher.email, phone: teacher.phone })),
       students: [...rosterStudents, ...linkedOnlyStudents],
       rosterCount: rosterRows.length + linkedOnlyStudents.length,

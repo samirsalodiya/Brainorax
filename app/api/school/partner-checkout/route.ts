@@ -3,6 +3,7 @@ import Razorpay from "razorpay";
 import { getSessionUser } from "@/lib/session";
 import { decryptSchoolGatewaySecret } from "@/lib/school-gateway-crypto";
 import { supabase } from "@/lib/supabase";
+import { hashPartnerSchoolActivationCode } from "@/lib/partner-school-activation-code";
 
 const priceColumns = { students_150: "price_students_150", students_400: "price_students_400", students_600: "price_students_600" } as const;
 
@@ -10,9 +11,9 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
   if (!user || user.role !== "school" || !user.schoolId) return NextResponse.json({ error: "Principal login required." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
-  const requestId = String(body.requestId || "");
-  if (!requestId) return NextResponse.json({ error: "A funded school plan request is required." }, { status: 400 });
-  const { data: entitlement } = await supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at").eq("id", requestId).eq("school_id", user.schoolId).maybeSingle();
+  const activationCode = String(body.activationCode || "").trim();
+  if (!/^\d{12}$/.test(activationCode)) return NextResponse.json({ error: "Enter the 12-digit school activation code from your partner." }, { status: 400 });
+  const { data: entitlement } = await supabase.from("partner_school_plan_requests").select("id,school_id,partner_id,plan_code,seats,status,request_expires_at").eq("activation_code_hash", hashPartnerSchoolActivationCode(activationCode)).eq("school_id", user.schoolId).maybeSingle();
   if (!entitlement || !["funded", "checkout_pending"].includes(entitlement.status) || Date.parse(entitlement.request_expires_at) <= Date.now()) return NextResponse.json({ error: "This school plan has not been funded by the partner, has expired, or is already used." }, { status: 409 });
   const column = priceColumns[entitlement.plan_code as keyof typeof priceColumns];
   if (!column) return NextResponse.json({ error: "This code contains an unsupported school plan." }, { status: 409 });
