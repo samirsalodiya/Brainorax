@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { requirePartner } from "@/lib/partner-session";
-import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount, getSchoolPlan } from "@/lib/b2b-plans";
+import { getSchoolPlan } from "@/lib/b2b-plans";
+import { getPartnerSchoolPlanPrice } from "@/lib/partner-school-plan-prices";
 import { supabase } from "@/lib/supabase";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -34,9 +35,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const plan = selectedPlan;
   const priceColumn = seats === 150 ? "price_students_150" : seats === 400 ? "price_students_400" : "price_students_600";
   if (!billing?.gateway_key_id || !billing.gateway_secret_encrypted || !Number.isSafeInteger(Number(billing[priceColumn])) || Number(billing[priceColumn]) < 1) return NextResponse.json({ error: "Connect your Razorpay gateway and set this school plan's price before paying Brainorax." }, { status: 409 });
-  const amount = plan ? getInstitutionPlanAmount(plan.code, school.institution_type) : null;
-  const base = plan ? getInstitutionPlanBaseAmount(plan.code, school.institution_type) : null;
-  if (!plan || !amount || !base) return NextResponse.json({ error: "The selected school plan is not valid." }, { status: 409 });
+  const price = plan ? getPartnerSchoolPlanPrice(plan.code) : null;
+  if (!plan || !price) return NextResponse.json({ error: "The selected school plan is not valid." }, { status: 409 });
+  const { totalAmount: amount, baseAmount: base, taxAmount } = price;
   const keyId = process.env.RAZORPAY_KEY_ID; const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !secret) return NextResponse.json({ error: "Brainorax online payment is not configured." }, { status: 503 });
   try {
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (!fundingRequestId) return NextResponse.json({ error: "Could not save this school's plan request." }, { status: 503 });
     const razorpay = new Razorpay({ key_id: keyId, key_secret: secret });
-    const order = await razorpay.orders.create({ amount: amount * 100, currency: "INR", receipt: `b2b_${school.id.slice(0, 10)}_${Date.now()}`, notes: { product: "brainorax_partner_school_prepaid_plan", partnerId: partner.id, schoolId, requestId: fundingRequestId, planCode: plan.code, seats: String(plan.seats), planAmount: String(amount), baseAmount: String(base), taxAmount: String(getInstitutionPlanTaxAmount(base)) } });
+    const order = await razorpay.orders.create({ amount: amount * 100, currency: "INR", receipt: `b2b_${school.id.slice(0, 10)}_${Date.now()}`, notes: { product: "brainorax_partner_school_prepaid_plan", partnerId: partner.id, schoolId, requestId: fundingRequestId, planCode: plan.code, seats: String(plan.seats), planAmount: String(amount), baseAmount: String(base), taxAmount: String(taxAmount) } });
     const { data: saved, error: saveError } = await supabase.from("partner_school_plan_requests").update({ brainorax_order_id: order.id }).eq("id", fundingRequestId).eq("status", "requested").select("id").maybeSingle();
     if (saveError || !saved) return NextResponse.json({ error: "Could not link Brainorax checkout to this request." }, { status: 503 });
     return NextResponse.json({ requestId: fundingRequestId, seats: plan.seats, orderId: order.id, amount: order.amount, currency: order.currency, keyId, planName: plan.name, schoolName: school.name, schoolEmail: school.email, schoolPhone: school.phone });

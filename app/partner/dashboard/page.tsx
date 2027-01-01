@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getPartnerCommissionRate, hasUnlimitedPartnerCapacity, isCommissionPartnerPlan, PARTNER_LICENSE_PLAN } from "@/lib/partner-plans";
-import { getInstitutionPlanAmount, getInstitutionPlanBaseAmount, getInstitutionPlanTaxAmount } from "@/lib/b2b-plans";
+import { getPartnerSchoolPlanPrice } from "@/lib/partner-school-plan-prices";
 import { Logo } from "@/components/logo";
 import { PartnerInvitePanel } from "@/components/partner-invite-panel";
 import { InstitutionVideoGallery } from "@/components/institution-video-gallery";
@@ -174,7 +174,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
   const [notice, setNotice] = useState("");
 
   async function activate() {
-    const price = getInstitutionPlanAmount(`students_${seats}`, "school");
+    const price = getPartnerSchoolPlanPrice(`students_${seats}`);
     if (!price) { setError("This plan price is not available."); return; }
     setError(""); setLoading(true);
     try {
@@ -207,10 +207,10 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
     finally { setLoading(false); }
   }
 
-  const planCode = `students_${seats}`;
-  const baseAmount = getInstitutionPlanBaseAmount(planCode, school.institutionType) || 0;
-  const taxAmount = getInstitutionPlanTaxAmount(baseAmount);
-  const totalAmount = getInstitutionPlanAmount(planCode, school.institutionType) || 0;
+  const planPrice = getPartnerSchoolPlanPrice(`students_${seats}`);
+  const baseAmount = planPrice?.baseAmount || 0;
+  const taxAmount = planPrice?.taxAmount || 0;
+  const totalAmount = planPrice?.totalAmount || 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -269,9 +269,10 @@ function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClo
     return () => { active = false; };
   }, [school.id]);
   const chosenSeats = details?.planRequest && details.planRequest.status !== "requested" ? details.planRequest.seats : selectedSeats;
-  const planBase = getInstitutionPlanBaseAmount(`students_${chosenSeats}`, details?.institutionType || "school") || 0;
-  const planTax = getInstitutionPlanTaxAmount(planBase);
-  const planTotal = getInstitutionPlanAmount(`students_${chosenSeats}`, details?.institutionType || "school") || 0;
+  const planPrice = getPartnerSchoolPlanPrice(`students_${chosenSeats}`);
+  const planBase = planPrice?.baseAmount || 0;
+  const planTax = planPrice?.taxAmount || 0;
+  const planTotal = planPrice?.totalAmount || 0;
   const peopleBlock = (title: string, people: Array<{ id: string; name: string; email: string | null; phone: string | null; classGrade?: string | null }>) => <section className="mt-4"><h4 className="text-sm font-black">{title} ({people.length})</h4>{people.length ? <div className="mt-2 max-h-48 space-y-2 overflow-auto">{people.map((person) => <div key={person.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700"><p className="font-bold">{person.name || "Name unavailable"}{person.classGrade ? ` · ${person.classGrade}` : ""}</p><p className="mt-1 text-slate-500">{person.email || "No email"} · {person.phone || "No phone"}</p></div>)}</div> : <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">No {title.toLowerCase()} are linked yet.</p>}</section>;
   return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"><div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">School details</p><h3 className="mt-1 text-xl font-black">{school.name}</h3></div><button onClick={onClose} className="text-xl font-bold text-slate-400">✕</button></div>
     {error ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : !details ? <p className="mt-5 text-sm text-slate-500">Loading principal, teacher and student details…</p> : <>
@@ -784,7 +785,7 @@ export default function PartnerDashboard() {
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">School plan prices</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Base price, 18% GST, and total payable for each student capacity.</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {([150, 400, 600] as const).map((seats) => { const base = getInstitutionPlanBaseAmount(`students_${seats}`, "school") || 0; const gst = getInstitutionPlanTaxAmount(base); const total = getInstitutionPlanAmount(`students_${seats}`, "school") || 0; return (
+                    {([150, 400, 600] as const).map((seats) => { const price = getPartnerSchoolPlanPrice(`students_${seats}`); const base = price?.baseAmount || 0; const gst = price?.taxAmount || 0; const total = price?.totalAmount || 0; return (
                       <div key={seats} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900/70">
                         <p className="font-bold text-slate-900 dark:text-white">{seats} students</p>
                         <p className="mt-3 text-slate-600 dark:text-slate-300">Base price <span className="float-right font-semibold">₹{base.toLocaleString("en-IN")}</span></p>
