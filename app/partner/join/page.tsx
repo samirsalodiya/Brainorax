@@ -13,8 +13,12 @@ function JoinForm() {
   const [info, setInfo] = useState<Info | null>(null);
   const [linkError, setLinkError] = useState("");
   const [form, setForm] = useState({ name: "", institutionType: "school", principalName: "", email: "", phone: "", password: "", confirm: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const passwordMismatch = form.confirm.length > 0 && form.password !== form.confirm;
+  const passwordMatch = form.confirm.length > 0 && form.password === form.confirm;
 
   useEffect(() => {
     if (!token) { setLinkError("Invite link is missing."); return; }
@@ -28,7 +32,7 @@ function JoinForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (form.password !== form.confirm) { setError("Passwords do not match."); return; }
+    if (!passwordMatch) { setError("Passwords do not match."); return; }
     setLoading(true);
     try {
       const res = await fetch("/api/partner/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, token }) });
@@ -95,10 +99,11 @@ function JoinForm() {
               <div><label className={lbl}>Phone (10 digits) *</label><input className={input} value={form.phone} onChange={set("phone")} placeholder="9876543210" maxLength={10} required /></div>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><label className={lbl}>Password *</label><input type="password" className={input} value={form.password} onChange={set("password")} placeholder="Min 8 characters" required minLength={8} /></div>
-              <div><label className={lbl}>Confirm Password *</label><input type="password" className={input} value={form.confirm} onChange={set("confirm")} placeholder="Repeat password" required minLength={8} /></div>
+              <div><label className={lbl} htmlFor="partner-join-password">Password *</label><div className="relative"><input id="partner-join-password" type={showPassword ? "text" : "password"} autoComplete="new-password" className={`${input} pr-11`} value={form.password} onChange={set("password")} placeholder="Min 8 characters" required minLength={8} /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-500 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:text-cyan-300"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">{showPassword ? <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A11.7 11.7 0 0112 5c5.2 0 8.6 4.2 9.5 6-.4.8-1.3 2-2.6 3.1M6.2 6.2C4.1 7.4 2.9 9.3 2.5 11c.9 1.8 4.3 8 9.5 8 1.3 0 2.5-.3 3.5-.8" /></> : <><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" /></>}</svg></button></div></div>
+              <div><label className={lbl} htmlFor="partner-join-confirm-password">Confirm Password *</label><div className="relative"><input id="partner-join-confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" aria-invalid={passwordMismatch} aria-describedby={form.confirm ? "partner-join-password-match" : undefined} className={`${input} pr-11 ${passwordMismatch ? "border-red-500 focus:ring-red-500" : passwordMatch ? "border-emerald-500 focus:ring-emerald-500" : ""}`} value={form.confirm} onChange={set("confirm")} placeholder="Repeat password" required minLength={8} /><button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-500 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:text-cyan-300"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">{showConfirmPassword ? <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A11.7 11.7 0 0112 5c5.2 0 8.6 4.2 9.5 6-.4.8-1.3 2-2.6 3.1M6.2 6.2C4.1 7.4 2.9 9.3 2.5 11c.9 1.8 4.3 8 9.5 8 1.3 0 2.5-.3 3.5-.8" /></> : <><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" /></>}</svg></button></div></div>
+              {form.confirm ? <p id="partner-join-password-match" role="status" aria-live="polite" className={`sm:col-span-2 -mt-2 flex items-center gap-1.5 text-xs font-semibold ${passwordMismatch ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}>{passwordMismatch ? <><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm2.12-10.71a.75.75 0 10-1.06-1.06L10 7.29 8.94 6.23a.75.75 0 10-1.06 1.06L8.94 8.35 7.88 9.41a.75.75 0 101.06 1.06L10 10.47l1.06 1.06a.75.75 0 001.06-1.06l-1.06-1.06 1.06-1.06z" clipRule="evenodd" /></svg>Passwords do not match.</> : <><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.78-9.72a.75.75 0 00-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.06 0l4-4z" clipRule="evenodd" /></svg>Passwords match.</>}</p> : null}
             </div>
-            <button id="partner-join-submit" type="submit" disabled={loading} className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 disabled:opacity-60">
+            <button id="partner-join-submit" type="submit" disabled={loading || !passwordMatch} className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 disabled:opacity-60">
               {loading ? "Creating workspace…" : "Start free demo →"}
             </button>
             <p className="text-[11px] text-slate-400 text-center">
