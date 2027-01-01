@@ -168,7 +168,6 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [activationCode, setActivationCode] = useState("");
 
   async function activate() {
     const price = getInstitutionPlanAmount(`students_${seats}`, "school");
@@ -195,8 +194,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           const verified = await fetch("/api/partner/schools/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(response) });
           const result = await verified.json();
           if (!verified.ok) { setError(result.error || "Payment verification failed."); return; }
-          setActivationCode(String(result.activationCode || ""));
-          setNotice("Brainorax payment verified. Share this one-time code only with the matching school principal.");
+          setNotice("Brainorax payment verified. This school's matching plan payment button is now active.");
         },
         modal: { ondismiss: () => setLoading(false) },
       });
@@ -221,7 +219,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
           <strong className="text-slate-900 dark:text-white">{school.name}</strong> ke liye student capacity choose karke Brainorax ko pay karein. Payment verify hote hi isi school ke plan ka partner checkout unlock hoga.
         </p>
         {error && <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-2 text-sm text-red-700 dark:text-red-400">{error}</div>}
-        {notice && <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><p>{notice}</p>{activationCode ? <p className="mt-2 select-all font-mono text-xl font-black tracking-[0.22em]">{activationCode}</p> : null}</div>}
+        {notice && <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
         <div className="grid grid-cols-3 gap-2.5 mb-6">
           {([150, 400, 600] as const).map((s) => (
             <button key={s} onClick={() => setSeats(s)} className={`py-3 rounded-xl font-bold text-sm border transition-colors ${seats === s ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 opacity-50"}`}>
@@ -231,7 +229,7 @@ function ActivateModal({ school, initialSeats, requestId, onClose }: { school: S
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-5 text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
           <p>+ 20 teacher accounts included</p>
-          <><p>Plan before GST: ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">Partner pays Brainorax: ₹{totalAmount.toLocaleString("en-IN")}</p><p>Then the school pays your connected gateway separately.</p></>
+          <><p>Plan before GST: ₹{baseAmount.toLocaleString("en-IN")}</p><p>GST (18%): ₹{taxAmount.toLocaleString("en-IN")}</p><p className="font-bold text-slate-800 dark:text-slate-200">Partner pays Brainorax: ₹{totalAmount.toLocaleString("en-IN")}</p><p>After payment, this school's matching plan payment button activates automatically.</p></>
         </div>
         {!notice ? <button onClick={activate} disabled={loading} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60">
           {loading ? "Opening Brainorax checkout…" : `Pay Brainorax ₹${totalAmount.toLocaleString("en-IN")} →`}
@@ -246,7 +244,7 @@ type PartnerSchoolDetails = {
     name: string; institutionType: string; status: string; demoOnly: boolean; demoExpiresAt: string | null;
     planCode: string; seatLimit: number; partnerStudentSeats: number | null; subscriptionEndsAt: string | null;
     principal: { name: string | null; email: string | null; phone: string | null };
-    planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string; activationCode: string | null };
+    planRequest: null | { id: string; planCode: string; seats: 150 | 400 | 600; status: string; expiresAt: string };
     teachers: Array<{ id: string; name: string; email: string | null; phone: string | null }>;
     students: Array<{ id: string; name: string; email: string | null; phone: string | null; classGrade: string | null }>;
     rosterCount: number; linkedAccounts: number;
@@ -274,7 +272,7 @@ function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClo
   return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"><div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">School details</p><h3 className="mt-1 text-xl font-black">{school.name}</h3></div><button onClick={onClose} className="text-xl font-bold text-slate-400">✕</button></div>
     {error ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : !details ? <p className="mt-5 text-sm text-slate-500">Loading principal, teacher and student details…</p> : <>
       <section className="mt-4 rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700"><p className="font-black">Principal</p><p className="mt-1">{details.principal.name || "Name unavailable"}</p><p className="text-xs text-slate-500">{details.principal.email || "No email"} · {details.principal.phone || "No phone"}</p><p className="mt-2 text-xs text-slate-500">Workspace: {details.demoOnly ? `Demo · expires ${fmtDate(details.demoExpiresAt)}` : `${details.partnerStudentSeats || details.seatLimit || 0} seats · until ${fmtDate(details.subscriptionEndsAt)}`}</p></section>
-      <section className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="font-black">{details.planRequest && details.planRequest.status !== "requested" ? `Funded school plan · ${details.planRequest.seats} students` : "Choose a school plan"}</p>{details.planRequest ? <p className="mt-1 text-xs">Status: {details.planRequest.status.replaceAll("_", " ")}</p> : null}{(!details.planRequest || details.planRequest.status === "requested") ? <div className="mt-3 grid grid-cols-3 gap-2">{([150, 400, 600] as const).map((seats) => <button key={seats} onClick={() => setSelectedSeats(seats)} className={`rounded-lg border px-2 py-2 text-xs font-bold ${selectedSeats === seats ? "border-indigo-600 bg-indigo-600 text-white" : "border-indigo-200 bg-white text-indigo-800"}`}>{seats} students</button>)}</div> : null}<p className="mt-2 text-xs">Brainorax plan fee ₹{planBase.toLocaleString("en-IN")} + GST ₹{planTax.toLocaleString("en-IN")} = <strong>₹{planTotal.toLocaleString("en-IN")}</strong></p>{details.planRequest?.activationCode ? <div className="mt-3 rounded-xl border border-emerald-300 bg-white p-3"><p className="text-[10px] font-black uppercase tracking-wider text-emerald-700">One-time code · {details.planRequest.seats} students · {school.name}</p><p className="mt-1 select-all font-mono text-xl font-black tracking-[0.22em] text-slate-900">{details.planRequest.activationCode}</p><p className="mt-1 text-[11px] text-slate-600">Share this code only with this school principal. It cannot activate a different school or plan.</p></div> : null}{(!details.planRequest || details.planRequest.status === "requested") ? <button onClick={() => onFund(chosenSeats, details.planRequest?.id)} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Pay Brainorax & generate school code →</button> : null}</section>
+      <section className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="font-black">{details.planRequest && details.planRequest.status !== "requested" ? `Funded school plan · ${details.planRequest.seats} students` : "Choose a school plan"}</p>{details.planRequest ? <p className="mt-1 text-xs">Status: {details.planRequest.status.replaceAll("_", " ")}</p> : null}{(!details.planRequest || details.planRequest.status === "requested") ? <div className="mt-3 grid grid-cols-3 gap-2">{([150, 400, 600] as const).map((seats) => <button key={seats} onClick={() => setSelectedSeats(seats)} className={`rounded-lg border px-2 py-2 text-xs font-bold ${selectedSeats === seats ? "border-indigo-600 bg-indigo-600 text-white" : "border-indigo-200 bg-white text-indigo-800"}`}>{seats} students</button>)}</div> : null}<p className="mt-2 text-xs">Brainorax plan fee ₹{planBase.toLocaleString("en-IN")} + GST ₹{planTax.toLocaleString("en-IN")} = <strong>₹{planTotal.toLocaleString("en-IN")}</strong></p>{details.planRequest && ["funded", "checkout_pending"].includes(details.planRequest.status) ? <p className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-bold text-emerald-900">Brainorax payment confirmed. This school&apos;s {details.planRequest.seats}-student payment button is active.</p> : null}{(!details.planRequest || details.planRequest.status === "requested") ? <button onClick={() => onFund(chosenSeats, details.planRequest?.id)} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Pay Brainorax & activate school payment →</button> : null}</section>
       {peopleBlock("Teachers", details.teachers)}{peopleBlock("Students", details.students)}
     </>}</div></div>;
 }

@@ -39,7 +39,7 @@ export default function SchoolUpgradePage() {
   const [partnerBusy, setPartnerBusy] = useState(false);
   const [complimentaryCode, setComplimentaryCode] = useState("");
   const [complimentaryBusy, setComplimentaryBusy] = useState(false);
-  const [partnerActivationCode, setPartnerActivationCode] = useState("");
+  const shouldPollPartnerRequest = Boolean(info?.partnerPricing) && (!info?.partnerPlanRequest || info.partnerPlanRequest.status === "requested");
 
   useEffect(() => {
     let active = true;
@@ -59,6 +59,14 @@ export default function SchoolUpgradePage() {
     });
     return () => { active = false; };
   }, [router]);
+
+  useEffect(() => {
+    if (!shouldPollPartnerRequest) return;
+    const timer = window.setInterval(() => {
+      void api<UpgradeInfo>("/api/school/upgrade").then((result) => setInfo(result.school)).catch(() => undefined);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [shouldPollPartnerRequest]);
 
   async function applyComplimentaryPass() {
     setComplimentaryBusy(true); setError(""); setNotice("");
@@ -122,7 +130,7 @@ export default function SchoolUpgradePage() {
     setPartnerBusy(true); setError(""); setNotice("");
     try {
       if (!info?.partnerPlanRequest) throw new Error("There is no funded school plan to pay for yet.");
-      const result = await api<Checkout & { seats: number; checkoutName: string }>("/api/school/partner-checkout", { method: "POST", body: JSON.stringify({ activationCode: partnerActivationCode }) });
+      const result = await api<Checkout & { seats: number; checkoutName: string }>("/api/school/partner-checkout", { method: "POST", body: JSON.stringify({ requestId: info.partnerPlanRequest.id }) });
       if (!await loadRazorpay() || !window.Razorpay) throw new Error("Secure checkout could not load. Retry.");
       const checkout = new window.Razorpay({ key: result.keyId, order_id: result.orderId, amount: result.amount, currency: result.currency || "INR", name: result.checkoutName, description: `School plan · ${result.seats} students`, prefill: { name: result.institutionName, email: result.email, contact: result.phone }, notes: { schoolId: result.schoolId }, theme: { color: "#5638ed" }, handler: async (payment: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
         try { await api("/api/school/partner-checkout/verify", { method: "POST", body: JSON.stringify(payment) }); router.replace("/school/dashboard"); }
@@ -136,6 +144,7 @@ export default function SchoolUpgradePage() {
   const payableAmount = getInstitutionPlanAmount(planCode, info?.institutionType || "school");
   const partnerPricing = info?.partnerPricing || null;
   const partnerPlanLocked = Boolean(info?.partnerPlanRequest && info.partnerPlanRequest.status !== "requested");
+  const partnerPlanPrice = info?.partnerPlanRequest ? partnerPricing?.prices[info.partnerPlanRequest.seats] ?? null : null;
 
   if (checkingAccess) return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-sm text-slate-600 dark:bg-[#070b14] dark:text-slate-300">Loading institution plan proposal…</main>;
 
@@ -159,7 +168,7 @@ export default function SchoolUpgradePage() {
         </button>;
       })}</div>
       {info?.partnerPlanRequest?.status === "requested" ? <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><p className="font-black">Plan request sent to your partner</p><p className="mt-1">Selected: {info.partnerPlanRequest.seats} students. Your partner must prepay Brainorax before the school payment button becomes available.</p><button type="button" disabled={partnerBusy || !info.canManagePlan || !partnerPricing.active || !info.demoExpired} onClick={() => void requestPartnerPlan()} className="mt-3 rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold disabled:opacity-50">Update selected plan</button></div> : null}
-      {info?.partnerPlanRequest && ["funded", "checkout_pending"].includes(info.partnerPlanRequest.status) ? <div className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"><p className="font-black">Partner approved and prepaid this plan</p><p className="mt-1">Your {info.partnerPlanRequest.seats}-student plan is ready. Enter the one-time 12-digit code provided by your partner, then pay securely through {partnerPricing.name} to activate this school workspace.</p><label className="mt-4 block text-xs font-bold">One-time partner school code<input inputMode="numeric" autoComplete="one-time-code" value={partnerActivationCode} onChange={(event) => setPartnerActivationCode(event.target.value.replace(/\D/g, "").slice(0, 12))} maxLength={12} placeholder="12-digit code" className="mt-2 block w-full rounded-xl border border-emerald-400 bg-white px-3 py-3 font-mono text-base tracking-[0.3em] dark:border-emerald-800 dark:bg-slate-950 sm:max-w-sm" /></label><button type="button" disabled={partnerBusy || !info.canManagePlan || !partnerPricing.gatewayReady || partnerActivationCode.length !== 12} onClick={() => void payPartnerPlan()} className="mt-4 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{partnerBusy ? "Opening partner checkout…" : `Pay ₹${(partnerPricing.prices[info.partnerPlanRequest.seats] || 0).toLocaleString("en-IN")} & activate`}</button></div> : null}
+      {info?.partnerPlanRequest && ["funded", "checkout_pending"].includes(info.partnerPlanRequest.status) ? <div className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"><p className="font-black">Partner prepaid this school plan</p><p className="mt-1">Your {info.partnerPlanRequest.seats}-student plan is funded. Pay securely through {partnerPricing.name} to activate this school workspace.</p><button type="button" disabled={partnerBusy || !info.canManagePlan || !partnerPricing.gatewayReady || !partnerPlanPrice || partnerPlanPrice < 1} onClick={() => void payPartnerPlan()} className="mt-4 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{partnerBusy ? "Opening partner checkout…" : `Pay ₹${(partnerPlanPrice || 0).toLocaleString("en-IN")} & activate`}</button></div> : null}
       {!info?.partnerPlanRequest ? <button type="button" disabled={partnerBusy || !info?.canManagePlan || !partnerPricing.active || !info?.demoExpired} onClick={() => void requestPartnerPlan()} className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{partnerBusy ? "Saving plan request…" : info?.demoExpired ? `Send ${SCHOOL_PLANS.find((item) => item.code === planCode)?.name || "selected plan"} request to partner` : "Plan selection opens after the demo ends"}</button> : null}
       {!partnerPricing.active || !partnerPricing.gatewayReady ? <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">Partner has not completed an active licence and gateway setup. Offline payment is unavailable.</p> : null}
     </> : <>
