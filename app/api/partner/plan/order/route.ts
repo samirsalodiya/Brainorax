@@ -16,6 +16,10 @@ export async function POST(request: NextRequest) {
   const plan = isTopup ? PARTNER_TOPUP : getPartnerPlan(planCode);
   if (!plan) return NextResponse.json({ error: "Invalid plan selected." }, { status: 400 });
 
+  if (plan.code === "license_2m" && partner.planCode !== "demo" && partner.planExpiresAt && Date.parse(partner.planExpiresAt) > Date.now()) {
+    return NextResponse.json({ error: "Your partner licence is already active. You can purchase another licence after it expires." }, { status: 409 });
+  }
+
   if (isTopup) {
     const isActive = partner.planCode !== "demo" && partner.planExpiresAt && new Date(partner.planExpiresAt).getTime() > Date.now();
     if (!isActive) return NextResponse.json({ error: "Top-up requires an active yearly plan." }, { status: 400 });

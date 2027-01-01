@@ -43,6 +43,10 @@ function fmtDate(d: string | null) {
   if (!d) return "—";
   return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
+function fmtDateTime(d: string | null) {
+  if (!d) return "—";
+  return new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata", timeZoneName: "short" });
+}
 function isExpired(d: string | null) { return d ? new Date(d).getTime() <= Date.now() : false; }
 
 // ── Stat Card ────────────────────────────────────────────────────────────────
@@ -280,6 +284,7 @@ function SchoolDetailsModal({ school, onClose, onFund }: { school: School; onClo
 // ── Main Dashboard ────────────────────────────────────────────────────────────
 export default function PartnerDashboard() {
   const router = useRouter();
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>("Overview");
   const [data, setData] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -347,6 +352,11 @@ export default function PartnerDashboard() {
   }, []);
 
   useEffect(() => { fetchMe(); fetchDomain(); }, [fetchMe, fetchDomain]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!data?.partner || !isCommissionPartnerPlan(data.partner.planCode)) return;
@@ -522,7 +532,10 @@ export default function PartnerDashboard() {
   const { partner, stats, schools } = data;
   const schoolSales = data.schoolSales || [];
   const isDemo = partner.planCode === "demo";
-  const planActive = isDemo ? !isExpired(partner.demoExpiresAt) : !isExpired(partner.planExpiresAt);
+  const planActive = isDemo
+    ? Boolean(partner.demoExpiresAt && Date.parse(partner.demoExpiresAt) > clockNow)
+    : Boolean(partner.planExpiresAt && Date.parse(partner.planExpiresAt) > clockNow);
+  const paidPartnerLicenseActive = !isDemo && planActive;
 
   const inp = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500";
   const lbl = "block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide";
@@ -611,7 +624,7 @@ export default function PartnerDashboard() {
               <span className="inline-flex items-center gap-2 self-start md:self-auto px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 text-[11px] font-black text-amber-700 dark:text-amber-300 uppercase">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <PlanBadge code={partner.planCode} />
-                {isDemo ? ` Demo till ${fmtDate(partner.demoExpiresAt)}` : ` Valid till ${fmtDate(partner.planExpiresAt)}`}
+                {isDemo ? ` Demo till ${fmtDateTime(partner.demoExpiresAt)}` : ` Valid till ${fmtDateTime(partner.planExpiresAt)}`}
               </span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -753,14 +766,15 @@ export default function PartnerDashboard() {
                     <p className="text-slate-600 dark:text-slate-300">GST (18%) <span className="float-right font-semibold">₹540</span></p>
                     <p className="mt-2 font-bold text-slate-900 dark:text-white">Total for 2 months <span className="float-right text-indigo-700 dark:text-indigo-300">₹3,540</span></p>
                   </div>
-                  <button type="button" onClick={() => void buyPartnerLicense()} disabled={planLoading} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
-                    {planLoading ? "Opening secure checkout…" : "Pay Now for License · ₹3,540 →"}
+                  {!isDemo && partner.planExpiresAt && <p role="status" className={`mt-4 rounded-lg border px-3 py-2 text-xs font-bold leading-5 ${paidPartnerLicenseActive ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>{paidPartnerLicenseActive ? "License active until" : "License expired on"} {fmtDateTime(partner.planExpiresAt)}{paidPartnerLicenseActive ? ". A new license can be purchased after expiry." : ". You can purchase a new license now."}</p>}
+                  <button type="button" onClick={() => void buyPartnerLicense()} disabled={planLoading || paidPartnerLicenseActive} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+                    {planLoading ? "Opening secure checkout…" : paidPartnerLicenseActive ? "License active · purchase disabled" : "Pay Now for License · ₹3,540 →"}
                   </button>
                   <div className="my-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /><span>or redeem an admin pass</span><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
                   <form onSubmit={redeemPartnerPass} className="space-y-2">
                     <label htmlFor="partner-license-pass" className="block text-xs font-bold text-slate-700 dark:text-slate-300">Complimentary partner pass</label>
-                    <input id="partner-license-pass" value={partnerPassCode} onChange={(event) => setPartnerPassCode(event.target.value.toUpperCase())} placeholder="BP-XXXXXXXXXXXXXXXXXXXXXXXX" maxLength={27} autoComplete="off" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono text-sm tracking-wider text-slate-900 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
-                    <button type="submit" disabled={planLoading || partnerPassCode.trim().length !== 27} className="w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
+                    <input id="partner-license-pass" value={partnerPassCode} onChange={(event) => setPartnerPassCode(event.target.value.toUpperCase())} placeholder="BP-XXXXXXXXXXXXXXXXXXXXXXXX" maxLength={27} autoComplete="off" disabled={paidPartnerLicenseActive} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono text-sm tracking-wider text-slate-900 outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                    <button type="submit" disabled={planLoading || paidPartnerLicenseActive || partnerPassCode.trim().length !== 27} className="w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
                       {planLoading ? "Checking pass…" : "Redeem Free Partner Pass →"}
                     </button>
                     <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Passes are single-use, linked to the partner account selected by Brainorax Admin, and activate the two-month licence.</p>
