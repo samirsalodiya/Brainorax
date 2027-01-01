@@ -87,8 +87,8 @@ function JoinForm() {
             {error && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 px-4 py-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2"><label className={lbl}>Institution Name *</label><input className={input} value={form.name} onChange={set("name")} placeholder="Delhi Public School" required /></div>
-              <div><label className={lbl}>Type</label>
-                <select className={input} value={form.institutionType} onChange={set("institutionType")}>
+              <div><label className={lbl} htmlFor="partner-join-education-category">Education category</label>
+                <select id="partner-join-education-category" className={input} value={form.institutionType} onChange={set("institutionType")}>
                   <option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="institute">Institute</option>
                 </select>
               </div>

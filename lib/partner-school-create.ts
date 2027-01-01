@@ -65,7 +65,10 @@ export async function createPartnerDemoSchool(partner: { id: string; planCode: s
     seat_limit: isDemoPartner ? DEMO_PARTNER_SCHOOL_SEATS : PAID_PARTNER_DEMO_SCHOOL_SEATS,
     status: "active",
     tenant_slug: `${slugBase}-${randomBytes(3).toString("hex")}`,
-    plan_code: isDemoPartner ? "partner_trial" : "partner_demo",
+    // Partner-created workspaces are still 48-hour demos; demo_only and
+    // demo_expires_at carry that state. Keep plan_code on the DB's canonical
+    // legacy value rather than partner-only labels rejected by its check.
+    plan_code: "legacy",
     plan_amount: 0,
     payment_status: "legacy",
     subscription_started_at: new Date().toISOString(),
