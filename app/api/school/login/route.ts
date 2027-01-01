@@ -4,17 +4,19 @@ import { id } from "@/lib/db";
 import { setSession } from "@/lib/session";
 import { hashSecret, verifySecret } from "@/lib/secret-hash";
 import { schoolPlanGraceEndsAt } from "@/lib/school-access";
+import crypto from "node:crypto";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
+  const partnerInviteToken = String(body.partnerInviteToken || "").trim();
   if (!email || !password) return NextResponse.json({ error: "Enter your school email and password." }, { status: 400 });
 
   // The previous login path loaded and diffed every table in the database up
   // to three times. Fetch just the matching school and its principal account.
   const { data: row, error: schoolError } = await supabase.from("schools")
-    .select("id,name,principal_name,phone,email,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at")
+    .select("id,name,principal_name,phone,email,password,password_hash,password_salt,status,demo_only,demo_expires_at,payment_status,subscription_ends_at,partner_id")
     .ilike("email", email).limit(1).maybeSingle();
   if (schoolError) return NextResponse.json({ error: "Could not verify school credentials. Please try again." }, { status: 503 });
 
@@ -27,6 +29,16 @@ export async function POST(req: NextRequest) {
     row.demo_only || planEnded || (row.status || "active") === "active"
   ));
   if (!canLogin || !row) return NextResponse.json({ error: "Invalid school credentials" }, { status: 401 });
+
+  if (partnerInviteToken) {
+    const tokenHash = crypto.createHash("sha256").update(partnerInviteToken).digest("hex");
+    const { data: invite, error: inviteError } = await supabase.from("partner_school_invites")
+      .select("partner_id,revoked_at").eq("token_hash", tokenHash).maybeSingle();
+    if (inviteError) return NextResponse.json({ error: "Could not verify this partner link. Please try again." }, { status: 503 });
+    if (!invite || invite.revoked_at || !row.partner_id || row.partner_id !== invite.partner_id) {
+      return NextResponse.json({ error: "These school credentials do not belong to the institution invited by this partner link." }, { status: 403 });
+    }
+  }
 
   if (row.password) {
     const migrated = hashSecret(password);

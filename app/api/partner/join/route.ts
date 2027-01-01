@@ -6,13 +6,13 @@ import { supabase } from "@/lib/supabase";
 
 const hashToken = (t: string) => crypto.createHash("sha256").update(t).digest("hex");
 
-async function loadInvite(token: string) {
+async function loadInvite(token: string, requireAvailableSlot = true) {
   const { data: invite } = await supabase
     .from("partner_school_invites")
     .select("id,partner_id,max_uses,used_count,expires_at,revoked_at")
     .eq("token_hash", hashToken(token))
     .maybeSingle();
-  if (!invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses) return null;
+  if (!invite || invite.revoked_at || (requireAvailableSlot && (new Date(invite.expires_at).getTime() <= Date.now() || invite.used_count >= invite.max_uses))) return null;
   const { data: partner } = await supabase
     .from("partners")
     .select("id,company,brand_name,logo_url,plan_code,status")
@@ -26,7 +26,9 @@ async function loadInvite(token: string) {
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token") || "";
   if (!token) return NextResponse.json({ error: "Invite link is missing." }, { status: 400 });
-  const found = await loadInvite(token);
+  // Keep a valid invite URL useful for sign-in after its registration slots
+  // have been used or the registration window has closed.
+  const found = await loadInvite(token, false);
   if (!found) return NextResponse.json({ error: "This invite link is invalid, expired, or fully used. Please contact your administrator." }, { status: 404 });
   const isDemo = found.partner.plan_code === "demo";
   return NextResponse.json({
@@ -36,6 +38,7 @@ export async function GET(request: NextRequest) {
       logoUrl: isDemo ? null : found.partner.logo_url,
     },
     demoHours: 48,
+    canRegister: new Date(found.invite.expires_at).getTime() > Date.now() && found.invite.used_count < found.invite.max_uses,
   });
 }
 

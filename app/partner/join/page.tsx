@@ -5,16 +5,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 
-type Info = { partner: { name: string; logoUrl: string | null }; demoHours: number };
+type Info = { partner: { name: string; logoUrl: string | null }; demoHours: number; canRegister: boolean };
 
 function JoinForm() {
   const router = useRouter();
   const token = useSearchParams().get("token") || "";
   const [info, setInfo] = useState<Info | null>(null);
   const [linkError, setLinkError] = useState("");
+  const [mode, setMode] = useState<"register" | "login">("register");
   const [form, setForm] = useState({ name: "", institutionType: "school", principalName: "", email: "", phone: "", password: "", confirm: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const passwordMismatch = form.confirm.length > 0 && form.password !== form.confirm;
@@ -23,7 +25,7 @@ function JoinForm() {
   useEffect(() => {
     if (!token) { setLinkError("Invite link is missing."); return; }
     fetch(`/api/partner/join?token=${encodeURIComponent(token)}`)
-      .then(async (r) => { const d = await r.json(); if (!r.ok) setLinkError(d.error || "Invalid link."); else setInfo(d); })
+      .then(async (r) => { const d = await r.json(); if (!r.ok) setLinkError(d.error || "Invalid link."); else { setInfo(d); if (!d.canRegister) setMode("login"); } })
       .catch(() => setLinkError("Network error. Please retry."));
   }, [token]);
 
@@ -32,12 +34,14 @@ function JoinForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!passwordMatch) { setError("Passwords do not match."); return; }
+    if (mode === "register" && !passwordMatch) { setError("Passwords do not match."); return; }
     setLoading(true);
     try {
-      const res = await fetch("/api/partner/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, token }) });
+      const res = mode === "login"
+        ? await fetch("/api/school/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: form.email, password: form.password, partnerInviteToken: token }) })
+        : await fetch("/api/partner/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, token }) });
       const d = await res.json();
-      if (!res.ok) { setError(d.error || "Registration failed."); return; }
+      if (!res.ok) { setError(d.error || (mode === "login" ? "Login failed." : "Registration failed.")); return; }
       router.push(d.redirect || "/school/dashboard");
     } catch { setError("Network error. Please retry."); }
     finally { setLoading(false); }
@@ -56,12 +60,12 @@ function JoinForm() {
               ? <img src={info.partner.logoUrl} alt={info.partner.name} className="h-14 w-auto object-contain" />
               : <Logo size="md" href="/" />}
           </div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Register your institution</h1>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white">{mode === "login" ? "Log in to your institution" : "Register your institution"}</h1>
           {info && <p className="text-sm text-slate-500 dark:text-slate-400">Invited by <strong className="text-slate-700 dark:text-slate-200">{info.partner.name}</strong></p>}
         </div>
 
         {/* Prominent demo notice */}
-        {info && (
+        {info && mode === "register" && (
           <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-950/30 px-4 py-3 text-sm">
             <p className="font-black text-amber-900 dark:text-amber-200">⚠️ This is a FREE {info.demoHours}-hour demo account</p>
             <p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">
@@ -83,6 +87,16 @@ function JoinForm() {
         ) : !info ? (
           <div className="text-center text-sm text-slate-400 py-10">Checking invite link…</div>
         ) : (
+          <>
+          {mode === "login" ? (
+            <form id="partner-join-login-form" onSubmit={submit} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-7 space-y-4 shadow-sm">
+              {error && <div role="alert" className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 px-4 py-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
+              {!info.canRegister && <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs leading-5 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-200">This invitation is no longer accepting new registrations. Existing institution accounts can still sign in here.</p>}
+              <div><label className={lbl} htmlFor="partner-join-login-email">Institution email *</label><input id="partner-join-login-email" type="email" autoComplete="username" className={input} value={form.email} onChange={set("email")} placeholder="principal@school.com" required /></div>
+              <div><label className={lbl} htmlFor="partner-join-login-password">Password *</label><div className="relative"><input id="partner-join-login-password" type={showLoginPassword ? "text" : "password"} autoComplete="current-password" className={`${input} pr-11`} value={form.password} onChange={set("password")} required /><button type="button" onClick={() => setShowLoginPassword((visible) => !visible)} aria-label={showLoginPassword ? "Hide password" : "Show password"} aria-pressed={showLoginPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-500 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:text-cyan-300"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" /></svg></button></div></div>
+              <button id="partner-join-login-submit" type="submit" disabled={loading || !form.email || !form.password} className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-90 disabled:opacity-60">{loading ? "Logging in…" : "Log in →"}</button>
+            </form>
+          ) : (
           <form id="partner-join-form" onSubmit={submit} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-7 space-y-4 shadow-sm">
             {error && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 px-4 py-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
             <div className="grid sm:grid-cols-3 gap-4">
@@ -112,6 +126,9 @@ function JoinForm() {
               <a href="mailto:support@brainorax.com" className="underline text-indigo-500">support@brainorax.com</a>
             </p>
           </form>
+          )}
+          {info.canRegister && <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">{mode === "login" ? "New institution?" : "Already registered?"} <button type="button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }} className="font-bold text-indigo-600 hover:underline dark:text-cyan-300">{mode === "login" ? "Register using this link" : "Log in here"}</button></p>}
+          </>
         )}
       </div>
     </div>
