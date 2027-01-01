@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
     password_salt: salt,
     status: "active",
     plan_code: "demo",
+    demo_expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     seats_total: 0,
     max_schools: 0,
   });
